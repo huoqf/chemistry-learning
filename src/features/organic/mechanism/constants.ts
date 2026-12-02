@@ -1,4 +1,14 @@
 import type { ReactionMechanismType } from './types'
+import {
+  EXTENDED_MECHANISM_DETAILS,
+  EXTENDED_CONTRAST_MATRICES,
+  EXTENDED_TEACHING_GUIDES,
+  getExtendedMechanismQuantities,
+  getExtendedMechanismFormulas,
+  getExtendedMechanismWarnings,
+  getExtendedMechanismGaokaoPoints,
+  getExtendedMechanismMnemonic,
+} from './extendedMechanisms'
 
 export const ATOM_COLORS = {
   carbon: '#334155',
@@ -77,6 +87,7 @@ export const MECHANISM_DETAILS: Record<
     cleavageFormula: 'H₂N-CH₂-COOH + H₂N-CH(CH₃)-COOH ⇌ 二肽 + H₂O',
     ruleTip: '【肽键断裂】：羧基与氨基脱水生成 -CO-NH- (肽键)；水解时在 -CO-NH- 中的 C-N 单键处切断。',
   },
+  ...EXTENDED_MECHANISM_DETAILS,
 }
 
 export const CONTRAST_MATRICES = [
@@ -122,6 +133,7 @@ export const CONTRAST_MATRICES = [
     reactionB: '碱性水解：NaOH 溶液加热切断肽键 C-N 键，羧基转化为 -COO⁻ 钠盐',
     memoryTip: '口诀：“缩合断 O-H/C-OH 拼成肽，酸水解氨基成盐碱水解羧成盐”。',
   },
+  ...EXTENDED_CONTRAST_MATRICES,
 ]
 
 export const GAOKAO_ADVANCED_TIPS = [
@@ -181,6 +193,7 @@ export const MECHANISM_TEACHING_GUIDES: Record<
     coreQuestion: '多肽或蛋白质完全水解时，切断的化学键位点在哪里？',
     observationGuide: '观察氨基酸羧基与氨基脱水拼合形成酰胺键 (-CO-NH-)，水解时水分子直接切断 C-N 单键。',
   },
+  ...EXTENDED_TEACHING_GUIDES,
 }
 
 export function getMechanismQuantities(
@@ -188,8 +201,12 @@ export function getMechanismQuantities(
   stage: number,
   show18O: number,
   useTertiary: number,
-  solventMode: number = 0
+  solventMode: number = 0,
+  conditionMode: number = 0
 ) {
+  if (mechanism >= 6) {
+    return getExtendedMechanismQuantities(mechanism, stage, conditionMode)
+  }
   const stageLabels = [
     '基态反应物 (分子完整)',
     '断键过渡态 ✂ (吸热达能垒最高点)',
@@ -250,8 +267,12 @@ export function getMechanismFormulas(
   stage: number,
   _show18O: number,
   useTertiary: number,
-  solventMode: number = 0
+  solventMode: number = 0,
+  conditionMode: number = 0
 ) {
+  if (mechanism >= 6) {
+    return getExtendedMechanismFormulas(mechanism, stage, conditionMode)
+  }
   switch (mechanism) {
     case 0: // addition
       if (stage === 0) {
@@ -465,6 +486,9 @@ export function getMechanismWarnings(
   useTertiary: number,
   solventMode: number = 0
 ) {
+  if (mechanism >= 6) {
+    return getExtendedMechanismWarnings(mechanism)
+  }
   const warnings: { text: string; level: 'danger' | 'warning' | 'info' }[] = []
 
   if (mechanism === 0) {
@@ -527,6 +551,9 @@ export function getMechanismWarnings(
 }
 
 export function getMechanismGaokaoPoints(mechanism: number) {
+  if (mechanism >= 6) {
+    return getExtendedMechanismGaokaoPoints(mechanism)
+  }
   switch (mechanism) {
     case 0:
       return [
@@ -567,6 +594,9 @@ export function getMechanismGaokaoPoints(mechanism: number) {
 }
 
 export function getMechanismMnemonic(mechanism: number) {
+  if (mechanism >= 6) {
+    return getExtendedMechanismMnemonic(mechanism)
+  }
   switch (mechanism) {
     case 0:
       return '双键不对称加成，氢向含氢多处生。仲碳正离子更稳，信息过氧反马成。'

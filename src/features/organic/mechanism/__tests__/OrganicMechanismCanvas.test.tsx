@@ -99,7 +99,7 @@ describe('OrganicMechanismCanvas Component', () => {
     const quizTab = screen.getAllByText(/变式演练/i)[0]
     fireEvent.click(quizTab)
     expect(screen.getByText(/有机机理考点变式选择题/i)).toBeDefined()
-    expect(screen.getByText(/包含 6 大核心机制及拓展情境变式/i)).toBeDefined()
+    expect(screen.getByText(/包含 10 大核心机制及情境变式/i)).toBeDefined()
     // 移除虚假年份省份后，统一显示「核心考点 · 情境变式」
     expect(screen.getAllByText(/核心考点 · 情境变式/).length).toBeGreaterThan(0)
   })
@@ -260,5 +260,40 @@ describe('OrganicMechanismCanvas Component', () => {
     fireEvent.click(screen.getAllByText('肽键生成与水解机制')[0])
     fireEvent.click(screen.getAllByText('反应物始态')[0])
     expect(screen.getAllByText('CH₃').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('should switch extended mechanisms 6-9, toggle condition variants, and jump from condition cleavage matrix', () => {
+    render(
+      <MemoryRouter>
+        <OrganicMechanismCanvas />
+      </MemoryRouter>
+    )
+
+    // 机制 6：醇的温度控向脱水（170℃ vs 140℃）
+    fireEvent.click(screen.getAllByText('醇的温度控向脱水')[0])
+    expect(screen.getAllByText(/170℃/)[0]).toBeDefined()
+    fireEvent.click(screen.getByText('140℃ 分子间成醚'))
+    expect(screen.getAllByText(/140℃/)[0]).toBeDefined()
+
+    // 机制 7：甲苯条件控向反应（FeBr3 vs 光照 vs KMnO4）
+    fireEvent.click(screen.getAllByText('甲苯条件控向反应')[0])
+    fireEvent.click(screen.getByText('光照侧链'))
+    expect(screen.getAllByText(/氯甲苯/)[0]).toBeDefined()
+
+    // 机制 8：烯烃氧化断键与羰基增碳
+    fireEvent.click(screen.getAllByText('烯烃氧化断键与羰基增碳')[0])
+    expect(screen.getAllByText(/KMnO₄/)[0]).toBeDefined()
+    fireEvent.click(screen.getByText('HCN 增碳加成'))
+    expect(screen.getAllByText(/亲核加成/)[0]).toBeDefined()
+
+    // 机制 9：含氮转化与高聚物反推单体
+    fireEvent.click(screen.getAllByText('含氮转化与高聚物反推单体')[0])
+    fireEvent.click(screen.getByText('高聚物反推单体'))
+    expect(screen.getAllByText(/断键反推单体/)[0]).toBeDefined()
+
+    // 切换至条件控向总表并验证筛选与跳转回动画
+    fireEvent.click(screen.getByText('条件控向总表 (12组)'))
+    expect(screen.getByText('限定条件同分异构体 · 基团组合与对称定位速查')).toBeDefined()
+    expect(screen.getByText(/氯甲苯/)).toBeDefined()
   })
 })

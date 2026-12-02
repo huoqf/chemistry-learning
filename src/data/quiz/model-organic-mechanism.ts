@@ -83,6 +83,22 @@ export const modelOrganicMechanism: ModelQuizData = {
       ],
       explanation: '踩分点：Diels-Alder [4+2] 环加成反应中，断裂 3 个 π 键 (丁二烯 2 个 + 亲双烯体 1 个)，同时新生成 2 个 C-C σ 键和 1 个新 π 键，合成六元环。',
     },
+    {
+      id: 'org-step-8',
+      title: '【条件控向踩分】：醇的 170℃/140℃ 脱水与甲苯三路径断键',
+      type: 'keywords',
+      questionText: '对比乙醇在浓 H₂SO₄ 170℃ 与 140℃ 时的主要产物，并写出甲苯与 Cl₂ 在光照条件下的断键位置：',
+      correctAnswer: ['乙烯', '乙醚', '甲基', '侧链'],
+      explanation: '踩分点：170℃ 分子内消去生成乙烯；140℃ 分子间脱水生成乙醚；甲苯在光照下断裂甲基（侧链 α-C-H）生成氯苄，而在 FeBr₃ 催化下取代苯环邻对位。',
+    },
+    {
+      id: 'org-step-9',
+      title: '【高聚物反推踩分】：加聚物与缩聚物单体还原规则',
+      type: 'keywords',
+      questionText: '说明高聚物聚对苯二甲酸乙二醇酯 (PET) 反推两种单体的断键位置与补原子规则：',
+      correctAnswer: ['酯基', 'C-O', '-OH', '-H'],
+      explanation: '踩分点：PET 为缩聚物，切断链节中的酯基 C-O 单键，羰基碳端补上 -OH 还原为对苯二甲酸，氧端补上 -H 还原为乙二醇。',
+    },
   ],
   variantQuizzes: [
     {
@@ -252,6 +268,22 @@ export const modelOrganicMechanism: ModelQuizData = {
         title: 'Diels-Alder [4+2] 逆向切键与标号重组成环图',
         mechanismType: 'diels-alder',
       },
+    },
+    {
+      id: 'var-org-9',
+      yearProvince: '核心考点 · 情境变式',
+      modelId: 'model-organic-mechanism',
+      title: '甲苯条件控向（催化 vs 光照 vs 氧化）与烯烃 KMnO₄ 氧化断键',
+      contextDescription: '在有机推断题中，反应条件的微小差异会直接改变化学键的断裂位置。',
+      questionText: '下列关于反应条件与断键位置对应关系正确的是？',
+      options: [
+        { label: 'A', text: '乙醇与浓硫酸 140℃ 共热主要发生分子内消去断裂 β-C-H 键', isCorrect: false },
+        { label: 'B', text: '甲苯与 Cl₂ 在光照条件下主要取代苯环邻对位上的 C-H 键', isCorrect: false },
+        { label: 'C', text: '烯烃 CH₃CH=C(CH₃)₂ 被酸性 KMnO₄ 溶液氧化断键生成乙酸与丙酮', isCorrect: true },
+        { label: 'D', text: '叔丁基苯 (Ph-C(CH₃)₃) 能使酸性 KMnO₄ 溶液褪色并生成苯甲酸', isCorrect: false },
+      ],
+      modelAlignmentAnalysis: '【母题模型对齐】：精确对应“官能团 + 断键位置 + 反应条件”三位一体控向规律。',
+      detailedExplanation: 'A 错（140℃ 生成乙醚，170℃ 消去生成乙烯）；B 错（光照进侧链，FeBr₃ 催化进苯环）；C 对（=CHR 氧化成 -COOH，=CR₂ 氧化成酮）；D 错（连苯环 α-C 无 H 不被氧化）。',
     },
   ],
 }

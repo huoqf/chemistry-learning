@@ -12,6 +12,10 @@ export type ReactionMechanismType =
   | 'elimination'
   | 'peptide'
   | 'phenol'
+  | 'dehydration'
+  | 'aromatic'
+  | 'alkene-ox-hcn'
+  | 'nitrogen-polymer'
 
 /**
  * 所有 scene 组件共享的输入参数
@@ -45,6 +49,13 @@ export interface AlcoholOxidationSceneProps extends MechanismSceneProps {
 export interface EliminationSceneProps extends MechanismSceneProps {
   /** 反应溶剂条件：0=NaOH 醇溶液/消去成烯, 1=NaOH 水溶液/水解成醇 */
   solventMode?: number
+}
+
+/**
+ * 通用条件控向场景额外参数（机制 6~9）
+ */
+export interface ConditionVariantSceneProps extends MechanismSceneProps {
+  conditionMode?: number
 }
 
 export interface OrganicMechanismCanvasProps {}

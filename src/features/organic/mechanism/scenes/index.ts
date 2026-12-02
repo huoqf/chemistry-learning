@@ -5,6 +5,10 @@ import { AlcoholOxidationScene } from './AlcoholOxidationScene'
 import { EliminationScene } from './EliminationScene'
 import { PeptideBondScene } from './PeptideBondScene'
 import { PhenolFormaldehydeScene } from './PhenolFormaldehydeScene'
+import { AlcoholDehydrationScene } from './AlcoholDehydrationScene'
+import { AromaticConditionScene } from './AromaticConditionScene'
+import { AlkeneOxidationScene } from './AlkeneOxidationScene'
+import { NitrogenPolymerCleavageScene } from './NitrogenPolymerCleavageScene'
 
 export type SceneRenderer = React.FC<MechanismSceneProps & Record<string, unknown>>
 
@@ -15,6 +19,21 @@ export const scenes: Record<number, SceneRenderer> = {
   3: EsterificationScene as unknown as SceneRenderer,
   4: PhenolFormaldehydeScene as SceneRenderer,
   5: PeptideBondScene as SceneRenderer,
+  6: AlcoholDehydrationScene as unknown as SceneRenderer,
+  7: AromaticConditionScene as unknown as SceneRenderer,
+  8: AlkeneOxidationScene as unknown as SceneRenderer,
+  9: NitrogenPolymerCleavageScene as unknown as SceneRenderer,
 }
 
-export { EsterificationScene, AlkeneAdditionScene, AlcoholOxidationScene, EliminationScene, PeptideBondScene, PhenolFormaldehydeScene }
+export {
+  EsterificationScene,
+  AlkeneAdditionScene,
+  AlcoholOxidationScene,
+  EliminationScene,
+  PeptideBondScene,
+  PhenolFormaldehydeScene,
+  AlcoholDehydrationScene,
+  AromaticConditionScene,
+  AlkeneOxidationScene,
+  NitrogenPolymerCleavageScene,
+}

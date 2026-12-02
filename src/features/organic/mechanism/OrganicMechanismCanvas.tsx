@@ -29,12 +29,13 @@ import {
   getMechanismMnemonic,
 } from './constants'
 import { scenes } from './scenes'
+import { ConditionCleavageMatrixView } from './components/ConditionCleavageMatrixView'
 
 const ORGANIC_MECHANISM_CONTROLS: ControlMeta[] = [
   {
     type: 'modeGrid',
     key: 'mechanism',
-    label: '高考 6 大反应机制选择',
+    label: '高考 10 大反应机制选择',
     group: '高考核心机制',
     cols: 1,
     modes: [
@@ -44,6 +45,10 @@ const ORGANIC_MECHANISM_CONTROLS: ControlMeta[] = [
       { value: 3, label: '酯化与酯的水解机制', description: '' },
       { value: 4, label: '酚羟基邻对位活化机制', description: '' },
       { value: 5, label: '肽键生成与水解机制', description: '' },
+      { value: 6, label: '醇的温度控向脱水', description: '' },
+      { value: 7, label: '甲苯条件控向反应', description: '' },
+      { value: 8, label: '烯烃氧化断键与羰基增碳', description: '' },
+      { value: 9, label: '含氮转化与高聚物反推单体', description: '' },
     ],
   },
   {
@@ -89,6 +94,55 @@ const ORGANIC_MECHANISM_CONTROLS: ControlMeta[] = [
     showIf: 'mechanism',
     showIfValue: 3,
   },
+  {
+    type: 'segmented',
+    key: 'conditionMode',
+    label: '脱水温度控向条件',
+    group: '反应条件与竞争',
+    options: [
+      { label: '170℃ 消去成烯', value: 0 },
+      { label: '140℃ 分子间成醚', value: 1 },
+    ],
+    showIf: 'mechanism',
+    showIfValue: 6,
+  },
+  {
+    type: 'segmented',
+    key: 'conditionMode',
+    label: '甲苯反应控向条件',
+    group: '反应条件与竞争',
+    options: [
+      { label: 'FeBr₃ 苯环', value: 0 },
+      { label: '光照侧链', value: 1 },
+      { label: 'KMnO₄ 氧化', value: 2 },
+    ],
+    showIf: 'mechanism',
+    showIfValue: 7,
+  },
+  {
+    type: 'segmented',
+    key: 'conditionMode',
+    label: '断键与增碳模式',
+    group: '反应条件与竞争',
+    options: [
+      { label: 'KMnO₄ 断双键', value: 0 },
+      { label: 'HCN 增碳加成', value: 1 },
+    ],
+    showIf: 'mechanism',
+    showIfValue: 8,
+  },
+  {
+    type: 'segmented',
+    key: 'conditionMode',
+    label: '专题路径切换',
+    group: '反应条件与竞争',
+    options: [
+      { label: '-CN/-NO₂ 转化', value: 0 },
+      { label: '高聚物反推单体', value: 1 },
+    ],
+    showIf: 'mechanism',
+    showIfValue: 9,
+  },
 ]
 
 export function OrganicMechanismCanvas() {
@@ -99,7 +153,9 @@ export function OrganicMechanismCanvas() {
     show18O: 1,
     useTertiary: 0,
     solventMode: 0,
+    conditionMode: 0,
   })
+  const [subViewMode, setSubViewMode] = useState<'scene' | 'matrix'>('scene')
 
   const { containerRef, canvasSize, vp } = useAnimationViewport({
     preset: CANVAS_PRESETS.full,
@@ -129,6 +185,10 @@ export function OrganicMechanismCanvas() {
       autoTimerRef.current = 0
       setIsAutoPlaying(false)
     }
+    if (key === 'mechanism') {
+      setParamsState((prev) => ({ ...prev, mechanism: value, conditionMode: 0 }))
+      return
+    }
     setParamsState((prev) => ({ ...prev, [key]: value }))
   }
 
@@ -151,14 +211,16 @@ export function OrganicMechanismCanvas() {
     params.stage,
     params.show18O,
     params.useTertiary,
-    params.solventMode ?? 0
+    params.solventMode ?? 0,
+    params.conditionMode ?? 0
   )
   const formulas = getMechanismFormulas(
     params.mechanism,
     params.stage,
     params.show18O,
     params.useTertiary,
-    params.solventMode ?? 0
+    params.solventMode ?? 0,
+    params.conditionMode ?? 0
   )
   const warnings = getMechanismWarnings(
     params.mechanism,
@@ -181,6 +243,7 @@ export function OrganicMechanismCanvas() {
         show18OTracing={params.show18O === 1}
         useTertiaryAlcohol={params.useTertiary === 1}
         solventMode={params.solventMode ?? 0}
+        conditionMode={params.conditionMode ?? 0}
       />
     )
   }
@@ -281,28 +344,68 @@ export function OrganicMechanismCanvas() {
               </button>
             </div>
 
-            {/* 右侧微观方程式与特征 */}
-            <span className="text-xs text-indigo-700 bg-indigo-50/80 px-2.5 py-1 rounded-md font-mono font-bold border border-indigo-100 shrink-0 truncate">
-              {currentFormulaBadge}
-            </span>
+            {/* 右侧微观方程式与视图切换 */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1 bg-neutral-200/70 p-0.5 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setSubViewMode('scene')}
+                  className={`px-2 py-0.5 text-[11px] rounded-md whitespace-nowrap transition-all ${
+                    subViewMode === 'scene'
+                      ? 'bg-white text-indigo-700 font-bold shadow-2xs'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                  }`}
+                >
+                  断键动画演练
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubViewMode('matrix')}
+                  className={`px-2 py-0.5 text-[11px] rounded-md whitespace-nowrap transition-all ${
+                    subViewMode === 'matrix'
+                      ? 'bg-white text-indigo-700 font-bold shadow-2xs'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                  }`}
+                >
+                  条件控向总表 (12组)
+                </button>
+              </div>
+              <span className="hidden xl:inline text-xs text-indigo-700 bg-indigo-50/80 px-2.5 py-1 rounded-md font-mono font-bold border border-indigo-100 truncate max-w-[260px]">
+                {currentFormulaBadge}
+              </span>
+            </div>
           </div>
 
-          {/* SVG 纯净视口画布容器 */}
-          <div className="relative w-full flex-1 min-h-[460px] overflow-hidden rounded-xl border border-neutral-200/60 shadow-2xs">
-            <div className="absolute top-0 left-0 right-0 z-10 h-1 bg-neutral-200/70 flex">
-              {STAGE_STEPS.map((step) => (
-                <div
-                  key={step.stage}
-                  className={`flex-1 transition-colors duration-300 ${
-                    params.stage >= step.stage ? 'bg-indigo-500' : 'bg-transparent'
-                  }`}
-                />
-              ))}
+          {subViewMode === 'matrix' ? (
+            <ConditionCleavageMatrixView
+              onJumpToMechanism={(mechIdx, condMode) => {
+                setSubViewMode('scene')
+                setParamsState((prev) => ({
+                  ...prev,
+                  mechanism: mechIdx,
+                  conditionMode: condMode ?? 0,
+                  solventMode: mechIdx === 1 ? condMode ?? 0 : prev.solventMode,
+                }))
+              }}
+            />
+          ) : (
+            /* SVG 纯净视口画布容器 */
+            <div className="relative w-full flex-1 min-h-[460px] overflow-hidden rounded-xl border border-neutral-200/60 shadow-2xs">
+              <div className="absolute top-0 left-0 right-0 z-10 h-1 bg-neutral-200/70 flex">
+                {STAGE_STEPS.map((step) => (
+                  <div
+                    key={step.stage}
+                    className={`flex-1 transition-colors duration-300 ${
+                      params.stage >= step.stage ? 'bg-indigo-500' : 'bg-transparent'
+                    }`}
+                  />
+                ))}
+              </div>
+              <AnimationSvgCanvas containerRef={containerRef} transform={vp.transform}>
+                {renderMechanismSvgScene()}
+              </AnimationSvgCanvas>
             </div>
-            <AnimationSvgCanvas containerRef={containerRef} transform={vp.transform}>
-              {renderMechanismSvgScene()}
-            </AnimationSvgCanvas>
-          </div>
+          )}
         </div>
       )}
 
@@ -314,7 +417,7 @@ export function OrganicMechanismCanvas() {
               高考规范答题踩分点与方程式手算推导
             </h3>
             <span className="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md font-medium border border-emerald-200">
-              全套 6 大核心反应机制与延伸踩分
+              全套 10 大核心反应机制与延伸踩分
             </span>
           </div>
           <ScoringCardSection steps={quizData.scoringSteps} />
@@ -329,7 +432,7 @@ export function OrganicMechanismCanvas() {
               有机机理考点变式选择题 & 详细解析
             </h3>
             <span className="text-xs text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md font-medium border border-amber-200">
-              包含 6 大核心机制及拓展情境变式
+              包含 10 大核心机制及情境变式
             </span>
           </div>
           <GaokaoVariantQuiz quizzes={quizData.variantQuizzes} />
