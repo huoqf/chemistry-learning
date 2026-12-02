@@ -11,6 +11,8 @@ description: 新建动画页面 / 创建新的化学动画组件 / 新增动画�
 
 ## Step 0：设计决策（代码前确认）
 
+> **化学课标先决核对**：写任何化学方程式、术语或计算逻辑前，必须先读取 [GAOKAO_CHEMISTRY_RULES.md](file:///d:/code/chemistry-learning/docs/agent-rules/core/GAOKAO_CHEMISTRY_RULES.md)，逐项核对三版教材交集术语、三层归属标注（`【教材主线】`/`【信息题素材】`/`【超纲】`）、规范符号（严禁 `≜`/`+[O]`/液态 `H₂O↑`/大学黑名单术语）及物理化学不变量。
+
 ### 0A：preset 选择
 
 > 见 AGENTS.md 布局铁律完整表。快速决策：

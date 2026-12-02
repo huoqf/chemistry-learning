@@ -229,6 +229,7 @@ const history = fullHistory.filter(p => p.time <= time)
 
 | 触发条件 | 读取文档 |
 |---------|---------|
+| 涉及化学方程式/术语/反应条件/课标边界 | docs/agent-rules/core/GAOKAO_CHEMISTRY_RULES.md |
 | 涉及 Canvas/SVG/图表布局 | docs/agent-rules/ui/07_CANVAS_SVG_CHART_RULES.md |
 | 涉及 UI 组件/颜色/间距 | docs/agent-rules/ui/02_UI_RULES.md |
 | 实现左侧/右侧屏组件 | docs/agent-rules/ui/08_THREE_PANEL_RULES.md |

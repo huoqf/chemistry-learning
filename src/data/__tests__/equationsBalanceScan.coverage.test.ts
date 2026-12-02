@@ -9,6 +9,8 @@ import {
 } from '@/features/organic-functional-matrix/constants'
 import { GAS_MATRIX_ITEMS } from '@/features/gas-chain/data/gasMatrixItems'
 import { FLASH_CARDS } from '@/features/flash-cards/constants'
+import { COORDINATION_PRESETS } from '@/features/structure-property-chain/data/structurePropertyData'
+import { CONDITION_CLEAVAGE_MATRIX } from '@/features/organic/mechanism/conditionMatrixData'
 import { modelQuizMap } from '@/data/quiz'
 import { collectEquations, scanEquations } from './helpers/equationBalance'
 import { isBalanceWhitelisted } from './helpers/balanceWhitelist'
@@ -40,6 +42,8 @@ const EQUATION_FIELDS = new Set([
   'tailGasReagent',
   'formulaLatex',
   'chemicalEquations',
+  'formationEquation',
+  'ionizationEquation',
 ])
 
 const SOURCES: Array<[string, unknown]> = [
@@ -51,6 +55,8 @@ const SOURCES: Array<[string, unknown]> = [
   ['PROTECTION_GROUPS', PROTECTION_GROUPS],
   ['GAS_MATRIX_ITEMS', GAS_MATRIX_ITEMS],
   ['FLASH_CARDS', FLASH_CARDS],
+  ['COORDINATION_PRESETS', COORDINATION_PRESETS],
+  ['CONDITION_CLEAVAGE_MATRIX', CONDITION_CLEAVAGE_MATRIX],
   ['modelQuizMap', modelQuizMap],
 ]
 

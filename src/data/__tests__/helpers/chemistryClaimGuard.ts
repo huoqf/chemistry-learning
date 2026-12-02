@@ -71,6 +71,36 @@ export const CLAIM_GUARD_ENTRIES: ClaimGuardEntry[] = [
     reason: 'Ksp[Al(OH)₃]≈1×10⁻³³ 远小于 Ksp[Mg(OH)₂]≈5.6×10⁻¹²，Al³⁺(0.1 mol/L) 在 pH≈3.3 即开始沉淀，Mg²⁺(0.1 mol/L) 在 pH≈8.9（0.01 mol/L 时 pH≈9.4）开始沉淀，故 Al³⁺ 必定先沉淀，不存在“同时沉淀”。',
     targetDate: '2027-01-31',
   },
+  {
+    all: [/吉布斯[-—–]亥姆霍兹/],
+    unless: /并非|不是|误称|禁止/,
+    reason: 'ΔG = ΔH - TΔS 为化学反应方向复合判据（吉布斯自由能判据），并非吉布斯-亥姆霍兹方程。',
+    targetDate: '2027-06-30',
+  },
+  {
+    all: [/(?<![A-Za-z])(?:dsp[²2]|d[²2]sp[³3]|dsp\^2|d\^2sp\^3)(?![A-Za-z0-9])/i],
+    unless: /不要求|不采用|超纲|禁止/,
+    reason: '高中化学课标仅要求 sp/sp²/sp³ 杂化，不采用大学内外轨配位杂化术语 dsp²/d²sp³。',
+    targetDate: '2027-06-30',
+  },
+  {
+    all: [/(?:\\+text\{p\}|p)K(?:_?a|_\{a\})\s*[=≈]\s*-\d/i],
+    unless: /不引入|禁止|不使用/,
+    reason: '高中阶段对 HClO₄、HClO₃ 等强酸不引入负 pKa 数值，应按非羟基氧数对比酸性强弱。',
+    targetDate: '2027-06-30',
+  },
+  {
+    all: [/压强/, /改变|增大|减小|提高|降低/, /平衡常数|K_?[pc]\b/],
+    unless: /不(?:改变|影响|变)|只与温度|仅与温度|仅受温度|只受温度|恒定|不变|无关/,
+    reason: '平衡常数 Kc/Kp 仅是温度的函数，改变压强不会改变 Kp/Kc。',
+    targetDate: '2027-06-30',
+  },
+  {
+    all: [/\+\s*\d*\s*\[O\]|H[₂2]O\s*↑|Π[³⁴⁵⁶][₄₅₆₇₈]|(?:Π|\\+Pi)\^\s*\{?[3456]\}?\s*_\s*\{?[45678]\}?|\\+Delta_r\s*G|\\+Delta\s*G\^\s*\{?\\+ominus\}?/],
+    unless: /禁止|严禁|不能/,
+    reason: '禁止使用 +[O] 非规范氧化简写、液态 H₂O↑、大 π 键上下标倒置（Π³₄ / \\Pi^3_4）或大学标准态符号 \\Delta_r G / \\Delta G^\\ominus。',
+    targetDate: '2027-06-30',
+  },
 ]
 
 /** 按分句切分文本，避免前一句错误声明被后一句澄清文本的 `unless` 整体放行（“免死金牌”漏洞） */
@@ -119,8 +149,16 @@ export function collectStrings(
   }
 
   for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
-    if (fieldNames && !fieldNames.has(key)) continue
-    collectStrings(value, `${path}.${key}`, fieldNames, out, seen)
+    if (typeof value === 'string') {
+      if (fieldNames && !fieldNames.has(key)) continue
+      out.push({ source: `${path}.${key}`, text: value })
+    } else if (Array.isArray(value)) {
+      const hasRawStrings = value.some(item => typeof item === 'string')
+      if (hasRawStrings && fieldNames && !fieldNames.has(key)) continue
+      collectStrings(value, `${path}.${key}`, fieldNames, out, seen)
+    } else if (value !== null && typeof value === 'object') {
+      collectStrings(value, `${path}.${key}`, fieldNames, out, seen)
+    }
   }
   return out
 }

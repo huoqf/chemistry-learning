@@ -33,6 +33,15 @@
 - [ ] 新增图表使用 `BaseChart` + 插件体系，无手写 `toSvgX`/`toSvgY`
 - [ ] 图表组件从 `@/components/Chart` barrel import
 
+## 高中化学课标与科学性检查
+
+- [ ] 术语与结论符合人教/鲁科/苏教三版教材交集口径（见 `docs/agent-rules/core/GAOKAO_CHEMISTRY_RULES.md`）
+- [ ] 非教材主线内容已按三层口径显式标注（`【信息题素材】` 明确标注；无 `dsp²`/`d²sp³`、强酸负 `pKa`、误称吉布斯-亥姆霍兹等黑名单表述）
+- [ ] 方程式原子与电荷双守恒、最小整数系数配平，无 `≜`、`+[O]`、液态 `H₂O↑` 或大 $\pi$ 键上下标倒置
+- [ ] 核心物理化学不变量已入单测（$K_p(T)$ 压强无关性、$\sum \delta_i = 1$、配位数=配体数=SVG 渲染数）
+- [ ] 多曲线图配备图例；通用示意模型已标明“教学示意模型/示意量级”；游标越界不伪造截断坐标
+- [ ] 新增数据源/母题已接入 `equationsBalanceScan.coverage.test.ts`、`chemistryClaimGuard.test.ts` 与 `gaokaoModelAuditCoverage.test.ts`
+
 ## 化学计算检查
 
 - [ ] 新增化学计算函数有 JSDoc + 单位注释

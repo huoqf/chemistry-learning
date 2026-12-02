@@ -150,6 +150,7 @@
 
 | 场景 | 查阅文档 |
 |------|----------|
+| 化学方程式、术语、反应条件、三层课标红线 | docs/agent-rules/core/GAOKAO_CHEMISTRY_RULES.md |
 | 公共组件用途、import、最小调用示例 | docs/agent-rules/ui/COMPONENT_REGISTRY.md |
 | 架构分层、状态管理、数据规则 | docs/agent-rules/core/ARCHITECTURE_RULES.md |
 | UI 视觉、token 引用、三屏布局 | docs/agent-rules/ui/02_UI_RULES.md |

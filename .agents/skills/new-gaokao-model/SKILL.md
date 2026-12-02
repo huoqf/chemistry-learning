@@ -17,9 +17,10 @@ description: >
 
 在开始创建或重构高考解题母题页面前，必须读取以下规则与组件索引文件：
 
-1. [08_THREE_PANEL_RULES.md](file:///d:/code/chemistry-learning/docs/agent-rules/ui/08_THREE_PANEL_RULES.md) — 三屏职责划分与顶栏 Header 规范
-2. [07_CANVAS_SVG_CHART_RULES.md](file:///d:/code/chemistry-learning/docs/agent-rules/ui/07_CANVAS_SVG_CHART_RULES.md) — 预设 Preset 分辨率尺寸账本与画布背景规范
-3. [COMPONENT_REGISTRY.md](file:///d:/code/chemistry-learning/docs/agent-rules/ui/COMPONENT_REGISTRY.md) — 全量可复用 UI 与化学器材组件注册表
+1. [GAOKAO_CHEMISTRY_RULES.md](file:///d:/code/chemistry-learning/docs/agent-rules/core/GAOKAO_CHEMISTRY_RULES.md) — 高中化学课标边界、三层归属标注与科学性红线
+2. [08_THREE_PANEL_RULES.md](file:///d:/code/chemistry-learning/docs/agent-rules/ui/08_THREE_PANEL_RULES.md) — 三屏职责划分与顶栏 Header 规范
+3. [07_CANVAS_SVG_CHART_RULES.md](file:///d:/code/chemistry-learning/docs/agent-rules/ui/07_CANVAS_SVG_CHART_RULES.md) — 预设 Preset 分辨率尺寸账本与画布背景规范
+4. [COMPONENT_REGISTRY.md](file:///d:/code/chemistry-learning/docs/agent-rules/ui/COMPONENT_REGISTRY.md) — 全量可复用 UI 与化学器材组件注册表
 
 ---
 
@@ -228,6 +229,6 @@ export const XxxCanvas: React.FC = () => {
 - [ ] 运行 `npm run lint` 全部脚本门禁（`check-font-size`、`check-no-raf`、`check-no-marker`、`check-large-files`、`check-code-style`、`check-chemistry-symbols`、`check-theme-import` 等）0 违规；
 - [ ] 运行 `npm run test:run` 全量单元测试 100% 通过；
 - [ ] 通过 `gaokaoModels.test.ts` 验证与教材知识树 `relatedKnowledgeIds` / `relatedModelIds` 双向联动完备且路由已显式注册；
-- [ ] 新增方程式已接入 `equationsBalanceScan.coverage.test.ts` 全数据源扫描，并编写或通过专属 `<topic>TruthAuditor.test.ts` 学科真理守门测试（核验方程式配平、守恒计算与模式隔离）；
+- [ ] 新增方程式与陈述文本已接入 `equationsBalanceScan.coverage.test.ts` 与 `chemistryClaimGuard.test.ts` 全数据源扫描，并在 `gaokaoModelAuditCoverage.test.ts` 登记专属 `<topic>TruthAuditor.test.ts` 学科真理守门测试（核验方程式配平、物理化学不变量与模式隔离）；
 - [ ] 检查左屏无晦涩子标题与多余 emoji，底部在需要时包含清晰的反应条件与核心设问；
 - [ ] 检查右屏四大区块 100% 与左屏当前选项动态同步，无任何上一模式的残留内容或无效 `0` 值。

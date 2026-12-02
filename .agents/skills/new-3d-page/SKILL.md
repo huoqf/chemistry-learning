@@ -17,6 +17,8 @@ description: 新建 3D 场景页面 / 创建 React Three Fiber 场景 / 添加 3
 
 ## Step 0：设计决策（代码前确认）
 
+> **化学课标先决核对**：写任何晶体、分子结构、杂化、配位或大 $\pi$ 键数据与提示前，必须先读取 [GAOKAO_CHEMISTRY_RULES.md](file:///d:/code/chemistry-learning/docs/agent-rules/core/GAOKAO_CHEMISTRY_RULES.md)，严禁 `dsp²`/`d²sp³` 等超纲杂化术语、负 `pKa` 或大 $\pi$ 键上下标倒置（正确为 `Πₘⁿ`），并核对几何/配位物理不变量。
+
 ### 0A：3D 场景类型判断
 
 | 类型 | 典型内容 | 相机模式 | 交互方式 |
