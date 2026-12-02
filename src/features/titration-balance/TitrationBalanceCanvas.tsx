@@ -10,9 +10,12 @@ import { getGaokaoModel } from '@/data/gaokaoModels'
 import { getModelQuizData } from '@/data/quiz'
 import type { TitrationParams } from './types'
 import { useTitrationChemistry } from './hooks/useTitrationChemistry'
+import { useAqueousEquilibria } from './hooks/useAqueousEquilibria'
 import { TitrationLeftPanel } from './components/TitrationLeftPanel'
 import { TitrationCenterView } from './components/TitrationCenterView'
 import { TitrationRightPanel } from './components/TitrationRightPanel'
+import { AqueousEquilibriaCenterView } from './components/AqueousEquilibriaCenterView'
+import { AqueousEquilibriaRightPanel } from './components/AqueousEquilibriaRightPanel'
 
 export function TitrationBalanceCanvas() {
 
@@ -23,6 +26,11 @@ export function TitrationBalanceCanvas() {
     pKa: 4.75, // 醋酸默认 pKa
     c0: 0.1,
     indicator: 'phenolphthalein',
+    exploreMode: 'titration',
+    diproticAcidId: 'h2c2o4',
+    aqueousPh: 4.27,
+    precipIonId: 'fe3',
+    precipLogConc: 2.0,
   })
 
   const [isAutoPlaying, setIsAutoPlaying] = useState(false)
@@ -52,8 +60,13 @@ export function TitrationBalanceCanvas() {
       pKa: 4.75,
       c0: 0.1,
       indicator: 'phenolphthalein',
+      exploreMode: params.exploreMode ?? 'titration',
+      diproticAcidId: 'h2c2o4',
+      aqueousPh: 4.27,
+      precipIonId: 'fe3',
+      precipLogConc: 2.0,
     })
-  }, [])
+  }, [params.exploreMode])
 
   const handleSingleDrop = useCallback(() => {
     setIsAutoPlaying(false)
@@ -95,8 +108,11 @@ export function TitrationBalanceCanvas() {
   }, [isAutoPlaying, params.vRatio])
 
   const chemistry = useTitrationChemistry(params)
+  const equilibria = useAqueousEquilibria(params)
   const model = getGaokaoModel('model-titration-balance')
   const quizData = getModelQuizData('model-titration-balance')
+
+  const isTitrationMode = (params.exploreMode ?? 'titration') === 'titration'
 
   const leftContent = (
     <TitrationLeftPanel
@@ -106,25 +122,30 @@ export function TitrationBalanceCanvas() {
     />
   )
 
-  const centerContent = (
-    <TitrationCenterView
-      params={params}
-      chemistry={chemistry}
-      quizData={quizData}
-      updateParam={updateParam}
-      isAutoPlaying={isAutoPlaying}
-      setIsAutoPlaying={setIsAutoPlaying}
-      onSingleDrop={handleSingleDrop}
-      onBulkAdd={handleBulkAdd}
-      onReset={handleReset}
-    />
-  )
+  const centerContent =
+    params.viewMode === 0 && !isTitrationMode ? (
+      <AqueousEquilibriaCenterView params={params} equilibria={equilibria} />
+    ) : (
+      <TitrationCenterView
+        params={params}
+        chemistry={chemistry}
+        quizData={quizData}
+        updateParam={updateParam}
+        isAutoPlaying={isAutoPlaying}
+        setIsAutoPlaying={setIsAutoPlaying}
+        onSingleDrop={handleSingleDrop}
+        onBulkAdd={handleBulkAdd}
+        onReset={handleReset}
+      />
+    )
 
-  const rightContent = (
+  const rightContent = isTitrationMode ? (
     <TitrationRightPanel
       chemistry={chemistry}
       model={model}
     />
+  ) : (
+    <AqueousEquilibriaRightPanel params={params} equilibria={equilibria} />
   )
 
   return (

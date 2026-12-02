@@ -26,33 +26,38 @@ export const ReactionPrincipleLeftPanel: React.FC<ReactionPrincipleLeftPanelProp
       {/* 1. 明确研究对象：反应体系置首，符合由实物反应到图谱分析的认知规律 */}
       <LeftPanelSection title="反应体系">
         <SegmentedControl
+          cols={2}
           options={[
             { label: 'NO₂体系', value: 'no2-n2o4' },
             { label: '合成氨', value: 'nh3-synthesis' },
             { label: '甲醇合成', value: 'methanol-synthesis' },
+            { label: 'CO₂重整 (吸热)', value: 'c-co2-reforming' },
+            { label: 'HI 合成 (等体积)', value: 'hi-synthesis' },
           ]}
           value={params.reactionId}
           onChange={(val) => onUpdateParams({ reactionId: val as SystemReactionId })}
         />
       </LeftPanelSection>
 
-      {/* 2. 探究视角：2x2 网格舒展布局，精炼文案杜绝折行 */}
+      {/* 2. 探究视角：2x3 网格覆盖「方向 · 速率 · 限度」三维 */}
       <LeftPanelSection title="探究图谱">
         <SegmentedControl
           cols={2}
           options={[
-            { label: <span className="whitespace-nowrap">活化能历程</span>, value: 'energy-profile' },
-            { label: <span className="whitespace-nowrap">平衡移动双图</span>, value: 'le-chatelier' },
-            { label: <span className="whitespace-nowrap">lnK - 1/T 图</span>, value: 'lnk-invt' },
-            { label: <span className="whitespace-nowrap">平衡转化率 α</span>, value: 'alpha-tp' },
+            { label: <span className="whitespace-nowrap">方向：ΔG 自发判据</span>, value: 'spontaneity' },
+            { label: <span className="whitespace-nowrap">速率：活化能历程</span>, value: 'energy-profile' },
+            { label: <span className="whitespace-nowrap">限度：平衡移动双图</span>, value: 'le-chatelier' },
+            { label: <span className="whitespace-nowrap">限度：lnK - 1/T 图</span>, value: 'lnk-invt' },
+            { label: <span className="whitespace-nowrap">限度：平衡转化率 α</span>, value: 'alpha-tp' },
+            { label: <span className="whitespace-nowrap">耦合：选择性与 Kp</span>, value: 'competition' },
           ]}
           value={params.chartTab}
           onChange={(val) => onUpdateParams({ chartTab: val as ChartTabMode })}
         />
       </LeftPanelSection>
 
-      {/* 3. 催化历程路径 (仅在动力学相关模式下有效) */}
-      {(chartTab === 'energy-profile' || chartTab === 'le-chatelier') && (
+      {/* 3. 催化历程路径 (在动力学及竞争模式下有效) */}
+      {(chartTab === 'energy-profile' || chartTab === 'le-chatelier' || chartTab === 'competition') && (
         <LeftPanelSection title="催化剂路径">
           <SegmentedControl
             options={[
@@ -79,14 +84,14 @@ export const ReactionPrincipleLeftPanel: React.FC<ReactionPrincipleLeftPanelProp
             label="体系温度 T / K"
             value={params.temperature}
             min={250}
-            max={600}
+            max={chartTab === 'spontaneity' || params.reactionId === 'c-co2-reforming' ? 1200 : 600}
             step={5}
             unit="K"
             onChange={(val: number) => onUpdateParams({ temperature: val })}
           />
 
-          {/* 压强 P：仅在勒夏特列平衡移动及 α-T-P 转化率图谱中生效 */}
-          {(chartTab === 'le-chatelier' || chartTab === 'alpha-tp') && (
+          {/* 压强 P：在平衡移动、α-T-P 及 Kp 三段式图谱中生效 */}
+          {(chartTab === 'le-chatelier' || chartTab === 'alpha-tp' || chartTab === 'competition') && (
             <Slider
               label="体系总压 P / atm"
               value={params.pressure}
@@ -227,19 +232,65 @@ export const ReactionPrincipleLeftPanel: React.FC<ReactionPrincipleLeftPanelProp
                 <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 mr-1.5">
                   实验条件
                 </span>
-                气体体积缩小的可逆合成体系，考察温度与压强对平衡限度的双重影响。
+                可逆气相反应体系，考察温度 (ΔH) 与压强 (Δng) 对平衡限度的双重影响。
               </div>
               <div>
                 <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 mr-1.5">
                   核心设问
                 </span>
-                如何通过“定一议二”在双曲线上判定压强大小？为什么工业选适宜温度而非低温？
+                如何通过“定一议二”在双曲线上判定压强大小？吸热反应与等体积反应曲线有何差异？
               </div>
               <div>
                 <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 mr-1.5">
                   观察指引
                 </span>
-                观察垂直等温辅助线在两条压强曲线上的交点高度差异，体会高压提高平衡转化率。
+                对比合成氨与 CO₂ 重整（吸热增容）/ HI 合成（等体积）的曲线走向与双线重合特征。
+              </div>
+            </>
+          )}
+
+          {chartTab === 'spontaneity' && (
+            <>
+              <div>
+                <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 mr-1.5">
+                  实验条件
+                </span>
+                等温等压热力学体系，考察焓变 ΔH 与熵变 ΔS 对反应自发方向的共同约束。
+              </div>
+              <div>
+                <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 mr-1.5">
+                  核心设问
+                </span>
+                为什么强吸热反应 C(s)+CO₂(g)⇌2CO(g) 在常温下不能发生，却在高温炼铁高炉中自发进行？
+              </div>
+              <div>
+                <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 mr-1.5">
+                  观察指引
+                </span>
+                拖动温度滑块越过临界温度 Tc，观察 ΔG°(T) 直线穿越零轴的过程。
+              </div>
+            </>
+          )}
+
+          {chartTab === 'competition' && (
+            <>
+              <div>
+                <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 mr-1.5">
+                  实验条件
+                </span>
+                平行竞争反应网络（主/副路径）与真实工况 Kp 分压平衡三段式核算。
+              </div>
+              <div>
+                <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 mr-1.5">
+                  核心设问
+                </span>
+                为何低温及高选择性催化剂有利于主产物，而高温却让副产物比例攀升？
+              </div>
+              <div>
+                <span className="inline-block px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 mr-1.5">
+                  观察指引
+                </span>
+                切换催化剂观察主路径活化能下降带来的选择性提升，并在右侧核对当前体系 Kp 三段式。
               </div>
             </>
           )}

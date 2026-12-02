@@ -7,6 +7,10 @@ export type TitrationSystemType = 'strongBaseWeakAcid' | 'strongAcidWeakBase' | 
 
 export type IndicatorType = 'none' | 'phenolphthalein' | 'methylOrange'
 
+export type TitrationExploreMode = 'titration' | 'distribution' | 'ksp-precip'
+export type DiproticAcidId = 'h2c2o4' | 'h2so3' | 'h2co3'
+export type PrecipIonId = 'fe3' | 'al3' | 'cu2' | 'fe2'
+
 export interface TitrationParams {
   viewMode: number // 0: 动画&图表, 1: 规范踩分, 2: 真题变式
   systemType: TitrationSystemType // 滴定体系
@@ -14,6 +18,11 @@ export interface TitrationParams {
   pKa: number // 弱酸 pKa 或 弱碱 pKb (例 4.75)
   c0: number // 被滴定液初始浓度 (mol/L)
   indicator: IndicatorType // 指示剂
+  exploreMode?: TitrationExploreMode
+  diproticAcidId?: DiproticAcidId
+  aqueousPh?: number
+  precipIonId?: PrecipIonId
+  precipLogConc?: number
 }
 
 export interface IonConcentration {

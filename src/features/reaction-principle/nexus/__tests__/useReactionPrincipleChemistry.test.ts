@@ -226,4 +226,163 @@ describe('useReactionPrincipleChemistry 化学逻辑核查与测试', () => {
     expect(nh3Hot.current.vantHoffData.points[0].temp).toBe(250)
     expect(nh3Hot.current.vantHoffData.currentK).toBeGreaterThan(0)
   })
+
+  it('14. 方向维度 ΔG° = ΔH° - TΔS° 四象限：吸热熵增 C+CO₂ 仅高温自发，放热熵增 H₂+I₂ 全温自发', () => {
+    const { result: lowReforming } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'spontaneity',
+        reactionId: 'c-co2-reforming',
+        temperature: 500,
+      })
+    )
+    expect(lowReforming.current.spontaneityData.quadrant).toBe('high-t-spontaneous')
+    expect(lowReforming.current.spontaneityData.isSpontaneous).toBe(false)
+    expect(lowReforming.current.spontaneityData.criticalTempK).toBeCloseTo(980.7, 0)
+
+    const { result: highReforming } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'spontaneity',
+        reactionId: 'c-co2-reforming',
+        temperature: 1100,
+      })
+    )
+    expect(highReforming.current.spontaneityData.isSpontaneous).toBe(true)
+
+    const { result: hiLow } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'spontaneity',
+        reactionId: 'hi-synthesis',
+        temperature: 298,
+      })
+    )
+    expect(hiLow.current.spontaneityData.quadrant).toBe('always-spontaneous')
+    expect(hiLow.current.spontaneityData.isSpontaneous).toBe(true)
+  })
+
+  it('15. 吸热反应升温 α 上升，等体积反应 (HI 合成) 加压转化率不变，竞争反应低温与催化提升选择性', () => {
+    const { result: refLowT } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'alpha-tp',
+        reactionId: 'c-co2-reforming',
+        temperature: 800,
+      })
+    )
+    const { result: refHighT } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'alpha-tp',
+        reactionId: 'c-co2-reforming',
+        temperature: 1100,
+      })
+    )
+    expect(refHighT.current.alphaTpData.currentAlpha).toBeGreaterThan(
+      refLowT.current.alphaTpData.currentAlpha
+    )
+
+    const { result: hiP1 } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'alpha-tp',
+        reactionId: 'hi-synthesis',
+        temperature: 450,
+        pressure: 1.0,
+      })
+    )
+    const { result: hiP4 } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'alpha-tp',
+        reactionId: 'hi-synthesis',
+        temperature: 450,
+        pressure: 4.0,
+      })
+    )
+    expect(hiP1.current.alphaTpData.currentAlpha).toBe(hiP4.current.alphaTpData.currentAlpha)
+
+    const { result: compCold } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'competition',
+        temperature: 298,
+      })
+    )
+    const { result: compHot } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'competition',
+        temperature: 580,
+      })
+    )
+    const { result: compCat } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'competition',
+        temperature: 580,
+        catalyst: 'catalyst-b',
+      })
+    )
+    expect(compCold.current.competitionData.currentMainSelectivity).toBeGreaterThan(
+      compHot.current.competitionData.currentMainSelectivity
+    )
+    expect(compCat.current.competitionData.currentMainSelectivity).toBeGreaterThan(
+      compHot.current.competitionData.currentMainSelectivity
+    )
+  })
+
+  it('16. Kp(T) 严格仅受温度决定：同温调压 Kp 恒定并与范特霍夫 K⊖ 一致，仅改变转化率 α', () => {
+    const { result: p1 } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'competition',
+        reactionId: 'no2-n2o4',
+        temperature: 298,
+        pressure: 1.0,
+      })
+    )
+    const { result: p4 } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'competition',
+        reactionId: 'no2-n2o4',
+        temperature: 298,
+        pressure: 4.0,
+      })
+    )
+    expect(p1.current.competitionData.kpThreeLine.kpValueDisplay).toBe(p1.current.vantHoffData.currentKDisplay)
+    expect(p4.current.competitionData.kpThreeLine.kpValueDisplay).toBe(p1.current.competitionData.kpThreeLine.kpValueDisplay)
+    // Δng < 0: 加压正向移动，平衡转化率升高
+    expect(p4.current.competitionData.kpThreeLine.alphaPercent).toBeGreaterThan(
+      p1.current.competitionData.kpThreeLine.alphaPercent
+    )
+
+    // Δng > 0 (C + CO2 ⇌ 2CO): 同温加压逆向移动，转化率下降，Kp 仍不变
+    const { result: refP1 } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'competition',
+        reactionId: 'c-co2-reforming',
+        temperature: 1000,
+        pressure: 1.0,
+      })
+    )
+    const { result: refP4 } = renderHook(() =>
+      useReactionPrincipleChemistry({
+        ...defaultParams,
+        chartTab: 'competition',
+        reactionId: 'c-co2-reforming',
+        temperature: 1000,
+        pressure: 4.0,
+      })
+    )
+    expect(refP4.current.competitionData.kpThreeLine.kpValueDisplay).toBe(
+      refP1.current.competitionData.kpThreeLine.kpValueDisplay
+    )
+    expect(refP4.current.competitionData.kpThreeLine.alphaPercent).toBeLessThan(
+      refP1.current.competitionData.kpThreeLine.alphaPercent
+    )
+  })
 })

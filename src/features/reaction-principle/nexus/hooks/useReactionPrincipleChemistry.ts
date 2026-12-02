@@ -6,6 +6,9 @@ import type {
   StepBarrierInfo,
   HistoryPoint,
   AlphaTpPoint,
+  QuadrantId,
+  SpontaneityData,
+  CompetitionData,
 } from '../types'
 
 export const REACTION_SYSTEMS: Record<string, ReactionSystemConfig> = {
@@ -47,6 +50,32 @@ export const REACTION_SYSTEMS: Record<string, ReactionSystemConfig> = {
     cProductPerCReactant: 1, // CO → CH₃OH：反应物与产物按 1:1 变化
     defaultTemp: 350,
     defaultPressure: 1.5,
+  },
+  'c-co2-reforming': {
+    id: 'c-co2-reforming',
+    name: 'C(s) + CO₂(g) ⇌ 2CO(g)',
+    equation: 'C(s) + CO_2(g) \\rightleftharpoons 2CO(g)',
+    deltaH: 172.5,
+    deltaS: 175.9, // 298 K 文献值：2×197.7 - (5.7 + 213.8)
+    baseEaForward: 210.0,
+    baseEaReverse: 37.5,
+    gasMolesDiff: 1, // 吸热且气体体积增大 (高温自发)
+    cProductPerCReactant: 2,
+    defaultTemp: 950,
+    defaultPressure: 1.0,
+  },
+  'hi-synthesis': {
+    id: 'hi-synthesis',
+    name: 'H₂(g) + I₂(g) ⇌ 2HI(g)',
+    equation: 'H_2(g) + I_2(g) \\rightleftharpoons 2HI(g)',
+    deltaH: -9.5,
+    deltaS: 21.8, // 298 K 文献值：2×206.6 - (130.7 + 260.7) (气态碘基态近似)
+    baseEaForward: 165.0,
+    baseEaReverse: 174.5,
+    gasMolesDiff: 0, // 等体积放热增熵 (任意温度均自发，加压平衡不移动)
+    cProductPerCReactant: 2,
+    defaultTemp: 450,
+    defaultPressure: 1.0,
   },
 }
 
@@ -230,23 +259,31 @@ export function useReactionPrincipleChemistry(params: NexusParams) {
     // 经验热力学拟合模型: α(T, P) = 100 / [1 + exp((T - T_mid) / width) · (P_ref / P)^β]
     const tMid = system.defaultTemp + 30
     const width = 60
-    const beta = 0.7
     const P_REF = 1.0
     // 两条对照曲线的压强：必须与 lowPressureLabel / highPressureLabel 一字对应（同一常量驱动，杜绝"标签与公式脱钩"）
     const P_LOW = 1.0
     const P_HIGH = 3.5
 
     const calcClamped = (t: number, p: number, minFloor: number, maxCeil: number) => {
-      const termT = (t - tMid) / width
-      const raw = 100 / (1 + Math.exp(termT) * Math.pow(P_REF / Math.max(0.2, p), beta))
+      // 符号方向严格跟随 ΔH 与 Δng：
+      //   放热 (ΔH < 0) 升温转化率降；吸热 (ΔH > 0) 升温转化率升；
+      //   Δng < 0 加压转化率升；Δng > 0 加压转化率降；Δng = 0 压强对转化率无影响
+      const dhSign = system.deltaH < 0 ? 1 : -1
+      const termT = (dhSign * (t - tMid)) / width
+      // Δng < 0 时增大压强(p > P_REF)使分母变小从而 α 增大，故 (p/P_REF) 指数与 Δng 同号：pExponent = Δng * 0.45
+      const pExponent = system.gasMolesDiff * 0.45
+      const raw = 100 / (1 + Math.exp(termT) * Math.pow(Math.max(0.2, p) / P_REF, pExponent))
       return Math.round(Math.min(maxCeil, Math.max(minFloor, raw)) * 10) / 10
     }
 
-    for (let t = 250; t <= 600; t += 15) {
+    const tMin = system.id === 'c-co2-reforming' ? 600 : 250
+    const tMax = system.id === 'c-co2-reforming' ? 1200 : 600
+    const tStep = system.id === 'c-co2-reforming' ? 30 : 15
+    for (let t = tMin; t <= tMax; t += tStep) {
       points.push({
         temperature: t,
         alphaLowP: calcClamped(t, P_LOW, 2, 98),
-        alphaHighP: calcClamped(t, P_HIGH, 5, 99),
+        alphaHighP: calcClamped(t, P_HIGH, 2, 99),
       })
     }
 
@@ -254,11 +291,208 @@ export function useReactionPrincipleChemistry(params: NexusParams) {
       points,
       currentAlpha: calcClamped(params.temperature, params.pressure, 2, 99),
       currentAlphaLowP: calcClamped(params.temperature, P_LOW, 2, 98),
-      currentAlphaHighP: calcClamped(params.temperature, P_HIGH, 5, 99),
+      currentAlphaHighP: calcClamped(params.temperature, P_HIGH, 2, 99),
       lowPressureLabel: `P₁ = ${P_LOW.toFixed(1)} atm (常压)`,
       highPressureLabel: `P₂ = ${P_HIGH.toFixed(1)} atm (加压)`,
     }
   }, [system, params.temperature, params.pressure])
+
+  // 热力学方向判据：ΔG° = ΔH° - T·ΔS°
+  const spontaneityData: SpontaneityData = useMemo(() => {
+    const tDeltaS = (params.temperature * system.deltaS) / 1000
+    const deltaG = system.deltaH - tDeltaS
+    const isSpontaneous = deltaG < 0
+
+    let quadrant: QuadrantId = 'low-t-spontaneous'
+    let quadrantLabel = 'ΔH < 0, ΔS < 0（低温自发）'
+    let ruleSummary = '放热熵减反应：低温下 |TΔS| < |ΔH|，ΔG < 0 自发；高于临界温度 Tc 后转为非自发。'
+
+    if (system.deltaH < 0 && system.deltaS > 0) {
+      quadrant = 'always-spontaneous'
+      quadrantLabel = 'ΔH < 0, ΔS > 0（全温自发）'
+      ruleSummary = '放热熵增反应：任意温度下 ΔG = ΔH - TΔS 恒小于 0，反应在热力学上均自发进行。'
+    } else if (system.deltaH > 0 && system.deltaS > 0) {
+      quadrant = 'high-t-spontaneous'
+      quadrantLabel = 'ΔH > 0, ΔS > 0（高温自发）'
+      ruleSummary = '吸热熵增反应：高温下 TΔS 足够大以克服吸热 ΔH，当 T > Tc 时 ΔG < 0 自发。'
+    } else if (system.deltaH > 0 && system.deltaS < 0) {
+      quadrant = 'never-spontaneous'
+      quadrantLabel = 'ΔH > 0, ΔS < 0（任意温度均非自发）'
+      ruleSummary = '吸热熵减反应：任意温度下 ΔG 恒大于 0，需靠电解等外界做功强迫驱动。'
+    }
+
+    const criticalTempK =
+      system.deltaH * system.deltaS > 0
+        ? Math.round(((system.deltaH * 1000) / system.deltaS) * 10) / 10
+        : null
+
+    const points = []
+    for (let t = 200; t <= 1200; t += 50) {
+      points.push({
+        temperature: t,
+        deltaG: Math.round((system.deltaH - (t * system.deltaS) / 1000) * 10) / 10,
+      })
+    }
+
+    return {
+      deltaG: Math.round(deltaG * 10) / 10,
+      tDeltaS: Math.round(tDeltaS * 10) / 10,
+      isSpontaneous,
+      criticalTempK,
+      quadrant,
+      quadrantLabel,
+      ruleSummary,
+      points,
+    }
+  }, [system, params.temperature])
+
+  // 平行竞争反应选择性（动力学控制 vs 热力学控制）+ Kp 分压三段式
+  const competitionData: CompetitionData = useMemo(() => {
+    const baseMainEa = 65
+    const baseSideEa = 98
+    const eaMain =
+      params.catalyst === 'catalyst-a'
+        ? baseMainEa * 0.65
+        : params.catalyst === 'catalyst-b'
+        ? baseMainEa * 0.52
+        : baseMainEa
+    const eaSide =
+      params.catalyst === 'catalyst-a'
+        ? baseSideEa * 0.85
+        : params.catalyst === 'catalyst-b'
+        ? baseSideEa * 0.92
+        : baseSideEa
+
+    const deltaHMain = -45
+    const deltaHSide = -90
+
+    // 动力学比 k1/k2 ~ exp((Ea2 - Ea1)/(RT_eff))，温度越低、主路径活化能越低，动力学主产物选择性越高
+    const calcSelectivity = (T: number) => {
+      const kRatio = Math.exp(((eaSide - eaMain) * 1000) / (8.314 * Math.max(200, T) * 3.5))
+      const sel = (kRatio / (1 + kRatio)) * 100
+      return Math.round(Math.min(99, Math.max(50, sel)) * 10) / 10
+    }
+
+    const points = []
+    for (let t = 250; t <= 650; t += 25) {
+      const mainSel = calcSelectivity(t)
+      points.push({
+        temperature: t,
+        mainSelectivity: mainSel,
+        byproductRatio: Math.round((100 - mainSel) * 10) / 10,
+      })
+    }
+
+    // 针对当前选择体系：由同一温度下的热力学 Kp(T) = exp(vantHoffData.currentLnK) 与总压 P
+    // 严格解出平衡转化率 α(T, P)，确保改变压强 P 时只改变 α 与分压，Kp 保持恒定且与 lnK-1/T 图完全自洽！
+    const lnKp = vantHoffData.currentLnK
+    const P = Math.max(0.2, params.pressure)
+    let alpha = 0.5
+    let initialSummary = ''
+    let deltaSummary = ''
+    let equilibriumSummary = ''
+    let totalMolesEq = 1
+    let kpFormulaLatex = ''
+
+    if (system.id === 'no2-n2o4') {
+      // 2NO2 ⇌ N2O4: n0(NO2)=2 -> n(NO2)=2(1-α), n(N2O4)=α, n总=2-α
+      // Kp = [α/(2-α) * P] / [2(1-α)/(2-α) * P]^2 = α(2-α) / [4(1-α)^2 * P]
+      // => 4 Kp P (1-α)^2 = 1 - (1-α)^2 => (1-α) = 1 / sqrt(1 + 4 Kp P)
+      const fourKpP = Math.exp(lnKp + Math.log(4 * P))
+      alpha = 1 - 1 / Math.sqrt(1 + fourKpP)
+      alpha = Math.min(0.999, Math.max(0.001, alpha))
+      const nNO2 = 2 * (1 - alpha)
+      const nN2O4 = alpha
+      totalMolesEq = nNO2 + nN2O4
+      initialSummary = 'n(NO₂)=2.00 mol, n(N₂O₄)=0'
+      deltaSummary = `Δn(NO₂)=-${(2 * alpha).toFixed(2)}, Δn(N₂O₄)=+${alpha.toFixed(2)}`
+      equilibriumSummary = `n(NO₂)=${nNO2.toFixed(2)}, n(N₂O₄)=${nN2O4.toFixed(2)}, n总=${totalMolesEq.toFixed(2)}`
+      kpFormulaLatex = 'K_p = \\frac{p(\\mathrm{N_2O_4})}{p^2(\\mathrm{NO_2})}'
+    } else if (system.id === 'c-co2-reforming') {
+      // C(s) + CO2 ⇌ 2CO: n0(CO2)=1 -> n(CO2)=1-α, n(CO)=2α, n总=1+α
+      // Kp = 4α^2 P / (1 - α^2) => α = 1 / sqrt(1 + 4P / Kp)
+      const invKpTerm = 4 * P * Math.exp(-lnKp)
+      alpha = 1 / Math.sqrt(1 + invKpTerm)
+      alpha = Math.min(0.999, Math.max(0.001, alpha))
+      const nCO2 = 1 - alpha
+      const nCO = 2 * alpha
+      totalMolesEq = nCO2 + nCO
+      initialSummary = 'C(s) 过量, n(CO₂)=1.00 mol, n(CO)=0'
+      deltaSummary = `Δn(CO₂)=-${alpha.toFixed(2)}, Δn(CO)=+${(2 * alpha).toFixed(2)}`
+      equilibriumSummary = `n(CO₂)=${nCO2.toFixed(2)}, n(CO)=${nCO.toFixed(2)}, n总(气)=${totalMolesEq.toFixed(2)}`
+      kpFormulaLatex = 'K_p = \\frac{p^2(\\mathrm{CO})}{p(\\mathrm{CO_2})} \\; (\\text{固体 C 不计入})'
+    } else if (system.id === 'hi-synthesis') {
+      // H2 + I2 ⇌ 2HI: Kp = 4α^2 / (1-α)^2 => α = sqrt(Kp) / (2 + sqrt(Kp)) = 1 / (1 + 2*exp(-lnKp/2))
+      alpha = 1 / (1 + 2 * Math.exp(-lnKp / 2))
+      alpha = Math.min(0.999, Math.max(0.001, alpha))
+      const nH2 = 1 - alpha
+      const nI2 = 1 - alpha
+      const nHI = 2 * alpha
+      totalMolesEq = nH2 + nI2 + nHI
+      initialSummary = 'n(H₂)=1.00, n(I₂)=1.00, n(HI)=0'
+      deltaSummary = `Δn(H₂)=-${alpha.toFixed(2)}, Δn(I₂)=-${alpha.toFixed(2)}, Δn(HI)=+${(2 * alpha).toFixed(2)}`
+      equilibriumSummary = `n(H₂)=${nH2.toFixed(2)}, n(I₂)=${nI2.toFixed(2)}, n(HI)=${nHI.toFixed(2)}, n总=2.00`
+      kpFormulaLatex = 'K_p = \\frac{p^2(\\mathrm{HI})}{p(\\mathrm{H_2})\\cdot p(\\mathrm{I_2})} = \\frac{4\\alpha^2}{(1-\\alpha)^2} \\; (\\text{与 } P \\text{ 无关})'
+    } else if (system.id === 'nh3-synthesis') {
+      // N2 + 3H2 ⇌ 2NH3: n0=(1,3,0) -> n=(1-α, 3(1-α), 2α), n总=4-2α=2(2-α)
+      // Kp = [4α^2 * 16(2-α)^2] / [27(1-α)^4 * 4 P^2] = 16α^2(2-α)^2 / [27(1-α)^4 P^2]
+      // => α(2-α)/(1-α)^2 = (3√3/4) P sqrt(Kp) => 1/(1-α)^2 - 1 = k => α = 1 - 1/sqrt(1+k)
+      const kTerm = (3 * Math.sqrt(3) * P * Math.exp(lnKp / 2)) / 4
+      alpha = 1 - 1 / Math.sqrt(1 + kTerm)
+      alpha = Math.min(0.999, Math.max(0.001, alpha))
+      const nN2 = 1 - alpha
+      const nH2 = 3 * (1 - alpha)
+      const nNH3 = 2 * alpha
+      totalMolesEq = nN2 + nH2 + nNH3
+      initialSummary = 'n(N₂)=1.00, n(H₂)=3.00, n(NH₃)=0'
+      deltaSummary = `Δn(N₂)=-${alpha.toFixed(2)}, Δn(H₂)=-${(3 * alpha).toFixed(2)}, Δn(NH₃)=+${(2 * alpha).toFixed(2)}`
+      equilibriumSummary = `n(N₂)=${nN2.toFixed(2)}, n(H₂)=${nH2.toFixed(2)}, n(NH₃)=${nNH3.toFixed(2)}, n总=${totalMolesEq.toFixed(2)}`
+      kpFormulaLatex = 'K_p = \\frac{p^2(\\mathrm{NH_3})}{p(\\mathrm{N_2})\\cdot p^3(\\mathrm{H_2})}'
+    } else {
+      // CO + 2H2 ⇌ CH3OH: n0=(1,2,0) -> n=(1-α, 2(1-α), α), n总=3-2α
+      // ln Qp(α) = ln(α) + 2 ln(3-2α) - ln(4) - 3 ln(1-α) - 2 ln(P)
+      let lo = 1e-9
+      let hi = 1 - 1e-9
+      for (let i = 0; i < 48; i++) {
+        const mid = (lo + hi) / 2
+        const lnQp =
+          Math.log(mid) +
+          2 * Math.log(3 - 2 * mid) -
+          Math.log(4) -
+          3 * Math.log(1 - mid) -
+          2 * Math.log(P)
+        if (lnQp < lnKp) lo = mid
+        else hi = mid
+      }
+      alpha = (lo + hi) / 2
+      const nCO = 1 - alpha
+      const nH2 = 2 * (1 - alpha)
+      const nCH3OH = alpha
+      totalMolesEq = nCO + nH2 + nCH3OH
+      initialSummary = 'n(CO)=1.00, n(H₂)=2.00, n(CH₃OH)=0'
+      deltaSummary = `Δn(CO)=-${alpha.toFixed(2)}, Δn(H₂)=-${(2 * alpha).toFixed(2)}, Δn(CH₃OH)=+${alpha.toFixed(2)}`
+      equilibriumSummary = `n(CO)=${nCO.toFixed(2)}, n(H₂)=${nH2.toFixed(2)}, n(CH₃OH)=${nCH3OH.toFixed(2)}, n总=${totalMolesEq.toFixed(2)}`
+      kpFormulaLatex = 'K_p = \\frac{p(\\mathrm{CH_3OH})}{p(\\mathrm{CO})\\cdot p^2(\\mathrm{H_2})}'
+    }
+
+    return {
+      eaMain: Math.round(eaMain * 10) / 10,
+      eaSide: Math.round(eaSide * 10) / 10,
+      deltaHMain,
+      deltaHSide,
+      currentMainSelectivity: calcSelectivity(params.temperature),
+      points,
+      kpThreeLine: {
+        initialSummary,
+        deltaSummary,
+        equilibriumSummary,
+        totalMolesEq: Math.round(totalMolesEq * 100) / 100,
+        alphaPercent: Math.round(alpha * 1000) / 10,
+        kpFormulaLatex,
+        kpValueDisplay: vantHoffData.currentKDisplay,
+      },
+    }
+  }, [params.catalyst, params.temperature, params.pressure, vantHoffData.currentLnK, vantHoffData.currentKDisplay, system.id])
 
   // 勒夏特列移动与速率时间轴（支持多扰动并发叠加，且按反应计量差 δng 与 ΔH 自适应计算）
   const history = useMemo(() => {
@@ -378,6 +612,8 @@ export function useReactionPrincipleChemistry(params: NexusParams) {
     boltzmannData,
     vantHoffData,
     alphaTpData,
+    spontaneityData,
+    competitionData,
     history,
   }
 }

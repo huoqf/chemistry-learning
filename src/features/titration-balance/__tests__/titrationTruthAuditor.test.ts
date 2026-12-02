@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { useTitrationChemistry } from '../hooks/useTitrationChemistry'
+import {
+  DIPROTIC_ACIDS,
+  computeDistributionAtPh,
+  useAqueousEquilibria,
+} from '../hooks/useAqueousEquilibria'
 import type { TitrationParams } from '../types'
 
 describe('titrationTruthAuditor — 滴定平衡化学真理与三大守恒审计', () => {
@@ -94,5 +99,44 @@ describe('titrationTruthAuditor — 滴定平衡化学真理与三大守恒审�
     expect(result.current.protonBalance.title).toContain('HCl 过量')
     expect(result.current.orderingExplanation).toContain('HCl 过量')
     expect(result.current.concOrderingLatex).toContain('c(\\text{Cl}^-) > c(\\text{Na}^+)')
+  })
+
+  it('二元弱酸分布系数守恒 (δ0+δ1+δ2=1) 与交点 pH=pKa1/pKa2 精确相等', () => {
+    const h2so3 = DIPROTIC_ACIDS.h2so3
+    const dAtPka1 = computeDistributionAtPh(h2so3, h2so3.pKa1)
+    expect(dAtPka1.delta0 + dAtPka1.delta1 + dAtPka1.delta2).toBeCloseTo(1, 8)
+    expect(dAtPka1.delta0).toBeCloseTo(dAtPka1.delta1, 6)
+
+    const dAtPka2 = computeDistributionAtPh(h2so3, h2so3.pKa2)
+    expect(dAtPka2.delta1).toBeCloseTo(dAtPka2.delta2, 6)
+
+    expect(DIPROTIC_ACIDS.h2so3.saltIsAcidic).toBe(true)
+    expect(DIPROTIC_ACIDS.h2co3.saltIsAcidic).toBe(false)
+  })
+
+  it('沉淀溶解平衡 pM-pH：直线下方 (pM < pM_eq) 过饱和析出沉淀，上方不饱和，Fe(OH)3 完全沉淀 pH 约 2.8', () => {
+    const { result: precipRes } = renderHook(() =>
+      useAqueousEquilibria({
+        ...baseParams,
+        exploreMode: 'ksp-precip',
+        precipIonId: 'fe3',
+        aqueousPh: 3.0,
+        precipLogConc: 2.0, // pM_eq = 38.6 - 3*(14-3) = 5.6; 测试点 pM=2.0 < 5.6 -> 过饱和沉淀
+      })
+    )
+    expect(precipRes.current.eqPmAtPh).toBeCloseTo(5.6, 1)
+    expect(precipRes.current.precipState).toBe('precipitate')
+    expect(precipRes.current.activePrecipLine.completePh).toBeCloseTo(2.8, 1)
+
+    const { result: unsatRes } = renderHook(() =>
+      useAqueousEquilibria({
+        ...baseParams,
+        exploreMode: 'ksp-precip',
+        precipIonId: 'fe3',
+        aqueousPh: 1.5,
+        precipLogConc: 3.0, // pM_eq = 38.6 - 3*(14-1.5) = 1.1; 测试点 pM=3.0 > 1.1 -> 不饱和
+      })
+    )
+    expect(unsatRes.current.precipState).toBe('unsaturated')
   })
 })

@@ -6,6 +6,7 @@
 
 import React, { useMemo } from 'react'
 import { ChemistryPanel } from '@/components/UI'
+import { buildExtendedPanelSections } from '../hooks/reactionPrinciplePanelData'
 import type { NexusParams } from '../types'
 
 interface ReactionPrincipleRightPanelProps {
@@ -24,12 +25,19 @@ export const ReactionPrincipleRightPanel: React.FC<ReactionPrincipleRightPanelPr
     boltzmannData,
     vantHoffData,
     alphaTpData,
+    spontaneityData,
+    competitionData,
     isMultistep,
     stepBarriers,
   } = chemistry
   const { chartTab, inertGasMode } = params
   // 分步能垒条数：提为局部派生量，使 useMemo 依赖数组可以精确列出（避免 exhaustive-deps 遗漏）
   const barrierCount: number = stepBarriers?.length ?? 0
+
+  const extendedSections = useMemo(() => {
+    if (chartTab !== 'spontaneity' && chartTab !== 'competition') return null
+    return buildExtendedPanelSections(params, system, spontaneityData, competitionData)
+  }, [chartTab, params, system, spontaneityData, competitionData])
 
   // 1. 依当前 chartTab 与体系动态提供专属化学量
   const quantities = useMemo(() => {
@@ -393,10 +401,10 @@ export const ReactionPrincipleRightPanel: React.FC<ReactionPrincipleRightPanelPr
       <ChemistryPanel
         scrollable={false}
         title={`反应原理大题图谱：${system.name}`}
-        quantities={quantities}
-        formulas={formulas}
-        gaokaoPoints={gaokaoPoints}
-        warnings={warnings}
+        quantities={extendedSections ? extendedSections.quantities : quantities}
+        formulas={extendedSections ? extendedSections.formulas : formulas}
+        gaokaoPoints={extendedSections ? extendedSections.gaokaoPoints : gaokaoPoints}
+        warnings={extendedSections ? extendedSections.warnings : warnings}
       />
     </div>
   )

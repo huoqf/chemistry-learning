@@ -1,6 +1,17 @@
-export type ChartTabMode = 'energy-profile' | 'le-chatelier' | 'lnk-invt' | 'alpha-tp'
+export type ChartTabMode =
+  | 'energy-profile'
+  | 'le-chatelier'
+  | 'lnk-invt'
+  | 'alpha-tp'
+  | 'spontaneity'
+  | 'competition'
 
-export type SystemReactionId = 'no2-n2o4' | 'nh3-synthesis' | 'methanol-synthesis'
+export type SystemReactionId =
+  | 'no2-n2o4'
+  | 'nh3-synthesis'
+  | 'methanol-synthesis'
+  | 'c-co2-reforming'
+  | 'hi-synthesis'
 
 export type CatalystType = 'none' | 'catalyst-a' | 'catalyst-b'
 
@@ -66,4 +77,52 @@ export interface AlphaTpPoint {
   temperature: number
   alphaLowP: number // 较低压强下的平衡转化率 (%)
   alphaHighP: number // 较高压强下的平衡转化率 (%)
+}
+
+export type QuadrantId =
+  | 'always-spontaneous' // ΔH < 0, ΔS > 0
+  | 'low-t-spontaneous' // ΔH < 0, ΔS < 0
+  | 'high-t-spontaneous' // ΔH > 0, ΔS > 0
+  | 'never-spontaneous' // ΔH > 0, ΔS < 0
+
+export interface SpontaneityPoint {
+  temperature: number
+  deltaG: number // kJ/mol
+}
+
+export interface SpontaneityData {
+  deltaG: number // kJ/mol at current T
+  tDeltaS: number // kJ/mol at current T
+  isSpontaneous: boolean
+  criticalTempK: number | null
+  quadrant: QuadrantId
+  quadrantLabel: string
+  ruleSummary: string
+  points: SpontaneityPoint[]
+}
+
+export interface CompetitionPoint {
+  temperature: number
+  mainSelectivity: number // % (动力学主路径选择性)
+  byproductRatio: number // % (热力学副路径比例)
+}
+
+export interface KpThreeLineData {
+  initialSummary: string
+  deltaSummary: string
+  equilibriumSummary: string
+  totalMolesEq: number
+  alphaPercent: number
+  kpFormulaLatex: string
+  kpValueDisplay: string
+}
+
+export interface CompetitionData {
+  eaMain: number
+  eaSide: number
+  deltaHMain: number
+  deltaHSide: number
+  currentMainSelectivity: number
+  points: CompetitionPoint[]
+  kpThreeLine: KpThreeLineData
 }

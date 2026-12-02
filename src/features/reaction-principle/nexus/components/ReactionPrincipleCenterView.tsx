@@ -5,6 +5,8 @@ import { EnergyProfileChart } from './EnergyProfileChart'
 import { BoltzmannDistributionChart } from './BoltzmannDistributionChart'
 import { LnkInvTChart } from './LnkInvTChart'
 import { AlphaTpChart } from './AlphaTpChart'
+import { SpontaneityChart } from './SpontaneityChart'
+import { CompetitionControlChart } from './CompetitionControlChart'
 import { CHART_COLORS } from '@/theme'
 import type { ModelQuizData } from '@/data/quiz/types'
 import type { NexusParams } from '../types'
@@ -85,13 +87,17 @@ export const ReactionPrincipleCenterView: React.FC<ReactionPrincipleCenterViewPr
   ]
 
   const chartTitle =
-    params.chartTab === 'energy-profile'
-      ? '【法宝一：大能垒决速步】势能山峰 & 玻尔兹曼分布双图分屏'
+    params.chartTab === 'spontaneity'
+      ? '【方向维度：吉布斯判据】ΔG° = ΔH° − TΔS° 自发方向四象限图谱'
+      : params.chartTab === 'energy-profile'
+      ? '【速率维度：大能垒决速步】势能山峰 & 玻尔兹曼分布双图分屏'
       : params.chartTab === 'le-chatelier'
-      ? '【法宝二：减弱但不抵消】勒夏特列移动 v-t 速率 & c-t 浓度双图联动'
+      ? '【限度维度：减弱但不抵消】勒夏特列移动 v-t 速率 & c-t 浓度双图联动'
       : params.chartTab === 'lnk-invt'
-      ? '【法宝三：斜率定吸放热】范特霍夫 lnK - 1/T 热力学关系图谱'
-      : '【法宝四：定一议二判压强】平衡转化率 α - T - P 双因素图谱'
+      ? '【限度维度：斜率定吸放热】范特霍夫 lnK - 1/T 热力学关系图谱'
+      : params.chartTab === 'alpha-tp'
+      ? '【限度维度：定一议二判压强】平衡转化率 α - T - P 双因素图谱'
+      : '【耦合维度：动力学×热力学】平行竞争选择性与分压 Kp 三段式'
 
   return (
     <div className="w-full h-full flex flex-col overflow-hidden p-3">
@@ -227,6 +233,24 @@ export const ReactionPrincipleCenterView: React.FC<ReactionPrincipleCenterViewPr
               gasMolesDiff={chemistry.system.gasMolesDiff}
             />
           </div>
+        )}
+
+        {params.chartTab === 'spontaneity' && (
+          <SpontaneityChart
+            spontaneityData={chemistry.spontaneityData}
+            temperature={params.temperature}
+            deltaH={chemistry.system.deltaH}
+            deltaS={chemistry.system.deltaS}
+          />
+        )}
+
+        {params.chartTab === 'competition' && (
+          <CompetitionControlChart
+            competitionData={chemistry.competitionData}
+            temperature={params.temperature}
+            pressure={params.pressure}
+            systemName={chemistry.system.name}
+          />
         )}
       </div>
     </div>

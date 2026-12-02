@@ -69,6 +69,18 @@ export const modelReactionPrincipleNexus: ModelQuizData = {
       explanation:
         '分压等于总压乘以物质的量分数 p(i) = x_i * P_tot。将 p(B) = x_B * P_tot 和 p(A) = x_A * P_tot 代入 Kp = p(B)^2 / p(A) 整理即可得到。',
     },
+    {
+      id: 'nexus-step-6',
+      title: '六、吉布斯自由能 ΔG 与自发反应方向判据',
+      type: 'keywords',
+      questionText:
+        '反应 C(s) + CO₂(g) ⇌ 2CO(g) 的 ΔH > 0、ΔS > 0。请说明该反应能够自发进行的温度条件及公式依据：',
+      formulaLatex: '\\Delta G = \\Delta H - T\\Delta S < 0',
+      placeholder: '说明高温自发与 ΔG < 0...',
+      correctAnswer: ['高温', 'ΔG<0', 'ΔH-TΔS<0'],
+      explanation:
+        '踩分点：根据 ΔG = ΔH - TΔS，由于 ΔH > 0 且 ΔS > 0，只有当温度足够高（T > ΔH/ΔS）使 TΔS > ΔH 时，ΔG < 0，反应方可自发进行。',
+    },
   ],
   variantQuizzes: [
     {
@@ -207,6 +219,22 @@ export const modelReactionPrincipleNexus: ModelQuizData = {
       ],
       modelAlignmentAnalysis: '【母题模型对齐】：设初始 n(N₂O₄) = 1，平衡时 n(N₂O₄) = 1-α, n(NO₂) = 2α，总摩尔数 n_tot = 1+α。分压 p(N₂O₄) = [(1-α)/(1+α)]P, p(NO₂) = [(2α)/(1+α)]P。Kp = p(NO²)² / p(N₂O₄) = 4α² P / (1-α²)。',
       detailedExplanation: '代入分压公式：Kp = p(NO₂)² / p(N₂O₄) = [ (2α/1+α)P ]² / [ (1-α/1+α)P ] = (4α² / 1-α²) P。故 A 项完全正确。',
+    },
+    {
+      id: 'nexus-var-6',
+      yearProvince: '核心考点 · 情境变式',
+      modelId: 'model-reaction-principle-nexus',
+      title: '吉布斯自由能 ΔG 方向判据与平行竞争反应选择性',
+      contextDescription: '在催化加氢反应体系中存在两条平行路径：主反应生成目标烯烃 (Ea₁ = 42 kJ/mol, ΔH₁ = -45 kJ/mol)，副反应深度加氢生成烷烃 (Ea₂ = 88 kJ/mol, ΔH₂ = -135 kJ/mol)。',
+      questionText: '下列关于该体系反应方向与动力学/热力学控制的说法正确的是：',
+      options: [
+        { label: 'A', text: '该体系中升高温度能同时提高主产物选择性与催化速率', isCorrect: false },
+        { label: 'B', text: '主反应活化能较低，低温与高选择性催化剂条件下动力学主产物占优', isCorrect: true },
+        { label: 'C', text: '若某反应 ΔH < 0 且 ΔS < 0，则在任意温度下均可自发进行', isCorrect: false },
+        { label: 'D', text: '催化剂可改变副反应的平衡常数 Kp 从而彻底消除副产物', isCorrect: false },
+      ],
+      modelAlignmentAnalysis: '【母题模型对齐】：统一在“方向 (ΔG) · 速率 (Ea 动力学选择性) · 限度 (平衡与 K)”三维框架下析题。',
+      detailedExplanation: '主反应活化能低于副反应，低温下 k₁/k₂ 比值更大（动力学控制）；升温会显著加速高活化能的副反应，使选择性下降。ΔH < 0, ΔS < 0 仅低温自发；催化剂不改变平衡常数，故 B 正确。',
     },
   ],
 }
