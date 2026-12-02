@@ -189,4 +189,27 @@ describe('专题一：无机元素价类二维矩阵 深度化学科学性审计
     })
     expect(missingMatches).toEqual([])
   })
+
+  it('11 大核心高考元素均具备完整横纵转化闭环（每元素 ≥ 7 条路径且覆盖同价与变价）', () => {
+    const coreSymbols = ['Fe', 'Cu', 'Al', 'Na', 'S', 'N', 'Cl', 'C', 'Si', 'Mn', 'Cr']
+    const nonRedoxCovered = ['Fe', 'Cu', 'Al', 'Na', 'S', 'N', 'C', 'Si', 'Mn', 'Cr']
+
+    coreSymbols.forEach(sym => {
+      const cfg = VALENCE_MATRIX_DATA[sym]
+      expect(cfg, `缺少核心元素 ${sym}`).toBeDefined()
+      expect(
+        cfg.transformations.length,
+        `核心元素 [${sym}] 转化路径数 (${cfg.transformations.length}) 不足 7 条`
+      ).toBeGreaterThanOrEqual(7)
+
+      const hasRedox = cfg.transformations.some(t => t.type !== 'other')
+      expect(hasRedox, `核心元素 [${sym}] 缺少纵向变价转化`).toBe(true)
+    })
+
+    nonRedoxCovered.forEach(sym => {
+      const cfg = VALENCE_MATRIX_DATA[sym]
+      const hasOther = cfg.transformations.some(t => t.type === 'other')
+      expect(hasOther, `核心元素 [${sym}] 缺少横向同价非氧化还原转化`).toBe(true)
+    })
+  })
 })

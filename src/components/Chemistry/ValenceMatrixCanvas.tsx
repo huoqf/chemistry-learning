@@ -381,14 +381,22 @@ export function ValenceMatrixCanvas({
                 </div>
               ) : (
                 /* 路径推演指引 */
-                <div className="flex items-center justify-between text-xs text-amber-900 font-medium">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 font-medium">
                   <span className="flex items-center gap-1.5">
                     <Layers className="w-4 h-4 text-amber-700" />
-                    已进入氧化还原推演模式：请在下方矩阵中点击任意第二个物质节点，即刻获得两者的转化试剂、配平方程式与电子转移！
+                    已进入路径推演模式：请在下方矩阵中点击任意第二个物质节点，即刻获得转化试剂、配平方程式与电子转移！
                   </span>
-                  <span className="text-2xs text-amber-700">
-                    共收录 {currentConfig.transformations.length} 条转化路径
-                  </span>
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-white border border-amber-200 text-amber-900">
+                      共 {currentConfig.transformations.length} 条
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-emerald-100 border border-emerald-200 text-emerald-800">
+                      ↔ 横向同价 {currentConfig.transformations.filter(t => t.type === 'other').length} 条
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-rose-100 border border-rose-200 text-rose-800">
+                      ↕ 纵向变价 {currentConfig.transformations.filter(t => t.type !== 'other').length} 条
+                    </span>
+                  </div>
                 </div>
               )}
             </div>

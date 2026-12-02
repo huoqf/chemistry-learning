@@ -282,10 +282,18 @@ export const ValenceRightPanel: React.FC<ValenceRightPanelProps> = ({
                         : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                     }`}
                   >
-                    ↔类别({otherTransformations.length})
+                    ↔ 横向同价({otherTransformations.length})
                   </button>
                 )}
               </div>
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 px-2 py-1 rounded border border-slate-100">
+              <span>全元素转化闭环：{currentConfig.transformations.length} 条</span>
+              <span>
+                横向同价 {currentConfig.transformations.filter(t => t.type === 'other').length} · 纵向变价{' '}
+                {currentConfig.transformations.filter(t => t.type !== 'other').length}
+              </span>
             </div>
 
             {/* 转化条目列表 */}
