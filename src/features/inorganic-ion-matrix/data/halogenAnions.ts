@@ -1,6 +1,7 @@
 import type { IonItem } from '../types'
+import { COLORLESS_SOLUTION_RGBA } from '../utils/ionDisplay'
 
-/** 卤素、拟卤素与无氧酸根阴离子数据库 (Cl-, Br-, I-, F-, S2-) */
+/** 卤素与无氧酸根阴离子数据库 (Cl-, Br-, I-, F-, S2-) */
 export const HALOGEN_ANIONS: IonItem[] = [
   // ── 1. 氯离子 Cl- ──
   {
@@ -10,11 +11,11 @@ export const HALOGEN_ANIONS: IonItem[] = [
     charge: 1,
     type: 'anion',
     colorInSolution: '无色',
-    colorRgb: 'rgba(241, 245, 249, 0.6)',
+    colorRgb: COLORLESS_SOLUTION_RGBA,
     testReagent: '稀硝酸 + AgNO₃ 溶液',
     testPhenomenon: '生成白色凝乳状沉淀，且该沉淀不溶于稀硝酸',
-    testEquation: 'Ag^+ + Cl^- = AgCl\\downarrow (不溶于稀硝酸的白色沉淀)',
-    interference: '必须先加稀硝酸排除 CO₃²⁻ (生成 Ag₂CO₃ 白沉淀溶于酸)、SO₄²⁻、SO₃²⁻ 的干扰',
+    testEquation: 'Ag^+ + Cl^- = AgCl\\downarrow',
+    interference: '必须先加稀硝酸排除 CO₃²⁻（及 PO₄³⁻、OH⁻ 等）的干扰；若含 SO₃²⁻ 会被稀硝酸氧化为 SO₄²⁻，也需注意排查',
     standardProcedure: '取样液滴加稀硝酸酸化后，滴入 AgNO₃ 溶液，若生成不溶于稀硝酸的白色凝乳状沉淀，证明含 Cl⁻。',
     examImportance: 'ultra',
     reagentOptions: [
@@ -61,11 +62,11 @@ export const HALOGEN_ANIONS: IonItem[] = [
     charge: 1,
     type: 'anion',
     colorInSolution: '无色',
-    colorRgb: 'rgba(254, 243, 199, 0.6)',
+    colorRgb: COLORLESS_SOLUTION_RGBA,
     testReagent: '新制氯水 + CCl₄ (或苯) 萃取',
     testPhenomenon: '滴加氯水后加入 CCl₄ 振荡静置，下层有机相呈特征橙红 (或橙黄) 色',
-    testEquation: '2Br^- + Cl_2 = Br_2 + 2Cl^- (单质 Br₂ 溶于 CCl₄ 呈橙红色)',
-    interference: 'Cl₂ 不能过量太多防止氧化 Br₂ 生成 BrO₃⁻；I⁻ 会显紫红色产生干扰',
+    testEquation: '2Br^- + Cl_2 = Br_2 + 2Cl^-',
+    interference: 'Cl₂ 不宜过量，以免过量氯水自身黄绿色干扰观察；I⁻ 会显紫红色产生干扰',
     standardProcedure: '取样液滴加少量新制氯水，再加入少许 CCl₄ 振荡静置分层，下层液体呈橙红色，证明含 Br⁻。',
     examImportance: 'high',
     reagentOptions: [
@@ -77,6 +78,7 @@ export const HALOGEN_ANIONS: IonItem[] = [
         feedback: '✓ 满分答案！置换出的单质溴 Br₂ 在下层 CCl₄ 有机溶剂中呈现极具辨识度的橙红色。',
         phenomenon: '滴加氯水并加入 CCl₄ 振荡，下层有机相呈现特征橙红色',
         equation: '2Br^- + Cl_2 = Br_2 + 2Cl^-',
+        reagentColor: 'rgba(163, 230, 53, 0.4)',
         resultColor: 'rgba(234, 88, 12, 0.85)',
       },
       {
@@ -110,11 +112,11 @@ export const HALOGEN_ANIONS: IonItem[] = [
     charge: 1,
     type: 'anion',
     colorInSolution: '无色',
-    colorRgb: 'rgba(254, 249, 195, 0.6)',
+    colorRgb: COLORLESS_SOLUTION_RGBA,
     testReagent: '新制氯水 (或 FeCl₃ 溶液) + 淀粉溶液',
     testPhenomenon: '滴加氯水 (或 FeCl₃) 后加入淀粉溶液，溶液立即变为深蓝色；若用 CCl₄ 萃取呈紫红色',
-    testEquation: '2I^- + Cl_2 = I_2 + 2Cl^- ; 2Fe^{3+} + 2I^- = 2Fe^{2+} + I_2 (I_2 遇淀粉变蓝)',
-    interference: '过量氯水会进一步把 I₂ 氧化为 IO₃⁻ 导致蓝色褪去，氯水须适量',
+    testEquation: '2I^- + Cl_2 = I_2 + 2Cl^- ; 2Fe^{3+} + 2I^- = 2Fe^{2+} + I_2',
+    interference: '氯水须适量，过量氯水会进一步氧化单质碘导致蓝色褪去',
     standardProcedure: '取待测液滴加适量新制氯水，再滴加几滴淀粉溶液，若溶液立即变为深蓝色，则证明含 I⁻。',
     examImportance: 'ultra',
     reagentOptions: [
@@ -125,7 +127,8 @@ export const HALOGEN_ANIONS: IonItem[] = [
         tag: 'optimal',
         feedback: '✓ 满分答案！氧化生成的单质碘 I₂ 与淀粉分子形成深蓝色包合物，灵敏度极高。',
         phenomenon: '溶液瞬间变为深蓝色',
-        equation: '2I^- + Cl_2 = I_2 + 2Cl^- (I_2 遇淀粉显深蓝)',
+        equation: '2I^- + Cl_2 = I_2 + 2Cl^-',
+        reagentColor: 'rgba(163, 230, 53, 0.4)',
         resultColor: 'rgba(30, 58, 138, 0.95)',
       },
       {
@@ -133,7 +136,7 @@ export const HALOGEN_ANIONS: IonItem[] = [
         name: 'AgNO₃ + 稀硝酸',
         isOptimal: false,
         tag: 'trap',
-        feedback: '⚠ 备选方案：生成黄色 AgI 沉淀，不溶于酸与浓氨水。',
+        feedback: '⚠ 备选方案：生成黄色 AgI 沉淀，不溶于稀硝酸。',
         phenomenon: '生成黄色沉淀 AgI',
         equation: 'Ag^+ + I^- = AgI\\downarrow',
         resultColor: 'rgba(254, 249, 195, 0.7)',
@@ -158,13 +161,13 @@ export const HALOGEN_ANIONS: IonItem[] = [
     formula: 'F^-',
     charge: 1,
     type: 'anion',
-    colorInSolution: '无色 (卤素特性)',
-    colorRgb: 'rgba(241, 245, 249, 0.6)',
-    testReagent: 'CaCl₂ 溶液 + 浓硫酸 (腐蚀玻璃)',
-    testPhenomenon: '加 CaCl₂ 生成白色沉淀 CaF₂ (不溶于酸)；加浓硫酸在铅皿中加热产生腐蚀玻璃的 HF 气体',
-    testEquation: 'Ca^{2+} + 2F^- = CaF_2\\downarrow ; CaF_2 + H_2SO_4 \\xrightarrow{\\Delta} CaSO_4 + 2HF\\uparrow (SiO_2 + 4HF = SiF_4\\uparrow + 2H_2O)',
+    colorInSolution: '无色',
+    colorRgb: COLORLESS_SOLUTION_RGBA,
+    testReagent: 'CaCl₂ 溶液（或【信息题素材】浓硫酸微热腐蚀玻璃）',
+    testPhenomenon: '加 CaCl₂ 生成白色沉淀 CaF₂（难溶于水）；【信息题素材】与浓硫酸共热产生腐蚀玻璃的 HF 气体',
+    testEquation: 'Ca^{2+} + 2F^- = CaF_2\\downarrow ; CaF_2 + H_2SO_4(\\text{浓}) \\xlongequal{\\Delta} CaSO_4 + 2HF\\uparrow ; SiO_2 + 4HF = SiF_4\\uparrow + 2H_2O',
     interference: 'AgF 极易溶于水，与 Cl⁻/Br⁻/I⁻ 的硝酸银沉淀反应截然相反',
-    standardProcedure: '取样品滴加 CaCl₂ 生成白色沉淀 CaF₂，酸化加热生成能使湿润玻璃毛面变光滑或刻蚀玻璃的 HF 气体，证明含 F⁻。',
+    standardProcedure: '取样品滴加 CaCl₂ 溶液生成白色难溶沉淀 CaF₂（【信息题素材】或利用其浓硫酸共热产气刻蚀玻璃检验），证明含 F⁻。',
     examImportance: 'high',
     reagentOptions: [
       {
@@ -172,7 +175,7 @@ export const HALOGEN_ANIONS: IonItem[] = [
         name: 'CaCl₂ 溶液 (生成 CaF₂)',
         isOptimal: true,
         tag: 'optimal',
-        feedback: '✓ 正确！CaF₂ 属于极难溶物 (Ksp = 5.3 × 10⁻⁹)，可据此生成白色沉淀。',
+        feedback: '✓ 正确！CaF₂ 难溶于水，可据此生成白色沉淀。',
         phenomenon: '析出致密白色沉淀 CaF₂',
         equation: 'Ca^{2+} + 2F^- = CaF_2\\downarrow',
         resultColor: 'rgba(248, 250, 252, 0.7)',
@@ -207,12 +210,12 @@ export const HALOGEN_ANIONS: IonItem[] = [
     charge: 2,
     type: 'anion',
     colorInSolution: '无色',
-    colorRgb: 'rgba(254, 240, 138, 0.5)',
-    testReagent: 'CuSO₄ 溶液 (或稀盐酸 + 湿润醋酸铅试纸)',
-    testPhenomenon: '加 CuSO₄ 生成黑色沉淀 (CuS 不溶于稀酸)；或加稀盐酸产生臭鸡蛋气味气体使湿润醋酸铅试纸变黑',
-    testEquation: 'Cu^{2+} + S^{2-} = CuS\\downarrow (黑色沉淀) ; Pb(Ac)_2 + H_2S = PbS\\downarrow (黑色) + 2HAc',
+    colorRgb: COLORLESS_SOLUTION_RGBA,
+    testReagent: 'CuSO₄ 溶液 (或【信息题素材】稀盐酸 + 湿润醋酸铅试纸)',
+    testPhenomenon: '加 CuSO₄ 生成黑色沉淀 (CuS 不溶于稀酸)；【信息题素材】加稀盐酸产生臭鸡蛋气味气体使湿润醋酸铅试纸变黑',
+    testEquation: 'Cu^{2+} + S^{2-} = CuS\\downarrow ; (CH_3COO)_2Pb + H_2S = PbS\\downarrow + 2CH_3COOH',
     interference: 'SO₃²⁻ 遇酸不产生黑色沉淀；CuS 极难溶，能抵抗非氧化性酸',
-    standardProcedure: '取样液滴加 CuSO₄ 溶液产生黑色难溶沉淀 (或加酸生成臭鸡蛋气味气体使醋酸铅试纸变黑)，证明含 S²⁻。',
+    standardProcedure: '取样液滴加 CuSO₄ 溶液产生黑色难溶沉淀 (或【信息题素材】加酸生成臭鸡蛋气味气体使醋酸铅试纸变黑)，证明含 S²⁻。',
     examImportance: 'high',
     reagentOptions: [
       {
@@ -220,9 +223,10 @@ export const HALOGEN_ANIONS: IonItem[] = [
         name: 'CuSO₄ 溶液 (或醋酸铅试纸)',
         isOptimal: true,
         tag: 'optimal',
-        feedback: '✓ 正确！Cu²⁺ 与 S²⁻ 结合生成极难溶的黑色 CuS 沉淀 (Ksp = 6.3 × 10⁻³⁶)，不受大多数酸干扰。',
+        feedback: '✓ 正确！Cu²⁺ 与 S²⁻ 结合生成极难溶的黑色 CuS 沉淀，不溶于稀盐酸、稀硫酸。',
         phenomenon: '立即析出特征黑色沉淀 CuS',
         equation: 'Cu^{2+} + S^{2-} = CuS\\downarrow',
+        reagentColor: 'rgba(37, 99, 235, 0.72)',
         resultColor: 'rgba(30, 41, 59, 0.4)',
         precipitate: true,
         precipitateColor: '#0f172a',

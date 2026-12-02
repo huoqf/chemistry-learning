@@ -12,6 +12,8 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { MECHANISM_GROUPS } from '../data/mechanismGridData'
+import { formatIonUnicode } from '../utils/ionDisplay'
+import { IonFormula } from './IonFormula'
 
 interface IonLeftPanelProps {
   inquiryMode: InquiryMode
@@ -87,7 +89,7 @@ export const IonLeftPanel: React.FC<IonLeftPanelProps> = ({
                     }`}
                     title={`${ion.name} (${ion.colorInSolution})`}
                   >
-                    <span>{ion.id}</span>
+                    <IonFormula id={ion.id} className="truncate px-0.5" />
                     <span
                       className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full border border-slate-300"
                       style={{ backgroundColor: ion.colorRgb }}
@@ -115,7 +117,7 @@ export const IonLeftPanel: React.FC<IonLeftPanelProps> = ({
                     }`}
                     title={`${ion.name} (${ion.colorInSolution})`}
                   >
-                    <span className="truncate px-0.5">{ion.id}</span>
+                    <IonFormula id={ion.id} className="truncate px-0.5" />
                     <span
                       className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full border border-slate-300"
                       style={{ backgroundColor: ion.colorRgb }}
@@ -251,8 +253,9 @@ export const IonLeftPanel: React.FC<IonLeftPanelProps> = ({
                         ? 'bg-blue-600 text-white border-blue-700 font-bold shadow-2xs'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
+                    title={formatIonUnicode(ion.id)}
                   >
-                    <span>{ion.id}</span>
+                    <IonFormula id={ion.id} className="truncate px-0.5" />
                   </button>
                 )
               })}
@@ -273,8 +276,9 @@ export const IonLeftPanel: React.FC<IonLeftPanelProps> = ({
                         ? 'bg-amber-600 text-white border-amber-700 font-bold shadow-2xs'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
+                    title={formatIonUnicode(ion.id)}
                   >
-                    <span className="truncate px-0.5">{ion.id}</span>
+                    <IonFormula id={ion.id} className="truncate px-0.5" />
                   </button>
                 )
               })}
@@ -388,7 +392,7 @@ export const IonLeftPanel: React.FC<IonLeftPanelProps> = ({
                 <Layers className="w-3.5 h-3.5 text-indigo-600" />
                 命题机理归类法：
               </div>
-              <p>• <strong>去表格化</strong>：抛弃 14×19 交叉繁表，单屏直击高频命题陷阱。</p>
+              <p>• <strong>去表格化</strong>：抛弃 15×25 交叉繁表，单屏直击高频命题陷阱。</p>
               <p>• <strong>一票否决</strong>：按双水解、氧化还原、微溶沉淀、逸气分步排查。</p>
               <p>• <strong>芯片联动</strong>：点击任意芯片，右侧展开完整方程式与避坑指南。</p>
             </div>
@@ -521,7 +525,7 @@ export const IonLeftPanel: React.FC<IonLeftPanelProps> = ({
 
           <LeftPanelSection title="全景检索指南">
             <div className="p-2 rounded-xl bg-blue-50/70 border border-blue-200/70 space-y-1 text-[11px] text-blue-950 leading-relaxed">
-              <p>• 14 阳 × 19 阴全集自适应单屏呈现，零滚动条。</p>
+              <p>• 15 阳 × 25 阴共 375 组合自适应呈现，支持全屏放大。</p>
               <p>• 点击上方母题，全景大表自动十字准星锁定。</p>
             </div>
           </LeftPanelSection>

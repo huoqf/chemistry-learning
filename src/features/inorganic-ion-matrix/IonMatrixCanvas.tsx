@@ -103,6 +103,11 @@ export const IonMatrixCanvas: React.FC = () => {
           setInquiryMode('coexistence-check')
           return
         }
+        if (cationId === 'Fe2+' && anionId === 'Cr2O72-') {
+          setCoexistenceSelectedIons(['Fe2+', 'Cr2O72-', 'H+'])
+          setInquiryMode('coexistence-check')
+          return
+        }
       }
       setCoexistenceSelectedIons([cationId, anionId])
       setInquiryMode('coexistence-check')

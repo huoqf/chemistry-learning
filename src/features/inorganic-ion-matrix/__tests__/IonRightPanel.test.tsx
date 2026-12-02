@@ -1,7 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, fireEvent } from '@testing-library/react'
 import { IonRightPanel } from '../components/IonRightPanel'
 import { IonChemEquation } from '../components/IonChemEquation'
+import { toChemistryUprightLatex } from '../utils/equationLatex'
+import { IonCoexistenceMatrixView } from '../components/IonCoexistenceMatrixView'
 import { ION_DATA } from '../constants'
 
 describe('IonChemEquation 高中化学方程式自适应组件测试', () => {
@@ -24,32 +26,40 @@ describe('IonChemEquation 高中化学方程式自适应组件测试', () => {
     const { container } = render(<IonChemEquation equation={single} />)
     expect(container.textContent).not.toContain('①')
   })
+
+  it('toChemistryUprightLatex 应将化学元素字母转为正体 \\mathrm{} 且保留 LaTeX 控制指令', () => {
+    const latex = toChemistryUprightLatex('CaF_2 + H_2SO_4(\\text{浓}) \\xlongequal{\\Delta} CaSO_4 + 2HF\\uparrow')
+    expect(latex).toContain('\\mathrm{CaF}_2')
+    expect(latex).toContain('\\text{浓}')
+    expect(latex).toContain('\\xlongequal{\\Delta}')
+    expect(latex).toContain('\\uparrow')
+  })
 })
 
 describe('IonRightPanel 右屏布局与模式联动测试', () => {
   const fe3 = ION_DATA.find((i) => i.id === 'Fe3+')!
+  const so4 = ION_DATA.find((i) => i.id === 'SO42-')!
 
-  it('模式一 (single-test) 应正确显示实验阶段与特征反应', () => {
+  it('模式一 (single-test) 应正确显示实验阶段、特征反应与规范上下标', () => {
     const { container } = render(
       <IonRightPanel
         inquiryMode="single-test"
-        selectedIon={fe3}
-        selectedReagent={fe3.reagentOptions[0]}
+        selectedIon={so4}
+        selectedReagent={so4.reagentOptions[0]}
         dropCount={1}
         conflicts={[]}
         coexistenceIons={[]}
       />
     )
 
-    // 应包含滴加实验阶段指示
     expect(container.textContent).toContain('② 滴加少量试剂 (初探)')
-    // 包含特征反应方程式和宏观现象
     expect(container.textContent).toContain('特征反应离子方程式 (必背)')
-    // 包含高考避坑与标准答题模板
     expect(container.textContent).toContain('高考标准答题规范句式')
+    expect(container.querySelector('sub')?.textContent).toBe('4')
+    expect(container.querySelector('sup')?.textContent).toBe('2-')
   })
 
-  it('模式二 (coexistence-check) 应正确渲染冲突列表与互斥口诀', () => {
+  it('模式二 (coexistence-check) 应正确渲染冲突列表、有色离子警示与互斥口诀', () => {
     const mockConflict = {
       id: 'fe3-i',
       type: 'redox' as const,
@@ -71,6 +81,7 @@ describe('IonRightPanel 右屏布局与模式联动测试', () => {
 
     expect(container.textContent).toContain('不能大量共存 (发现 1 处反应互斥)')
     expect(container.textContent).toContain('【氧化还原反应】')
+    expect(container.textContent).toContain('无色溶液')
     expect(container.textContent).toContain('高考离子共存四大互斥铁律口诀')
   })
 
@@ -107,5 +118,25 @@ describe('IonRightPanel 右屏布局与模式联动测试', () => {
     expect(container.textContent).toContain('✕ 互斥排斥')
     expect(container.textContent).toContain('导入烧杯微观模拟')
     expect(container.textContent).toContain('高考离子共存审题“四步秒杀法”')
+  })
+
+  it('全景大表与全屏模态底栏均不得暴露原始 LaTeX 指令源码', () => {
+    const { container, getByLabelText } = render(
+      <IonCoexistenceMatrixView selectedPair={{ cationId: 'Al3+', anionId: 'HCO3-' }} />
+    )
+    const katexHtml = container.querySelector('.katex-html')
+    expect(katexHtml).toBeTruthy()
+    expect(katexHtml?.textContent).not.toContain('\\downarrow')
+    expect(katexHtml?.textContent).not.toContain('\\uparrow')
+    expect(katexHtml?.textContent).toContain('↓')
+
+    fireEvent.click(getByLabelText('全屏全景大表'))
+    expect(container.textContent).toContain('退出全屏')
+    const allKatexHtml = container.querySelectorAll('.katex-html')
+    expect(allKatexHtml.length).toBeGreaterThanOrEqual(2)
+    allKatexHtml.forEach((el) => {
+      expect(el.textContent).not.toContain('\\downarrow')
+      expect(el.textContent).not.toContain('\\uparrow')
+    })
   })
 })

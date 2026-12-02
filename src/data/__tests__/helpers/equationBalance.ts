@@ -47,6 +47,7 @@ export function normalizeLatexEquation(text: string): string {
     .replace(/\$\$?/g, '')
     .replace(/\\(?:text|mathrm|mathbf|operatorname|ce)\{([^{}]*)\}/g, '$1')
     .replace(/\\xrightarrow(?:\[[^\]]*\])?\{[^{}]*\}/g, '→')
+    .replace(/\\xlongequal(?:\[[^\]]*\])?\{[^{}]*\}/g, '=')
     .replace(/\\xleftarrow(?:\[[^\]]*\])?\{[^{}]*\}/g, '←')
     .replace(/\\longrightarrow|\\rightarrow|\\to\b/g, '→')
     .replace(/\\rightleftharpoons|\\leftrightharpoons|\\rightleftarrows/g, '⇌')

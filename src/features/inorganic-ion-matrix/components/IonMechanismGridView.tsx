@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react'
-import { MECHANISM_GROUPS } from '../data/mechanismGridData'
+import { MECHANISM_GROUPS, MECHANISM_ITEMS_FLAT } from '../data/mechanismGridData'
 import type { MechanismDimensionId } from '../types'
+import { IonFormula } from './IonFormula'
 import {
   Sparkles,
   Beaker,
@@ -57,7 +58,7 @@ export const IonMechanismGridView: React.FC<IonMechanismGridViewProps> = ({
             <span>新高考 4 大互斥维度九宫格</span>
           </div>
           <span className="text-[11px] text-slate-500 hidden sm:inline">
-            “不按元素周期排，按高考命题考法排” · 28 组核心母题芯片
+            “不按元素周期排，按高考命题考法排” · {MECHANISM_ITEMS_FLAT.length} 组核心母题芯片
           </span>
         </div>
 
@@ -73,7 +74,7 @@ export const IonMechanismGridView: React.FC<IonMechanismGridViewProps> = ({
             }`}
           >
             <Filter className="w-3 h-3" />
-            <span>全景 (28)</span>
+            <span>全景 ({MECHANISM_ITEMS_FLAT.length})</span>
           </button>
           {MECHANISM_GROUPS.map((g) => {
             const isActive = activeFilter === g.id
@@ -159,9 +160,9 @@ export const IonMechanismGridView: React.FC<IonMechanismGridViewProps> = ({
                       {/* 芯片头部：反应标题与考法标签 */}
                       <div className="flex items-center justify-between gap-1 mb-1">
                         <span className="text-[11px] font-bold text-slate-800 flex items-center gap-1 truncate">
-                          <span className="text-slate-900">{item.cationId}</span>
+                          <IonFormula id={item.cationId} className="text-slate-900" />
                           <span className="text-slate-400 text-[9px]">×</span>
-                          <span className="text-slate-900">{item.anionId}</span>
+                          <IonFormula id={item.anionId} className="text-slate-900" />
                         </span>
                         <span
                           className={`text-[9px] px-1 py-0.2 rounded font-bold border shrink-0 ${

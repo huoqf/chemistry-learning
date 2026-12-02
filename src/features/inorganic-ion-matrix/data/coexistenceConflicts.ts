@@ -7,6 +7,7 @@ function mapCategoryToConflictType(category: string): ConflictType {
   if (category === 'redox' || category === 'acid-medium-trap') return 'redox'
   if (category === 'double-hydrolysis') return 'double-hydrolysis'
   if (category === 'gas-weak-acid') return 'gas'
+  if (category === 'complex') return 'complex'
   return 'weak-electrolyte'
 }
 

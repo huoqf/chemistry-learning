@@ -16,10 +16,11 @@ import {
   ChevronRight,
   Droplet,
 } from 'lucide-react'
-import { KatexFormula } from '@/components/UI'
 import { findMechanismItem, MECHANISM_GROUPS } from '../data/mechanismGridData'
 import { getIonPairCell, CONFLICT_CATEGORY_CONFIG } from '../data/coexistenceMatrixData'
 import { IonChemEquation } from './IonChemEquation'
+import { IonFormula } from './IonFormula'
+import { COLORED_ION_LABELS, isColoredIon, formatIonUnicode } from '../utils/ionDisplay'
 
 interface IonRightPanelProps {
   inquiryMode: InquiryMode
@@ -55,8 +56,8 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
             <div className="flex items-center justify-between gap-1">
               <div className="flex items-center gap-1.5 font-bold text-sm text-slate-900">
                 <span>{selectedIon.name}</span>
-                <span className="text-xs text-blue-700 font-mono">
-                  <KatexFormula formula={selectedIon.formula} mode="inline" />
+                <span className="text-xs text-blue-700 font-bold">
+                  <IonFormula id={selectedIon.id} />
                 </span>
               </div>
               <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800 shrink-0">
@@ -201,9 +202,29 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
                   : `不能大量共存 (发现 ${conflicts.length} 处反应互斥)`}
               </span>
             </div>
-            <div className="text-xs mt-1 text-slate-600 font-medium">
-              已选离子清单: {coexistenceIons.map((i) => i.id).join('、') || '未选择'}
+            <div className="text-xs mt-1 text-slate-600 font-medium flex flex-wrap items-center gap-x-1">
+              <span>已选离子清单:</span>
+              {coexistenceIons.length === 0 ? (
+                <span>未选择</span>
+              ) : (
+                coexistenceIons.map((ion, idx) => (
+                  <React.Fragment key={ion.id}>
+                    <IonFormula id={ion.id} className="font-semibold text-slate-800" />
+                    {idx < coexistenceIons.length - 1 && <span>、</span>}
+                  </React.Fragment>
+                ))
+              )}
             </div>
+            {coexistenceIons.some((i) => isColoredIon(i.id)) && (
+              <div className="mt-1.5 px-2 py-1 rounded bg-amber-50/90 border border-amber-200 text-[11px] text-amber-900 font-medium">
+                ⚠ 含特征颜色离子（
+                {coexistenceIons
+                  .filter((i) => isColoredIon(i.id))
+                  .map((i) => `${formatIonUnicode(i.id)} ${COLORED_ION_LABELS[i.id]}`)
+                  .join('、')}
+                ），若题干限定“无色溶液”须一票否决。
+              </div>
+            )}
           </div>
 
           {/* 2. 互斥明细列表（若有冲突） */}
@@ -222,8 +243,8 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
                     <span>
                       {idx + 1}. 【{c.typeLabel}】
                     </span>
-                    <span className="text-xs bg-rose-100 px-1.5 py-0.5 rounded text-rose-800 font-mono">
-                      {c.ionA} 与 {c.ionB}
+                    <span className="text-xs bg-rose-100 px-1.5 py-0.5 rounded text-rose-800 font-semibold">
+                      <IonFormula id={c.ionA} /> 与 <IonFormula id={c.ionB} />
                     </span>
                   </div>
 
@@ -249,25 +270,25 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
               <div className="p-1.5 bg-white rounded border border-indigo-100">
                 <span className="font-bold text-indigo-900">① 看颜色：</span>
                 <span className="text-slate-600">
-                  无色溶液排斥 Cu²⁺(蓝)、Fe³⁺(黄)、Fe²⁺(浅绿)、MnO₄⁻(紫红)。
+                  无色溶液排斥 Cu²⁺(蓝)、Fe³⁺(黄)、Fe²⁺(浅绿)、Cr³⁺(绿)、MnO₄⁻(紫红)、Cr₂O₇²⁻(橙红)、CrO₄²⁻(黄)。
                 </span>
               </div>
               <div className="p-1.5 bg-white rounded border border-indigo-100">
                 <span className="font-bold text-indigo-900">② 看介质(酸碱)：</span>
                 <span className="text-slate-600">
-                  强酸性排斥弱酸根及 OH⁻；两性酸式根(HCO₃⁻/HSO₃⁻)酸碱皆排斥。
+                  强酸性排斥弱酸根及 OH⁻；两性酸式根(HCO₃⁻/HSO₃⁻/HS⁻)酸碱皆排斥。
                 </span>
               </div>
               <div className="p-1.5 bg-white rounded border border-indigo-100">
-                <span className="font-bold text-indigo-900">③ 看氧化还原：</span>
+                <span className="font-bold text-indigo-900">③ 看氧化还原与络合：</span>
                 <span className="text-slate-600">
-                  Fe³⁺/NO₃⁻(H⁺)/ClO⁻ 遇 S²⁻/I⁻/SO₃²⁻/Fe²⁺ 自发氧化还原。
+                  Fe³⁺/NO₃⁻(H⁺)/Cr₂O₇²⁻(H⁺)/ClO⁻ 遇 S²⁻/HS⁻/I⁻/SO₃²⁻/Fe²⁺ 自发氧化还原；Fe³⁺ 与 SCN⁻ 络合互斥。
                 </span>
               </div>
               <div className="p-1.5 bg-white rounded border border-indigo-100">
                 <span className="font-bold text-indigo-900">④ 看剧烈双水解：</span>
                 <span className="text-slate-600">
-                  Al³⁺/Fe³⁺ 遇 CO₃²⁻/HCO₃⁻/S²⁻/[Al(OH)₄]⁻ 水解彻底生成沉淀与气体。
+                  Al³⁺/Fe³⁺/Cr³⁺ 遇 CO₃²⁻/HCO₃⁻/S²⁻/HS⁻/[Al(OH)₄]⁻ 水解彻底生成沉淀与气体。
                 </span>
               </div>
             </div>
@@ -415,8 +436,9 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
                   <div className="p-2.5 bg-white rounded-lg border border-blue-200 shadow-2xs space-y-2">
                     <div className="flex items-center justify-between gap-1 flex-wrap">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-extrabold text-sm text-slate-900 font-mono">
-                          {activeCell.cationId} + {activeCell.anionId}
+                        <span className="font-extrabold text-sm text-slate-900">
+                          <IonFormula id={activeCell.cationId} /> +{' '}
+                          <IonFormula id={activeCell.anionId} />
                         </span>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">

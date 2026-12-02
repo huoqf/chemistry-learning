@@ -8,6 +8,8 @@ export interface ReagentOption {
   feedback: string // 为什么选对/为什么是陷阱
   phenomenon: string
   equation?: string
+  /** 滴管内待滴加试剂的真实外观颜色（未指定则按无色透明试剂处理） */
+  reagentColor?: string
   resultColor?: string
   precipitate?: boolean
   precipitateColor?: string
@@ -32,7 +34,13 @@ export interface IonItem {
   reagentOptions: ReagentOption[]
 }
 
-export type ConflictType = 'precipitate' | 'gas' | 'weak-electrolyte' | 'redox' | 'double-hydrolysis'
+export type ConflictType =
+  | 'precipitate'
+  | 'gas'
+  | 'weak-electrolyte'
+  | 'redox'
+  | 'double-hydrolysis'
+  | 'complex'
 
 export interface CoexistenceConflict {
   id: string

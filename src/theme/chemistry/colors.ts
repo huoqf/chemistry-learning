@@ -218,7 +218,11 @@ export const PHENOMENON_COLORS = {
   feOh2Transition:  '#6EE7B7', // Fe(OH)2 灰绿色中间态
   feOh3Precipitate: '#78350F', // Fe(OH)3 红褐色沉淀
   cuOh2Precipitate: '#38BDF8', // Cu(OH)2 蓝色沉淀
+  cu2oh2co3Precipitate: '#10B981', // Cu2(OH)2CO3 孔雀绿沉淀
   cu2oPrecipitate:  '#991B1B', // Cu2O 砖红色沉淀
+  ag2cro4Precipitate: '#991B1B', // Ag2CrO4 砖红色沉淀
+  ag2cr2o7Precipitate: '#7F1D1D', // Ag2Cr2O7 红褐色沉淀
+  mnsPrecipitate:   '#FDA4AF', // MnS 肉粉色沉淀
   agiPrecipitate:   '#FACC15', // AgI 黄色沉淀
   agbrPrecipitate:  '#FEF08A', // AgBr 淡黄色沉淀
   agclPrecipitate:  '#F8FAFC', // AgCl 白色沉淀

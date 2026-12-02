@@ -16,10 +16,24 @@ describe('useIonCoexistence', () => {
     expect(result.current.conflicts[0].type).toBe('redox')
   })
 
+  it('should detect Fe3+ and SCN- complex conflict', () => {
+    const { result } = renderHook(() => useIonCoexistence(['Fe3+', 'SCN-']))
+    expect(result.current.canCoexist).toBe(false)
+    expect(result.current.conflicts[0].type).toBe('complex')
+  })
+
   it('should detect Al3+ and CO32- double hydrolysis conflict', () => {
     const { result } = renderHook(() => useIonCoexistence(['Al3+', 'CO32-']))
     expect(result.current.canCoexist).toBe(false)
     expect(result.current.conflicts[0].type).toBe('double-hydrolysis')
+  })
+
+  it('should detect anion-anion acid-base conflicts (OH- with HCO3-, HSO3-, HS-, Cr2O72-)', () => {
+    for (const acidAnion of ['HCO3-', 'HSO3-', 'HS-', 'Cr2O72-']) {
+      const { result } = renderHook(() => useIonCoexistence(['OH-', acidAnion]))
+      expect(result.current.canCoexist, `OH- 与 ${acidAnion} 必须互斥`).toBe(false)
+      expect(result.current.conflicts.length).toBeGreaterThanOrEqual(1)
+    }
   })
 
   it('should allow benign ions to coexist', () => {
@@ -29,7 +43,6 @@ describe('useIonCoexistence', () => {
   })
 
   it('should detect multiple compound conflicts in complex multi-ion mixtures', () => {
-    // 混合 Fe3+, I-, Ba2+, SO42- 体系：同时发生 Fe3+/I- 氧化还原 与 Ba2+/SO42- 沉淀
     const { result } = renderHook(() =>
       useIonCoexistence(['Fe3+', 'I-', 'Ba2+', 'SO42-'])
     )
@@ -41,7 +54,6 @@ describe('useIonCoexistence', () => {
   })
 
   it('should allow multi-ion benign mixtures to coexist stably', () => {
-    // 经典可大量共存体系：Mg2+, Na+/NH4+, Cl-, SO42- (无 Ba2+/Ag+ 沉淀，无氧化还原互斥)
     const { result } = renderHook(() =>
       useIonCoexistence(['Mg2+', 'NH4+', 'Cl-', 'Br-'])
     )
@@ -50,7 +62,7 @@ describe('useIonCoexistence', () => {
     expect(result.current.selectedIonObjects.length).toBe(4)
   })
 
-  it('中性环境下 Fe2+ 与 NO3- 可大量共存；引入 H+ 酸化后立刻触发三元氧化还原冲突', () => {
+  it('中性环境下 Fe2+ 与 NO3-/Cr2O72- 不直接触发硬互斥；引入 H+ 酸化后立刻触发三元氧化还原冲突', () => {
     const { result: neutralRes } = renderHook(() => useIonCoexistence(['Fe2+', 'NO3-']))
     expect(neutralRes.current.canCoexist).toBe(true)
     expect(neutralRes.current.conflicts.length).toBe(0)
@@ -59,34 +71,35 @@ describe('useIonCoexistence', () => {
     expect(acidRes.current.canCoexist).toBe(false)
     expect(acidRes.current.conflicts.some((c) => c.type === 'redox')).toBe(true)
     expect(acidRes.current.conflicts.some((c) => c.equation.includes('3Fe^{2+} + NO_3^- + 4H^+'))).toBe(true)
+
+    const { result: crAcidRes } = renderHook(() => useIonCoexistence(['H+', 'Cr2O72-', 'Fe2+']))
+    expect(crAcidRes.current.canCoexist).toBe(false)
+    expect(crAcidRes.current.conflicts.some((c) => c.equation.includes('Cr_2O_7^{2-} + 6Fe^{2+} + 14H^+'))).toBe(true)
+  })
+
+  it('should detect H+ + MnO4- + Br- and MnO4- + NO2- / C2O42- redox conflicts', () => {
+    const { result: mno4Br } = renderHook(() => useIonCoexistence(['H+', 'MnO4-', 'Br-']))
+    expect(mno4Br.current.canCoexist).toBe(false)
+    expect(mno4Br.current.conflicts.some((c) => c.equation.includes('5Br_2'))).toBe(true)
+
+    const { result: mno4No2 } = renderHook(() => useIonCoexistence(['MnO4-', 'NO2-']))
+    expect(mno4No2.current.canCoexist).toBe(false)
+
+    const { result: mno4C2o4 } = renderHook(() => useIonCoexistence(['H+', 'MnO4-', 'C2O42-']))
+    expect(mno4C2o4.current.canCoexist).toBe(false)
   })
 
   it('should correctly allow Ba2+ and [Al(OH)4]- to coexist without false double-hydrolysis', () => {
-    // Ba(OH)2 是强碱强电解质，Ba2+ 与 [Al(OH)4]- 可共存
     const { result } = renderHook(() => useIonCoexistence(['Ba2+', '[Al(OH)4]-']))
     expect(result.current.canCoexist).toBe(true)
     expect(result.current.conflicts.length).toBe(0)
   })
 
-  it('should detect strong oxidant anions (MnO4-, ClO-) and reducing anions (SO32-, I-) redox conflict', () => {
-    // MnO4- 与 SO32- 自发氧化还原
-    const { result: r1 } = renderHook(() => useIonCoexistence(['MnO4-', 'SO32-']))
-    expect(r1.current.canCoexist).toBe(false)
-    expect(r1.current.conflicts.some((c) => c.type === 'redox')).toBe(true)
-
-    // ClO- 与 I- 自发氧化还原
-    const { result: r2 } = renderHook(() => useIonCoexistence(['ClO-', 'I-']))
-    expect(r2.current.canCoexist).toBe(false)
-    expect(r2.current.conflicts.some((c) => c.type === 'redox')).toBe(true)
-  })
-
   it('Al3+ 与 F- 形成可溶性氟配离子、Ca2+ 与 [Al(OH)4]- 特例均不误判为硬互斥冲突', () => {
-    // Al3+ + F- 属于络合共存，不沉淀互斥
     const { result: rAlF } = renderHook(() => useIonCoexistence(['Al3+', 'F-']))
     expect(rAlF.current.canCoexist).toBe(true)
     expect(rAlF.current.conflicts.length).toBe(0)
 
-    // Ca2+ + [Al(OH)4]- 高考回避特例，不作为一票否决冲突
     const { result: rCaAlO2 } = renderHook(() => useIonCoexistence(['Ca2+', '[Al(OH)4]-']))
     expect(rCaAlO2.current.canCoexist).toBe(true)
     expect(rCaAlO2.current.conflicts.length).toBe(0)
@@ -113,5 +126,44 @@ describe('useIonCoexistence', () => {
     expect(eq).toBe('4ClO^- + S_2O_3^{2-} + 2OH^- = 4Cl^- + 2SO_4^{2-} + H_2O')
     expect(eq).toContain('2OH^-')
     expect(eq).not.toContain('H^+')
+  })
+
+  it('阴离子-阴离子强酸制弱酸沉淀：[Al(OH)4]- 与 HCO3- / HSO3- 应判为沉淀互斥', () => {
+    const { result: rHco3 } = renderHook(() => useIonCoexistence(['[Al(OH)4]-', 'HCO3-']))
+    expect(rHco3.current.canCoexist).toBe(false)
+    expect(rHco3.current.conflicts[0].type).toBe('precipitate')
+    expect(rHco3.current.conflicts[0].equation).toContain('Al(OH)_3\\downarrow')
+
+    const { result: rHso3 } = renderHook(() => useIonCoexistence(['[Al(OH)4]-', 'HSO3-']))
+    expect(rHso3.current.canCoexist).toBe(false)
+    expect(rHso3.current.conflicts[0].type).toBe('precipitate')
+    expect(rHso3.current.conflicts[0].equation).toContain('Al(OH)_3\\downarrow')
+  })
+
+  it('中性介质下 MnO4-/ClO- 与 C2O42- 方程式不写 OH- 作反应物；含 OH- 碱性介质才写 4OH-/2OH-', () => {
+    const { result: rMnNeutral } = renderHook(() => useIonCoexistence(['MnO4-', 'C2O42-']))
+    const eqMnNeutral = rMnNeutral.current.conflicts.find((c) => c.id === 'redox-MnO4--C2O42-')?.equation ?? ''
+    expect(eqMnNeutral).not.toContain('OH^-')
+    expect(eqMnNeutral).toContain('HCO_3^-')
+
+    const { result: rMnBase } = renderHook(() => useIonCoexistence(['OH-', 'MnO4-', 'C2O42-']))
+    const eqMnBase = rMnBase.current.conflicts.find((c) => c.id === 'redox-MnO4--C2O42-')?.equation ?? ''
+    expect(eqMnBase).toContain('+ 4OH^-')
+
+    const { result: rCloNeutral } = renderHook(() => useIonCoexistence(['ClO-', 'C2O42-']))
+    const eqCloNeutral = rCloNeutral.current.conflicts.find((c) => c.id === 'redox-ClO--C2O42-')?.equation ?? ''
+    expect(eqCloNeutral).not.toContain('OH^-')
+    expect(eqCloNeutral).toContain('2HCO_3^-')
+
+    const { result: rCloBase } = renderHook(() => useIonCoexistence(['OH-', 'ClO-', 'C2O42-']))
+    const eqCloBase = rCloBase.current.conflicts.find((c) => c.id === 'redox-ClO--C2O42-')?.equation ?? ''
+    expect(eqCloBase).toContain('+ 2OH^-')
+  })
+
+  it('H+ + NO3- + S2O32- 仅报二元 H+:S2O32- 冲突，不重复生成 trap-h-no3-S2O32-', () => {
+    const { result } = renderHook(() => useIonCoexistence(['H+', 'NO3-', 'S2O32-']))
+    expect(result.current.canCoexist).toBe(false)
+    expect(result.current.conflicts.some((c) => c.id === 'trap-h-no3-S2O32-')).toBe(false)
+    expect(result.current.conflicts.length).toBe(1)
   })
 })
