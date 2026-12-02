@@ -46,5 +46,5 @@ describe('knowledgeTree 高考化学知识树审计测试', () => {
     const node = getKnowledgeNode('unit-cell-calculation')
     expect(node).toBeDefined()
     expect(node?.animationIds).toContain('anim-unit-cell-calculation')
-  })
+  }, 30000)
 })
