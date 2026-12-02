@@ -1,0 +1,1 @@
+export { StructurePropertyChainCanvas } from './StructurePropertyChainCanvas'

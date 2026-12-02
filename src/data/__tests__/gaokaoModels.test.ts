@@ -112,7 +112,7 @@ describe('Gaokao Models & Quiz Data 整合审计测试', () => {
     })
   })
 
-  it('GaokaoToolPage 必须对 18 大高考母题逐一显式注册路由分发分支', () => {
+  it('GaokaoToolPage 必须对全部已注册高考母题逐一显式注册路由分发分支', () => {
     expect(GAOKAO_TOOL_PAGE_SRC.length).toBeGreaterThan(200)
     gaokaoModels.forEach(model => {
       expect(

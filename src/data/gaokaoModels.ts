@@ -15,7 +15,7 @@ export interface GaokaoModelNode {
 }
 
 /**
- * 18 大高考专属交互动画工具元数据表
+ * 19 大高考专属交互动画工具元数据表
  */
 export const gaokaoModels: GaokaoModelNode[] = [
   // ── A. 5 大记忆强化交互工具 (memory-matrix) ──
@@ -24,15 +24,15 @@ export const gaokaoModels: GaokaoModelNode[] = [
     category: 'memory-matrix',
     title: '专题一：无机元素价类二维图与转化网',
     subtitle: '元素化合物·价态与物质转化全景',
-    description: '构建化合价 (-4 至 +7) 与物质类别二维矩阵，全周期覆盖新高考 40 大无机元素 (主族非金属 14 种、主族金属 14 种、过渡与工业金属 12 种)，支持同格多物质探究、试剂显色演练与氧化还原路径网。',
+    description: '构建化合价 (-4 至 +7) 与物质类别二维矩阵，全周期覆盖新高考 40 大无机元素 (主族非金属 14 种、主族金属 14 种、过渡与工业金属 12 种)，锁死核心元素横向同价与纵向变价全转化路径。',
     toolRoute: '/gaokao-tool/model-valence-matrix',
     iconName: 'Grid',
     badgeText: '记忆矩阵',
     badgeColor: 'bg-rose-100 text-rose-800 border-rose-200',
     relatedKnowledgeIds: ['iron', 'copper', 'sulfur', 'nitrogen', 'chlorine', 'aluminum', 'sodium', 'silicon', 'manganese-chromium', 'redox-equation'],
     examPointSummary: [
-      '元素周期表前四周期全主族+重金属工业流程元素 (40 种) 价类网格全覆盖',
-      '主族非金属 (H/B/C/Si/N/P/As/O/S/Se/F/Cl/Br/I) 与金属 (Li~Bi, Ti~W) 转化',
+      '40 大无机元素价类网格全覆盖，11 大高频核心元素横纵转化路径闭环',
+      '横向同价 (复分解/酸碱中和/两性溶解) 与纵向变价 (氧化还原/歧化/归中) 分层探究',
       '特征显色反应与离子检验、歧化与归中反应方程式规范书写',
     ],
   },
@@ -114,16 +114,16 @@ export const gaokaoModels: GaokaoModelNode[] = [
     category: 'master-model',
     title: '母题一：滴定曲线突跃与离子浓度排序',
     subtitle: '水溶液平衡压轴·三大守恒与粒子排序',
-    description: '强酸滴定弱酸/弱碱滴定过程中 pH 突跃点与电荷/物料/质子三大守恒实时比对及离子浓度大小排序推导。',
+    description: '强酸滴定弱酸/弱碱滴定 pH 突跃与三大守恒实时比对，并集成二元弱酸 δ-pH 分布曲线与氢氧化物 pM-pH 沉淀溶解平衡直线图谱。',
     toolRoute: '/gaokao-tool/model-titration-balance',
     iconName: 'Zap',
     badgeText: '水溶液平衡',
     badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
     relatedKnowledgeIds: ['titration', 'chemical-conservation', 'ph-calculation', 'salt-hydrolysis', 'ionization-equilibrium', 'water-ionization', 'weak-electrolyte'],
     examPointSummary: [
-      '滴定突跃点与指示剂变色范围 (酚酞/甲基橙) 的选择逻辑',
-      '水溶液中电荷守恒、物料守恒与质子守恒推导',
-      '混合溶液中离子浓度大小比较与水解/电离竞争',
+      '滴定突跃点与指示剂选择、水溶液中三大守恒与离子浓度大小排序',
+      '二元弱酸 δ-pH 分布交点求 Ka1/Ka2 与酸式盐 (NaHSO₃/NaHCO₃) 酸碱性判据',
+      '沉淀溶解平衡 pM-pH 直线斜率与过饱和沉淀/不饱和区定位',
     ],
   },
   {
@@ -164,17 +164,17 @@ export const gaokaoModels: GaokaoModelNode[] = [
     id: 'model-reaction-principle-nexus',
     category: 'master-model',
     title: '母题四：反应机理能量图与勒夏特列平衡',
-    subtitle: '反应原理综合·活化能与多平衡移动',
-    description: '集成催化剂降低活化能、玻尔兹曼分布以及压强/温度改变下 c-t 与 v-t 双图实时联动分析。',
+    subtitle: '反应原理综合·方向(ΔG)、速率与限度三维闭环',
+    description: '统一在“方向 (ΔG=ΔH-TΔS 四象限) · 速率 (活化能与决速步) · 限度 (勒夏特列/lnK/α-T-P/Kp)”三维框架下，集成放热/吸热/等体积 5 大体系与平行竞争选择性。',
     toolRoute: '/gaokao-tool/model-reaction-principle-nexus',
     iconName: 'FlaskConical',
     badgeText: '反应机理',
     badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     relatedKnowledgeIds: ['le-chatelier', 'rate-theory', 'chemical-equilibrium', 'equilibrium-constant', 'kp-calculation', 'rate-factors'],
     examPointSummary: [
-      '活化能 E_a 与催化剂对正逆反应速率的同等影响',
-      '勒夏特列原理在 V/P/T 改变时的平衡移动方向判定',
-      '平衡常数 K_p / K_c 随温度 T 的变化图像读图解题',
+      'ΔG = ΔH - TΔS 自发方向四象限判据与临界温度 Tc 推演',
+      '活化能 Ea、多步决速步与催化剂动力学/热力学竞争选择性控制',
+      '勒夏特列 v-t/c-t、lnK-1/T、α-T-P 曲线与 Kp 分压三段式推导',
     ],
   },
   {
@@ -198,17 +198,17 @@ export const gaokaoModels: GaokaoModelNode[] = [
     id: 'model-organic-mechanism',
     category: 'master-model',
     title: '母题六：有机反应机理与键位断裂重组',
-    subtitle: '有机推断大题·同位素示踪与断键成键',
-    description: '3D/2D 演示酯化反应 (酸脱羟基醇脱氢)、加成反应、取代反应的旧键断裂与新键形成重组过程。',
+    subtitle: '有机推断大题·官能团、断键位置与反应条件矩阵',
+    description: '演示 10 大有机断键机理（烯烃加成与氧化断键、卤代烃消去/取代、醇氧化与170℃/140℃脱水、甲苯条件控向、酯化¹⁸O、酚邻对位、肽键、含氮转化与高聚物反推），附 12 组条件控向总表。',
     toolRoute: '/gaokao-tool/model-organic-mechanism',
     iconName: 'Dna',
     badgeText: '断键重组',
     badgeColor: 'bg-pink-100 text-pink-800 border-pink-200',
     relatedKnowledgeIds: ['carboxylic-acid-ester', 'ethylene', 'isomerism', 'ethanol', 'acetic-acid', 'alcohol-phenol', 'aldehyde', 'polymerization', 'chirality'],
     examPointSummary: [
-      '酯化反应 18O 同位素标记法实验结论与断键位置',
-      '烯烃/炔烃亲电加成反应马氏规则与断键',
-      '同分异构体数目基团组合法快速计算',
+      '官能团 × 反应条件（170℃/140℃、FeBr₃/光照/KMnO₄、醇/水）定向断键规律',
+      '烯烃 KMnO₄ 氧化断键反推骨架、HCN/—CN 碳链增长与 ¹⁸O 酯化示踪',
+      '加聚物与缩聚物断键反推单体及限定条件同分异构体基团组合法',
     ],
   },
   {
@@ -277,6 +277,23 @@ export const gaokaoModels: GaokaoModelNode[] = [
       '目标分子的逆合成切断 (Bond Disconnection) 策略',
       '活泼官能团 (-OH, -NH₂, C=C) 的保护与脱保护反应',
       '高考新信息反应中反应物与产物的化学键对齐与迁移',
+    ],
+  },
+  {
+    id: 'model-structure-property-chain',
+    category: 'master-model',
+    title: '母题十一：构-性因果链（熔沸点·氢键·配合物·大π键）',
+    subtitle: '位构性宏观闭环·晶体性质与分子间作用',
+    description: '打通“微观结构 → 宏观性质”核心因果链：涵盖四大晶体熔沸点阶梯、分子间/分子内氢键反常、配合物内外界与 σ 键计数、大 π 键 Πₘⁿ 推导及诱导效应酸性排序。',
+    toolRoute: '/gaokao-tool/model-structure-property-chain',
+    iconName: 'Layers3',
+    badgeText: '构性因果',
+    badgeColor: 'bg-violet-100 text-violet-800 border-violet-200',
+    relatedKnowledgeIds: ['intermolecular-force', 'hydrogen-bond', 'coordination-bond', 'molecular-polarity', 'ionic-crystal', 'atomic-crystal', 'molecular-crystal', 'metallic-crystal'],
+    examPointSummary: [
+      '四大晶体熔沸点比较阶梯及 VA/VIA/VIIA 氢化物反常沸点辨析',
+      '分子间氢键 vs 分子内氢键、配合物内外界 AgNO₃ 定量沉淀推理',
+      '离域大 π 键 (Π₃⁴ / Π₄⁶ / Π₆⁶ / Π₅⁶) 电子计数与含氧酸/卤代酸酸性排序',
     ],
   },
 

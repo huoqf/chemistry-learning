@@ -23,6 +23,7 @@ import { modelGasChainQuiz } from './model-gas-chain'
 import { vseprHybridQuizData } from './model-vsepr-hybrid-3d'
 import { modelIonMatrix } from './model-ion-matrix'
 import { modelOrganicMatrix } from './model-organic-matrix'
+import { modelStructurePropertyChain } from './model-structure-property-chain'
 
 import type { ModelQuizData } from './types'
 
@@ -45,6 +46,7 @@ export const modelQuizMap: Record<string, ModelQuizData> = {
   [vseprHybridQuizData.modelId]: vseprHybridQuizData,
   [modelIonMatrix.modelId]: modelIonMatrix,
   [modelOrganicMatrix.modelId]: modelOrganicMatrix,
+  [modelStructurePropertyChain.modelId]: modelStructurePropertyChain,
 }
 
 export function getModelQuizData(modelId: string): ModelQuizData | undefined {

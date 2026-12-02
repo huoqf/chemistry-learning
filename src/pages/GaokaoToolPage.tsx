@@ -21,6 +21,7 @@ import { Crystal3DSplitCanvas } from '@/features/crystal-3d-split'
 import { VseprHybrid3DCanvas } from '@/features/vsepr-hybrid-3d'
 import { IonMatrixCanvas } from '@/features/inorganic-ion-matrix/IonMatrixCanvas'
 import { OrganicFunctionalMatrixCanvas } from '@/features/organic-functional-matrix/OrganicFunctionalMatrixCanvas'
+import { StructurePropertyChainCanvas } from '@/features/structure-property-chain'
 
 export default function GaokaoToolPage() {
   const { id } = useParams<{ id: string }>()
@@ -97,6 +98,9 @@ export default function GaokaoToolPage() {
 
     case 'model-organic-matrix':
       return <OrganicFunctionalMatrixCanvas />
+
+    case 'model-structure-property-chain':
+      return <StructurePropertyChainCanvas />
 
     default:
       return <GaokaoToolPlaceholderCanvas modelId={model.id} />

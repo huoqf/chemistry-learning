@@ -63,4 +63,5 @@ export const GAOKAO_TOOL_ANCHORS: Record<string, string> = {
   'model-gas-chain': '长进短出',
   'model-industrial-flow': '不增杂',
   'model-titration-error-purity': '仰视',
+  'model-structure-property-chain': '共价晶体',
 }

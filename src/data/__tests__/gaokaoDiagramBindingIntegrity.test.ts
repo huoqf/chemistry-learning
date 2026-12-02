@@ -41,6 +41,7 @@ const MODEL_ALLOWED_DIAGRAM_TYPES: Record<string, DiagramType[]> = {
   'model-element-periodic-property': [],
   'model-avogadro-constant': [],
   'model-organic-retrosynthesis': [],
+  'model-structure-property-chain': [],
   // 实验流程链
   'model-gas-chain': [],
   'model-industrial-flow': ['precipitation-curve'],
