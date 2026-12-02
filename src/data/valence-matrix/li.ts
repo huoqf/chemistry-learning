@@ -19,7 +19,7 @@ export const LI_CONFIG: ElementValenceConfig = {
       colorText: '银白色密度最小的轻金属 (ρ=0.534 g/cm³)',
       colorStyle: 'bg-purple-50 text-purple-900 border-purple-300',
       rgbColor: ATOM_COLORS.Li,
-      testReaction: '【保存特例】由于密度小于煤油，金属锂不能保存在煤油中，必须保存在液体石蜡中；焰色反应为紫红色',
+      testReaction: '【保存特例】由于密度小于煤油，金属锂不能保存在煤油中，必须保存在液体石蜡中；焰色试验为紫红色',
       equation: '2Li + 2H₂O = 2LiOH + H₂↑',
       roleDescription: '最轻金属，新能源锂电负极',
       isReductant: true,

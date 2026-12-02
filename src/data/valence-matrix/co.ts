@@ -43,7 +43,7 @@ export const CO_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-rose-100 text-rose-950 border-rose-300',
       rgbColor: PHENOMENON_COLORS.co2Plus,
       testReaction: '【类铁变色】在碱性条件下极易被空气中 O₂ 或 NaClO 氧化为棕黑色的 Co(OH)₃ 沉淀',
-      equation: '4Co(OH)₂ + O₂ + 2H₂O = 4Co(OH)₃↓ (棕黑)',
+      equation: '4Co(OH)₂ + O₂ + 2H₂O = 4Co(OH)₃',
       roleDescription: '还原性粉红沉淀',
       isReductant: true,
     },
@@ -55,7 +55,7 @@ export const CO_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-rose-50 text-rose-900 border-rose-300',
       rgbColor: PHENOMENON_COLORS.co2Plus,
       testReaction: '【变色硅胶湿度指示剂】[Co(H₂O)₆]²⁺(粉红) + 4Cl⁻ ⇌ [CoCl₄]²⁻(蓝) + 6H₂O（吸水变粉红，脱水干燥变蓝）',
-      equation: 'CoCl₂·6H₂O(粉红) =△= CoCl₂(蓝) + 6H₂O',
+      equation: 'CoCl₂·6H₂O =Δ= CoCl₂ + 6H₂O',
       roleDescription: '湿度指示剂，三元电池原料',
     },
     {

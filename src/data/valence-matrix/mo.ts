@@ -53,9 +53,9 @@ export const MO_CONFIG: ElementValenceConfig = {
       colorText: '白色或微黄色细微结晶粉末',
       colorStyle: 'bg-slate-100 text-slate-900 border-slate-300',
       rgbColor: colors.neutral[100],
-      testReaction: '微溶于水，酸性介质中易聚合成同多酸阴离子（如七钼酸根 [Mo₇O₂₄]⁶⁻）',
+      testReaction: '【信息题素材】微溶于水，酸性介质中易聚合成同多酸阴离子（如七钼酸根 [Mo₇O₂₄]⁶⁻），高考不作常规必背要求',
       equation: 'MoO₄²⁻ + 2H⁺ ⇌ H₂MoO₄↓',
-      roleDescription: '弱酸，多酸化学基础',
+      roleDescription: '弱酸（信息题情境素材）',
     },
     {
       substance: '(NH₄)₂MoO₄ / 钼蓝',
@@ -64,9 +64,9 @@ export const MO_CONFIG: ElementValenceConfig = {
       colorText: '无色单斜晶体 / 还原生成鲜艳深蓝色“钼蓝”',
       colorStyle: 'bg-sky-100 text-sky-950 border-sky-300',
       rgbColor: colors.secondary[300],
-      testReaction: '【磷酸根灵敏定性定量分析】在硝酸介质中与 PO₄³⁻ 生成黄色磷钼酸铵沉淀 (NH₄)₃[PMo₁₂O₄₀]·xH₂O（加抗坏血酸还原显特征深蓝色“钼蓝”）',
-      equation: '12MoO₄²⁻ + HPO₄²⁻ + 3NH₄⁺ + 23H⁺ = (NH₄)₃[PMo₁₂O₄₀]↓ (黄色) + 12H₂O',
-      roleDescription: '磷酸根特征定性显色试剂',
+      testReaction: '【信息题素材】在硝酸介质中与 PO₄³⁻ 生成黄色磷钼酸铵沉淀 (NH₄)₃[PMo₁₂O₄₀]·xH₂O（加抗坏血酸还原显特征深蓝色“钼蓝”）',
+      equation: '12MoO₄²⁻ + HPO₄²⁻ + 3NH₄⁺ + 23H⁺ = (NH₄)₃[PMo₁₂O₄₀]↓ + 12H₂O',
+      roleDescription: '磷酸根特征显色试剂（信息题素材）',
     },
   ],
   transformations: [
@@ -99,7 +99,7 @@ export const MO_CONFIG: ElementValenceConfig = {
     },
   ],
   examTips: [
-    '【磷钼酸铵显色分析机理】：在酸性条件下，钼酸铵与微量正磷酸盐反应生成黄色结晶沉淀（磷钼黄），经温和还原剂（如抗坏血酸或氯化亚锡）部分还原生成含 Mo(V) 和 Mo(VI) 混合价态的深蓝色络合物（钼蓝），分光光度法广泛用于水中总磷检测。',
+    '【信息题素材】磷钼酸铵显色分析机理：在酸性条件下，钼酸铵与微量正磷酸盐反应生成黄色结晶沉淀（磷钼黄），经温和还原剂（如抗坏血酸或氯化亚锡）部分还原生成含 Mo(V) 和 Mo(VI) 混合价态的深蓝色配合物（钼蓝），属大学分析化学情境素材。',
     '【辉钼矿焙烧废气综合利用】：辉钼矿高温氧化焙烧产生的高浓度 SO₂ 气体必须引入接触法硫酸车间制备副产品 H₂SO₄，防止酸雨污染环境。',
   ],
 }

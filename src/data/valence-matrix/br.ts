@@ -20,7 +20,7 @@ export const BR_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-rose-50 text-rose-900 border-rose-300',
       rgbColor: colors.danger[200],
       testReaction: '强酸性，强还原性，露置空气中微被氧化变黄，遇浓 H₂SO₄ 被氧化生成 Br₂ 蒸气',
-      equation: '2HBr + H₂SO₄(浓) =△= Br₂↑ + SO₂↑ + 2H₂O',
+      equation: '2HBr + H₂SO₄(浓) =Δ= Br₂↑ + SO₂↑ + 2H₂O',
       roleDescription: '一元强酸，强还原剂',
       isReductant: true,
     },
@@ -108,7 +108,7 @@ export const BR_CONFIG: ElementValenceConfig = {
       fromSubstance: 'Br₂ (液溴/溴水)',
       toSubstance: 'KBrO₃ (溴酸钾)',
       reagent: '热浓 KOH 溶液 (歧化反应)',
-      equation: '3Br₂ + 6KOH =△= 5KBr + KBrO₃ + 3H₂O',
+      equation: '3Br₂ + 6KOH =Δ= 5KBr + KBrO₃ + 3H₂O',
       electronTransfer: '3mol Br₂ 歧化：5个 Br 降至 -1，1个 Br 升至 +5，转移 5e⁻',
       type: 'disproportionation',
     },
@@ -125,6 +125,6 @@ export const BR_CONFIG: ElementValenceConfig = {
   examTips: [
     '【海水提溴全流程“吹出-吸收-酸化”】：① 酸化海水通入 Cl₂ 氧化 Br⁻ ➔ ② 通入热空气或水蒸气将 Br₂ 吹出 ➔ ③ 用 SO₂ 水溶液或热纯碱溶液吸收富集 ➔ ④ 再次用 Cl₂ 或酸酸化氧化得到高纯度 Br₂。',
     '【液溴保存安全规范】：纯液溴易挥发、剧毒有强腐蚀性，必须保存在棕色试剂瓶中，液面上加少量水进行“水封”，瓶塞必须用玻璃塞（严禁橡胶塞）。',
-    '【萃取分液颜色】：Br₂ 水溶液为橙黄色，在 CCl₄ 或苯中萃取后呈橙红色，有机层比重不同（CCl₄在下层，苯在上层）。',
+    '【萃取分液颜色】：Br₂ 水溶液为橙黄色，在 CCl₄ 或苯中萃取后呈橙红色，有机层密度不同（CCl₄在下层，苯在上层）。',
   ],
 }

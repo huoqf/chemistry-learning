@@ -32,7 +32,7 @@ export const GE_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-amber-900 text-amber-100 border-amber-950',
       rgbColor: colors.neutral[800],
       testReaction: '具有较强还原性，在空气中加热极易被氧化为 GeO₂',
-      equation: '2GeO + O₂ =△= 2GeO₂',
+      equation: '2GeO + O₂ =Δ= 2GeO₂',
       roleDescription: '低价还原性氧化物',
       isReductant: true,
     },
@@ -65,7 +65,7 @@ export const GE_CONFIG: ElementValenceConfig = {
       fromSubstance: 'GeO₂ (二氧化锗)',
       toSubstance: 'GeCl₄ (四氯化锗)',
       reagent: '浓盐酸加热蒸馏',
-      equation: 'GeO₂ + 4HCl(浓) =△= GeCl₄↑ + 2H₂O',
+      equation: 'GeO₂ + 4HCl(浓) =Δ= GeCl₄↑ + 2H₂O',
       electronTransfer: '难溶氧化物转化为挥发性共价氯化物 (非氧化还原)',
       type: 'other',
     },
@@ -90,7 +90,7 @@ export const GE_CONFIG: ElementValenceConfig = {
   ],
   examTips: [
     '【工业提锗流程“氯化蒸馏-水解沉淀-氢气还原”】：① 锌焙砂浸出渣加入浓盐酸反应并蒸馏出低沸点 GeCl₄（沸点 83.1℃）➔ ② 馏出液加纯水剧烈水解沉淀析出高纯 GeO₂ ➔ ③ 在氢气气流中 650℃ 还原得到高纯单质 Ge。',
-    '【锗与硅的性质递变规律】：Ge 处于 Si 下方，金属性增强，非金属性减弱；+2 价化合物稳定性明显高于 Si（惰性电子对效应），但 +4 价依然最稳定。',
+    '【信息题素材】锗与硅的性质递变规律：Ge 处于 Si 下方，金属性增强，非金属性减弱；受同主族递变及电子结构特点影响，+2 价化合物稳定性明显高于 Si，但 +4 价依然最稳定。',
     '【GeCl₄ 挥发性与空间构型】：GeCl₄ 为正四面体共价分子，无极性，分子间仅有微弱范德华力，故常温下为低沸点易挥发液体。',
   ],
 }

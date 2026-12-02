@@ -141,10 +141,13 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
 
   if (diagramType === 'valence-matrix-chart') {
     const title = config?.title || ''
-    const isS = title.includes('硫') || title.includes('S')
-    const isN = title.includes('氮') || title.includes('N')
-    const isCl = title.includes('氯') || title.includes('Cl')
-    const isFe = title.includes('铁') || title.includes('Fe')
+    const isCr = title.includes('铬') || /\bCr\b/.test(title)
+    const isCo = title.includes('钴') || /\bCo\b/.test(title)
+    const isP = title.includes('磷') || (title.includes('含氧酸') && /\bP\b/.test(title))
+    const isS = !isCr && !isCo && !isP && (title.includes('硫') || /\bS\b/.test(title))
+    const isN = !isCr && !isCo && !isP && (title.includes('氮') || /\bN\b/.test(title))
+    const isCl = !isCr && !isCo && !isP && (title.includes('氯') || /\bCl\b/.test(title))
+    const isFe = !isCr && !isCo && !isP && (title.includes('铁') || /\bFe\b/.test(title))
 
     return (
       <div className={`my-2.5 p-3 bg-slate-50 border border-slate-200 rounded-lg ${className}`}>
@@ -170,6 +173,91 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
           <text x="150" y="163" fontSize="8" fill="#475569" textAnchor="middle">单质</text>
           <text x="210" y="163" fontSize="8" fill="#475569" textAnchor="middle">氧化物</text>
           <text x="275" y="163" fontSize="8" fill="#475569" textAnchor="middle">酸 / 盐</text>
+
+          {/* 0a. Cr 铬元素价类图（含 Fe 对比锚点） */}
+          {isCr && (
+            <g>
+              <text x="42" y="130" fontSize="8" fill="#64748B" textAnchor="end">0</text>
+              <text x="42" y="85" fontSize="8" fill="#64748B" textAnchor="end">+3</text>
+              <text x="42" y="40" fontSize="8" fill="#64748B" textAnchor="end">+6</text>
+
+              <path d="M 150 125 L 210 80 L 260 80 L 252 36 L 296 36" fill="none" stroke="#059669" strokeWidth="1.5" strokeDasharray="3 3" />
+              <circle cx="150" cy="125" r="13" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
+              <text x="150" y="128" fontSize="8" fill="#B45309" textAnchor="middle" fontWeight="bold">Cr</text>
+
+              <circle cx="210" cy="80" r="14" fill="#ECFDF5" stroke="#059669" strokeWidth="1.5" />
+              <text x="210" y="83" fontSize="7.5" fill="#065F46" textAnchor="middle" fontWeight="bold">Cr₂O₃</text>
+
+              <rect x="242" y="70" width="38" height="20" rx="10" fill="#D1FAE5" stroke="#059669" strokeWidth="1.5" />
+              <text x="261" y="83" fontSize="7" fill="#065F46" textAnchor="middle" fontWeight="bold">Cr³⁺(绿)</text>
+
+              <rect x="225" y="26" width="46" height="20" rx="10" fill="#FEF08A" stroke="#CA8A04" strokeWidth="1.5" />
+              <text x="248" y="39" fontSize="6.5" fill="#854D0E" textAnchor="middle" fontWeight="bold">CrO₄²⁻(黄)</text>
+
+              <rect x="280" y="26" width="44" height="20" rx="10" fill="#FFEDD5" stroke="#EA580C" strokeWidth="1.8" />
+              <text x="302" y="39" fontSize="6.5" fill="#9A3412" textAnchor="middle" fontWeight="bold">Cr₂O₇²⁻</text>
+
+              <text x="275" y="18" fontSize="6.5" fill="#475569" textAnchor="middle">加 H⁺ ⇌ 加 OH⁻ (非氧化还原)</text>
+              <text x="150" y="83" fontSize="6.5" fill="#64748B" textAnchor="middle">类比 Fe²⁺→Fe³⁺</text>
+            </g>
+          )}
+
+          {/* 0b. Co 钴元素价类图 */}
+          {isCo && (
+            <g>
+              <text x="42" y="128" fontSize="8" fill="#64748B" textAnchor="end">0</text>
+              <text x="42" y="88" fontSize="8" fill="#64748B" textAnchor="end">+2</text>
+              <text x="42" y="45" fontSize="8" fill="#64748B" textAnchor="end">+3</text>
+
+              <path d="M 150 124 L 210 84 L 275 84 L 275 40" fill="none" stroke="#E11D48" strokeWidth="1.5" strokeDasharray="3 3" />
+              <circle cx="150" cy="124" r="13" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
+              <text x="150" y="127" fontSize="8" fill="#B45309" textAnchor="middle" fontWeight="bold">Co</text>
+
+              <circle cx="210" cy="84" r="13" fill="#FFE4E6" stroke="#E11D48" strokeWidth="1.5" />
+              <text x="210" y="87" fontSize="8" fill="#9F1239" textAnchor="middle" fontWeight="bold">CoO</text>
+
+              <rect x="252" y="74" width="46" height="20" rx="10" fill="#FFE4E6" stroke="#E11D48" strokeWidth="1.5" />
+              <text x="275" y="87" fontSize="7" fill="#9F1239" textAnchor="middle" fontWeight="bold">Co²⁺(粉红)</text>
+
+              <circle cx="210" cy="40" r="14" fill="#F1F5F9" stroke="#475569" strokeWidth="1.5" />
+              <text x="210" y="43" fontSize="7.5" fill="#1E293B" textAnchor="middle" fontWeight="bold">Co₂O₃</text>
+
+              <rect x="255" y="30" width="40" height="20" rx="10" fill="#E2E8F0" stroke="#334155" strokeWidth="1.8" />
+              <text x="275" y="43" fontSize="7" fill="#0F172A" textAnchor="middle" fontWeight="bold">LiCoO₂</text>
+
+              <text x="268" y="64" fontSize="6.5" fill="#E11D48" textAnchor="end">H₂O₂ + H⁺ 还原浸出</text>
+            </g>
+          )}
+
+          {/* 0c. P 磷元素价类图 */}
+          {isP && (
+            <g>
+              <text x="42" y="135" fontSize="8" fill="#64748B" textAnchor="end">-3</text>
+              <text x="42" y="114" fontSize="8" fill="#64748B" textAnchor="end">0</text>
+              <text x="42" y="88" fontSize="8" fill="#64748B" textAnchor="end">+1</text>
+              <text x="42" y="62" fontSize="8" fill="#64748B" textAnchor="end">+3</text>
+              <text x="42" y="34" fontSize="8" fill="#64748B" textAnchor="end">+5</text>
+
+              <path d="M 90 131 L 150 110 L 210 30 L 275 30 M 150 110 L 275 84 L 275 58 L 275 30" fill="none" stroke="#F97316" strokeWidth="1.4" strokeDasharray="3 3" />
+              <circle cx="90" cy="131" r="11.5" fill="#FFF7ED" stroke="#EA580C" strokeWidth="1.5" />
+              <text x="90" y="134" fontSize="7.5" fill="#9A3412" textAnchor="middle" fontWeight="bold">PH₃</text>
+
+              <circle cx="150" cy="110" r="12" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
+              <text x="150" y="113" fontSize="8" fill="#B45309" textAnchor="middle" fontWeight="bold">P₄</text>
+
+              <circle cx="210" cy="30" r="13" fill="#FFF7ED" stroke="#EA580C" strokeWidth="1.5" />
+              <text x="210" y="33" fontSize="7.5" fill="#9A3412" textAnchor="middle" fontWeight="bold">P₂O₅</text>
+
+              <rect x="250" y="75" width="52" height="18" rx="9" fill="#ECFDF5" stroke="#10B981" strokeWidth="1.5" />
+              <text x="276" y="87" fontSize="6.5" fill="#065F46" textAnchor="middle" fontWeight="bold">H₃PO₂(一元)</text>
+
+              <rect x="250" y="49" width="52" height="18" rx="9" fill="#EFF6FF" stroke="#3B82F6" strokeWidth="1.5" />
+              <text x="276" y="61" fontSize="6.5" fill="#1E40AF" textAnchor="middle" fontWeight="bold">H₃PO₃(二元)</text>
+
+              <rect x="250" y="21" width="52" height="18" rx="9" fill="#EEF2FF" stroke="#6366F1" strokeWidth="1.8" />
+              <text x="276" y="33" fontSize="6.5" fill="#312E81" textAnchor="middle" fontWeight="bold">H₃PO₄(三元)</text>
+            </g>
+          )}
 
           {/* 1. N 氮元素价类图 */}
           {isN && (
@@ -237,7 +325,7 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
           )}
 
           {/* 4. S 硫元素及默认价类图 */}
-          {(isS || (!isN && !isFe && !isCl)) && (
+          {(isS || (!isCr && !isCo && !isP && !isN && !isFe && !isCl)) && (
             <g>
               <text x="42" y="128" fontSize="8" fill="#64748B" textAnchor="end">-2</text>
               <text x="42" y="98" fontSize="8" fill="#64748B" textAnchor="end">0</text>

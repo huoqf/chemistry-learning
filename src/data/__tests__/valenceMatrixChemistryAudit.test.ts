@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { VALENCE_MATRIX_DATA } from '../valence-matrix'
 import { matchesSubstance } from '../../components/Chemistry/valence-matrix/utils'
+import { PHENOMENON_COLORS } from '@/theme'
 
 describe('专题一：无机元素价类二维矩阵 深度化学科学性审计', () => {
   it('40 个元素数据完整性与基础化合价定义审查', () => {
@@ -86,7 +87,7 @@ describe('专题一：无机元素价类二维矩阵 深度化学科学性审计
         } else if (trans.type === 'comproportionation') {
           expect(trans.electronTransfer, `[${elem.symbol}] 归中反应应说明归中或得失电子`).toMatch(/(归中|转移|失|得|升|降)/)
         } else if (trans.type === 'other') {
-          expect(trans.electronTransfer, `[${elem.symbol}] 非氧化还原反应应明确标明`).toMatch(/(非氧化还原|复分解|水解|脱水|中和|络合|沉淀|吸热|放热|同素异形体|强酸制弱酸)/)
+          expect(trans.electronTransfer, `[${elem.symbol}] 非氧化还原反应应明确标明`).toMatch(/(非氧化还原|复分解|水解|脱水|中和|配合|配位|沉淀|吸热|放热|同素异形体|强酸制弱酸)/)
         }
       })
     })
@@ -192,7 +193,7 @@ describe('专题一：无机元素价类二维矩阵 深度化学科学性审计
 
   it('11 大核心高考元素均具备完整横纵转化闭环（每元素 ≥ 7 条路径且覆盖同价与变价）', () => {
     const coreSymbols = ['Fe', 'Cu', 'Al', 'Na', 'S', 'N', 'Cl', 'C', 'Si', 'Mn', 'Cr']
-    const nonRedoxCovered = ['Fe', 'Cu', 'Al', 'Na', 'S', 'N', 'C', 'Si', 'Mn', 'Cr']
+    const nonRedoxCovered = ['Fe', 'Cu', 'Al', 'Na', 'S', 'N', 'Cl', 'C', 'Si', 'Mn', 'Cr']
 
     coreSymbols.forEach(sym => {
       const cfg = VALENCE_MATRIX_DATA[sym]
@@ -211,5 +212,264 @@ describe('专题一：无机元素价类二维矩阵 深度化学科学性审计
       const hasOther = cfg.transformations.some(t => t.type === 'other')
       expect(hasOther, `核心元素 [${sym}] 缺少横向同价非氧化还原转化`).toBe(true)
     })
+  })
+
+  it('关键化学科学性回归守门：SiH₄价态、主干核心节点补全、Cr(III)色标与电子转移规范', () => {
+    // 1. SiH4 中 Si 为 +4 价（χ(H) > χ(Si)）
+    const siCfg = VALENCE_MATRIX_DATA['Si']
+    const sih4 = siCfg.items.find(i => i.substance === 'SiH₄')
+    expect(sih4).toBeDefined()
+    expect(sih4!.valence).toBe(4)
+    expect(siCfg.valences).not.toContain(-4)
+
+    // 2. 高中核心主干节点存在性：Fe3O4、NH3·H2O、ClO2
+    expect(VALENCE_MATRIX_DATA['Fe'].items.some(i => i.substance.includes('Fe₃O₄'))).toBe(true)
+    expect(VALENCE_MATRIX_DATA['N'].items.some(i => i.substance === 'NH₃·H₂O')).toBe(true)
+    expect(VALENCE_MATRIX_DATA['Cl'].items.some(i => i.substance.includes('ClO₂'))).toBe(true)
+
+    // 3. Cr(III) 物质颜色绝不能误标为 CrO4^2- 黄色
+    const crCfg = VALENCE_MATRIX_DATA['Cr']
+    crCfg.items
+      .filter(i => i.valence === 3)
+      .forEach(item => {
+        expect(item.rgbColor).not.toBe(PHENOMENON_COLORS.cro42Minus)
+      })
+
+    // 4. electronTransfer 禁止出现 ASCII 分子式如 BaCO3/BaSO4
+    Object.values(VALENCE_MATRIX_DATA).forEach(elem => {
+      elem.transformations.forEach(t => {
+        expect(t.electronTransfer).not.toMatch(/BaCO3|BaSO4/)
+      })
+    })
+  })
+
+  it('全库 40 元素常规化学/离子方程式原子守恒与电荷守恒自动验证', () => {
+    const subMap: Record<string, string> = {
+      '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4',
+      '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+    }
+    const supMap: Record<string, string> = {
+      '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
+      '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+      '⁺': '+', '⁻': '-',
+    }
+
+    const parseTerm = (raw: string): { atoms: Record<string, number>; charge: number } | null => {
+      let s = raw
+        .trim()
+        .replace(
+          /\s*\((?:浓|稀|熔融|冷|热|足量|过量|少量|胶体|粗|白磷|红磷|g|s|l|aq)\)/g,
+          ''
+        )
+        .replace(/[↓↑]/g, '')
+        .trim()
+
+      let charge = 0
+      const supMatch = s.match(/([⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻])$/)
+      if (supMatch) {
+        const supStr = supMatch[1].replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, c => supMap[c])
+        const sign = supStr.endsWith('+') ? 1 : -1
+        const numStr = supStr.slice(0, -1)
+        charge = sign * (numStr ? parseInt(numStr, 10) : 1)
+        s = s.slice(0, -supMatch[1].length)
+      }
+      s = s.replace(/[₀-₉]/g, c => subMap[c])
+
+      let coef = 1
+      const coefMatch = s.match(/^(\d+)(?=[A-Z([e])/)
+      if (coefMatch) {
+        coef = parseInt(coefMatch[1], 10)
+        s = s.slice(coefMatch[1].length)
+      }
+      if (s === 'e') return { atoms: {}, charge: coef * charge }
+      s = s.replace(/[-=]/g, '')
+
+      const parseGroup = (str: string): Record<string, number> | null => {
+        if (str.includes('·') && !str.startsWith('(')) {
+          const total: Record<string, number> = {}
+          for (const part of str.split('·')) {
+            const mm = part.match(/^(\d+)(.+)$/)
+            const m = mm ? parseInt(mm[1], 10) : 1
+            const rest = mm ? mm[2] : part
+            const sub = parseGroup(rest)
+            if (!sub) return null
+            for (const [k, v] of Object.entries(sub)) total[k] = (total[k] || 0) + v * m
+          }
+          return total
+        }
+        const stack: Record<string, number>[] = [{}]
+        let i = 0
+        while (i < str.length) {
+          const ch = str[i]
+          if (ch === '(' || ch === '[') {
+            stack.push({})
+            i++
+          } else if (ch === ')' || ch === ']') {
+            const top = stack.pop()
+            if (!top) return null
+            i++
+            let num = ''
+            while (i < str.length && /\d/.test(str[i])) num += str[i++]
+            const mult = num ? parseInt(num, 10) : 1
+            const cur = stack[stack.length - 1]
+            for (const [k, v] of Object.entries(top)) cur[k] = (cur[k] || 0) + v * mult
+          } else if (ch === '·') {
+            i++
+            let mStr = ''
+            while (i < str.length && /\d/.test(str[i])) mStr += str[i++]
+            const mult = mStr ? parseInt(mStr, 10) : 1
+            let subStr = ''
+            while (i < str.length && str[i] !== ')') subStr += str[i++]
+            const sub = parseGroup(subStr)
+            if (!sub) return null
+            const cur = stack[stack.length - 1]
+            for (const [k, v] of Object.entries(sub)) cur[k] = (cur[k] || 0) + v * mult
+          } else if (/[A-Z]/.test(ch)) {
+            let el = ch
+            i++
+            while (i < str.length && /[a-z]/.test(str[i])) el += str[i++]
+            let num = ''
+            while (i < str.length && /\d/.test(str[i])) num += str[i++]
+            const mult = num ? parseInt(num, 10) : 1
+            const cur = stack[stack.length - 1]
+            cur[el] = (cur[el] || 0) + mult
+          } else {
+            return null
+          }
+        }
+        return stack.length === 1 ? stack[0] : null
+      }
+
+      const atoms = parseGroup(s)
+      if (!atoms) return null
+      const scaled: Record<string, number> = {}
+      for (const [k, v] of Object.entries(atoms)) scaled[k] = v * coef
+      return { atoms: scaled, charge: charge * coef }
+    }
+
+    const errors: string[] = []
+    Object.values(VALENCE_MATRIX_DATA).forEach(elem => {
+      const eqEntries = [
+        ...elem.items.map(i => ({ label: i.substance, eq: i.equation || '' })),
+        ...elem.transformations.map(t => ({ label: t.id, eq: t.equation })),
+      ]
+      for (const { label, eq } of eqEntries) {
+        for (const sub of eq.split(/\s*[;；]\s*/).filter(Boolean)) {
+          // 跳过含未知数通式、减号简写半反应及结构简式定性展示
+          if (/HDMG|DMG|R-|·xH|\s-\s*(?:\d+\s*)?e⁻/.test(sub)) continue
+          const clean = sub.trim()
+          const protectedSub = clean.replace(/([A-Za-z₀-₉])=([A-Za-z])/g, '$1__DBL__$2')
+          const sides = protectedSub.split(/\s*(?:=[^=\s]+?=|⇌[^⇌\s]+?⇌|⇌\([^)]+\)|=|⇌|→)\s*/)
+          if (sides.length !== 2) continue
+
+          const parseSide = (sideStr: string) => {
+            const totalAtoms: Record<string, number> = {}
+            let totalCharge = 0
+            for (const term of sideStr.replace(/__DBL__/g, '=').split(/\s+\+\s+/)) {
+              const parsed = parseTerm(term)
+              if (!parsed) return null
+              for (const [k, v] of Object.entries(parsed.atoms)) {
+                totalAtoms[k] = (totalAtoms[k] || 0) + v
+              }
+              totalCharge += parsed.charge
+            }
+            return { atoms: totalAtoms, charge: totalCharge }
+          }
+
+          const L = parseSide(sides[0])
+          const R = parseSide(sides[1])
+          if (!L || !R) {
+            errors.push(`[${elem.symbol}] ${label} 存在无法解析的化学项: ${sub}`)
+            continue
+          }
+          const allEls = new Set([...Object.keys(L.atoms), ...Object.keys(R.atoms)])
+          for (const el of allEls) {
+            if ((L.atoms[el] || 0) !== (R.atoms[el] || 0)) {
+              errors.push(`[${elem.symbol}] ${label} ${el}原子不守恒 (${L.atoms[el] || 0} vs ${R.atoms[el] || 0}): ${sub}`)
+            }
+          }
+          if (L.charge !== R.charge) {
+            errors.push(`[${elem.symbol}] ${label} 电荷不守恒 (${L.charge} vs ${R.charge}): ${sub}`)
+          }
+        }
+      }
+    })
+
+    expect(errors).toEqual([])
+  })
+
+  it('2019 人教版新教材方程式书写规范与术语守门', () => {
+    const eqViolations: string[] = []
+    const termViolations: string[] = []
+    const forbiddenTerms = [
+      '晶格能',
+      '焰色反应',
+      '原子晶体',
+      '偏铝酸',
+      '络离子',
+      '络合',
+      '自偶电离',
+      '比重',
+      '滕氏蓝',
+      '鹤顶红',
+      '密陀僧',
+      '立德粉',
+      '雷尼镍',
+      'Kroll',
+    ]
+
+    Object.values(VALENCE_MATRIX_DATA).forEach(elem => {
+      const eqEntries = [
+        ...elem.items.map(i => ({ label: i.substance, eq: i.equation || '' })),
+        ...elem.transformations.map(t => ({ label: t.id, eq: t.equation })),
+      ]
+
+      for (const { label, eq } of eqEntries) {
+        if (eq.includes('△')) {
+          eqViolations.push(`[${elem.symbol}] ${label} 含非标准△: ${eq}`)
+        }
+        if (/品红|酚酞/.test(eq)) {
+          eqViolations.push(`[${elem.symbol}] ${label} 含非正规文字定性式: ${eq}`)
+        }
+        if (eq.includes('(胶体)↓')) {
+          eqViolations.push(`[${elem.symbol}] ${label} 含自相矛盾的(胶体)↓: ${eq}`)
+        }
+        if (eq.includes('2Cu²⁺ + CH₃CHO')) {
+          eqViolations.push(`[${elem.symbol}] ${label} 将Cu(OH)₂错误拆写为Cu²⁺: ${eq}`)
+        }
+        if (eq.includes('ΔH') && !/\((?:g|l|s|aq)\)/.test(eq)) {
+          eqViolations.push(`[${elem.symbol}] ${label} 缺物态标注却附带ΔH: ${eq}`)
+        }
+        if (eq.includes('=熔融=') && /[⁺⁻]/.test(eq)) {
+          eqViolations.push(`[${elem.symbol}] ${label} 熔融固相反应混用离子符号: ${eq}`)
+        }
+        for (const sub of eq.split(/\s*[;；]\s*/).filter(Boolean)) {
+          if (/e⁻/.test(sub) && sub.includes('⇌')) {
+            eqViolations.push(`[${elem.symbol}] ${label} 单向电极反应误用⇌: ${sub}`)
+          }
+        }
+      }
+
+      const textFields: string[] = [
+        elem.badgeText || '',
+        ...elem.items.flatMap(i => [
+          i.substance,
+          i.colorText || '',
+          i.testReaction || '',
+          i.roleDescription || '',
+        ]),
+        ...elem.transformations.flatMap(t => [t.reagent || '', t.electronTransfer || '']),
+        ...(elem.examTips || []),
+      ]
+      const joined = textFields.join('\n')
+      for (const term of forbiddenTerms) {
+        if (joined.includes(term)) {
+          termViolations.push(`[${elem.symbol}] 含有过时/超纲术语 "${term}"`)
+        }
+      }
+    })
+
+    expect(eqViolations).toEqual([])
+    expect(termViolations).toEqual([])
   })
 })

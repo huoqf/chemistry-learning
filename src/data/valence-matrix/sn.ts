@@ -32,7 +32,7 @@ export const SN_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-stone-800 text-white border-stone-900',
       rgbColor: colors.neutral[800],
       testReaction: '两性氧化物，在空气中加热燃烧发光生成白色的 SnO₂',
-      equation: '2SnO + O₂ =△= 2SnO₂',
+      equation: '2SnO + O₂ =Δ= 2SnO₂',
       roleDescription: '两性低价还原性氧化物',
       isReductant: true,
     },

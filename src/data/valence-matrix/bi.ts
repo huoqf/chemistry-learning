@@ -20,7 +20,7 @@ export const BI_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-rose-100 text-rose-950 border-rose-300',
       rgbColor: colors.danger[200],
       testReaction: '最重的稳定（几乎无放射性）金属；用于制造易熔合金（保险丝/自动灭火喷淋头）',
-      equation: '2Bi + 6H₂SO₄(浓) =△= Bi₂(SO₄)₃ + 3SO₂↑ + 6H₂O',
+      equation: '2Bi + 6H₂SO₄(浓) =Δ= Bi₂(SO₄)₃ + 3SO₂↑ + 6H₂O',
       roleDescription: '低熔点安全合金原料',
       isReductant: true,
     },
@@ -43,7 +43,7 @@ export const BI_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-indigo-50 text-indigo-900 border-indigo-200',
       rgbColor: colors.primary[100],
       testReaction: '【高考极高频水解】BiCl₃ 极易强烈水解生成珍珠光泽的白色 BiOCl 沉淀（俗称铋白/珠光颜料）',
-      equation: 'BiCl₃ + H₂O ⇌ BiOCl↓ (珠光白) + 2HCl',
+      equation: 'BiCl₃ + H₂O ⇌ BiOCl↓ + 2HCl',
       roleDescription: '珠光颜料，强烈水解盐',
     },
     {

@@ -122,4 +122,29 @@ describe('GaokaoDiagram 默认看图防剧透守卫测试', () => {
       }
     }
   })
+
+  it('valence-matrix-chart 对 Cr/Co/P/Fe/N/Cl/S 分别渲染对应元素核心微粒且不错误回退到硫图', () => {
+    const cases: [string, string[], string[]][] = [
+      ['铬/铁元素价类二维坐标映射矩阵图', ['Cr₂O₇²⁻', 'CrO₄²⁻'], ['H₂S']],
+      ['钴元素 (0 ~ +3) 价类二维工业回收流程图', ['LiCoO₂', 'CoO'], ['H₂S']],
+      ['磷元素 (-3 ~ +5) 价类二维含氧酸图', ['H₃PO₂', 'H₃PO₃', 'H₃PO₄'], ['H₂S']],
+      ['铁元素 (0 ~ +3) 价类二维显色反应图', ['FeO', 'Fe³⁺/KSCN'], ['H₂S']],
+      ['氮元素 (-3 ~ +5) 价类二维转化图', ['NH₃', 'HNO₃'], ['H₂S']],
+      ['氯元素 (-1 ~ +7) 价类二维歧化转化图', ['Cl₂', 'KClO₃'], ['H₂S']],
+      ['硫元素 (-2 ~ +6) 价类二维归中转化图', ['H₂S', 'H₂SO₄'], []],
+    ]
+
+    for (const [title, mustContain, mustNotContain] of cases) {
+      const { container } = render(
+        <GaokaoDiagram diagramType="valence-matrix-chart" config={{ title }} isAnalysisMode={true} />
+      )
+      const svgText = container.querySelector('svg')?.textContent ?? ''
+      for (const token of mustContain) {
+        expect(svgText).toContain(token)
+      }
+      for (const forbidden of mustNotContain) {
+        expect(svgText).not.toContain(forbidden)
+      }
+    }
+  })
 })

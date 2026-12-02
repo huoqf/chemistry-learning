@@ -64,7 +64,7 @@ export const BE_CONFIG: ElementValenceConfig = {
       fromSubstance: 'Be (金属铍)',
       toSubstance: 'BeCl₂ (氯化铍)',
       reagent: 'Cl₂ 加热 / 盐酸溶解',
-      equation: 'Be + Cl₂ =△= BeCl₂',
+      equation: 'Be + Cl₂ =Δ= BeCl₂',
       electronTransfer: 'Be 失去 2e⁻ 氧化为 +2 价',
       type: 'oxidation',
     },
@@ -82,7 +82,7 @@ export const BE_CONFIG: ElementValenceConfig = {
       fromSubstance: 'Be(OH)₂ (氢氧化铍)',
       toSubstance: 'BeO (氧化铍)',
       reagent: '高温煅烧脱水',
-      equation: 'Be(OH)₂ =△= BeO + H₂O',
+      equation: 'Be(OH)₂ =Δ= BeO + H₂O',
       electronTransfer: '受热脱水分解',
       type: 'other',
     },
@@ -90,6 +90,6 @@ export const BE_CONFIG: ElementValenceConfig = {
   examTips: [
     '【铍与铝的对角线相似性】：周期表中 Be 与 Al 处于对角线位置，性质高度相似：① 单质、氧化物、氢氧化物均具有两性；② BeCl₂ 与 AlCl₃ 均为共价化合物（熔点低、易升华、易形成桥键聚合物）；③ 形成配合物倾向强烈。',
     '【BeCl₂ 的空间构型与杂化轨道】：气态 BeCl₂ 单体分子中，Be 形成 2 条 Be-Cl σ 键，无孤电子对，采用 sp 杂化，空间构型为直线形（键角 180°）。',
-    '【铍酸盐的通 CO₂ 沉淀规律】：向 Na₂[Be(OH)₄] 溶液中通入过量 CO₂，生成 Be(OH)₂ 白色沉淀和 NaHCO₃（[Be(OH)₄]²⁻ + 2CO₂ = Be(OH)₂↓ + 2HCO₃⁻，类似偏铝酸盐）。',
+    '【铍酸盐的通 CO₂ 沉淀规律】：向 Na₂[Be(OH)₄] 溶液中通入过量 CO₂，生成 Be(OH)₂ 白色沉淀和 NaHCO₃（[Be(OH)₄]²⁻ + 2CO₂ = Be(OH)₂↓ + 2HCO₃⁻，类似四羟基合铝酸盐）。',
   ],
 }

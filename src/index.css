@@ -207,3 +207,15 @@
 .katex-wrap .mtable {
   text-align: left !important;
 }
+
+/* ─── 专题一价类转化网 SVG 流向虚线动画（纯 CSS，禁止 rAF） ─────────── */
+@keyframes valenceFlowDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.valence-flow-edge {
+  stroke-dasharray: 6 6;
+  animation: valenceFlowDash 1.1s linear infinite;
+}

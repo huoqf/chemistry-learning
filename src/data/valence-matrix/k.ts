@@ -44,7 +44,7 @@ export const K_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-indigo-50 text-indigo-900 border-indigo-200',
       rgbColor: colors.primary[100],
       testReaction: '强碱，用于制造液体软皂；有机卤代烃消去反应的醇溶液介质（KOH/醇溶液加热发生消去反应）',
-      equation: 'CH₃CH₂Br + KOH =醇/△= CH₂=CH₂↑ + KBr + H₂O',
+      equation: 'CH₃CH₂Br + KOH =醇/Δ= CH₂=CH₂↑ + KBr + H₂O',
       roleDescription: '强碱，有机消去反应试剂',
     },
     {

@@ -1,12 +1,14 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useCallback } from 'react'
 import {
   Layers,
   Edit3,
   HelpCircle,
   Sparkles,
+  GitBranch,
 } from 'lucide-react'
 import {
   VALENCE_MATRIX_DATA,
+  type ElementValenceConfig,
   type ValenceCategory,
   type ValenceSubstanceNode,
 } from '@/data/valence-matrix'
@@ -16,7 +18,14 @@ import { ScoringCardSection, GaokaoVariantQuiz, ChemicalFormula, GaokaoToolHeade
 import { getModelQuizData } from '@/data/gaokaoQuizData'
 import { colors } from '@/theme'
 import { ValenceRightPanel } from './valence-matrix/ValenceRightPanel'
-import { matchesSubstance } from './valence-matrix/utils'
+import { ChemicalEquationView } from './valence-matrix/ChemicalEquationView'
+import { ValenceNetworkOverlay } from './valence-matrix/ValenceNetworkOverlay'
+import {
+  matchesSubstance,
+  formatValenceLabel,
+  findShortestTransformationPath,
+  summarizeTransformationDirections,
+} from './valence-matrix/utils'
 
 export interface MatrixItem {
   valence: number
@@ -58,6 +67,22 @@ export function ValenceMatrixCanvas({
 
   // 矩阵内部探究模式：'overview' 全景矩阵 | 'redox-path' 转化路径
   const [inquiryMode, setInquiryMode] = useState<MatrixInquiryMode>('overview')
+
+  // 是否在中屏矩阵上叠加 SVG 转化网流向连线
+  const [showNetwork, setShowNetwork] = useState<boolean>(true)
+  const tableWrapperRef = useRef<HTMLDivElement>(null)
+  const nodeElementsRef = useRef<Map<string, HTMLElement>>(new Map())
+
+  const registerNodeRef = useCallback(
+    (substance: string) => (el: HTMLDivElement | null) => {
+      if (el) {
+        nodeElementsRef.current.set(substance, el)
+      } else {
+        nodeElementsRef.current.delete(substance)
+      }
+    },
+    []
+  )
 
   // 当前调用的元素全量数据
   const currentConfig = useMemo(() => {
@@ -149,6 +174,24 @@ export function ValenceMatrixCanvas({
   }, [selectedSubstance, targetSubstance, currentConfig])
   const activePairTransformation = activePairMatch?.transformation ?? null
 
+  // 当双选无直接一步转化时，自动推演 2~3 步最短多步级联路径
+  const multiStepPath = useMemo(() => {
+    if (!selectedSubstance || !targetSubstance || activePairTransformation) return null
+    return findShortestTransformationPath(
+      currentConfig.items,
+      currentConfig.transformations,
+      selectedSubstance.substance,
+      targetSubstance.substance,
+      3
+    )
+  }, [selectedSubstance, targetSubstance, activePairTransformation, currentConfig])
+
+  // 统计横向同价 vs 纵向变价数量
+  const directionSummary = useMemo(
+    () => summarizeTransformationDirections(currentConfig.items, currentConfig.transformations),
+    [currentConfig.items, currentConfig.transformations]
+  )
+
   // 元素分类列表
   const nonMetalElements = useMemo(
     () => Object.values(VALENCE_MATRIX_DATA).filter(e => e.elementCategory === 'non-metal'),
@@ -163,6 +206,54 @@ export function ValenceMatrixCanvas({
     []
   )
 
+  // 左屏元素按钮统一渲染（自动区分高考主干实线 vs 【信息题素材】虚线）
+  const renderElementButton = (
+    cfg: ElementValenceConfig,
+    tone: 'indigo' | 'emerald' | 'amber'
+  ) => {
+    const isActive = selectedSymbol === cfg.id
+    const shortName = cfg.name.replace(/元素|\s*\(.+\)/g, '').trim()
+    const isInfoTier = !cfg.isCoreGaokao
+
+    const activeCls =
+      tone === 'indigo'
+        ? 'bg-indigo-600 text-white border-indigo-700 shadow-2xs scale-[1.02]'
+        : tone === 'emerald'
+        ? 'bg-emerald-600 text-white border-emerald-700 shadow-2xs scale-[1.02]'
+        : 'bg-amber-600 text-white border-amber-700 shadow-2xs scale-[1.02]'
+
+    const idleCls =
+      tone === 'indigo'
+        ? 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-200'
+        : tone === 'emerald'
+        ? 'bg-emerald-50/50 text-emerald-900 border-emerald-200 hover:bg-emerald-100/70'
+        : 'bg-amber-50/50 text-amber-900 border-amber-200 hover:bg-amber-100/70'
+
+    return (
+      <button
+        key={cfg.id}
+        onClick={() => handleSymbolChange(cfg.id)}
+        title={isInfoTier ? '【信息题素材】教材未作常规必背要求，常以信息题呈现' : `${cfg.name}（高考主干）`}
+        className={`py-1 px-1.5 rounded-lg text-xs font-bold border transition-all text-center flex items-center justify-center gap-0.5 ${
+          isInfoTier ? 'border-dashed' : ''
+        } ${isActive ? activeCls : idleCls}`}
+      >
+        <span>{cfg.symbol} {shortName}</span>
+        {isInfoTier && (
+          <span
+            className={`text-[9px] px-1 rounded leading-tight ${
+              isActive
+                ? 'bg-white/25 text-white'
+                : 'bg-slate-200/80 text-slate-600'
+            }`}
+          >
+            信
+          </span>
+        )}
+      </button>
+    )
+  }
+
   // ───────────────────────────────────────────────────────────────────────────
   // 左屏 Panel 内容
   // ───────────────────────────────────────────────────────────────────────────
@@ -170,7 +261,7 @@ export function ValenceMatrixCanvas({
     <LeftPanel>
       <LeftPanelSection
         title="价类二维图元素库 (40 种)"
-        subtitle="30 种高考核心 + 10 种【信息题素材】 · 非金属(14) · 主族金属(14) · 过渡金属(12)"
+        subtitle="30 种高考主干(实线) + 10 种【信息题素材】(虚线[信])"
       >
         <div className="flex flex-col gap-2.5 pt-1">
           {/* A. 主族非金属 */}
@@ -180,23 +271,7 @@ export function ValenceMatrixCanvas({
               <span className="text-[10px] text-slate-400 font-mono font-normal">H ~ I</span>
             </div>
             <div className="grid grid-cols-3 gap-1">
-              {nonMetalElements.map(cfg => {
-                const isActive = selectedSymbol === cfg.id
-                const shortName = cfg.name.replace(/元素|\s*\(.+\)/g, '').trim()
-                return (
-                  <button
-                    key={cfg.id}
-                    onClick={() => handleSymbolChange(cfg.id)}
-                    className={`py-1 px-1.5 rounded-lg text-xs font-bold border transition-all text-center ${
-                      isActive
-                        ? 'bg-indigo-600 text-white border-indigo-700 shadow-2xs scale-[1.02]'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-200'
-                    }`}
-                  >
-                    {cfg.symbol} {shortName}
-                  </button>
-                )
-              })}
+              {nonMetalElements.map(cfg => renderElementButton(cfg, 'indigo'))}
             </div>
           </div>
 
@@ -207,23 +282,7 @@ export function ValenceMatrixCanvas({
               <span className="text-[10px] text-slate-400 font-mono font-normal">Li ~ Bi</span>
             </div>
             <div className="grid grid-cols-3 gap-1">
-              {mainGroupMetalElements.map(cfg => {
-                const isActive = selectedSymbol === cfg.id
-                const shortName = cfg.name.replace(/元素|\s*\(.+\)/g, '').trim()
-                return (
-                  <button
-                    key={cfg.id}
-                    onClick={() => handleSymbolChange(cfg.id)}
-                    className={`py-1 px-1.5 rounded-lg text-xs font-bold border transition-all text-center ${
-                      isActive
-                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-2xs scale-[1.02]'
-                        : 'bg-emerald-50/50 text-emerald-900 border-emerald-200 hover:bg-emerald-100/70'
-                    }`}
-                  >
-                    {cfg.symbol} {shortName}
-                  </button>
-                )
-              })}
+              {mainGroupMetalElements.map(cfg => renderElementButton(cfg, 'emerald'))}
             </div>
           </div>
 
@@ -234,23 +293,7 @@ export function ValenceMatrixCanvas({
               <span className="text-[10px] text-slate-400 font-mono font-normal">Ti ~ W</span>
             </div>
             <div className="grid grid-cols-3 gap-1">
-              {transitionMetalElements.map(cfg => {
-                const isActive = selectedSymbol === cfg.id
-                const shortName = cfg.name.replace(/元素|\s*\(.+\)/g, '').trim()
-                return (
-                  <button
-                    key={cfg.id}
-                    onClick={() => handleSymbolChange(cfg.id)}
-                    className={`py-1 px-1.5 rounded-lg text-xs font-bold border transition-all text-center ${
-                      isActive
-                        ? 'bg-amber-600 text-white border-amber-700 shadow-2xs scale-[1.02]'
-                        : 'bg-amber-50/50 text-amber-900 border-amber-200 hover:bg-amber-100/70'
-                    }`}
-                  >
-                    {cfg.symbol} {shortName}
-                  </button>
-                )
-              })}
+              {transitionMetalElements.map(cfg => renderElementButton(cfg, 'amber'))}
             </div>
           </div>
         </div>
@@ -293,9 +336,9 @@ export function ValenceMatrixCanvas({
       {/* 3. 快速切题指引 */}
       <LeftPanelSection title="探究指引">
         <div className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex flex-col gap-1">
-          <span className="font-bold text-slate-800">💡 探究操作技巧：</span>
+          <span className="font-bold text-slate-800">探究操作指引：</span>
           <span>1. 点击中屏任意物质，右屏即时展开该物质的【高考全景档案与性质拆解】。</span>
-          <span>2. 开启“氧化还原路径推演”后，连续点击两个物质，可精准推导演练升降价试剂与方程式。</span>
+          <span>2. 开启“氧化还原路径推演”后，连续点击两个物质，可精准推演试剂、机理与多步转化链。</span>
         </div>
       </LeftPanelSection>
     </LeftPanel>
@@ -320,7 +363,34 @@ export function ValenceMatrixCanvas({
               </h3>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              {showNetwork && (
+                <div className="hidden xl:flex items-center gap-2 text-[11px] text-slate-600 mr-1">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2.5 h-0.5 bg-red-500 inline-block" /> 氧化
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2.5 h-0.5 bg-blue-500 inline-block" /> 还原
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2.5 h-0.5 bg-violet-400 inline-block" /> 歧化/归中
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2.5 h-0.5 bg-emerald-500 inline-block" /> 横向同价
+                  </span>
+                </div>
+              )}
+              <button
+                onClick={() => setShowNetwork(v => !v)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all border flex items-center gap-1 ${
+                  showNetwork
+                    ? 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <GitBranch className="w-3.5 h-3.5" />
+                {showNetwork ? '隐藏转化网' : '显示转化网'}
+              </button>
               <button
                 onClick={() => {
                   setInquiryMode(inquiryMode === 'redox-path' ? 'overview' : 'redox-path')
@@ -332,7 +402,7 @@ export function ValenceMatrixCanvas({
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:border-amber-200'
                 }`}
               >
-                {inquiryMode === 'redox-path' ? '收起转化网络' : '开启路径推演'}
+                {inquiryMode === 'redox-path' ? '收起路径推演' : '开启路径推演'}
               </button>
             </div>
           </div>
@@ -343,19 +413,19 @@ export function ValenceMatrixCanvas({
               {activePairTransformation ? (
                 /* 双选精准推演模式 */
                 <div className="p-3 bg-white rounded-xl border border-amber-300 shadow-2xs flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                      高考转化推演：
-                      <span className="text-indigo-700 font-bold ml-1">
-                        {activePairTransformation.fromSubstance}
+                      <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                      <span>高考转化推演：</span>
+                      <span className="text-indigo-700 font-bold">
+                        <ChemicalFormula formula={activePairTransformation.fromSubstance} />
                       </span>
-                      <span className="text-slate-400 mx-1">➔</span>
+                      <span className="text-slate-400 mx-0.5">➔</span>
                       <span className="text-amber-800 font-bold">
-                        {activePairTransformation.toSubstance}
+                        <ChemicalFormula formula={activePairTransformation.toSubstance} />
                       </span>
                       {activePairMatch?.isReversed && (
-                        <span className="ml-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                        <span className="ml-1 text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
                           反向匹配已存在路径
                         </span>
                       )}
@@ -364,8 +434,8 @@ export function ValenceMatrixCanvas({
                       所需试剂：{activePairTransformation.reagent}
                     </span>
                   </div>
-                  <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 font-mono text-xs font-bold text-indigo-950">
-                    <ChemicalFormula formula={activePairTransformation.equation} />
+                  <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-xs font-bold text-indigo-950">
+                    <ChemicalEquationView equation={activePairTransformation.equation} />
                   </div>
                   <div className="flex items-center justify-between text-xs text-slate-600">
                     <span className="text-rose-600 font-bold">
@@ -379,6 +449,53 @@ export function ValenceMatrixCanvas({
                     </button>
                   </div>
                 </div>
+              ) : selectedSubstance && targetSubstance ? (
+                /* 无一步直接转化路径时，反馈多步级联链路或明确提示 */
+                <div className="p-3 bg-white rounded-xl border border-amber-300 shadow-2xs flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <GitBranch className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                      <ChemicalFormula formula={selectedSubstance.substance} />
+                      <span className="text-slate-400">➔</span>
+                      <ChemicalFormula formula={targetSubstance.substance} />
+                      <span className="text-amber-800">暂无一步直接转化路径</span>
+                    </span>
+                    <button
+                      onClick={() => setTargetSubstance(null)}
+                      className="text-xs text-amber-700 hover:text-amber-900 underline font-medium"
+                    >
+                      重新选择目标物质
+                    </button>
+                  </div>
+                  {multiStepPath && multiStepPath.length > 0 ? (
+                    <div className="flex flex-col gap-1.5 bg-amber-50/70 p-2 rounded-lg border border-amber-200">
+                      <div className="text-[11px] font-bold text-amber-900">
+                        推荐 {multiStepPath.length} 步级联转化路径：
+                      </div>
+                      {multiStepPath.map((step, idx) => (
+                        <div
+                          key={step.id}
+                          className="p-2 bg-white rounded border border-amber-200/80 flex flex-col gap-1 text-xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1 font-bold text-slate-800">
+                            <span>
+                              第 {idx + 1} 步：<ChemicalFormula formula={step.fromSubstance} /> ➔{' '}
+                              <ChemicalFormula formula={step.toSubstance} />
+                            </span>
+                            <span className="text-[11px] text-amber-800 font-medium">
+                              试剂：{step.reagent}
+                            </span>
+                          </div>
+                          <ChemicalEquationView equation={step.equation} className="text-xs" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-xs text-slate-600 bg-slate-50 p-2 rounded border border-slate-200">
+                      当前元素矩阵中暂未收录该方向的有向转化链路，可点击其他相邻价态/类别节点继续探究。
+                    </div>
+                  )}
+                </div>
               ) : (
                 /* 路径推演指引 */
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 font-medium">
@@ -391,10 +508,10 @@ export function ValenceMatrixCanvas({
                       共 {currentConfig.transformations.length} 条
                     </span>
                     <span className="px-2 py-0.5 rounded bg-emerald-100 border border-emerald-200 text-emerald-800">
-                      ↔ 横向同价 {currentConfig.transformations.filter(t => t.type === 'other').length} 条
+                      ↔ 横向同价 {directionSummary.sameValenceCount} 条
                     </span>
                     <span className="px-2 py-0.5 rounded bg-rose-100 border border-rose-200 text-rose-800">
-                      ↕ 纵向变价 {currentConfig.transformations.filter(t => t.type !== 'other').length} 条
+                      ↕ 纵向变价 {directionSummary.redoxShiftCount} 条
                     </span>
                   </div>
                 </div>
@@ -402,12 +519,28 @@ export function ValenceMatrixCanvas({
             </div>
           )}
 
-          {/* 2D 矩阵 Grid Table */}
+          {/* 2D 矩阵 Grid Table + SVG 转化网叠层 */}
           <div className="flex-1 min-h-0 border border-slate-200 rounded-xl bg-white p-3 overflow-auto shadow-2xs">
-            <table className="w-full h-full min-w-[700px] border-collapse select-none">
+            <div
+              ref={tableWrapperRef}
+              className="relative isolate min-h-full"
+              style={{ minWidth: `${136 + activeCategories.length * 140}px` }}
+            >
+              <ValenceNetworkOverlay
+                containerRef={tableWrapperRef}
+                nodeElementsRef={nodeElementsRef}
+                items={currentConfig.items}
+                transformations={currentConfig.transformations}
+                selectedSubstance={selectedSubstance}
+                targetSubstance={targetSubstance}
+                activePairTransformation={activePairTransformation}
+                multiStepPath={multiStepPath}
+                visible={showNetwork && !customItems}
+              />
+              <table className="w-full h-full border-collapse select-none relative">
               <thead>
                 <tr>
-                  <th className="p-2.5 border border-slate-200 bg-slate-100/95 text-xs font-bold text-slate-700 w-36 sticky top-0 left-0 z-20 text-center shadow-2xs">
+                  <th className="p-2.5 border border-slate-200 bg-slate-100 text-xs font-bold text-slate-700 min-w-[132px] w-36 whitespace-nowrap sticky top-0 left-0 z-40 text-center shadow-2xs">
                     <div className="flex flex-col items-center">
                       <span className="text-[11px] text-indigo-700 font-bold">化合价 (纵向升降)</span>
                       <span className="text-[10px] text-slate-500 font-normal">＼ 物质类别 (横向通性)</span>
@@ -416,7 +549,7 @@ export function ValenceMatrixCanvas({
                   {activeCategories.map(cat => (
                     <th
                       key={cat}
-                      className="p-2.5 border border-slate-200 bg-slate-100/95 text-xs font-bold text-slate-800 text-center sticky top-0 z-10 shadow-2xs"
+                      className="p-2.5 border border-slate-200 bg-slate-100 text-xs font-bold text-slate-800 text-center sticky top-0 z-30 shadow-2xs"
                     >
                       <div className="flex flex-col items-center gap-0.5">
                         <span>{cat}</span>
@@ -425,10 +558,10 @@ export function ValenceMatrixCanvas({
                             ? '基准态'
                             : cat.includes('氢化物')
                             ? '负氢/气态氢'
+                            : cat.includes('氢氧化物')
+                            ? '碱 / 两性 / 含氧酸'
                             : cat.includes('氧化物')
                             ? '金属/非金属氧化物'
-                            : cat.includes('氢氧化物')
-                            ? '碱/两性氢氧化物'
                             : cat.includes('含氧酸')
                             ? '含氧酸'
                             : '含氧酸盐/无氧酸盐'}
@@ -443,11 +576,12 @@ export function ValenceMatrixCanvas({
                   const isMax = v === maxValence && (maxValence > 0 || selectedSymbol === 'F')
                   const isMin = v === minValence
                   const isZero = v === 0
+                  const isMixed = Math.abs(v - 2.67) < 0.02
 
                   return (
                     <tr key={v}>
                       {/* Y 轴化合价行首表头 */}
-                      <td className="p-2.5 border border-slate-200 bg-slate-50/95 text-center w-36 sticky left-0 z-10">
+                      <td className="p-2.5 border border-slate-200 bg-slate-50 text-center min-w-[132px] w-36 whitespace-nowrap sticky left-0 z-30">
                         <div className="flex flex-col items-center justify-center gap-1">
                           <span
                             className={`px-3 py-0.5 rounded-full text-xs font-mono font-bold border ${
@@ -458,13 +592,15 @@ export function ValenceMatrixCanvas({
                                 : 'bg-slate-200 text-slate-800 border-slate-300 ring-2 ring-slate-400/30'
                             }`}
                           >
-                            {v > 0 ? `+${v}` : v} 价
+                            {formatValenceLabel(v)} 价
                           </span>
                           <span className="text-[9px] font-medium text-slate-500">
-                            {isMax
-                              ? '最高价 · 仅氧化性'
+                            {isMixed
+                              ? '混合价 · 具双重性'
+                              : isMax
+                              ? '最高价 · 该元素仅降价'
                               : isMin
-                              ? '最低价 · 仅还原性'
+                              ? '最低价 · 该元素仅升价'
                               : isZero
                               ? '单质 · 基准价态'
                               : '中间价 · 具双重性'}
@@ -504,13 +640,14 @@ export function ValenceMatrixCanvas({
                                   return (
                                     <div
                                       key={node.substance}
+                                      ref={registerNodeRef(node.substance)}
                                       onClick={() => handleNodeClick(node)}
-                                      className={`w-full max-w-[160px] p-2 rounded-xl border transition-all cursor-pointer flex flex-col items-center gap-1.5 relative group ${
+                                      className={`w-full max-w-[160px] p-2 rounded-xl border transition-all cursor-pointer flex flex-col items-center gap-1.5 relative z-20 group ${
                                         isSelected
-                                          ? 'bg-indigo-50/90 border-indigo-500 shadow-sm ring-2 ring-indigo-400/50 scale-[1.02]'
+                                          ? 'bg-indigo-50 border-indigo-500 shadow-sm ring-2 ring-indigo-400/50 scale-[1.02]'
                                           : isTarget
-                                          ? 'bg-amber-50/90 border-amber-500 shadow-sm ring-2 ring-amber-400/50 scale-[1.02]'
-                                          : 'bg-slate-50/80 border-slate-200 hover:bg-indigo-50/40 hover:border-indigo-300'
+                                          ? 'bg-amber-50 border-amber-500 shadow-sm ring-2 ring-amber-400/50 scale-[1.02]'
+                                          : 'bg-slate-50 border-slate-200 hover:bg-indigo-50/60 hover:border-indigo-300'
                                       }`}
                                     >
                                       {/* 方向指引微标 */}
@@ -562,6 +699,7 @@ export function ValenceMatrixCanvas({
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}

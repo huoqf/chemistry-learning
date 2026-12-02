@@ -31,7 +31,7 @@ export const MG_CONFIG: ElementValenceConfig = {
       colorText: '白色高熔点粉末',
       colorStyle: 'bg-slate-50 text-slate-900 border-slate-300',
       rgbColor: colors.neutral[100],
-      testReaction: '熔点高达 2852℃，极佳耐火材料（离子晶体晶格能大）；碱性氧化物，溶于稀酸',
+      testReaction: '熔点高达 2852℃，极佳耐火材料（Mg²⁺、O²⁻ 半径小且电荷数高，离子键很强）；碱性氧化物，溶于稀酸',
       equation: 'MgO + 2H⁺ = Mg²⁺ + H₂O',
       roleDescription: '高级耐火材料，碱性氧化物',
     },
@@ -54,7 +54,7 @@ export const MG_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-slate-50 text-slate-800 border-slate-300',
       rgbColor: colors.neutral[100],
       testReaction: '【工业冶炼核心】MgCl₂·6H₂O 制备无水 MgCl₂ 必须在干燥 HCl 气流中加热（抑制 Mg²⁺ 水解生成 Mg(OH)Cl 或 MgO）',
-      equation: 'MgCl₂·6H₂O =△/HCl气流= MgCl₂ + 6H₂O',
+      equation: 'MgCl₂·6H₂O =Δ/HCl气流= MgCl₂ + 6H₂O',
       roleDescription: '工业制金属镁原料盐',
     },
     {
@@ -105,6 +105,15 @@ export const MG_CONFIG: ElementValenceConfig = {
       equation: 'MgCl₂(熔融) =通电= Mg + Cl₂↑',
       electronTransfer: '阴极 Mg²⁺ 得到 2e⁻ 还原为 Mg，阳极 2Cl⁻ 失去 2e⁻ 氧化为 Cl₂',
       type: 'reduction',
+    },
+    {
+      id: 'mg-5',
+      fromSubstance: 'MgCO₃ (碳酸镁)',
+      toSubstance: 'Mg(OH)₂ (氢氧化镁)',
+      reagent: '水煮沸沉淀转化 (Ksp 差异)',
+      equation: 'MgCO₃ + H₂O =煮沸= Mg(OH)₂↓ + CO₂↑',
+      electronTransfer: '非氧化还原 (沉淀转化生成更难溶的 Mg(OH)₂)',
+      type: 'other',
     },
   ],
   examTips: [

@@ -31,7 +31,7 @@ export const F_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-slate-100 text-slate-800 border-slate-300',
       rgbColor: colors.neutral[100],
       testReaction: '工业制取 HF 原料：CaF₂ 固体与浓硫酸加热制备 HF 气体',
-      equation: 'CaF₂ + H₂SO₄(浓) =△= CaSO₄ + 2HF↑',
+      equation: 'CaF₂ + H₂SO₄(浓) =Δ= CaSO₄ + 2HF↑',
       roleDescription: '工业制氟化氢核心原料矿物',
     },
     {
@@ -62,7 +62,7 @@ export const F_CONFIG: ElementValenceConfig = {
       fromSubstance: 'CaF₂ (萤石/氟化钙)',
       toSubstance: 'HF (氢氟酸)',
       reagent: '浓硫酸加热',
-      equation: 'CaF₂ + H₂SO₄(浓) =△= CaSO₄ + 2HF↑',
+      equation: 'CaF₂ + H₂SO₄(浓) =Δ= CaSO₄ + 2HF↑',
       electronTransfer: '强酸制弱酸与挥发性酸 (非氧化还原)',
       type: 'other',
     },

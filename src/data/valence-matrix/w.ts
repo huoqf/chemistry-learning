@@ -55,7 +55,7 @@ export const W_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-yellow-200 text-yellow-950 border-yellow-400',
       rgbColor: colors.accent[300],
       testReaction: '【工业提钨沉淀关键】难溶于水和稀酸；Na₂WO₄ 溶液加入浓盐酸并加热生成鲜黄色 H₂WO₄ 沉淀（灼烧生成 WO₃）',
-      equation: 'Na₂WO₄ + 2HCl =△= H₂WO₄↓ (鲜黄色) + 2NaCl',
+      equation: 'Na₂WO₄ + 2HCl =Δ= H₂WO₄↓ + 2NaCl',
       roleDescription: '黄色难溶酸，灼烧脱水制 WO₃',
     },
     {
@@ -100,7 +100,7 @@ export const W_CONFIG: ElementValenceConfig = {
     },
   ],
   examTips: [
-    '【白钨矿与黑钨矿工业提取全流程】：① 白钨矿 (CaWO₄) 加入浓盐酸在 90℃ 下酸解生成鲜黄色难溶钨酸固体：CaWO₄ + 2HCl = H₂WO₄↓ + CaCl₂；② 过滤后加氨水溶解生成易溶的仲钨酸铵 (APT)：H₂WO₄ + 2NH₃·H₂O = (NH₄)₂WO₄ + 2H₂O；③ 蒸发结晶得 APT 晶体，煅烧分解得到高纯 WO₃；④ 在干燥氢气流中 800℃ 还原得到金属钨粉。',
+    '【信息题素材】白钨矿酸解提钨流程：① 白钨矿 (CaWO₄) 加入浓盐酸在 90℃ 下酸解生成鲜黄色难溶钨酸固体：CaWO₄ + 2HCl = H₂WO₄↓ + CaCl₂；② 过滤后加氨水溶解生成易溶的钨酸铵溶液：H₂WO₄ + 2NH₃·H₂O = (NH₄)₂WO₄ + 2H₂O；③ 蒸发结晶得钨酸铵晶体，煅烧分解得到高纯 WO₃；④ 在干燥氢气流中 800℃ 还原得到金属钨粉。',
     '【氢气还原 WO₃ 工业选择理由】：不用焦炭 C 还原而是用 H₂ 还原的原因是“防止高温下碳与钨反应生成硬脆且影响导电性能的碳化钨杂质 WC”。',
   ],
 }

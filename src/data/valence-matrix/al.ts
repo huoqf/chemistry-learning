@@ -19,7 +19,7 @@ export const AL_CONFIG: ElementValenceConfig = {
       colorText: '银白色金属片/铝箔',
       colorStyle: 'bg-slate-200 text-slate-900 border-slate-400',
       rgbColor: ATOM_COLORS.Al,
-      testReaction: '向盛有铝片的试管中加入 6 mol/L NaOH 溶液，铝片剧烈溶解，剧烈放出无色气泡 (H₂↑)，生成澄清的偏铝酸钠溶液',
+      testReaction: '向盛有铝片的试管中加入 6 mol/L NaOH 溶液，铝片剧烈溶解，剧烈放出无色气泡 (H₂↑)，生成澄清的四羟基合铝酸钠溶液',
       equation: '2Al + 2OH⁻ + 6H₂O = 2[Al(OH)₄]⁻ + 3H₂↑',
       roleDescription: '活泼两性金属还原剂',
       isReductant: true,
@@ -94,7 +94,7 @@ export const AL_CONFIG: ElementValenceConfig = {
       colorText: '无色 [Al(OH)₄]⁻ 溶液',
       colorStyle: 'bg-teal-50 text-teal-900 border-teal-200',
       rgbColor: CHEMISTRY_COLORS.base,
-      testReaction: '向偏铝酸钠溶液中通入过量 CO₂ 气体，立即生成白色絮状沉淀 Al(OH)₃',
+      testReaction: '向四羟基合铝酸钠溶液中通入过量 CO₂ 气体，立即生成白色絮状沉淀 Al(OH)₃',
       equation: '[Al(OH)₄]⁻ + CO₂ = Al(OH)₃↓ + HCO₃⁻',
       roleDescription: '强碱弱酸盐，水解显碱性',
       physicalState: 'solution',
@@ -200,7 +200,7 @@ export const AL_CONFIG: ElementValenceConfig = {
   ],
   examTips: [
     '【铝三角与沉淀滴加图像踩分点】：Al³⁺ 溶液中滴加 NaOH，n(Al³⁺):n(OH⁻)=1:3 时白色沉淀量达到最大值，继续滴加至 1:4 时沉淀完全溶解生成 [Al(OH)₄]⁻。',
-    '【两性氢氧化物的弱酸弱碱不溶性】：Al(OH)₃ 仅溶于强酸和强碱，严禁误认为其溶于弱酸（如碳酸）或弱碱（如氨水）。向偏铝酸盐通入过量 CO₂ 产物为 Al(OH)₃ 和 HCO₃⁻（非 CO₃²⁻）。',
+    '【两性氢氧化物的弱酸弱碱不溶性】：Al(OH)₃ 仅溶于强酸和强碱，严禁误认为其溶于弱酸（如碳酸）或弱碱（如氨水）。向四羟基合铝酸盐通入过量 CO₂ 产物为 Al(OH)₃ 和 HCO₃⁻（非 CO₃²⁻）。',
     '【明矾净水原理与胶体吸附】：明矾 KAl(SO₄)₂·12H₂O 溶于水，Al³⁺ 水解生成 Al(OH)₃ 胶体：Al³⁺ + 3H₂O ⇌ Al(OH)₃(胶体) + 3H⁺，胶体表面积大具有强吸附性以净水。',
   ],
 }

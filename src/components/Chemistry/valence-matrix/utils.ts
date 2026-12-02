@@ -1,6 +1,16 @@
-import type { ValenceSubstanceNode } from '@/data/valence-matrix'
+import type { ValenceSubstanceNode, ValenceTransformation } from '@/data/valence-matrix'
 import type { KnowledgeNode } from '@/data/types'
 import { getKnowledgeNode } from '@/data/knowledgeTree'
+
+/**
+ * 格式化化合价显示标签（支持 Fe₃O₄ 的 +2/+3 混合价态标注）
+ */
+export function formatValenceLabel(valence: number): string {
+  if (Math.abs(valence - 2.67) < 0.02) {
+    return '+2/+3 (均 +8/3)'
+  }
+  return valence > 0 ? `+${valence}` : `${valence}`
+}
 
 /**
  * 精确化学式与别名语义归一化（剥离中文注释，严格保留配合物/原子团括号，角标对齐）
@@ -37,6 +47,90 @@ export function matchesSubstance(field: string, targetSubstance: string): boolea
 }
 
 /**
+ * 统计元素转化路径中的横向同价（含非氧化还原与同价伴随氧化还原）与纵向变价数量
+ */
+export function summarizeTransformationDirections(
+  items: ValenceSubstanceNode[],
+  transformations: ValenceTransformation[]
+): { sameValenceCount: number; redoxShiftCount: number; sameValenceCompanionRedoxCount: number } {
+  let sameValenceCount = 0
+  let redoxShiftCount = 0
+  let sameValenceCompanionRedoxCount = 0
+
+  for (const t of transformations) {
+    const fromItem = items.find(i => matchesSubstance(t.fromSubstance, i.substance))
+    const toItem = items.find(i => matchesSubstance(t.toSubstance, i.substance))
+    if (fromItem && toItem && fromItem.valence === toItem.valence) {
+      sameValenceCount++
+      if (t.type !== 'other') {
+        sameValenceCompanionRedoxCount++
+      }
+    } else {
+      redoxShiftCount++
+    }
+  }
+
+  return { sameValenceCount, redoxShiftCount, sameValenceCompanionRedoxCount }
+}
+
+/**
+ * 基于广度优先搜索（BFS）推导两个物质间的最短多步转化链（2~3 步）
+ */
+export function findShortestTransformationPath(
+  items: ValenceSubstanceNode[],
+  transformations: ValenceTransformation[],
+  fromSubstance: string,
+  toSubstance: string,
+  maxHops = 3
+): ValenceTransformation[] | null {
+  const startNode = items.find(i => matchesSubstance(fromSubstance, i.substance))
+  const endNode = items.find(i => matchesSubstance(toSubstance, i.substance))
+  if (!startNode || !endNode || startNode.substance === endNode.substance) {
+    return null
+  }
+
+  const visited = new Set<string>([startNode.substance])
+  const queue: { substance: string; path: ValenceTransformation[] }[] = [
+    { substance: startNode.substance, path: [] },
+  ]
+
+  while (queue.length > 0) {
+    const current = queue.shift()!
+    if (current.path.length >= maxHops) continue
+
+    const outgoing = transformations.filter(t => matchesSubstance(t.fromSubstance, current.substance))
+    for (const trans of outgoing) {
+      const nextNode = items.find(i => matchesSubstance(trans.toSubstance, i.substance))
+      if (!nextNode) continue
+      const nextPath = [...current.path, trans]
+      if (nextNode.substance === endNode.substance) {
+        return nextPath
+      }
+      if (!visited.has(nextNode.substance)) {
+        visited.add(nextNode.substance)
+        queue.push({ substance: nextNode.substance, path: nextPath })
+      }
+    }
+  }
+
+  return null
+}
+
+/**
+ * 计算有向转化边沿当前方向左法线 (nx, ny) 的贝塞尔曲线控制点偏移量。
+ * 由于反向边 (B -> A) 的向量与法向量本身已相对 (A -> B) 自动取反，
+ * 双方均沿各自正向法线偏移即可自然分居连线两侧，避免负负得正重合。
+ */
+export function computeEdgeCurveOffset(
+  totalSameDir: number,
+  idxInSameDir: number,
+  hasReverseEdge: boolean
+): number {
+  const baseCurve = totalSameDir > 1 || hasReverseEdge ? 22 : 14
+  return baseCurve + idxInSameDir * 18
+}
+
+/**
  * 严格按照高中化学常温常压物理常识与精确实体比对判定物质聚集相态
  */
 export function getSubstancePhysicalState(node: ValenceSubstanceNode): string {
@@ -46,10 +140,12 @@ export function getSubstancePhysicalState(node: ValenceSubstanceNode): string {
   if (node.physicalState === 'solid') return '固体粉末 / 晶体'
   if (node.physicalState === 'solution') return '澄清离子水溶液'
 
-  // 2. 提取候选纯净化学式列表（去除中文注释括号）
-  const formulas = node.substance
+  // 2. 先剥离括号注释再按分隔符切分纯净化学式列表（避免 (胂/砷化氢) 被斜杠切分）
+  const cleanedSubstance = node.substance.replace(/\([^)]*\)|（[^）]*）/g, '')
+  const formulas = cleanedSubstance
     .split(/[/,，、或|]/)
-    .map(s => s.trim().replace(/\(.*?\)|（.*?）/g, '').trim())
+    .map(s => s.trim())
+    .filter(Boolean)
 
   // 3. 常温液态常识清单 (精准实体匹配)
   const LIQUIDS = new Set([
@@ -64,7 +160,7 @@ export function getSubstancePhysicalState(node: ValenceSubstanceNode): string {
   const GASES = new Set([
     'H2', 'H₂', 'O2', 'O₂', 'O3', 'O₃', 'N2', 'N₂', 'F2', 'F₂', 'Cl2', 'Cl₂',
     'CO', 'CO2', 'CO₂', 'NO', 'NO2', 'NO₂', 'N2O', 'N₂O', 'SO2', 'SO₂', 'ClO2', 'ClO₂',
-    'NH3', 'NH₃', 'PH3', 'PH₃', 'AsH3', 'AsH₃', 'H2S', 'H₂S', 'CH4', 'CH₄',
+    'NH3', 'NH₃', 'PH3', 'PH₃', 'AsH3', 'AsH₃', 'H2S', 'H₂S', 'H2Se', 'H₂Se', 'CH4', 'CH₄',
     'HCl', 'HF', 'HBr', 'HI', 'SiH4', 'SiH₄', 'GeH4', 'GeH₄', 'B2H6', 'B₂H₆'
   ])
   if (formulas.some(f => GASES.has(f))) {
@@ -106,7 +202,18 @@ export function getSubstancePhysicalState(node: ValenceSubstanceNode): string {
     return '固体粉末 / 晶体'
   }
 
-  // 7. 易溶强碱（如 NaOH, KOH, Ba(OH)₂）与可溶性盐/水溶液
+  // 7. 若 colorText 显式说明聚集状态，优先按外观描述兜底
+  if (node.colorText.includes('气体') && !node.colorText.includes('溶液')) {
+    return '气态分子 (气体)'
+  }
+  if (node.colorText.includes('液体') && !node.colorText.includes('溶液')) {
+    return '纯净液体 / 浓溶液'
+  }
+  if (/(?:粉末|晶体|固体|矿物|金属|块状)/.test(node.colorText) && !node.colorText.includes('溶液')) {
+    return '固体粉末 / 晶体'
+  }
+
+  // 8. 易溶强碱（如 NaOH, KOH, Ba(OH)₂）与可溶性盐/水溶液
   return '澄清离子水溶液'
 }
 

@@ -53,7 +53,7 @@ export const GA_CONFIG: ElementValenceConfig = {
       colorText: '微黄色或暗灰色半导体晶体',
       colorStyle: 'bg-amber-100 text-amber-950 border-amber-300',
       rgbColor: colors.accent[200],
-      testReaction: '【第三代半导体芯片基石】GaCl₃ 与 NH₃ 在高温下气相外延沉积反应制备 GaN 单晶薄膜',
+      testReaction: '【第三代半导体芯片基石】GaCl₃ 与 NH₃ 在高温下反应制备 GaN 晶体材料',
       equation: 'GaCl₃ + NH₃ =800℃= GaN + 3HCl',
       roleDescription: '战略半导体光电芯片核心材料',
     },
@@ -80,7 +80,7 @@ export const GA_CONFIG: ElementValenceConfig = {
   ],
   examTips: [
     '【镓的两性方程式书写】：Ga 与 Al 处于同主族，化学性质高度相似：2Ga + 6HCl = 2GaCl₃ + 3H₂↑，2Ga + 2NaOH + 6H₂O = 2Na[Ga(OH)₄] + 3H₂↑。',
-    '【GaN 晶胞结构考点】：GaN 属于六方纤锌矿结构或闪锌矿构型，Ga 与 N 之间形成共价配位四面体（Ga 杂化类型为 sp³，配位数为 4）。',
-    '【反常电离能与电子构型】：Ga 的第一电离能（579 kJ/mol）略高于 Al（578 kJ/mol），原因是 Ga 增加了 3d¹⁰ 电子层，d 电子对核电荷屏蔽较弱，使 4p 电子结合更紧密（副族收缩效应）。',
+    '【信息题素材】GaN 晶体结构分析：GaN 晶体中 Ga 与 N 之间以共价键结合，每个原子周围形成 4 个配位键构成正四面体构型（Ga 采用 sp³ 杂化）。',
+    '【信息题素材】反常电离能：Ga 的第一电离能（579 kJ/mol）略高于 Al（578 kJ/mol），原因是 Ga 增加了 3d¹⁰ 电子层，d 电子对核电荷屏蔽较弱，使 4p 电子与核结合更紧密。',
   ],
 }

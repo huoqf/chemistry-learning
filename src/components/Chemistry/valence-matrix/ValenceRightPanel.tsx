@@ -11,7 +11,13 @@ import {
 import type { ElementValenceConfig, ValenceSubstanceNode, ValenceTransformation } from '@/data/valence-matrix'
 import { ChemicalFormula } from '@/components/UI'
 import { getGaokaoModel } from '@/data/gaokaoModels'
-import { matchesSubstance, getSubstancePhysicalState, getElementKnowledgeNodes } from './utils'
+import {
+  matchesSubstance,
+  getSubstancePhysicalState,
+  getElementKnowledgeNodes,
+  formatValenceLabel,
+  summarizeTransformationDirections,
+} from './utils'
 import { ChemicalEquationView } from './ChemicalEquationView'
 
 export interface ValenceRightPanelProps {
@@ -110,6 +116,11 @@ export const ValenceRightPanel: React.FC<ValenceRightPanelProps> = ({
 
   const totalTransformCount = upwardOxidations.length + downwardReductions.length + otherTransformations.length
 
+  const directionSummary = useMemo(
+    () => summarizeTransformationDirections(currentConfig.items, currentConfig.transformations),
+    [currentConfig.items, currentConfig.transformations]
+  )
+
   return (
     <div className="w-full flex flex-col gap-3 p-2.5 bg-slate-50/50 font-sans min-w-0">
       {/* ─────────────────────────────────────────────────────────────────── */}
@@ -177,7 +188,7 @@ export const ValenceRightPanel: React.FC<ValenceRightPanelProps> = ({
 
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="text-xs font-mono font-bold px-2 py-0.5 bg-indigo-50 text-indigo-800 rounded-md border border-indigo-200">
-                {selectedSubstance.valence > 0 ? `+${selectedSubstance.valence}` : selectedSubstance.valence} 价
+                {formatValenceLabel(selectedSubstance.valence)} 价
               </span>
               <span className="text-xs font-medium px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md border border-slate-200">
                 {selectedSubstance.category}
@@ -291,8 +302,7 @@ export const ValenceRightPanel: React.FC<ValenceRightPanelProps> = ({
             <div className="flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 px-2 py-1 rounded border border-slate-100">
               <span>全元素转化闭环：{currentConfig.transformations.length} 条</span>
               <span>
-                横向同价 {currentConfig.transformations.filter(t => t.type === 'other').length} · 纵向变价{' '}
-                {currentConfig.transformations.filter(t => t.type !== 'other').length}
+                横向同价 {directionSummary.sameValenceCount} · 纵向变价 {directionSummary.redoxShiftCount}
               </span>
             </div>
 

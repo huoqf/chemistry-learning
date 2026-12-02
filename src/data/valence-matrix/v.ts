@@ -20,7 +20,7 @@ export const V_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-slate-100 text-slate-800 border-slate-300',
       rgbColor: colors.neutral[300],
       testReaction: '高强度耐磨合金元素（钒钢），用于制造弹簧与装甲钢板',
-      equation: 'V + 6HNO₃(浓) = VO₂⁺ + NO₃⁻ + 5NO₂↑ + 3H₂O',
+      equation: 'V + 6H⁺ + 5NO₃⁻ = VO₂⁺ + 5NO₂↑ + 3H₂O',
       roleDescription: '高熔点难熔过渡金属',
       isReductant: true,
     },
@@ -32,7 +32,7 @@ export const V_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-purple-100 text-purple-950 border-purple-300',
       rgbColor: colors.primary[400],
       testReaction: '【全钒液流电池负极】放电时 V²⁺ 失去 1 个电子氧化为绿色的 V³⁺',
-      equation: 'V²⁺ - e⁻ ⇌ V³⁺ (负极反应)',
+      equation: 'V²⁺ - e⁻ = V³⁺',
       roleDescription: '液流电池负极活性还原微粒',
       isReductant: true,
     },
@@ -44,7 +44,7 @@ export const V_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-emerald-100 text-emerald-950 border-emerald-300',
       rgbColor: colors.success[400],
       testReaction: '由 V²⁺ 氧化或 VO²⁺ 还原生成，液流电池负极充电时的反应产物',
-      equation: 'V³⁺ + e⁻ ⇌ V²⁺ (充电还原)',
+      equation: 'V³⁺ + e⁻ = V²⁺',
       roleDescription: '过渡价态离子',
     },
     {
@@ -55,7 +55,7 @@ export const V_CONFIG: ElementValenceConfig = {
       colorStyle: 'bg-blue-100 text-blue-950 border-blue-300',
       rgbColor: colors.primary[300],
       testReaction: '【全钒液流电池正极放电产物】正极高价态 VO₂⁺ 得到电子还原为天蓝色的 VO²⁺',
-      equation: 'VO₂⁺ + 2H⁺ + e⁻ ⇌ VO²⁺ + H₂O (正极反应)',
+      equation: 'VO₂⁺ + 2H⁺ + e⁻ = VO²⁺ + H₂O',
       roleDescription: '液流电池正极还原态产物',
     },
     {
@@ -71,10 +71,10 @@ export const V_CONFIG: ElementValenceConfig = {
       isOxidant: true,
     },
     {
-      substance: 'VO₂⁺ / NH₄VO₃ (偏钒酸根/黄色)',
+      substance: 'VO₂⁺ / NH₄VO₃ (氧钒(V)离子 / 偏钒酸盐)',
       valence: 5,
       category: '盐',
-      colorText: '亮黄色强氧化性溶液/白色沉淀',
+      colorText: 'VO₂⁺ 亮黄色酸性溶液 / NH₄VO₃ 白色晶体',
       colorStyle: 'bg-yellow-100 text-yellow-950 border-yellow-300',
       rgbColor: colors.accent[200],
       testReaction: '【全钒电池正极活性物】工业提钒常加 NH₄Cl 沉淀析出难溶的 NH₄VO₃ 白色结晶（煅烧得 V₂O₅）',
@@ -95,7 +95,7 @@ export const V_CONFIG: ElementValenceConfig = {
     },
     {
       id: 'v-2',
-      fromSubstance: 'VO₂⁺ / NH₄VO₃ (偏钒酸根/黄色)',
+      fromSubstance: 'VO₂⁺ / NH₄VO₃ (氧钒(V)离子 / 偏钒酸盐)',
       toSubstance: 'VO²⁺ / VOSO₄ (氧钒根/蓝色)',
       reagent: '全钒电池放电 (正极得电子还原)',
       equation: 'VO₂⁺ + 2H⁺ + e⁻ = VO²⁺ + H₂O',
@@ -114,7 +114,7 @@ export const V_CONFIG: ElementValenceConfig = {
   ],
   examTips: [
     '【全钒液流电池充放电原理及颜色变化】：放电时：负极 V²⁺(紫) - e⁻ = V³⁺(绿)；正极 VO₂⁺(黄) + 2H⁺ + e⁻ = VO²⁺(蓝) + H₂O。总反应：V²⁺ + VO₂⁺ + 2H⁺ ⇌ V³⁺ + VO²⁺ + H₂O。',
-    '【工业沉钒制备五氧化二钒】：浸出液中加适量 (NH₄)₂SO₄ 或 NH₄Cl 调节 pH 约为 2，沉淀析出多钒酸铵晶体（或偏钒酸铵 NH₄VO₃），过滤后在 500℃ 下煅烧脱氨分解得到高纯 V₂O₅（2NH₄VO₃ =△= V₂O₅ + 2NH₃↑ + H₂O）。',
-    '【接触法催化机理】：V₂O₅ 催化氧化 SO₂ 的实质为两步氧化还原循环：① SO₂ + V₂O₅ = SO₃ + 2VO₂（或 V₂O₄）；② 2VO₂ + 1/2 O₂ = V₂O₅。',
+    '【工业沉钒制备五氧化二钒】：浸出液中加适量 (NH₄)₂SO₄ 或 NH₄Cl 调节 pH 约为 2，沉淀析出多钒酸铵晶体（或偏钒酸铵 NH₄VO₃），过滤后在 500℃ 下煅烧脱氨分解得到高纯 V₂O₅（2NH₄VO₃ =Δ= V₂O₅ + 2NH₃↑ + H₂O）。',
+    '【接触法催化机理】：V₂O₅ 催化氧化 SO₂ 的实质为两步氧化还原循环：① SO₂ + V₂O₅ = SO₃ + 2VO₂（或 V₂O₄）；② 4VO₂ + O₂ = 2V₂O₅。',
   ],
 }
