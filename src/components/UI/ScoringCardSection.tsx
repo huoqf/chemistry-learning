@@ -209,7 +209,7 @@ export const ScoringCardSection: React.FC<ScoringCardSectionProps> = ({
                 <KatexText text={step.questionText} />
               </p>
 
-              {step.formulaLatex && (
+              {step.formulaLatex && !step.revealFormulaAfterSubmit && (
                 <div className="my-2 p-2 bg-slate-100/80 rounded border border-slate-200/60 text-slate-800 flex justify-center overflow-x-auto">
                   <KatexFormula formula={step.formulaLatex} />
                 </div>
@@ -287,6 +287,12 @@ export const ScoringCardSection: React.FC<ScoringCardSectionProps> = ({
                   {showExp && (
                     <div className="p-2 bg-indigo-50/70 text-indigo-900 rounded border border-indigo-100 text-[11px] leading-relaxed mt-1">
                       <KatexText text={step.explanation} />
+                    </div>
+                  )}
+
+                  {step.formulaLatex && step.revealFormulaAfterSubmit && (
+                    <div className="my-2 p-2 bg-slate-100/80 rounded border border-slate-200/60 text-slate-800 flex justify-center overflow-x-auto">
+                      <KatexFormula formula={step.formulaLatex} />
                     </div>
                   )}
                 </div>

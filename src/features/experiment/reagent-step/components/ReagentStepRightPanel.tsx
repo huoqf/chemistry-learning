@@ -2,7 +2,16 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BookOpen } from 'lucide-react'
 import { ChemistryPanel } from '@/components/UI'
-import type { ReagentSceneConfig, ReagentStepPoint } from '../types'
+import type {
+  AlTitrationMode,
+  CarbonateMode,
+  ChartMetricMeta,
+  FeTestOrderMode,
+  PrecipConversionMode,
+  ReagentSceneConfig,
+  ReagentStepPoint,
+  RedoxMode,
+} from '../types'
 import type { ChemistryQuantity } from '@/data/chemistryQuantities'
 import { getKnowledgeNode } from '@/data/knowledgeTree'
 import { getGaokaoModel } from '@/data/gaokaoModels'
@@ -13,7 +22,14 @@ export interface ReagentStepRightPanelProps {
   currentStep: ReagentStepPoint
   progress: number
   interpolatedPptLevel: number
+  currentMetricValue?: number
+  chartMetric?: ChartMetricMeta
   isAirIsolated?: boolean
+  alMode?: AlTitrationMode
+  carbonateMode?: CarbonateMode
+  redoxMode?: RedoxMode
+  precipMode?: PrecipConversionMode
+  feTestOrderMode?: FeTestOrderMode
   isReverseTitration?: boolean
   isWeakBase?: boolean
 }
@@ -24,12 +40,24 @@ export function ReagentStepRightPanel({
   currentStep,
   progress,
   interpolatedPptLevel,
+  currentMetricValue,
+  chartMetric,
   isAirIsolated,
+  alMode = 'forward-strong',
+  carbonateMode = 'forward',
+  redoxMode = 'fei2',
+  precipMode = 'ag-cascade',
+  feTestOrderMode = 'correct-order',
   isReverseTitration,
   isWeakBase,
 }: ReagentStepRightPanelProps) {
   const navigate = useNavigate()
   const model = getGaokaoModel('model-reagent-step')
+
+  const metricLabel = chartMetric?.rightPanelLabel ?? '沉淀相对量'
+  const metricValue = currentMetricValue ?? Math.round(interpolatedPptLevel * 200)
+  const isFeStandingStage = currentScene.id === 'fe-air-ox' && progress > 0.4
+  const displayedVolume = isFeStandingStage ? 4.0 : parseFloat((progress * 10).toFixed(1))
 
   // 1. 化学量定义 (ChemistryPanel 消费，遵守铁律 4B 语义颜色 Token 规范)
   const quantities: ChemistryQuantity[] = useMemo(() => {
@@ -45,25 +73,25 @@ export function ReagentStepRightPanel({
         key: 'ph',
         label: '环境估算 pH',
         value: parseFloat(currentStep.ph.toFixed(1)),
-        unit: 'pH',
+        unit: '',
         colorKey: 'pH',
       },
       {
         key: 'progress',
-        label: '滴加总体积',
-        value: parseFloat((progress * 10).toFixed(1)),
+        label: isFeStandingStage ? '滴加体积 (已静置)' : '滴加总体积',
+        value: displayedVolume,
         unit: 'mL',
         colorKey: 'volume',
       },
       {
         key: 'pptVal',
-        label: '沉淀相对量',
-        value: Math.round(interpolatedPptLevel * 200),
+        label: metricLabel,
+        value: metricValue,
         unit: '%',
         colorKey: 'amount',
       },
     ]
-  }, [currentStep, progress, stepIndex, interpolatedPptLevel])
+  }, [currentStep.ph, stepIndex, isFeStandingStage, displayedVolume, metricLabel, metricValue])
 
   // 2. 阶段反应方程式 (ChemistryPanel 公式区消费)
   const formulas = useMemo(() => {
@@ -95,17 +123,36 @@ export function ReagentStepRightPanel({
     ]
   }, [currentScene])
 
-  const modeBadge = isReverseTitration
-    ? ' [反向滴加]'
-    : isWeakBase
-    ? ' [换用弱碱]'
-    : isAirIsolated && currentScene.id === 'fe-air-ox'
-    ? ' [隔绝空气]'
-    : ''
+  const modeBadge = useMemo(() => {
+    if (currentScene.id === 'al-amphoteric') {
+      if (alMode === 'reverse-strong' || isReverseTitration) return ' [反向滴加]'
+      if (alMode === 'forward-weak' || isWeakBase) return ' [换用弱碱]'
+      if (alMode === 'aluminate-acid') return ' [加酸 1:3]'
+    }
+    if (currentScene.id === 'carbonate-hcl' && carbonateMode === 'reverse') return ' [反滴对比]'
+    if (currentScene.id === 'redox-comp') return redoxMode === 'febr2' ? ' [FeBr₂体系]' : ' [FeI₂体系]'
+    if (currentScene.id === 'ag-trans') {
+      if (precipMode === 'boiler-scale') return ' [锅炉除垢]'
+      if (precipMode === 'agcl-ammonia') return ' [氨水络合]'
+    }
+    if (currentScene.id === 'fe-test' && feTestOrderMode === 'wrong-order') return ' [错误顺序]'
+    if (isAirIsolated && currentScene.id === 'fe-air-ox') return ' [隔绝空气]'
+    return ''
+  }, [
+    currentScene.id,
+    alMode,
+    isReverseTitration,
+    isWeakBase,
+    carbonateMode,
+    redoxMode,
+    precipMode,
+    feTestOrderMode,
+    isAirIsolated,
+  ])
 
   return (
     <div className="w-full flex flex-col bg-white">
-      {/* 上半部分：标准 ChemistryPanel 展现区 (拆解、公式、要点、警示) */}
+      {/* 上半部分：标准 ChemistryPanel 展现区 */}
       <div className="border-b border-slate-200">
         <ChemistryPanel
           scrollable={false}

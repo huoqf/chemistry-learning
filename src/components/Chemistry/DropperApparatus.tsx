@@ -21,6 +21,8 @@ export interface DropperApparatusProps {
   dropProgress?: number
   /** 动态液滴颜色 */
   dropColor?: string
+  /** 液滴下落目标 y 坐标（设计坐标，默认尖端下方 48px） */
+  dropTargetY?: number
   /** 是否展示伸入液面下的长滴管模式 (用于 Fe(OH)₂ 防氧化等特殊操作) */
   isDeep?: boolean
 }
@@ -38,11 +40,12 @@ export function DropperApparatus({
   bodyHeight = 80,
   bodyWidth = 10,
   liquidLevel = 0.6,
-  liquidColor = 'rgba(56, 189, 248, 0.4)',
+  liquidColor = withAlpha(SCENE_COLORS.measurement.gasBuretteWater, 0.4),
   isSqueezed = false,
-  bulbColor = '#EF4444',
+  bulbColor = SCENE_COLORS.titrationAndMeasurement.dropperBulb,
   dropProgress = 0,
-  dropColor = '#38BDF8',
+  dropColor = SCENE_COLORS.measurement.gasBuretteWater,
+  dropTargetY,
   isDeep = false,
 }: DropperApparatusProps) {
   const actualBodyHeight = isDeep ? bodyHeight + 40 : bodyHeight
@@ -80,7 +83,7 @@ export function DropperApparatus({
             Z
           `}
           fill={bulbColor}
-          stroke="#B91C1C"
+          stroke={SCENE_COLORS.titrationAndMeasurement.dropperBulbBorder}
           strokeWidth={1}
         />
         {/* 乳头高光 */}
@@ -92,7 +95,7 @@ export function DropperApparatus({
               ${x - 2} ${bulbTopY + 3}
           `}
           fill="none"
-          stroke="rgba(255, 255, 255, 0.45)"
+          stroke={withAlpha(SCENE_COLORS.materials.glassHighlight, 0.45)}
           strokeWidth={1.5}
           strokeLinecap="round"
         />
@@ -103,8 +106,8 @@ export function DropperApparatus({
           width={bodyWidth + 4}
           height={5}
           rx={1.5}
-          fill="#DC2626"
-          stroke="#991B1B"
+          fill={SCENE_COLORS.titrationAndMeasurement.dropperCollar}
+          stroke={SCENE_COLORS.titrationAndMeasurement.dropperCollarBorder}
           strokeWidth={0.8}
         />
       </g>
@@ -161,7 +164,7 @@ export function DropperApparatus({
           L ${x - tipHalfW + 0.8} ${tipTipY - 2}
         `}
         fill="none"
-        stroke="rgba(255, 255, 255, 0.75)"
+        stroke={withAlpha(SCENE_COLORS.materials.glassHighlight, 0.75)}
         strokeWidth={1}
         strokeLinecap="round"
       />
@@ -186,30 +189,50 @@ export function DropperApparatus({
         opacity={0.6}
       />
 
-      {/* 4. 尖嘴出液口处悬挂或滴落液滴 */}
-      {dropProgress > 0 && dropProgress < 1 && (
+      {/* 4. 尖嘴出液口处悬挂、滴落液滴或水下微流 */}
+      {dropProgress > 0 && dropProgress < 1 && isDeep && (
         <g>
-          {/* 正在滴落的下落液滴 1 */}
-          <path
-            d={`
-              M ${x} ${tipTipY + 12 + ((dropProgress * 120) % 36)}
-              Q ${x + 3.2} ${tipTipY + 18 + ((dropProgress * 120) % 36)} ${x} ${tipTipY + 22 + ((dropProgress * 120) % 36)}
-              Q ${x - 3.2} ${tipTipY + 18 + ((dropProgress * 120) % 36)} ${x} ${tipTipY + 12 + ((dropProgress * 120) % 36)}
-              Z
-            `}
-            fill={dropColor}
-            opacity={0.9}
-          />
-          {/* 下落液滴 2 (微小尾随液滴) */}
           <circle
             cx={x}
-            cy={tipTipY + 6 + (((dropProgress * 120) + 18) % 36)}
-            r={2}
-            fill={dropColor}
-            opacity={0.6}
+            cy={tipTipY + 4}
+            r={3 + ((dropProgress * 20) % 7)}
+            fill="none"
+            stroke={dropColor}
+            strokeWidth={1.2}
+            opacity={0.75}
           />
+          <circle cx={x} cy={tipTipY + 3} r={2.2} fill={dropColor} opacity={0.85} />
         </g>
       )}
+      {dropProgress > 0 && dropProgress < 1 && !isDeep && (() => {
+        const startY = tipTipY + 4
+        const fallDistance = Math.max(24, (dropTargetY ?? tipTipY + 48) - startY)
+        const y1 = startY + ((dropProgress * 300) % fallDistance)
+        const y2 = startY + (((dropProgress * 300) + fallDistance * 0.5) % fallDistance)
+        return (
+          <g>
+            {/* 正在滴落的下落液滴 1 */}
+            <path
+              d={`
+                M ${x} ${y1}
+                Q ${x + 3.2} ${y1 + 6} ${x} ${y1 + 10}
+                Q ${x - 3.2} ${y1 + 6} ${x} ${y1}
+                Z
+              `}
+              fill={dropColor}
+              opacity={0.9}
+            />
+            {/* 下落液滴 2 (微小尾随液滴) */}
+            <circle
+              cx={x}
+              cy={y2}
+              r={2}
+              fill={dropColor}
+              opacity={0.6}
+            />
+          </g>
+        )
+      })()}
       {/* 未滴落时管口的微小湿润液珠 */}
       {dropProgress === 0 && liquidLevel > 0 && (
         <circle cx={x} cy={tipTipY + 1.5} r={1.8} fill={dropColor} opacity={0.7} />

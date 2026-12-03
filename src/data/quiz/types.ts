@@ -4,6 +4,8 @@ export interface ScoringStep {
   type: 'fill-in' | 'keywords' | 'calculation'
   questionText: string
   formulaLatex?: string
+  /** 若为 true，则作答前隐藏 formulaLatex（防止剧透答案），提交后再于解析区展示 */
+  revealFormulaAfterSubmit?: boolean
   placeholder?: string
   correctAnswer: string | string[]
   /** 单套方案下的必需踩分点分组（组间 AND、组内同义词 OR） */

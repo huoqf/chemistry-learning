@@ -1,0 +1,443 @@
+import { PHENOMENON_COLORS, SCENE_COLORS, withAlpha } from '@/theme'
+import type { ReagentModeFlags, ReagentStepPoint } from '../types'
+
+const CLEAR_SOLUTION = withAlpha(SCENE_COLORS.container.testTube, 0.15)
+const CLEAR_REAGENT = withAlpha(SCENE_COLORS.reagent.solution, 0.55)
+const CL2_WATER_COLOR = withAlpha(PHENOMENON_COLORS.cl2Gas, 0.55)
+
+/**
+ * 铝盐两性对比模式步骤数据（weak-base / reverse-strong / aluminate-acid）
+ */
+export function getAlOverrideSteps(alMode: ReagentModeFlags['alMode']): ReagentStepPoint[] {
+  if (alMode === 'forward-weak') {
+    return [
+      {
+        progress: 0,
+        range: [0, 0],
+        title: '滴加前：无色 AlCl₃ 溶液',
+        description: '烧杯中为澄清无色 AlCl₃ 溶液，准备滴加弱碱氨水。',
+        solutionColor: CLEAR_SOLUTION,
+        solutionOpacity: 0.12,
+        precipitateText: '无沉淀',
+        precipitateColor: 'transparent',
+        precipitateLevel: 0,
+        equation: '\\mathrm{Al}^{3+}\\ (\\mathrm{aq})',
+        ph: 3.5,
+        dropperLiquidColor: CLEAR_REAGENT,
+        activeReagentLabel: '1.0 mol/L 氨水',
+      },
+      {
+        progress: 0.5,
+        range: [0.0001, 0.5],
+        title: '滴加氨水 (0~5 mL)：生成 Al(OH)₃ 沉淀',
+        description: 'Al³⁺ 与弱碱 NH₃·H₂O 反应生成白色胶状 Al(OH)₃ 沉淀，至 5 mL 达最大值。',
+        solutionColor: CLEAR_SOLUTION,
+        solutionOpacity: 0.16,
+        precipitateText: '白色沉淀 Al(OH)₃',
+        precipitateColor: PHENOMENON_COLORS.alOh3Precipitate,
+        precipitateLevel: 0.5,
+        equation: '\\mathrm{Al}^{3+} + 3\\mathrm{NH}_3\\cdot\\mathrm{H}_2\\mathrm{O} = \\mathrm{Al(OH)}_3\\downarrow + 3\\mathrm{NH}_4^+',
+        ph: 8.0,
+        dropperLiquidColor: CLEAR_REAGENT,
+        activeReagentLabel: '1.0 mol/L 氨水',
+      },
+      {
+        progress: 1.0,
+        range: [0.5, 1.0],
+        title: '过量氨水 (5~10 mL)：沉淀绝不溶解',
+        description: 'NH₃·H₂O 碱性强弱不足以使 Al(OH)₃ 溶解，过量氨水下沉淀量维持 100% 不变。',
+        solutionColor: CLEAR_SOLUTION,
+        solutionOpacity: 0.16,
+        precipitateText: '白色沉淀 Al(OH)₃ (不溶于弱碱)',
+        precipitateColor: PHENOMENON_COLORS.alOh3Precipitate,
+        precipitateLevel: 0.5,
+        equation: '\\mathrm{Al(OH)}_3 + \\mathrm{NH}_3\\cdot\\mathrm{H}_2\\mathrm{O}\\ (\\text{不溶解})',
+        ph: 10.2,
+        dropperLiquidColor: CLEAR_REAGENT,
+        activeReagentLabel: '1.0 mol/L 氨水',
+      },
+    ]
+  }
+  if (alMode === 'reverse-strong') {
+    return [
+      {
+        progress: 0,
+        range: [0, 0],
+        title: '滴加前：澄清 NaOH 强碱溶液',
+        description: '反滴操作：烧杯中盛放 NaOH 溶液，滴管中装有 AlCl₃ 溶液。',
+        solutionColor: CLEAR_SOLUTION,
+        solutionOpacity: 0.1,
+        precipitateText: '无沉淀',
+        precipitateColor: 'transparent',
+        precipitateLevel: 0,
+        equation: '\\mathrm{OH}^-\\ (\\mathrm{aq})',
+        ph: 13.0,
+        dropperLiquidColor: CLEAR_REAGENT,
+        activeReagentLabel: 'AlCl₃ 溶液',
+      },
+      {
+        progress: 0.75,
+        range: [0.0001, 0.75],
+        title: '反滴前期 (0~7.5 mL)：强碱过量无沉淀',
+        description: 'OH⁻ 极大过量，滴入的 Al³⁺ 直接生成可溶 [Al(OH)₄]⁻，前 7.5 mL 无明显沉淀。',
+        solutionColor: CLEAR_SOLUTION,
+        solutionOpacity: 0.1,
+        precipitateText: '无沉淀 (生成 [Al(OH)₄]⁻)',
+        precipitateColor: 'transparent',
+        precipitateLevel: 0,
+        equation: '\\mathrm{Al}^{3+} + 4\\mathrm{OH}^- = [\\mathrm{Al(OH)}_4]^-',
+        ph: 9.5,
+        dropperLiquidColor: CLEAR_REAGENT,
+        activeReagentLabel: 'AlCl₃ 溶液',
+      },
+      {
+        progress: 1.0,
+        range: [0.75, 1.0],
+        title: '反滴后期 (7.5~10 mL)：突然生成大量沉淀',
+        description: 'OH⁻ 耗尽后，继续滴加的 Al³⁺ 与 [Al(OH)₄]⁻ 发生相互促进的双水解沉淀反应生成 Al(OH)₃↓。',
+        solutionColor: CLEAR_SOLUTION,
+        solutionOpacity: 0.18,
+        precipitateText: '白色沉淀 Al(OH)₃',
+        precipitateColor: PHENOMENON_COLORS.alOh3Precipitate,
+        precipitateLevel: 0.5,
+        equation: '\\mathrm{Al}^{3+} + 3[\\mathrm{Al(OH)}_4]^- = 4\\mathrm{Al(OH)}_3\\downarrow',
+        ph: 6.5,
+        dropperLiquidColor: CLEAR_REAGENT,
+        activeReagentLabel: 'AlCl₃ 溶液',
+      },
+    ]
+  }
+  return [
+    {
+      progress: 0,
+      range: [0, 0],
+      title: '滴加前：澄清 Na[Al(OH)₄] 溶液',
+      description: '烧杯中为无色碱性 Na[Al(OH)₄] 溶液 (pH = 12.5)。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.1,
+      precipitateText: '无沉淀',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '[\\mathrm{Al(OH)}_4]^-\\ (\\mathrm{aq})',
+      ph: 12.5,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '稀 HCl 溶液',
+    },
+    {
+      progress: 0.25,
+      range: [0.0001, 0.25],
+      title: '阶段① (0~2.5 mL)：迅速析出白色沉淀',
+      description: '少量 H⁺ 与 [Al(OH)₄]⁻ 反应生成 Al(OH)₃ 沉淀，仅需 1 倍量 H⁺ 即达最大值。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.18,
+      precipitateText: '白色沉淀 Al(OH)₃',
+      precipitateColor: PHENOMENON_COLORS.alOh3Precipitate,
+      precipitateLevel: 0.5,
+      equation: '[\\mathrm{Al(OH)}_4]^- + \\mathrm{H}^+ = \\mathrm{Al(OH)}_3\\downarrow + \\mathrm{H}_2\\mathrm{O}',
+      ph: 8.0,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '稀 HCl 溶液',
+    },
+    {
+      progress: 0.65,
+      range: [0.25, 0.995],
+      title: '阶段② (2.5~10 mL)：沉淀逐步酸溶 (1:3)',
+      description: '继续滴加过量稀 HCl，Al(OH)₃ 溶解需消耗 3 倍量 H⁺，与正滴强碱 3:1 形成镜像对比。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.14,
+      precipitateText: '白色沉淀 Al(OH)₃ (酸溶中)',
+      precipitateColor: PHENOMENON_COLORS.alOh3Precipitate,
+      precipitateLevel: 0.25,
+      equation: '\\mathrm{Al(OH)}_3 + 3\\mathrm{H}^+ = \\mathrm{Al}^{3+} + 3\\mathrm{H}_2\\mathrm{O}',
+      ph: 3.5,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '稀 HCl 溶液',
+    },
+    {
+      progress: 1.0,
+      range: [0.995, 1.0],
+      title: '完全溶解 (10.0 mL)：澄清 AlCl₃ 溶液',
+      description: '达到 n(H⁺):n([Al(OH)₄]⁻) = 4 时，沉淀完全溶解为无色澄清溶液。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.1,
+      precipitateText: '沉淀完全溶解 (澄清)',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '[\\mathrm{Al(OH)}_4]^- + 4\\mathrm{H}^+ = \\mathrm{Al}^{3+} + 4\\mathrm{H}_2\\mathrm{O}',
+      ph: 1.2,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '稀 HCl 溶液',
+    },
+  ]
+}
+
+/**
+ * 碳酸钠与稀盐酸反滴模式步骤数据
+ */
+export function getCarbonateReverseSteps(): ReagentStepPoint[] {
+  return [
+    {
+      progress: 0,
+      range: [0, 0],
+      title: '滴加前：无色稀 HCl 溶液',
+      description: '反滴操作：烧杯中盛放稀 HCl (H⁺ 过量)，滴管中装有 Na₂CO₃ 溶液。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.12,
+      precipitateText: '强酸性待测液 (pH = 1.0)',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '\\mathrm{H}^+\\ (\\mathrm{aq})',
+      ph: 1.0,
+      gasIntensity: 0,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: 'Na₂CO₃ 溶液',
+    },
+    {
+      progress: 1.0,
+      range: [0.0001, 1.0],
+      title: '反滴全程 (0~10 mL)：立即产生大量 CO₂↑ 气泡',
+      description: '滴入的 CO₃²⁻ 遇过量 H⁺ 直接结合为 H₂CO₃ 分解逸出，自始至终立即冒气泡。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.12,
+      precipitateText: '立即产生大量 CO₂↑ 气泡',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '\\mathrm{CO}_3^{2-} + 2\\mathrm{H}^+ = \\mathrm{CO}_2\\uparrow + \\mathrm{H}_2\\mathrm{O}',
+      ph: 6.8,
+      gasIntensity: 0.9,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: 'Na₂CO₃ 溶液',
+    },
+  ]
+}
+
+/**
+ * FeBr₂ + 氯水氧化还原竞争步骤数据
+ */
+export function getRedoxFeBr2Steps(): ReagentStepPoint[] {
+  return [
+    {
+      progress: 0,
+      range: [0, 0],
+      title: '滴加前：浅绿色 FeBr₂ 溶液',
+      description: '溶液中含 2 mmol Fe²⁺ 与 4 mmol Br⁻，还原性 Fe²⁺ > Br⁻。',
+      solutionColor: PHENOMENON_COLORS.fe2Plus,
+      solutionOpacity: 0.35,
+      precipitateText: '溶液含 Fe²⁺ 与 Br⁻',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '\\mathrm{Fe}^{2+},\\ \\mathrm{Br}^-\\ (\\mathrm{aq})',
+      ph: 5.2,
+      dropperLiquidColor: CL2_WATER_COLOR,
+      activeReagentLabel: '新制氯水 (Cl₂)',
+    },
+    {
+      progress: 0.333,
+      range: [0.0001, 0.333],
+      title: '阶段① (0~3.3 mL)：优先氧化 Fe²⁺ 为 Fe³⁺',
+      description: '因还原性 Fe²⁺ > Br⁻，少量 Cl₂ 优先氧化 Fe²⁺，溶液中 Fe³⁺ 立即升至 100%。',
+      solutionColor: PHENOMENON_COLORS.fe3Plus,
+      solutionOpacity: 0.55,
+      precipitateText: 'Fe²⁺ 优先氧化为 Fe³⁺ (100%)',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '2\\mathrm{Fe}^{2+} + \\mathrm{Cl}_2 = 2\\mathrm{Fe}^{3+} + 2\\mathrm{Cl}^-',
+      ph: 3.8,
+      dropperLiquidColor: CL2_WATER_COLOR,
+      activeReagentLabel: '新制氯水 (Cl₂)',
+    },
+    {
+      progress: 1.0,
+      range: [0.333, 1.0],
+      title: '阶段② (3.3~10 mL)：过量氯水再氧化 Br⁻',
+      description: 'Fe²⁺ 消耗完毕后，继续滴加氯水将 Br⁻ 氧化为橙黄色 Br₂ 水溶液。',
+      solutionColor: PHENOMENON_COLORS.br2Water,
+      solutionOpacity: 0.72,
+      precipitateText: 'Br⁻ 被氧化为 Br₂ (Fe³⁺ 维持 100%)',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '2\\mathrm{Br}^- + \\mathrm{Cl}_2 = \\mathrm{Br}_2 + 2\\mathrm{Cl}^-',
+      ph: 1.8,
+      dropperLiquidColor: CL2_WATER_COLOR,
+      activeReagentLabel: '新制氯水 (Cl₂)',
+    },
+  ]
+}
+
+/**
+ * 锅炉除水垢 CaSO₄ → CaCO₃ → 酸溶步骤数据
+ */
+export function getBoilerScaleSteps(): ReagentStepPoint[] {
+  return [
+    {
+      progress: 0,
+      range: [0, 0],
+      title: '滴加前：难溶 CaSO₄ 水垢悬浊液',
+      description: '锅炉水垢 CaSO₄ 微溶且不溶于稀盐酸，需先用饱和 Na₂CO₃ 沉淀转化为 CaCO₃。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.16,
+      precipitateText: '白色 CaSO₄ 水垢沉淀 (100%)',
+      precipitateColor: PHENOMENON_COLORS.baso4Precipitate,
+      precipitateLevel: 0.45,
+      equation: '\\mathrm{CaSO}_4\\ (\\mathrm{s})',
+      ph: 7.2,
+      gasIntensity: 0,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '饱和 Na₂CO₃ 溶液',
+    },
+    {
+      progress: 0.5,
+      range: [0.0001, 0.5],
+      title: '阶段① (0~5 mL)：转化为疏松 CaCO₃ 沉淀',
+      description: '高浓度 CO₃²⁻ 使 Q(CaCO₃) > Ksp(CaCO₃)，将 CaSO₄ 转化为更难溶且易溶于酸的 CaCO₃ (BaSO₄ 亦可同理逆向转化)。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.18,
+      precipitateText: '白色 CaCO₃ 沉淀 (100%)',
+      precipitateColor: PHENOMENON_COLORS.caco3Precipitate,
+      precipitateLevel: 0.45,
+      equation: '\\mathrm{CaSO}_4(\\mathrm{s}) + \\mathrm{CO}_3^{2-} \\rightleftharpoons \\mathrm{CaCO}_3(\\mathrm{s}) + \\mathrm{SO}_4^{2-}',
+      ph: 11.0,
+      gasIntensity: 0,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '饱和 Na₂CO₃ 溶液',
+    },
+    {
+      progress: 0.78,
+      range: [0.5, 0.995],
+      title: '阶段② (5~10 mL)：滴加稀盐酸酸溶除垢',
+      description: '洗去上层清液后滴加稀 HCl，CaCO₃ 与 H⁺ 反应放出 CO₂ 气体，沉淀逐步溶解。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.14,
+      precipitateText: 'CaCO₃ 酸溶中 (放出 CO₂↑)',
+      precipitateColor: PHENOMENON_COLORS.caco3Precipitate,
+      precipitateLevel: 0.22,
+      equation: '\\mathrm{CaCO}_3(\\mathrm{s}) + 2\\mathrm{H}^+ = \\mathrm{Ca}^{2+} + \\mathrm{CO}_2\\uparrow + \\mathrm{H}_2\\mathrm{O}',
+      ph: 3.5,
+      gasIntensity: 0.85,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '稀 HCl 溶液',
+    },
+    {
+      progress: 1.0,
+      range: [0.995, 1.0],
+      title: '除垢完成 (10.0 mL)：水垢彻底溶解澄清',
+      description: 'CaCO₃ 沉淀完全反应溶解，达到锅炉彻底除垢效果。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.1,
+      precipitateText: '沉淀完全清除 (澄清)',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '\\mathrm{CaCO}_3(\\mathrm{s}) + 2\\mathrm{H}^+ = \\mathrm{Ca}^{2+} + \\mathrm{CO}_2\\uparrow + \\mathrm{H}_2\\mathrm{O}',
+      ph: 1.8,
+      gasIntensity: 0,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '稀 HCl 溶液',
+    },
+  ]
+}
+
+/**
+ * AgCl 氨水配位溶解步骤数据
+ */
+export function getAgClAmmoniaSteps(): ReagentStepPoint[] {
+  return [
+    {
+      progress: 0,
+      range: [0, 0],
+      title: '滴加前：白色 AgCl 沉淀悬浊液',
+      description: '试管底部为新制白色 AgCl 沉淀，准备逐滴滴加浓氨水。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.16,
+      precipitateText: '白色沉淀 AgCl (100%)',
+      precipitateColor: PHENOMENON_COLORS.agclPrecipitate,
+      precipitateLevel: 0.45,
+      equation: '\\mathrm{AgCl}\\ (\\mathrm{s})',
+      ph: 7.0,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '浓氨水 (NH₃·H₂O)',
+    },
+    {
+      progress: 0.5,
+      range: [0.0001, 0.995],
+      title: '滴加氨水 (0~10 mL)：配位平衡溶解 AgCl',
+      description: 'NH₃ 与 Ag⁺ 形成稳定银氨络离子 [Ag(NH₃)₂]⁺，促使 AgCl 沉淀溶解平衡不断正向移动。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.14,
+      precipitateText: '白色沉淀 AgCl (配位溶解中)',
+      precipitateColor: PHENOMENON_COLORS.agclPrecipitate,
+      precipitateLevel: 0.25,
+      equation: '\\mathrm{AgCl}(\\mathrm{s}) + 2\\mathrm{NH}_3\\cdot\\mathrm{H}_2\\mathrm{O} = [\\mathrm{Ag(NH}_3)_2]^+ + \\mathrm{Cl}^- + 2\\mathrm{H}_2\\mathrm{O}',
+      ph: 9.8,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '浓氨水 (NH₃·H₂O)',
+    },
+    {
+      progress: 1.0,
+      range: [0.995, 1.0],
+      title: '完全溶解 (10.0 mL)：澄清银氨溶液',
+      description: 'AgCl 彻底溶解得到无色澄清 [Ag(NH₃)₂]⁺ 溶液（注：AgI/Ag₂S 溶解度过小，不溶于氨水）。',
+      solutionColor: CLEAR_SOLUTION,
+      solutionOpacity: 0.1,
+      precipitateText: '沉淀完全溶解 (银氨溶液)',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '\\mathrm{AgCl}(\\mathrm{s}) + 2\\mathrm{NH}_3\\cdot\\mathrm{H}_2\\mathrm{O} = [\\mathrm{Ag(NH}_3)_2]^+ + \\mathrm{Cl}^- + 2\\mathrm{H}_2\\mathrm{O}',
+      ph: 11.0,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: '浓氨水 (NH₃·H₂O)',
+    },
+  ]
+}
+
+/**
+ * Fe²⁺ 检验错误顺序对照步骤数据（先氯水后 KSCN）
+ */
+export function getFeTestWrongOrderSteps(): ReagentStepPoint[] {
+  return [
+    {
+      progress: 0,
+      range: [0, 0],
+      title: '滴加前：待测铁盐溶液',
+      description: '错误顺序演示：若未先加 KSCN 排除原液中的 Fe³⁺，先滴加氯水会导致判断失效。',
+      solutionColor: PHENOMENON_COLORS.fe2Plus,
+      solutionOpacity: 0.35,
+      precipitateText: '待测液 (可能含微量 Fe³⁺)',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '\\mathrm{Fe}^{2+}\\ (\\mathrm{aq})',
+      ph: 5.5,
+      dropperLiquidColor: CL2_WATER_COLOR,
+      activeReagentLabel: '新制氯水 (Cl₂)',
+    },
+    {
+      progress: 0.5,
+      range: [0.0001, 0.5],
+      title: '错误第一步 (0~5 mL)：先滴氯水氧化',
+      description: '直接滴加氯水将可能存在的 Fe²⁺ 氧化为 Fe³⁺，溶液呈棕黄色，但无法证明原液是否自带 Fe³⁺。',
+      solutionColor: PHENOMENON_COLORS.fe3Plus,
+      solutionOpacity: 0.5,
+      precipitateText: '棕黄色 (含 Fe³⁺，来源不明)',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '2\\mathrm{Fe}^{2+} + \\mathrm{Cl}_2 = 2\\mathrm{Fe}^{3+} + 2\\mathrm{Cl}^-',
+      ph: 1.8,
+      dropperLiquidColor: CL2_WATER_COLOR,
+      activeReagentLabel: '新制氯水 (Cl₂)',
+    },
+    {
+      progress: 1.0,
+      range: [0.5, 1.0],
+      title: '错误第二步 (5~10 mL)：再加 KSCN 虽显血红但结论无效',
+      description: '虽然最终变血红，但无法排除原溶液中原本就含 Fe³⁺ 的干扰，高考实验评价判零分！',
+      solutionColor: PHENOMENON_COLORS.feScn3,
+      solutionOpacity: 0.85,
+      precipitateText: '血红色 (无法排除原 Fe³⁺ 干扰)',
+      precipitateColor: 'transparent',
+      precipitateLevel: 0,
+      equation: '\\mathrm{Fe}^{3+} + 3\\mathrm{SCN}^- \\rightleftharpoons \\mathrm{Fe(SCN)}_3',
+      ph: 1.8,
+      dropperLiquidColor: CLEAR_REAGENT,
+      activeReagentLabel: 'KSCN 溶液',
+    },
+  ]
+}

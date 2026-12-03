@@ -86,6 +86,9 @@ describe('GaokaoDiagram 默认看图防剧透守卫测试', () => {
     expect(analysisSvgText).toContain('Fe³⁺')
     expect(analysisSvgText).toContain('Al³⁺')
     expect(analysisSvgText).toContain('Mg²⁺')
+    // Fe³⁺/Al³⁺/Mg²⁺ 专属直线分支不应混入无关 Ca²⁺ 且必须使用直线 <line> 绘制
+    expect(analysisSvgText).not.toContain('Ca²⁺')
+    expect(orderAnalysis.querySelectorAll('svg line').length).toBeGreaterThanOrEqual(8)
 
     const { container: znAnalysis } = render(
       <GaokaoDiagram

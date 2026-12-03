@@ -34,7 +34,7 @@ export const TitrationControls: React.FC<TitrationControlsProps> = ({
   return (
     <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200/90 p-2.5 flex flex-col gap-2 font-sans">
       {/* 顶部化学滴定数据与关键节点 */}
-      <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-slate-100 pb-2">
         <div className="flex items-center gap-2">
           <span className="font-bold text-slate-800 flex items-center gap-1">
             <Droplet className="w-3.5 h-3.5 text-sky-500 fill-sky-500/20" />
@@ -47,7 +47,7 @@ export const TitrationControls: React.FC<TitrationControlsProps> = ({
 
         {/* 关键特征节点一键快跳按钮 */}
         {steps.length > 0 && (
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <span className="text-[11px] text-slate-400 font-medium mr-1">特征节点:</span>
             {steps.map((st, idx) => (
               <button

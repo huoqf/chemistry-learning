@@ -46,6 +46,10 @@ export const SCENE_COLORS = {
     volumetricFlask: '#E0F2FE',   // 容量瓶
     volumetricFlaskMark: '#EF4444',// 容量瓶刻度线 (红)
     pipette: '#E0F2FE',           // 移液管/滴管
+    dropperBulb: '#EF4444',       // 胶头滴管乳头
+    dropperBulbBorder: '#B91C1C', // 胶头滴管乳头描边
+    dropperCollar: '#DC2626',     // 胶头滴管套管颈圈
+    dropperCollarBorder: '#991B1B', // 胶头滴管颈圈描边
     graduatedCylinder: '#E0F2FE',  // 量筒
     balance: '#94A3B8',           // 托盘天平/电子天平
   },

@@ -128,4 +128,26 @@ describe('ScoringCardSection 踩分卡判分与公式渲染回归测试', () => 
     expect(screen.getAllByText('✓ 匹配踩分点')).toHaveLength(2)
     expect(screen.getAllByText('✕ 未达精准词')).toHaveLength(1)
   })
+
+  it('revealFormulaAfterSubmit 为 true 时作答前隐藏答案方程式，提交后再展示', () => {
+    const spoilerGuardedStep: ScoringStep = {
+      id: 'spoiler-guarded',
+      title: '铜氨络合方程式',
+      type: 'fill-in',
+      questionText: '写出生成深蓝色络离子的化学式：',
+      formulaLatex: '\\mathrm{Cu(OH)}_2 + 4\\mathrm{NH}_3\\cdot\\mathrm{H}_2\\mathrm{O} \\rightleftharpoons [\\mathrm{Cu(NH}_3)_4]^{2+} + 2\\mathrm{OH}^- + 4\\mathrm{H}_2\\mathrm{O}',
+      revealFormulaAfterSubmit: true,
+      correctAnswer: ['[Cu(NH3)4]2+'],
+      explanation: '生成四氨合铜络离子。',
+    }
+
+    const { container } = render(<ScoringCardSection steps={[spoilerGuardedStep]} />)
+    // 提交前不得渲染 KaTeX 答案方程式
+    expect(container.querySelector('.katex')).toBeNull()
+
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '[Cu(NH3)4]2+' } })
+    fireEvent.click(screen.getByRole('button', { name: '提交验证' }))
+    // 提交后展示 KaTeX 方程式
+    expect(container.querySelector('.katex')).toBeTruthy()
+  })
 })

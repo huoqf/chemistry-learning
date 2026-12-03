@@ -382,10 +382,16 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
     }
 
     // 默认高保真复现高考官方 lg c - pH 沉淀分布曲线原图
+    const isFeAlMgOnly =
+      title.includes('Fe³⁺') &&
+      title.includes('Al³⁺') &&
+      title.includes('Mg²⁺') &&
+      !title.includes('Ca²⁺') &&
+      !title.includes('卤水')
     const isZn = title.includes('Zn²⁺') || title.includes('黄铜')
     const isTi = title.includes('TiO²⁺') || title.includes('钛铁矿')
     const isBattery = title.includes('三元锂电池') || title.includes('Co/Ni')
-    const isMgCa = title.includes('Mg²⁺') || title.includes('卤水')
+    const isMgCa = !isFeAlMgOnly && (title.includes('Mg²⁺') || title.includes('卤水'))
     const isOrderQuiz = title.includes('先后') || title.includes('竞争')
     const analysisWindowLabel = isZn
       ? '[4.7 ~ 6.2)'
@@ -406,6 +412,90 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
           : isMgCa
             ? { x1: 145, x2: 260 }
             : { x1: 140, x2: 260 }
+
+    if (isFeAlMgOnly) {
+      // 严格按斜率 -3 (Fe³⁺/Al³⁺) 与 -2 (Mg²⁺) 绘制直线: x(pH) = 45 + 20*pH, y(lg c) = 25 - 10*lg c
+      // Fe³⁺ (Ksp=2.8e-39): lg c=0 at pH=1.15 (x=68, y=25); lg c=-5 at pH=2.8 (x=101, y=75); lg c=-12 at pH=5.15 (x=148, y=145)
+      // Al³⁺ (Ksp=1.0e-33): lg c=0 at pH=3.0 (x=105, y=25); lg c=-5 at pH=4.7 (x=139, y=75); lg c=-12 at pH=7.0 (x=185, y=145)
+      // Mg²⁺ (Ksp=5.6e-12): lg c=0 at pH=8.4 (x=213, y=25); lg c=-5 at pH=10.9 (x=263, y=75); lg c=-12 at pH=14.4 -> clip at pH=14 (x=325, y=137)
+      return (
+        <div className={`my-2.5 p-3 bg-slate-50 border border-slate-200 rounded-lg ${className}`}>
+          <div className="text-[11px] font-bold text-slate-700 mb-1 flex items-center justify-between">
+            <span>{title || '示意图：25℃ 时 Fe³⁺、Al³⁺、Mg²⁺ lg c - pH 分布直线图'}</span>
+            <span className="text-[10px] text-slate-600 bg-slate-200/80 px-1.5 py-0.5 rounded font-mono">
+              示意图（理论直线）
+            </span>
+          </div>
+          <svg viewBox="0 0 350 180" className="w-full h-auto bg-white rounded border border-slate-200 shadow-2xs select-none">
+            <line x1="45" y1="25" x2="330" y2="25" stroke="#F1F5F9" strokeWidth="1" />
+            <line x1="45" y1="55" x2="330" y2="55" stroke="#F1F5F9" strokeWidth="1" />
+            <line x1="45" y1="85" x2="330" y2="85" stroke="#F1F5F9" strokeWidth="1" />
+            <line x1="45" y1="115" x2="330" y2="115" stroke="#F1F5F9" strokeWidth="1" />
+            <line x1="45" y1="145" x2="330" y2="145" stroke="#F1F5F9" strokeWidth="1" />
+
+            {isAnalysisMode && (
+              <text x="190" y="36" fontSize="8" fill="#047857" fontWeight="bold" textAnchor="middle">
+                [解题切口] 同浓度沉淀先后顺序：Fe³⁺ → Al³⁺ → Mg²⁺
+              </text>
+            )}
+
+            {/* 1. Fe³⁺ 斜率 -3 */}
+            <line x1="68" y1="25" x2="148" y2="145" stroke="#EF4444" strokeWidth="2.2" />
+            <text x="86" y="42" fontSize="8.5" fill="#EF4444" fontWeight="bold">
+              {showIonLabels ? 'Fe³⁺' : '曲线 ①'}
+            </text>
+            <circle cx="101" cy="75" r="2.5" fill="#EF4444" />
+            <line x1="101" y1="75" x2="101" y2="145" stroke="#EF4444" strokeDasharray="2 2" opacity="0.4" />
+            <text x="101" y="155" fontSize="7.5" fill="#EF4444" textAnchor="middle">
+              {showIonLabels ? '2.8' : 'pH₁'}
+            </text>
+
+            {/* 2. Al³⁺ 斜率 -3 */}
+            <line x1="105" y1="25" x2="185" y2="145" stroke="#8B5CF6" strokeWidth="2.2" />
+            <text x="132" y="42" fontSize="8.5" fill="#8B5CF6" fontWeight="bold">
+              {showIonLabels ? 'Al³⁺' : '曲线 ②'}
+            </text>
+            <circle cx="139" cy="75" r="2.5" fill="#8B5CF6" />
+            <line x1="139" y1="75" x2="139" y2="145" stroke="#8B5CF6" strokeDasharray="2 2" opacity="0.4" />
+            <text x="139" y="155" fontSize="7.5" fill="#8B5CF6" textAnchor="middle">
+              {showIonLabels ? '4.7' : 'pH₂'}
+            </text>
+
+            {/* 3. Mg²⁺ 斜率 -2 */}
+            <line x1="213" y1="25" x2="325" y2="137" stroke="#2563EB" strokeWidth="2.2" />
+            <text x="242" y="45" fontSize="8.5" fill="#2563EB" fontWeight="bold">
+              {showIonLabels ? 'Mg²⁺' : '曲线 ③'}
+            </text>
+            <circle cx="263" cy="75" r="2.5" fill="#2563EB" />
+            <line x1="263" y1="75" x2="263" y2="145" stroke="#2563EB" strokeDasharray="2 2" opacity="0.4" />
+            <text x="263" y="155" fontSize="7.5" fill="#2563EB" textAnchor="middle">
+              {showIonLabels ? '10.9' : 'pH₃'}
+            </text>
+
+            {/* 坐标轴与刻度 */}
+            <line x1="45" y1="145" x2="335" y2="145" stroke="#334155" strokeWidth="1.5" />
+            <line x1="45" y1="20" x2="45" y2="145" stroke="#334155" strokeWidth="1.5" />
+            <text x="40" y="28" fontSize="7.5" fill="#475569" textAnchor="end">0</text>
+            <text x="40" y="58" fontSize="7.5" fill="#475569" textAnchor="end">-3</text>
+            <text x="40" y="88" fontSize="7.5" fill="#475569" textAnchor="end">-6</text>
+            <text x="40" y="118" fontSize="7.5" fill="#475569" textAnchor="end">-9</text>
+            <text x="40" y="148" fontSize="7.5" fill="#475569" textAnchor="end">-12</text>
+            <text x="22" y="85" fontSize="8.5" fill="#1E293B" fontWeight="bold" transform="rotate(-90 22 85)" textAnchor="middle">
+              lg c / (mol·L⁻¹)
+            </text>
+            <text x="45" y="157" fontSize="7.5" fill="#475569" textAnchor="middle">0</text>
+            <text x="85" y="157" fontSize="7.5" fill="#475569" textAnchor="middle">2</text>
+            <text x="125" y="157" fontSize="7.5" fill="#475569" textAnchor="middle">4</text>
+            <text x="165" y="157" fontSize="7.5" fill="#475569" textAnchor="middle">6</text>
+            <text x="205" y="157" fontSize="7.5" fill="#475569" textAnchor="middle">8</text>
+            <text x="245" y="157" fontSize="7.5" fill="#475569" textAnchor="middle">10</text>
+            <text x="285" y="157" fontSize="7.5" fill="#475569" textAnchor="middle">12</text>
+            <text x="325" y="157" fontSize="7.5" fill="#475569" textAnchor="middle">14</text>
+            <text x="335" y="170" fontSize="8.5" fill="#1E293B" fontWeight="bold" textAnchor="end">pH</text>
+          </svg>
+        </div>
+      )
+    }
 
     return (
       <div className={`my-2.5 p-3 bg-slate-50 border border-slate-200 rounded-lg ${className}`}>

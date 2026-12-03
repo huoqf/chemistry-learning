@@ -33,6 +33,7 @@ import {
   DIPROTIC_ACIDS,
   PRECIP_HYDROXIDES,
 } from '@/features/titration-balance/hooks/useAqueousEquilibria'
+import { REAGENT_SCENES } from '@/features/experiment/reagent-step/data/reagentData'
 import { collectStrings, findClaimViolations } from './helpers/chemistryClaimGuard'
 
 /**
@@ -91,6 +92,7 @@ const SOURCES: Array<[string, unknown]> = [
   ],
   ['REACTION_PRINCIPLE_SYSTEMS', REACTION_SYSTEMS],
   ['AQUEOUS_EQUILIBRIA_PRESETS', { DIPROTIC_ACIDS, PRECIP_HYDROXIDES }],
+  ['REAGENT_SCENES', REAGENT_SCENES],
 ]
 
 describe('现象/术语错误表述守卫（全数据源）', () => {

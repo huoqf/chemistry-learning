@@ -20,8 +20,16 @@ export function ReagentStepAnimation() {
     isReverseTitration,
     isWeakBase,
     alMode,
+    carbonateMode,
+    redoxMode,
+    precipMode,
+    feTestOrderMode,
     handleToggleAirIsolated,
     handleAlModeChange,
+    handleCarbonateModeChange,
+    handleRedoxModeChange,
+    handlePrecipModeChange,
+    handleFeTestOrderChange,
 
     stepIndex,
     currentStep,
@@ -29,7 +37,11 @@ export function ReagentStepAnimation() {
 
     currentPptMass,
     currentPh,
+    currentGasIntensity,
 
+    chartMetric,
+    modeStepsForControls,
+    activeGuidance,
     chartData,
     handleSceneChange,
     handleSingleDrop,
@@ -38,7 +50,7 @@ export function ReagentStepAnimation() {
   } = useReagentChemistry()
 
   return (
-    <div className="w-full h-full flex flex-col font-sans text-slate-900 bg-slate-100 overflow-hidden select-none">
+    <div className="w-full h-full flex flex-col font-sans text-slate-900 overflow-hidden select-none">
       <GaokaoToolHeader
         modelId="model-reagent-step"
         viewMode={viewMode === 'animation' ? 0 : viewMode === 'scoring' ? 1 : 2}
@@ -54,9 +66,18 @@ export function ReagentStepAnimation() {
               currentScene={currentScene}
               isAirIsolated={isAirIsolated}
               alMode={alMode}
+              carbonateMode={carbonateMode}
+              redoxMode={redoxMode}
+              precipMode={precipMode}
+              feTestOrderMode={feTestOrderMode}
+              activeGuidance={activeGuidance}
               handleSceneChange={handleSceneChange}
               handleToggleAirIsolated={handleToggleAirIsolated}
               handleAlModeChange={handleAlModeChange}
+              handleCarbonateModeChange={handleCarbonateModeChange}
+              handleRedoxModeChange={handleRedoxModeChange}
+              handlePrecipModeChange={handlePrecipModeChange}
+              handleFeTestOrderChange={handleFeTestOrderChange}
             />
           }
           center={
@@ -73,10 +94,18 @@ export function ReagentStepAnimation() {
               currentStep={currentStep}
               interpolatedPptLevel={interpolatedPptLevel}
               isAirIsolated={isAirIsolated}
+              alMode={alMode}
+              carbonateMode={carbonateMode}
+              redoxMode={redoxMode}
+              precipMode={precipMode}
+              feTestOrderMode={feTestOrderMode}
               isReverseTitration={isReverseTitration}
               isWeakBase={isWeakBase}
               currentPptMass={currentPptMass}
               currentPh={currentPh}
+              currentGasIntensity={currentGasIntensity}
+              chartMetric={chartMetric}
+              modeStepsForControls={modeStepsForControls}
               chartData={chartData}
             />
           }
@@ -87,7 +116,14 @@ export function ReagentStepAnimation() {
               currentStep={currentStep}
               progress={progress}
               interpolatedPptLevel={interpolatedPptLevel}
+              currentMetricValue={currentPptMass}
+              chartMetric={chartMetric}
               isAirIsolated={isAirIsolated}
+              alMode={alMode}
+              carbonateMode={carbonateMode}
+              redoxMode={redoxMode}
+              precipMode={precipMode}
+              feTestOrderMode={feTestOrderMode}
               isReverseTitration={isReverseTitration}
               isWeakBase={isWeakBase}
             />
