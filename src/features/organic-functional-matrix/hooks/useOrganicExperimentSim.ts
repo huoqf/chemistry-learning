@@ -29,19 +29,35 @@ export interface QualitativeSimResult {
 }
 
 export interface ExperimentStageInfo {
-  stageIndex: 1 | 2 | 3
+  stageIndex: 0 | 1 | 2 | 3
   totalStages: 3
   label: string
 }
 
+export interface ExperimentStepAction {
+  step1Label: string
+  step2Label: string
+  step1Hint: string
+}
+
 /**
- * 根据归一化进度 progress ∈ [0, 1] 计算当前定性实验所处的三段式操作阶段
+ * 根据归一化进度 progress ∈ [0, 1] 计算当前定性实验所处的三段式操作阶段（0 为尚未开始初态）
  */
 export function getExperimentStageInfo(
   simResult: QualitativeSimResult,
   progress: number
 ): ExperimentStageInfo {
-  if (progress < 0.30) {
+  if (progress <= 0.001) {
+    const initLabel =
+      simResult.reagent === 'silver-mirror'
+        ? '初态：洁净试管盛有新制银氨溶液'
+        : simResult.reagent === 'cuoh2'
+          ? '初态：试管盛有新制 Cu(OH)₂ 蓝色悬浊液'
+          : '初态：试管盛有待测样品'
+    return { stageIndex: 0, totalStages: 3, label: initLabel }
+  }
+
+  if (progress <= 0.305) {
     const label =
       simResult.additionMode === 'solid-sodium'
         ? '投入金属 Na 块'
@@ -71,6 +87,64 @@ export function getExperimentStageInfo(
     stageIndex: 3,
     totalStages: 3,
     label: simResult.shortResultTag,
+  }
+}
+
+/**
+ * 根据当前试剂与反应类型生成手动分步实验操作按钮文案与提示
+ */
+export function getExperimentStepActions(
+  simResult: QualitativeSimResult
+): ExperimentStepAction {
+  switch (simResult.reagent) {
+    case 'silver-mirror':
+      return {
+        step1Label: '① 滴加待测液',
+        step2Label: '② 60℃ 水浴加热',
+        step1Hint: '常温混匀不出银镜，点击②水浴加热',
+      }
+    case 'cuoh2':
+      return simResult.heatingMode === 'alcohol-lamp'
+        ? {
+            step1Label: '① 滴加待测液',
+            step2Label: '② 酒精灯加热煮沸',
+            step1Hint: '常温不出砖红沉淀，点击②加热煮沸',
+          }
+        : {
+            step1Label: '① 滴加待测液',
+            step2Label: '② 常温观察现象',
+            step1Hint: '常温下观察蓝色絮沉是否溶解',
+          }
+    case 'br2-water':
+      return simResult.isExtractionOnly
+        ? {
+            step1Label: '① 滴加浓溴水',
+            step2Label: '② 振荡静置分层',
+            step1Hint: '点击②振荡静置观察萃取分层',
+          }
+        : {
+            step1Label: '① 滴加浓溴水',
+            step2Label: '② 观察褪色/沉淀',
+            step1Hint: '点击②观察溴水是否褪色或出白沉',
+          }
+    case 'na':
+      return {
+        step1Label: '① 投入金属 Na 块',
+        step2Label: '② 观察有无气泡',
+        step1Hint: '点击②观察是否逸出 H₂ 气泡',
+      }
+    case 'nahco3':
+      return {
+        step1Label: '① 滴加 NaHCO₃',
+        step2Label: '② 观察有无气泡',
+        step1Hint: '点击②观察是否逸出 CO₂ 气泡',
+      }
+    case 'fecl3':
+      return {
+        step1Label: '① 滴加 FeCl₃',
+        step2Label: '② 观察溶液显色',
+        step1Hint: '点击②观察是否显紫罗兰色',
+      }
   }
 }
 

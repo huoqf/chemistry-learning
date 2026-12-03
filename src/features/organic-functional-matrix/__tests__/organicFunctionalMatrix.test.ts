@@ -13,6 +13,7 @@ import { useOrganicQuantitative } from '../hooks/useOrganicQuantitative'
 import {
   evaluateQualitativeExperiment,
   getExperimentStageInfo,
+  getExperimentStepActions,
 } from '../hooks/useOrganicExperimentSim'
 import { renderHook } from '@testing-library/react'
 
@@ -559,7 +560,15 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     )
     expect(silverSim.hasSilverMirror).toBe(true)
     expect(silverSim.heatingMode).toBe('water-bath')
+    expect(getExperimentStageInfo(silverSim, 0)).toMatchObject({
+      stageIndex: 0,
+      label: '初态：洁净试管盛有新制银氨溶液',
+    })
     expect(getExperimentStageInfo(silverSim, 0.1)).toMatchObject({
+      stageIndex: 1,
+      label: '向新制银氨溶液滴加待测液',
+    })
+    expect(getExperimentStageInfo(silverSim, 0.30)).toMatchObject({
       stageIndex: 1,
       label: '向新制银氨溶液滴加待测液',
     })
@@ -570,6 +579,10 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     expect(getExperimentStageInfo(silverSim, 0.85)).toMatchObject({
       stageIndex: 3,
       label: '析出 2 mol Ag 银镜',
+    })
+    expect(getExperimentStepActions(silverSim)).toMatchObject({
+      step1Label: '① 滴加待测液',
+      step2Label: '② 60℃ 水浴加热',
     })
 
     // 甲酸苯酯遇浓溴水不得误判为“上层橙红物理萃取”
@@ -606,6 +619,7 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     expect(br2Benzene.hasReaction).toBe(false)
     expect(br2Benzene.isExtractionOnly).toBe(true)
     expect(getExperimentStageInfo(br2Benzene, 0.45).label).toContain('振荡混匀并静置分层')
+    expect(getExperimentStepActions(br2Benzene).step2Label).toBe('② 振荡静置分层')
 
     // 3. 新制 Cu(OH)₂：阿司匹林常温中和溶解 vs 水杨醛酒精灯煮沸砖红沉淀
     const aspirinCounts = { 'benzene-ring': 1, 'phenol-ester': 1, 'carboxyl-cooh': 1 }
@@ -615,6 +629,7 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     const cuAspirin = evaluateQualitativeExperiment('cuoh2', aspirinCounts, aspirinCons.current, 'aspirin')
     expect(cuAspirin.precipitateType).toBe('blue-cuoh2-dissolve')
     expect(cuAspirin.heatingMode).toBe('none')
+    expect(getExperimentStepActions(cuAspirin).step2Label).toBe('② 常温观察现象')
 
     const salCounts = { 'benzene-ring': 1, 'phenol-oh': 1, 'aldehyde-cho': 1 }
     const { result: salCons } = renderHook(() =>
@@ -623,5 +638,6 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     const cuSal = evaluateQualitativeExperiment('cuoh2', salCounts, salCons.current, 'salicylaldehyde')
     expect(cuSal.precipitateType).toBe('brick-red-cu2o')
     expect(cuSal.heatingMode).toBe('alcohol-lamp')
+    expect(getExperimentStepActions(cuSal).step2Label).toBe('② 酒精灯加热煮沸')
   })
 })

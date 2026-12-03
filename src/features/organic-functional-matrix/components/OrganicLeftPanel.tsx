@@ -158,18 +158,18 @@ export const OrganicLeftPanel: React.FC<OrganicLeftPanelProps> = ({
           value={panelMode}
           onChange={(val) => onPanelModeChange(val as 'preset' | 'custom' | 'matrix')}
           options={[
-            { label: '经典母题', value: 'preset' },
+            { label: '典型分子', value: 'preset' },
             { label: '自由组装', value: 'custom' },
             { label: '全景大表', value: 'matrix' },
           ]}
         />
       </LeftPanelSection>
 
-      {/* ===================== 模式 1：经典母题研析 ===================== */}
+      {/* ===================== 模式 1：典型代表分子 ===================== */}
       {panelMode === 'preset' && (
         <>
-          {/* 母题分子选择列表 */}
-          <LeftPanelSection title="选择高考经典母题">
+          {/* 代表分子选择列表 */}
+          <LeftPanelSection title="典型代表分子与对比体系">
             <div className="space-y-1.5">
               {PRESET_MOLECULES.map((preset) => {
                 const isActive = activePresetId === preset.id
@@ -199,7 +199,7 @@ export const OrganicLeftPanel: React.FC<OrganicLeftPanelProps> = ({
                             if (m) setPreview3DMolecule(m)
                           }}
                           className="text-[10px] font-bold text-indigo-600 hover:text-indigo-900 bg-indigo-100/70 hover:bg-indigo-200 border border-indigo-200 px-1.5 py-0.5 rounded cursor-pointer transition-colors shadow-2xs flex items-center gap-0.5"
-                          title="原地查看该母题分子的 3D 空间球棍模型"
+                          title="查看该代表分子的 3D 空间球棍模型"
                         >
                           <Box className="w-2.5 h-2.5" />
                           <span>3D</span>
@@ -225,13 +225,13 @@ export const OrganicLeftPanel: React.FC<OrganicLeftPanelProps> = ({
             </div>
           </LeftPanelSection>
 
-          {/* 当前母题包含的官能团组成与微调 */}
-          <LeftPanelSection title="当前母题官能团构成与微调">
+          {/* 当前分子包含的基团组成与微调 */}
+          <LeftPanelSection title="当前分子基团构成与微调">
             <div className="space-y-2">
               <div className="text-[11px] text-slate-500">
                 {activePreset
                   ? `【${activePreset.title}】包含基团：`
-                  : '当前分子包含的官能团：'}
+                  : '当前分子包含的基团：'}
               </div>
 
               {presentGroups.length > 0 ? (
@@ -240,7 +240,7 @@ export const OrganicLeftPanel: React.FC<OrganicLeftPanelProps> = ({
                 </div>
               ) : (
                 <div className="p-4 text-center text-xs text-slate-400 bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                  暂无基团，请点击上方母题载入
+                  暂无基团，请点击上方分子载入
                 </div>
               )}
             </div>

@@ -584,7 +584,7 @@ export const FUNCTIONAL_GROUPS: FunctionalGroupItem[] = [
 export const PRESET_MOLECULES: PresetMoleculeDetail[] = [
   {
     id: 'aspirin',
-    title: '阿司匹林母题',
+    title: '阿司匹林',
     chemicalName: '乙酰水杨酸 (C₉H₈O₄)',
     subtitle: '1 酚酯 + 1 羧基 ➔ 耗 3 NaOH / 3 H₂',
     structureFormula: 'o-(CH₃COO)-C₆H₄-COOH',
@@ -611,7 +611,7 @@ export const PRESET_MOLECULES: PresetMoleculeDetail[] = [
   },
   {
     id: 'formic-phenyl-ester',
-    title: '甲酸苯酯母题',
+    title: '甲酸苯酯',
     chemicalName: '甲酸苯酯 (HCOO-C₆H₅)',
     subtitle: '甲酸酯 + 酚酯 ➔ 银镜 + 耗 2 NaOH / 3 H₂',
     structureFormula: 'HCOO-C₆H₅',
@@ -666,7 +666,7 @@ export const PRESET_MOLECULES: PresetMoleculeDetail[] = [
   },
   {
     id: 'alcohol-vs-phenol',
-    title: '醇 vs 酚 对比',
+    title: '醇 vs 酚',
     chemicalName: '羟基酸性梯度对比体系',
     subtitle: '1 醇-OH + 1 酚-OH ➔ 耗 Na vs NaOH 对比',
     structureFormula: 'R-OH 与 Ar-OH',
@@ -722,7 +722,7 @@ export const PRESET_MOLECULES: PresetMoleculeDetail[] = [
   },
   {
     id: 'salicylaldehyde',
-    title: '水杨醛分子',
+    title: '水杨醛',
     chemicalName: '邻羟基苯甲醛',
     subtitle: '1 酚-OH + 1 醛基 ➔ 银镜 + 显紫 + 耗 3 浓溴水 / 4 H₂',
     structureFormula: 'o-(OH)-C₆H₄-CHO',
@@ -775,7 +775,7 @@ export const PRESET_MOLECULES: PresetMoleculeDetail[] = [
   },
   {
     id: 'alcohol-vs-ether',
-    title: '醇 vs 醚 官能团异构',
+    title: '醇 vs 醚',
     chemicalName: '乙醇与二甲醚官能团异构对比体系',
     subtitle: '1 醇-OH vs 1 醚键 ➔ 耗 1 Na vs 0 惰性',
     structureFormula: 'CH₃CH₂OH 与 CH₃-O-CH₃',
@@ -803,7 +803,7 @@ export const PRESET_MOLECULES: PresetMoleculeDetail[] = [
   },
   {
     id: 'dimethyl-carbonate',
-    title: '碳酸二甲酯水解',
+    title: '碳酸二甲酯',
     chemicalName: '碳酸二甲酯 (DMC)',
     subtitle: '1 碳酸酯基 ➔ 消耗 2 NaOH + 酸化放 CO₂',
     structureFormula: 'CH₃O-COO-CH₃',

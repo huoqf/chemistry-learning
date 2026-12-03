@@ -54,9 +54,10 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
   const isHeating = simResult.heatingMode !== 'none'
   const stageInfo = getExperimentStageInfo(simResult, progress)
 
-  // 三阶段时间映射：加料 [0, 0.30) -> 升温/接触 [0.30, 0.60) -> 稳定成态 [0.60, 1.0]
-  const isAdding = progress < 0.30
-  const addPhase = isAdding ? progress / 0.30 : 1
+  // 三阶段时间映射：未开始 (<=0.001) -> 加料 (0.001, 0.30) -> 升温/接触 [0.30, 0.60) -> 稳定成态 [0.60, 1.0]
+  const hasStarted = progress > 0.001
+  const isAdding = hasStarted && progress < 0.30
+  const addPhase = !hasStarted ? 0 : isAdding ? progress / 0.30 : 1
   const reactT = isHeating
     ? progress <= 0.38
       ? 0
@@ -80,18 +81,18 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
       ? PHENOMENON_COLORS.cu2oPrecipitate
       : SCENE_COLORS.reagent.precipitate
 
-  // 试管几何坐标与 TestTubeApparatus 内部液面完全对齐
-  const tubeX = 148
-  const tubeY = 176
-  const tubeW = 56
-  const tubeH = 148
-  const fillLevel = 0.52
-  const wallT = Math.max(1.5, tubeW * 0.05)
-  const bottomR = tubeW * 0.5
-  const tubeBodyH = tubeH - bottomR
-  const maxLiquidH = tubeH - wallT - 8
-  const liquidH = maxLiquidH * fillLevel
-  const liquidY = tubeY + tubeH - liquidH
+  // 适配 splitH (420×650) 画布的放大试管几何坐标（与 TestTubeApparatus 内部液面精确对齐）
+  const tubeX = 154
+  const tubeY = 236
+  const tubeW = 76
+  const tubeH = 210
+  const fillLevel = 0.54
+  const wallT = Math.max(1.5, tubeW * 0.05) // 3.8
+  const bottomR = tubeW * 0.5 // 38
+  const tubeBodyH = tubeH - bottomR // 172
+  const maxLiquidH = tubeH - wallT - 8 // 198.2
+  const liquidH = maxLiquidH * fillLevel // ~107.03
+  const liquidY = tubeY + tubeH - liquidH // ~338.97
   const innerTubePath = `
     M ${tubeX + wallT} ${tubeY}
     L ${tubeX + tubeW - wallT} ${tubeY}
@@ -101,17 +102,17 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
   `
 
   // 金属钠块投入位置与反应微动
-  const sodiumStartY = 142
-  const sodiumEndY = tubeY + tubeH - 20
+  const sodiumStartY = 178
+  const sodiumEndY = tubeY + tubeH - 28
   const sodiumBob =
     simResult.hasBubbles && progress >= 0.24
-      ? Math.sin(progress * Math.PI * 12) * 2.2
+      ? Math.sin(progress * Math.PI * 12) * 2.8
       : 0
   const sodiumY = sodiumStartY + (sodiumEndY - sodiumStartY) * Math.min(1, addPhase) + sodiumBob
   const sodiumScale = simResult.hasReaction ? Math.max(0.65, 1 - reactT * 0.32) : 1
 
-  // 液滴从滴管尖嘴(168)直落至试管精确液面(liquidY)
-  const dropletStartY = 168
+  // 液滴从滴管尖嘴(224)直落至试管精确液面(liquidY)
+  const dropletStartY = 224
   const dropletY = dropletStartY + (liquidY - dropletStartY) * addPhase
 
   // 液面涟漪（液滴入液或钠块入液）
@@ -124,7 +125,7 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
         ? (progress - 0.26) / 0.18
         : -1
 
-  // 气泡严格从液底向上至液面下方消失（适配 6.0s 总时长）
+  // 气泡严格从液底向上至液面下方消失（适配 6.0s 总时长与放大试管）
   const bubbleCount = Math.min(8, Math.max(4, Math.round((simResult.gasMol || 0.5) * 6)))
   const bubbles =
     simResult.hasBubbles && progress > 0.24
@@ -132,22 +133,22 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
           const cycle = (progress * 4.5 + idx * 0.17) % 1
           const bx =
             simResult.additionMode === 'solid-sodium'
-              ? tubeX + tubeW / 2 - 12 + ((idx * 9) % 24)
-              : tubeX + 14 + ((idx * 13) % 28)
-          const by = tubeY + tubeH - 18 - cycle * (liquidH - 16)
-          const br = 2.2 + (idx % 3) * 0.9
+              ? tubeX + tubeW / 2 - 16 + ((idx * 11) % 32)
+              : tubeX + 18 + ((idx * 15) % 40)
+          const by = tubeY + tubeH - 24 - cycle * (liquidH - 22)
+          const br = 2.8 + (idx % 3) * 1.1
           return { bx, by, br, opacity: 1 - cycle * 0.65 }
         })
       : []
 
-  // 新制 Cu(OH)2 煮沸细微沸腾气泡
+  // 新制 Cu(OH)₂ 煮沸细微沸腾气泡
   const boilingBubbles =
     simResult.heatingMode === 'alcohol-lamp' && progress >= 0.42
       ? Array.from({ length: 5 }).map((_, idx) => {
           const cycle = (progress * 5.2 + idx * 0.21) % 1
-          const bx = tubeX + 15 + ((idx * 11) % 26)
-          const by = tubeY + tubeH - 16 - cycle * (liquidH - 18)
-          return { bx, by, r: 1.5 + (idx % 2) * 0.6, opacity: 0.75 * (1 - cycle * 0.7) }
+          const bx = tubeX + 18 + ((idx * 14) % 40)
+          const by = tubeY + tubeH - 22 - cycle * (liquidH - 24)
+          return { bx, by, r: 2.0 + (idx % 2) * 0.8, opacity: 0.75 * (1 - cycle * 0.7) }
         })
       : []
 
@@ -168,11 +169,11 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
   const whiteFlocParticles =
     simResult.precipitateType === 'white-tribromophenol' && reactT > 0.15
       ? [
-          { cx: tubeX + 16, cy: tubeY + tubeH - 36, r: 2.3 },
-          { cx: tubeX + 34, cy: tubeY + tubeH - 44, r: 2.1 },
-          { cx: tubeX + 24, cy: tubeY + tubeH - 28, r: 2.6 },
-          { cx: tubeX + 41, cy: tubeY + tubeH - 31, r: 2.0 },
-          { cx: tubeX + 19, cy: tubeY + tubeH - 22, r: 2.4 },
+          { cx: tubeX + 20, cy: tubeY + tubeH - 48, r: 3.1 },
+          { cx: tubeX + 46, cy: tubeY + tubeH - 58, r: 2.8 },
+          { cx: tubeX + 32, cy: tubeY + tubeH - 38, r: 3.4 },
+          { cx: tubeX + 55, cy: tubeY + tubeH - 42, r: 2.7 },
+          { cx: tubeX + 26, cy: tubeY + tubeH - 28, r: 3.2 },
         ]
       : []
 
@@ -189,7 +190,7 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
         : 0.38 + reactT * 0.34
       : 0.72
 
-  // 通用右侧现象辅助标注（避开水浴锅与气泡已有标注）
+  // 右侧现象引导标注（避开水浴锅与气泡已有标注）
   const showSideNote = reactT > 0.42 && !simResult.isExtractionOnly && !simResult.hasBubbles
   let sideNoteText = ''
   let sideNoteColor: string = CANVAS_COLORS.labelTextLight
@@ -223,7 +224,11 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
     sideNoteColor = simResult.hasReaction
       ? PHENOMENON_COLORS.phenolFe3Violet
       : CANVAS_COLORS.textMuted
-  } else if ((simResult.reagent === 'na' || simResult.reagent === 'nahco3') && !simResult.hasBubbles && reactT > 0.42) {
+  } else if (
+    (simResult.reagent === 'na' || simResult.reagent === 'nahco3') &&
+    !simResult.hasBubbles &&
+    reactT > 0.42
+  ) {
     sideNoteText = simResult.reagent === 'na' ? '沉底无气泡' : '无明显气泡'
     sideNoteColor = CANVAS_COLORS.textMuted
   }
@@ -232,8 +237,14 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
     !simResult.hasBubbles &&
     reactT > 0.42
 
+  const isWaterBathNote = simResult.heatingMode === 'water-bath'
+  const noteTargetX = isWaterBathNote ? 246 : 244
+  const noteTargetY = isWaterBathNote ? 290 : Math.round(liquidY + 28)
+  const noteLineEndY = isWaterBathNote ? 286 : Math.round(liquidY + 24)
+  const noteLineStartY = isWaterBathNote ? Math.round(liquidY + 14) : Math.round(liquidY + 24)
+
   return (
-    <g transform="translate(24, 104)">
+    <g transform="translate(12, 12)">
       <defs>
         <clipPath id="organic-tube-inner-clip">
           <path d={innerTubePath} />
@@ -248,12 +259,12 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
         </linearGradient>
       </defs>
 
-      {/* 实验台面板背景 */}
+      {/* 实验台面板背景（420×650 splitH 专属尺寸） */}
       <rect
         x={0}
         y={0}
-        width={352}
-        height={432}
+        width={396}
+        height={626}
         rx={14}
         fill={withAlpha(SCENE_COLORS.materials.glass, 0.72)}
         stroke={SCENE_COLORS.materials.glassBorder}
@@ -263,27 +274,27 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
       {/* 标题与条件徽章 */}
       <text
         x={18}
-        y={24}
-        fontSize={font(FONT.label)}
+        y={30}
+        fontSize={font(FONT.labelBold)}
         fontWeight="bold"
         fill={CANVAS_COLORS.labelText}
       >
         定性鉴别实验动画
       </text>
 
-      <g transform="translate(232, 8)">
+      <g transform="translate(264, 12)">
         <rect
           x={0}
           y={0}
-          width={104}
-          height={22}
-          rx={6}
+          width={114}
+          height={26}
+          rx={7}
           fill={isHeating ? CANVAS_COLORS.dangerBg : CANVAS_COLORS.objectFill}
           stroke={isHeating ? CANVAS_COLORS.dangerBorder : CANVAS_COLORS.axis}
         />
         <text
-          x={52}
-          y={15}
+          x={57}
+          y={17}
           textAnchor="middle"
           fontSize={font(FONT.annotation)}
           fontWeight="bold"
@@ -294,37 +305,39 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
       </g>
 
       {/* 顶部三阶段进度胶囊条 */}
-      <g transform="translate(16, 38)">
+      <g transform="translate(16, 48)">
         <rect
           x={0}
           y={0}
-          width={320}
-          height={22}
-          rx={11}
+          width={364}
+          height={28}
+          rx={14}
           fill={CANVAS_COLORS.objectFillNeutral}
           stroke={CANVAS_COLORS.grid}
           strokeWidth={1}
         />
         {[1, 2, 3].map((step) => {
-          const active = step <= stageInfo.stageIndex
+          const active = stageInfo.stageIndex >= 1 && step <= stageInfo.stageIndex
           return (
             <circle
               key={step}
-              cx={12 + (step - 1) * 10}
-              cy={11}
-              r={3}
+              cx={15 + (step - 1) * 12}
+              cy={14}
+              r={3.5}
               fill={active ? CHEMISTRY_COLORS.concentration : CANVAS_COLORS.axis}
             />
           )
         })}
         <text
-          x={44}
-          y={15}
-          fontSize={font(FONT.annotation)}
+          x={52}
+          y={18.5}
+          fontSize={font(FONT.axis)}
           fontWeight="bold"
-          fill={CANVAS_COLORS.labelText}
+          fill={stageInfo.stageIndex === 0 ? CANVAS_COLORS.labelTextLight : CANVAS_COLORS.labelText}
         >
-          步骤 {stageInfo.stageIndex}/{stageInfo.totalStages}：{stageInfo.label}
+          {stageInfo.stageIndex === 0
+            ? stageInfo.label
+            : `步骤 ${stageInfo.stageIndex}/${stageInfo.totalStages}：${stageInfo.label}`}
         </text>
       </g>
 
@@ -332,35 +345,35 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
       {simResult.additionMode === 'solid-sodium' ? (
         <g transform={`translate(${tubeX + tubeW / 2}, ${sodiumY}) scale(${sodiumScale})`}>
           <rect
-            x={-6}
-            y={-5}
-            width={12}
-            height={10}
-            rx={2}
+            x={-8}
+            y={-7}
+            width={16}
+            height={14}
+            rx={2.5}
             fill={ATOM_COLORS.Ag}
             stroke={CANVAS_COLORS.strokeDark}
-            strokeWidth={1}
+            strokeWidth={1.1}
           />
-          {isAdding && (
+          {(!hasStarted || isAdding) && (
             <text
-              x={tubeW / 2 + 12}
-              y={3}
-              fontSize={font(FONT.annotation)}
+              x={tubeW / 2 + 14}
+              y={4}
+              fontSize={font(FONT.axis)}
               fontWeight="bold"
               fill={CANVAS_COLORS.labelText}
             >
-              投入 Na 块
+              {!hasStarted ? '待投入 Na 块' : '投入 Na 块'}
             </text>
           )}
         </g>
       ) : (
         <g>
           <DropperApparatus
-            x={176}
-            y={166}
-            bodyHeight={52}
-            bodyWidth={10}
-            liquidLevel={isAdding ? 0.75 - addPhase * 0.3 : 0.4}
+            x={192}
+            y={222}
+            bodyHeight={72}
+            bodyWidth={13}
+            liquidLevel={!hasStarted ? 0.75 : isAdding ? 0.75 - addPhase * 0.3 : 0.4}
             liquidColor={withAlpha(simResult.dropColor, 0.75)}
             isSqueezed={isAdding && addPhase > 0.15}
             dropProgress={0}
@@ -369,14 +382,14 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
           {isAdding && (
             <path
               d={`
-                M 176 ${dropletY - 5}
-                Q 179.5 ${dropletY + 1} 176 ${dropletY + 5}
-                Q 172.5 ${dropletY + 1} 176 ${dropletY - 5}
+                M 192 ${dropletY - 6}
+                Q 196.5 ${dropletY + 2} 192 ${dropletY + 7}
+                Q 187.5 ${dropletY + 2} 192 ${dropletY - 6}
                 Z
               `}
               fill={simResult.dropColor}
               stroke={CANVAS_COLORS.axis}
-              strokeWidth={0.5}
+              strokeWidth={0.6}
               opacity={0.92}
             />
           )}
@@ -387,28 +400,28 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
       {simResult.heatingMode === 'water-bath' && (
         <g>
           <WaterBathApparatus
-            x={106}
-            y={264}
-            width={140}
-            height={102}
+            x={99}
+            y={362}
+            width={186}
+            height={132}
             fillLevel={0.72}
             bathType="water"
             tempLabel="60℃ 水浴"
             font={font}
           />
-          {progress >= 0.30 && (
+          {progress > 0.31 && (
             <g>
-              {[120, 134, 218, 232].map((sx, idx) => {
+              {[114, 132, 250, 268].map((sx, idx) => {
                 const cycle = (progress * 3.8 + idx * 0.25) % 1
-                const baseY = 262 - cycle * 26
+                const baseY = 360 - cycle * 36
                 const steamOpacity = Math.sin(cycle * Math.PI) * 0.65
                 return (
                   <path
                     key={sx}
-                    d={`M ${sx} ${baseY} Q ${sx - 4} ${baseY - 6} ${sx} ${baseY - 12} Q ${sx + 4} ${baseY - 18} ${sx} ${baseY - 24}`}
+                    d={`M ${sx} ${baseY} Q ${sx - 5} ${baseY - 8} ${sx} ${baseY - 16} Q ${sx + 5} ${baseY - 24} ${sx} ${baseY - 32}`}
                     fill="none"
                     stroke={CANVAS_COLORS.trackHistory}
-                    strokeWidth={1.3}
+                    strokeWidth={1.6}
                     strokeLinecap="round"
                     opacity={steamOpacity}
                   />
@@ -421,11 +434,11 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
 
       {simResult.heatingMode === 'alcohol-lamp' && (
         <AlcoholLampApparatus
-          x={148}
-          y={326}
-          width={56}
-          height={50}
-          lit={progress >= 0.30}
+          x={154}
+          y={448}
+          width={76}
+          height={74}
+          lit={progress > 0.31}
           font={font}
         />
       )}
@@ -448,11 +461,11 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
         <ellipse
           cx={tubeX + tubeW / 2}
           cy={liquidY + 1}
-          rx={4 + rippleProgress * 15}
-          ry={1.2 + rippleProgress * 1.8}
+          rx={6 + rippleProgress * 20}
+          ry={1.5 + rippleProgress * 2.4}
           fill="none"
           stroke={CANVAS_COLORS.white}
-          strokeWidth={1.2}
+          strokeWidth={1.5}
           opacity={0.85 * (1 - rippleProgress)}
         />
       )}
@@ -481,7 +494,7 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
               r={p.r}
               fill={CANVAS_COLORS.white}
               stroke={CANVAS_COLORS.axis}
-              strokeWidth={0.7}
+              strokeWidth={0.8}
             />
           ))}
         </g>
@@ -494,32 +507,32 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
             x={tubeX + wallT}
             y={liquidY}
             width={tubeW - wallT * 2}
-            height={22}
+            height={30}
             rx={2}
             fill={withAlpha(PHENOMENON_COLORS.br2Ccl4, 0.85)}
           />
           <line
             x1={tubeX + wallT}
-            y1={liquidY + 22}
+            y1={liquidY + 30}
             x2={tubeX + tubeW - wallT}
-            y2={liquidY + 22}
+            y2={liquidY + 30}
             stroke={CANVAS_COLORS.strokeDark}
-            strokeWidth={1}
-            strokeDasharray="3 2"
+            strokeWidth={1.2}
+            strokeDasharray="4 2"
           />
           <text
-            x={tubeX + tubeW + 10}
-            y={liquidY + 14}
-            fontSize={font(FONT.annotation)}
+            x={tubeX + tubeW + 12}
+            y={liquidY + 18}
+            fontSize={font(FONT.axis)}
             fontWeight="bold"
             fill={PHENOMENON_COLORS.br2Ccl4}
           >
             上层橙红 (萃取)
           </text>
           <text
-            x={tubeX + tubeW + 10}
-            y={liquidY + 36}
-            fontSize={font(FONT.annotation)}
+            x={tubeX + tubeW + 12}
+            y={liquidY + 46}
+            fontSize={font(FONT.axis)}
             fill={CANVAS_COLORS.labelTextLight}
           >
             下层无色水层
@@ -540,20 +553,20 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
           {/* 金属镜面斜向高光带 */}
           <polygon
             points={`
-              ${tubeX + 12},${tubeY + tubeH - mirrorHeight + 6}
-              ${tubeX + 20},${tubeY + tubeH - mirrorHeight + 6}
-              ${tubeX + 12},${tubeY + tubeH - 8}
-              ${tubeX + 6},${tubeY + tubeH - 8}
+              ${tubeX + 16},${tubeY + tubeH - mirrorHeight + 8}
+              ${tubeX + 27},${tubeY + tubeH - mirrorHeight + 8}
+              ${tubeX + 16},${tubeY + tubeH - 10}
+              ${tubeX + 8},${tubeY + tubeH - 10}
             `}
             fill={CANVAS_COLORS.white}
             opacity={0.72}
           />
           <polygon
             points={`
-              ${tubeX + 35},${tubeY + tubeH - mirrorHeight + 10}
-              ${tubeX + 39},${tubeY + tubeH - mirrorHeight + 10}
-              ${tubeX + 31},${tubeY + tubeH - 10}
-              ${tubeX + 27},${tubeY + tubeH - 10}
+              ${tubeX + 47},${tubeY + tubeH - mirrorHeight + 14}
+              ${tubeX + 53},${tubeY + tubeH - mirrorHeight + 14}
+              ${tubeX + 42},${tubeY + tubeH - 14}
+              ${tubeX + 36},${tubeY + tubeH - 14}
             `}
             fill={CANVAS_COLORS.white}
             opacity={0.5}
@@ -571,31 +584,31 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
           }
         >
           <ellipse
-            cx={tubeX + tubeW / 2 - 5}
-            cy={tubeY + tubeH - 18}
-            rx={13}
-            ry={6}
+            cx={tubeX + tubeW / 2 - 7}
+            cy={tubeY + tubeH - 24}
+            rx={17}
+            ry={8}
             fill={PHENOMENON_COLORS.cuOh2Precipitate}
             stroke={PHENOMENON_COLORS.cu2Plus}
-            strokeWidth={0.8}
+            strokeWidth={1}
           />
           <ellipse
-            cx={tubeX + tubeW / 2 + 6}
-            cy={tubeY + tubeH - 16}
-            rx={12}
-            ry={5.5}
+            cx={tubeX + tubeW / 2 + 8}
+            cy={tubeY + tubeH - 22}
+            rx={16}
+            ry={7}
             fill={PHENOMENON_COLORS.cuOh2Precipitate}
             stroke={PHENOMENON_COLORS.cu2Plus}
-            strokeWidth={0.8}
+            strokeWidth={1}
           />
           <ellipse
             cx={tubeX + tubeW / 2}
-            cy={tubeY + tubeH - 21}
-            rx={10}
-            ry={4.5}
+            cy={tubeY + tubeH - 29}
+            rx={13}
+            ry={6}
             fill={withAlpha(PHENOMENON_COLORS.cuOh2Precipitate, 0.88)}
             stroke={PHENOMENON_COLORS.cu2Plus}
-            strokeWidth={0.7}
+            strokeWidth={0.9}
           />
         </g>
       )}
@@ -609,7 +622,7 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
           r={b.r}
           fill={CANVAS_COLORS.white}
           stroke={CANVAS_COLORS.axis}
-          strokeWidth={0.7}
+          strokeWidth={0.8}
           opacity={b.opacity}
         />
       ))}
@@ -623,15 +636,15 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
             r={b.br}
             fill={CANVAS_COLORS.white}
             stroke={CHEMISTRY_COLORS.concentration}
-            strokeWidth={1}
+            strokeWidth={1.1}
           />
         </g>
       ))}
       {simResult.hasBubbles && progress > 0.30 && (
         <text
-          x={tubeX + tubeW + 10}
-          y={liquidY + 26}
-          fontSize={font(FONT.small)}
+          x={tubeX + tubeW + 12}
+          y={liquidY + 34}
+          fontSize={font(FONT.label)}
           fontWeight="bold"
           fill={CHEMISTRY_COLORS.concentration}
         >
@@ -644,17 +657,17 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
         <g>
           <line
             x1={tubeX + tubeW}
-            y1={Math.round(liquidY + 12)}
-            x2={tubeX + tubeW + 14}
-            y2={200}
+            y1={noteLineStartY}
+            x2={noteTargetX - 2}
+            y2={noteLineEndY}
             stroke={sideNoteColor}
-            strokeWidth={1}
-            strokeDasharray="2 2"
+            strokeWidth={1.2}
+            strokeDasharray="3 2"
           />
           <text
-            x={tubeX + tubeW + 16}
-            y={204}
-            fontSize={font(FONT.annotation)}
+            x={noteTargetX}
+            y={noteTargetY}
+            fontSize={font(FONT.axis)}
             fontWeight="bold"
             fill={sideNoteColor}
           >
@@ -664,13 +677,13 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
       )}
 
       {/* 底部现象结论提示条 */}
-      <g transform="translate(18, 384)">
+      <g transform="translate(16, 564)">
         <rect
           x={0}
           y={0}
-          width={316}
-          height={34}
-          rx={8}
+          width={364}
+          height={42}
+          rx={10}
           fill={
             simResult.hasReaction
               ? CANVAS_COLORS.objectFill
@@ -683,13 +696,13 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
               ? CHEMISTRY_COLORS.concentration
               : CANVAS_COLORS.axis
           }
-          strokeWidth={1}
+          strokeWidth={1.2}
         />
         <text
-          x={158}
-          y={21}
+          x={182}
+          y={26}
           textAnchor="middle"
-          fontSize={font(FONT.small)}
+          fontSize={font(FONT.label)}
           fontWeight="bold"
           fill={
             simResult.hasReaction

@@ -378,7 +378,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
     variants: [
       { id: 'phenol-ester', label: '酚酯：乙酸苯酯', formula: 'CH₃COO-C₆H₅', differenceHint: '氧连苯环，水解消耗 2 NaOH', targetMoleculeId: 'phenol-ester' },
       { id: 'ester-coor', label: '普通酯：乙酸乙酯', formula: 'CH₃COOCH₂CH₃', differenceHint: '氧连烷基，水解消耗 1 NaOH', targetMoleculeId: 'ester-coor' },
-      { id: 'aspirin', label: '阿司匹林母题', formula: 'o-(CH₃COO)C₆H₄COOH', differenceHint: '1 酚酯 + 1 羧基，水解消耗 3 NaOH', targetMoleculeId: 'aspirin' },
+      { id: 'aspirin', label: '阿司匹林', formula: 'o-(CH₃COO)C₆H₄COOH', differenceHint: '1 酚酯 + 1 羧基，水解消耗 3 NaOH', targetMoleculeId: 'aspirin' },
     ],
     geometryFeatures: {
       hybridization: '苯环与羰基碳均为 sp²',
