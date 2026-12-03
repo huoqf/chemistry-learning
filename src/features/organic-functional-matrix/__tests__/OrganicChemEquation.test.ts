@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import katex from 'katex'
+import { formatLatexForWrap, prepareEquationLatex } from '../utils/equationFormat'
 
 describe('OrganicChemEquation 有机方程式排版与折行算法测试', () => {
   it('验证长有机方程式（如阿司匹林水解）KaTeX 渲染无错误且正确对齐', () => {
@@ -29,5 +30,29 @@ describe('OrganicChemEquation 有机方程式排版与折行算法测试', () =>
         displayMode: false,
       })
     }).not.toThrow()
+  })
+
+  it('验证带嵌套花括号及 + 号条件的箭头折行与正体化学式输出均能零错误零警告渲染', () => {
+    const cases = [
+      'R-X + NaOH \\xrightarrow{H_2O, \\Delta} R-OH + NaX',
+      "R-CO-R' + H_2 \\xrightarrow{Ni, \\Delta} R-CH(OH)-R'",
+      'R-COOH + CH_3OH \\xrightleftharpoons{\\text{浓}H_2SO_4, \\Delta} R-COOCH_3 + H_2O',
+      'R-COOCH_3 + H_2O \\xrightarrow{H_2O + H^+, \\Delta} R-COOH + CH_3OH',
+      'CH_2=CH_2 + Br_2 \\rightarrow CH_2Br-CH_2Br',
+    ]
+
+    for (const eq of cases) {
+      const wrapped = formatLatexForWrap(eq)
+      expect(wrapped).toContain('\\begin{aligned}')
+      const upright = prepareEquationLatex(eq)
+      expect(upright).toContain('\\mathrm{')
+      expect(() => {
+        katex.renderToString(upright, { throwOnError: true, strict: 'error', displayMode: false })
+      }).not.toThrow()
+    }
+    expect(formatLatexForWrap('CH_2=CH_2 + Br_2 \\rightarrow CH_2Br-CH_2Br')).toContain('CH_2=CH_2')
+    expect(prepareEquationLatex('n CH_2=CH_2 \\xrightarrow{\\text{引发剂}} -[CH_2-CH_2]_n-')).toContain(
+      '\\mathrm{CH}'
+    )
   })
 })

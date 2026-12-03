@@ -101,7 +101,7 @@ export const OrganicMolecule3DModal: React.FC<OrganicMolecule3DModalProps> = ({
       seen.add(atom.symbol)
       result.push({
         symbol: atom.symbol,
-        name: atom.symbol === 'C' ? '碳 (C)' : atom.symbol === 'H' ? '氢 (H)' : atom.symbol === 'O' ? '氧 (O)' : atom.symbol === 'N' ? '氮 (N)' : atom.symbol === 'Br' ? '溴 (Br)' : atom.elementName,
+        name: atom.symbol === 'C' ? '碳 (C)' : atom.symbol === 'H' ? '氢 (H)' : atom.symbol === 'O' ? '氧 (O)' : atom.symbol === 'N' ? '氮 (N)' : atom.symbol === 'Br' ? '溴 (Br)' : atom.symbol === 'Cl' ? '氯 (Cl)' : atom.elementName,
         color: atom.color,
       })
     }

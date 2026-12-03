@@ -12,7 +12,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'alkene-c=c': {
     id: 'alkene-c=c',
     name: '乙烯 (CH₂=CH₂)',
-    formula: 'CH_2=CH_2',
+    formula: 'CH₂=CH₂',
     categoryName: '烯烃 / 碳碳双键基准',
     relatedGroupId: 'alkene-c=c',
     description: '碳碳双键由 1 个 σ 键与 1 个 π 键构成，π 键电子云暴露在外易断裂，专一性发生加成与加聚反应。',
@@ -54,7 +54,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
     relatedKnowledgeNode: {
       id: 'anim-hybrid-orbital',
       name: '杂化轨道理论与共面结构',
-      routeHash: '/feature/anim-hybrid-orbital',
+      routeHash: '/animation/anim-hybrid-orbital',
     },
     atoms: [
       { id: 'c1', symbol: 'C', elementName: '碳 (sp²)', position: [-0.67, 0, 0], color: ATOM_COLORS.C, radius: 0.35, hybridization: 'sp²', isFunctionalGroup: true },
@@ -77,7 +77,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'alkyne-c#c': {
     id: 'alkyne-c#c',
     name: '乙炔 (CH≡CH)',
-    formula: 'CH\\equiv CH',
+    formula: 'CH≡CH',
     categoryName: '炔烃 / 直线型基准',
     relatedGroupId: 'alkyne-c#c',
     description: '碳碳三键由 1 个 σ 键和 2 个相互垂直的 π 键构成，具有直线型刚性分子构型。',
@@ -90,12 +90,12 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
     keyPoints: [
       '所有 4 个原子共直线、共平面',
       '1 mol C≡C 与 2 mol Br₂ 发生分步加成',
-      '末端炔活泼氢可与银氨溶液反应生成炔银沉淀',
+      '不能发生银镜反应，但能使溴水与酸性 KMnO₄ 褪色',
     ],
     relatedKnowledgeNode: {
       id: 'anim-hybrid-orbital',
       name: 'sp 杂化轨道与直线型分子',
-      routeHash: '/feature/anim-hybrid-orbital',
+      routeHash: '/animation/anim-hybrid-orbital',
     },
     atoms: [
       { id: 'c1', symbol: 'C', elementName: '碳 (sp)', position: [-0.6, 0, 0], color: ATOM_COLORS.C, radius: 0.35, hybridization: 'sp', isFunctionalGroup: true },
@@ -114,12 +114,12 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'alcohol-oh': {
     id: 'alcohol-oh',
     name: '乙醇 (CH₃CH₂OH)',
-    formula: 'CH_3-CH_2-OH',
+    formula: 'CH₃-CH₂-OH',
     categoryName: '醇类 / 脂肪醇',
     relatedGroupId: 'alcohol-oh',
     description: '氧原子为 sp³ 杂化（含 2 对孤对电子），C-O-H 呈现折线形。羟基连在 sp³ 饱和碳上，不具备弱酸性。',
     spatialContrastNote:
-      '【醇 vs 酚立体差异】：乙醇与苯酚都含有 -OH。但乙醇的 -OH 连在 sp³ 四面体饱和碳上（呈现空间折线与自由旋转，呈中性）；苯酚的 -OH 必须直接连在 sp² 苯环平面碳上（与苯环大 π 键共轭，呈弱酸性）。',
+      '【醇 vs 酚立体差异】：乙醇与苯酚都含有 -OH。但乙醇的 -OH 连在 sp³ 四面体饱和碳上（呈现空间折线与自由旋转，呈中性）；苯酚的 -OH 必须直接连在 sp² 苯环平面碳上（受苯环影响，O-H 极性增强，呈弱酸性）。',
     variants: [
       { id: 'alcohol-oh', label: '脂肪醇：乙醇', formula: 'CH₃CH₂OH', differenceHint: '-OH 连 sp³ 碳 (中性)', targetMoleculeId: 'alcohol-oh' },
       { id: 'phenol-oh', label: '酚类：苯酚', formula: 'C₆H₅OH', differenceHint: '-OH 直连苯环 sp² 碳 (弱酸性)', targetMoleculeId: 'phenol-oh' },
@@ -138,7 +138,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
     relatedKnowledgeNode: {
       id: 'anim-isomerism',
       name: '乙醇与二甲醚官能团异构',
-      routeHash: '/feature/anim-isomerism',
+      routeHash: '/animation/anim-isomerism',
     },
     atoms: [
       { id: 'c1', symbol: 'C', elementName: '甲基碳 (sp³)', position: [-1.2, -0.2, 0], color: ATOM_COLORS.C, radius: 0.35, hybridization: 'sp³' },
@@ -161,19 +161,19 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'phenol-oh': {
     id: 'phenol-oh',
     name: '苯酚 (C₆H₅OH)',
-    formula: 'C_6H_5-OH',
+    formula: 'C₆H₅-OH',
     categoryName: '酚类 / 芳香羟基',
     relatedGroupId: 'phenol-oh',
-    description: '羟基氧孤对电子与苯环大 π 键发生 p-π 共轭，使酚羟基 O-H 极性大大增强显弱酸性，同时苯环邻对位电子云密度升高极易发生取代。',
+    description: '苯环对羟基的影响使酚羟基 O-H 极性大大增强显弱酸性，同时羟基使苯环邻、对位氢更易被取代（与浓溴水生成三溴苯酚白色沉淀）。',
     spatialContrastNote:
-      '【高考头号易混】：苯酚 (C₆H₅-OH) 的羟基直连苯环，处于苯环共轭平面内；而苯甲醇 (C₆H₅-CH₂-OH) 的羟基连在 -CH₂- 上，四面体碳使其脱离苯环平面，属于醇而不属于酚，绝不消耗 NaOH！',
+      '【高考头号易混】：苯酚 (C₆H₅-OH) 的羟基直连苯环，处于苯环平面内；而苯甲醇 (C₆H₅-CH₂-OH) 的羟基连在 -CH₂- 上，四面体碳使其脱离苯环平面，属于醇而不属于酚，绝不消耗 NaOH！',
     variants: [
       { id: 'phenol-oh', label: '真·酚类：苯酚', formula: 'C₆H₅-OH', differenceHint: '-OH 直连苯环，显弱酸性，耗 1 NaOH', targetMoleculeId: 'phenol-oh' },
       { id: 'benzyl-alcohol', label: '芳香醇：苯甲醇', formula: 'C₆H₅-CH₂OH', differenceHint: '-OH 连饱和碳，中性醇，不耗 NaOH', targetMoleculeId: 'benzyl-alcohol' },
     ],
     geometryFeatures: {
       hybridization: '苯环碳均为 sp² 杂化，羟基氧为 sp³',
-      coplanarInfo: '苯环 12 个原子共面，O 原子与苯环严格共面',
+      coplanarInfo: '苯环 12 个原子与 O 原子共面；羟基 H 转入平面时最多 13 个原子共面',
       reactionSite: '酚 O-H 弱酸电离中和；苯环邻、对位 (3 处) 浓溴水三取代',
     },
     keyPoints: [
@@ -185,7 +185,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
     relatedKnowledgeNode: {
       id: 'anim-isomerism',
       name: '芳香同分异构体 3D 体系',
-      routeHash: '/feature/anim-isomerism',
+      routeHash: '/animation/anim-isomerism',
     },
     atoms: [
       ...createBenzeneRing([0, 0, 0], 1.35, 'phenol-ring', [0]).atoms,
@@ -203,7 +203,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'aldehyde-cho': {
     id: 'aldehyde-cho',
     name: '乙醛 (CH₃CHO)',
-    formula: 'CH_3-CHO',
+    formula: 'CH₃-CHO',
     categoryName: '醛类 / 羰基化合物',
     relatedGroupId: 'aldehyde-cho',
     description: '醛基碳为 sp² 杂化，具有强极性的 C=O 双键，羰基氢具强还原性，极易被弱氧化剂氧化。',
@@ -216,7 +216,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
     geometryFeatures: {
       hybridization: '醛基碳为 sp² 平面三角形，甲基碳为 sp³ 四面体',
       coplanarInfo: '醛基 4 个原子 (C-C(=O)-H) 共平面',
-      reactionSite: 'C-H 键易被氧化（银镜/斐林）；C=O 可加氢还原为乙醇',
+      reactionSite: 'C-H 键易被氧化（银镜/新制 Cu(OH)₂）；C=O 可加氢还原为乙醇',
     },
     keyPoints: [
       '1 mol -CHO 发生银镜反应析出 2 mol Ag',
@@ -226,7 +226,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
     relatedKnowledgeNode: {
       id: 'anim-hybrid-orbital',
       name: '碳氧双键 sp² 杂化平面模型',
-      routeHash: '/feature/anim-hybrid-orbital',
+      routeHash: '/animation/anim-hybrid-orbital',
     },
     atoms: [
       { id: 'c1', symbol: 'C', elementName: '甲基碳 (sp³)', position: [-1.1, -0.3, 0], color: ATOM_COLORS.C, radius: 0.35, hybridization: 'sp³' },
@@ -247,10 +247,10 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'ketone-co': {
     id: 'ketone-co',
     name: '丙酮 (CH₃COCH₃)',
-    formula: 'CH_3-CO-CH_3',
+    formula: 'CH₃-CO-CH₃',
     categoryName: '酮类 / 羰基化合物',
     relatedGroupId: 'ketone-co',
-    description: '酮羰基碳连接两个烃基，碳为 sp² 杂化平面三角形。无醛基氢，故不能发生银镜或斐林反应，但可与氢气加成还原为仲醇。',
+    description: '酮羰基碳连接两个烃基，碳为 sp² 杂化平面三角形。无醛基氢，故不能发生银镜或新制 Cu(OH)₂ 反应，但可与氢气加成还原为仲醇。',
     geometryFeatures: {
       hybridization: '羰基碳为 sp² 平面三角形',
       coplanarInfo: 'C-C(=O)-C 骨架 4 原子必定共平面',
@@ -282,10 +282,10 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'carboxyl-cooh': {
     id: 'carboxyl-cooh',
     name: '乙酸 (CH₃COOH)',
-    formula: 'CH_3-COOH',
+    formula: 'CH₃-COOH',
     categoryName: '羧酸 / 有机酸',
     relatedGroupId: 'carboxyl-cooh',
-    description: '羧基中羰基与羟基形成共轭体系，使羟基 O-H 键极性大大增强，酸性明显强于碳酸 (H₂CO₃)，能与 NaHCO₃ 剧烈反应放出 CO₂ 气体。',
+    description: '羧基中羟基受羰基影响，O-H 键极性大大增强，酸性明显强于碳酸 (H₂CO₃)，能与 NaHCO₃ 剧烈反应放出 CO₂ 气体。',
     geometryFeatures: {
       hybridization: '羧基碳为 sp² 平面，羟基氧为 sp³',
       coplanarInfo: '羧基平面 (C(=O)-OH) 4 个原子共平面',
@@ -299,7 +299,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
     relatedKnowledgeNode: {
       id: 'anim-isomerism',
       name: '羧酸与酯的官能团异构',
-      routeHash: '/feature/anim-isomerism',
+      routeHash: '/animation/anim-isomerism',
     },
     atoms: [
       { id: 'c1', symbol: 'C', elementName: '甲基碳', position: [-1.2, -0.3, 0], color: ATOM_COLORS.C, radius: 0.35, hybridization: 'sp³' },
@@ -322,7 +322,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'ester-coor': {
     id: 'ester-coor',
     name: '乙酸乙酯 (CH₃COOCH₂CH₃)',
-    formula: 'CH_3-COO-CH_2CH_3',
+    formula: 'CH₃-COO-CH₂CH₃',
     categoryName: '酯类 / 普通醇酯',
     relatedGroupId: 'ester-coor',
     description: '普通醇酯水解生成 1 mol 羧酸和 1 mol 醇。醇呈中性不消耗碱，因此 1 mol 醇酯碱性水解仅消耗 1 mol NaOH。',
@@ -369,7 +369,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'phenol-ester': {
     id: 'phenol-ester',
     name: '乙酸苯酯 (CH₃COO-C₆H₅)',
-    formula: 'CH_3-COO-C_6H_5',
+    formula: 'CH₃-COO-C₆H₅',
     categoryName: '酚酯 / 高考特级考点',
     relatedGroupId: 'phenol-ester',
     description: '高考超级母题基团：酚酯水解生成 1 mol 羧酸和 1 mol 酚。生成的酚呈弱酸性，必须再消耗 1 mol NaOH 中和成酚钠，故 1 mol 酚酯水解共消耗 2 mol NaOH！',
@@ -412,7 +412,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'halo-alkane-x': {
     id: 'halo-alkane-x',
     name: '溴乙烷 (CH₃CH₂Br)',
-    formula: 'CH_3-CH_2-Br',
+    formula: 'CH₃-CH₂-Br',
     categoryName: '卤代烃 / 衍生物',
     relatedGroupId: 'halo-alkane-x',
     description: 'C-Br 键具有强极性易断裂。在 NaOH 水溶液加热下发生水解（取代），在 NaOH 醇溶液加热下发生消去反应生成乙烯。',
@@ -445,10 +445,10 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'amide-conh': {
     id: 'amide-conh',
     name: '乙酰胺 (CH₃CONH₂)',
-    formula: 'CH_3-CONH_2',
+    formula: 'CH₃-CONH₂',
     categoryName: '酰胺 / 蛋白质基元',
     relatedGroupId: 'amide-conh',
-    description: '酰胺键中 N 原子的孤对电子与羰基形成 p-π 共轭，具有明显的刚性平面结构，水解消耗 1 mol NaOH 或 1 mol HCl。',
+    description: '酰胺键 (-CO-NH-) 相关原子近似共平面，水解消耗 1 mol NaOH 或 1 mol HCl。',
     geometryFeatures: {
       hybridization: '羰基碳与氮原子均呈近似 sp² 平面',
       coplanarInfo: 'C-C(=O)-N 刚性平面',
@@ -482,7 +482,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'amino-nh2': {
     id: 'amino-nh2',
     name: '乙胺 (CH₃CH₂NH₂)',
-    formula: 'CH_3-CH_2-NH_2',
+    formula: 'CH₃-CH₂-NH₂',
     categoryName: '胺类 / 有机碱',
     relatedGroupId: 'amino-nh2',
     description: '氮原子为 sp³ 三角锥形，有一对孤对电子可结合质子 H⁺，显弱碱性，可与强酸 1:1 成盐。',
@@ -519,18 +519,18 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'nitro-no2': {
     id: 'nitro-no2',
     name: '硝基苯 (C₆H₅-NO₂)',
-    formula: 'C_6H_5-NO_2',
+    formula: 'C₆H₅-NO₂',
     categoryName: '含氮官能团 / 硝基',
     relatedGroupId: 'nitro-no2',
-    description: '硝基中的 N 原子呈 sp² 杂化，与 2 个氧原子形成包含离域 π 键的平面结构，强吸电子使苯环间位定位钝化。',
+    description: '硝基中的 N 原子呈 sp² 杂化，与 2 个氧原子形成平面结构，硝基使苯环较难继续发生取代反应。',
     geometryFeatures: {
       hybridization: 'N 原子与苯环碳均为 sp² 杂化',
-      coplanarInfo: '硝基平面与苯环平面几乎共面 (共轭稳定)',
+      coplanarInfo: '硝基平面与苯环平面几乎共面 (稳定共面)',
       reactionSite: '硝基催化加氢还原 (消耗 3 mol H₂) 生成苯胺',
     },
     keyPoints: [
       '高考王牌前体：催化加氢或 Fe/HCl 还原消耗 3 mol H₂ 转化为苯胺',
-      '强吸电子间位定位，难发生进一步亲电取代',
+      '硝基使苯环较难继续发生取代反应',
     ],
     atoms: [
       ...createBenzeneRing([0, 0, 0], 1.35, 'nitro-ring', [0]).atoms,
@@ -550,7 +550,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'cyano-cn': {
     id: 'cyano-cn',
     name: '乙腈 (CH₃-C≡N)',
-    formula: 'CH_3-C\\equiv N',
+    formula: 'CH₃-C≡N',
     categoryName: '含氮官能团 / 氰基',
     relatedGroupId: 'cyano-cn',
     description: '碳氮三键 (-C≡N) 由 1 个 σ 键和 2 个 π 键构成，具有很强极性与线性构型，水解转化为羧酸，加氢还原为伯胺。',
@@ -580,7 +580,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'ether-bond': {
     id: 'ether-bond',
     name: '二甲醚 (CH₃-O-CH₃)',
-    formula: 'CH_3-O-CH_3',
+    formula: 'CH₃-O-CH₃',
     categoryName: '醚类 / 氧桥键',
     relatedGroupId: 'ether-bond',
     description: '氧原子为 sp³ 杂化，含 2 对孤对电子，C-O-C 骨架呈特征折线形（键角约 111.7°）。无活泼氢，化学性质极度稳定，不与金属钠或氢氧化钠反应。',
@@ -593,7 +593,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
     geometryFeatures: {
       hybridization: '氧原子与两个碳原子均为 sp³ 杂化',
       coplanarInfo: 'C-O-C 3 个骨架原子必定共平面 (折线形)',
-      reactionSite: '强酸浓 HI 加热发生醚键断裂；通常反应中充当惰性溶剂',
+      reactionSite: '醚键在常温下化学惰性，不与 Na、NaOH、酸性 KMnO₄ 反应，常用作有机溶剂（【信息题素材】强酸浓 HI 加热可发生醚键断裂）',
     },
     keyPoints: [
       '高考同分异构高频：饱和一元醇与一元醚互为官能团异构体 (通式 CₙH₂ₙ₊₂O)',
@@ -619,7 +619,7 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
   'carbonate-ester': {
     id: 'carbonate-ester',
     name: '碳酸二甲酯 (CH₃O-COO-CH₃)',
-    formula: 'CH_3O-COO-CH_3',
+    formula: 'CH₃O-COO-CH₃',
     categoryName: '碳酸酯 / 绿色化学基元',
     relatedGroupId: 'carbonate-ester',
     description: '羰基碳与 3 个氧原子相连，碳原子为 sp² 杂化呈平面三角形。碱性水解消耗 2 mol NaOH 生成碳酸钠与甲醇。',
@@ -640,8 +640,8 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
       { id: 'o_right', symbol: 'O', elementName: '右酯氧', position: [1.15, -0.45, 0], color: ATOM_COLORS.O, radius: 0.32, isFunctionalGroup: true },
       { id: 'c_me1', symbol: 'C', elementName: '左甲基碳', position: [-2.35, 0.2, 0], color: ATOM_COLORS.C, radius: 0.35 },
       { id: 'c_me2', symbol: 'C', elementName: '右甲基碳', position: [2.35, 0.2, 0], color: ATOM_COLORS.C, radius: 0.35 },
-      ...createMethylGroup([-2.35, 0.2, 0], [-1.2, -0.3, 0], 'carb-me1').atoms,
-      ...createMethylGroup([2.35, 0.2, 0], [1.2, -0.3, 0], 'carb-me2').atoms,
+      ...createMethylGroup([-2.35, 0.2, 0], [-1.2, 0.65, 0], 'carb-me1').atoms,
+      ...createMethylGroup([2.35, 0.2, 0], [1.2, 0.65, 0], 'carb-me2').atoms,
     ],
     bonds: [
       ...createMultiBonds([0, 0.2, 0], [0, 1.45, 0], 2, 'carb-c=o'),
@@ -649,8 +649,41 @@ export const FUNCTIONAL_GROUP_3D_MOLECULES: Record<string, Organic3DMolecule> = 
       { id: 'c_carb-o_right', start: [0, 0.2, 0], end: [1.15, -0.45, 0], order: 1 },
       { id: 'o_left-c_me1', start: [-1.15, -0.45, 0], end: [-2.35, 0.2, 0], order: 1 },
       { id: 'o_right-c_me2', start: [1.15, -0.45, 0], end: [2.35, 0.2, 0], order: 1 },
-      ...createMethylGroup([-2.35, 0.2, 0], [-1.2, -0.3, 0], 'carb-me1').bonds,
-      ...createMethylGroup([2.35, 0.2, 0], [1.2, -0.3, 0], 'carb-me2').bonds,
+      ...createMethylGroup([-2.35, 0.2, 0], [-1.2, 0.65, 0], 'carb-me1').bonds,
+      ...createMethylGroup([2.35, 0.2, 0], [1.2, 0.65, 0], 'carb-me2').bonds,
     ],
+  },
+
+  // 19. 苯 (苯环结构基准)
+  'benzene-ring': {
+    id: 'benzene-ring',
+    name: '苯 (C₆H₆)',
+    formula: 'C₆H₆',
+    categoryName: '芳香烃 / 平面正六边形基准',
+    relatedGroupId: 'benzene-ring',
+    description: '苯分子中 6 个碳原子均为 sp² 杂化，形成平面正六边形结构，12 个原子严格共平面。6 条碳碳键完全等同（介于单键和双键之间的独特化学键，3D 模型中的单双交替仅作凯库勒式示意）。',
+    spatialContrastNote:
+      '【苯 vs 甲苯对比】：苯不能使酸性 KMnO₄ 褪色；甲苯中甲基碳连在苯环上，存在 α-H（苯环直接相连碳上的氢），可被酸性 KMnO₄ 氧化为苯甲酸！',
+    variants: [
+      { id: 'benzene-ring', label: '苯 (C₆H₆)', formula: 'C₆H₆', differenceHint: '12 原子共面，不能使 KMnO₄ 褪色', targetMoleculeId: 'benzene-ring' },
+      { id: 'toluene', label: '甲苯 (C₆H₅-CH₃)', formula: 'C₆H₅-CH₃', differenceHint: '含 α-H，使酸性 KMnO₄ 褪色', targetMoleculeId: 'toluene' },
+    ],
+    geometryFeatures: {
+      hybridization: '6 个苯环碳均为 sp² 杂化',
+      coplanarInfo: '全部 12 个原子严格共平面 (键角 120°)',
+      reactionSite: '催化加氢 (1 mol 耗 3 mol H₂)；液溴/FeBr₃ 取代；溴水仅萃取不反应',
+    },
+    keyPoints: [
+      '苯环不是官能团，但计算 1 mol 物质最多消耗 H₂ 时需计入 3 mol H₂',
+      '苯与溴水振荡分层（物理萃取），不发生加成反应',
+      '甲苯等含 α-H 的苯的同系物能使酸性 KMnO₄ 褪色',
+    ],
+    relatedKnowledgeNode: {
+      id: 'anim-isomerism',
+      name: '芳香族同分异构体与等效氢',
+      routeHash: '/animation/anim-isomerism',
+    },
+    atoms: createBenzeneRing([0, 0, 0], 1.35, 'benz', []).atoms,
+    bonds: createBenzeneRing([0, 0, 0], 1.35, 'benz', []).bonds,
   },
 }

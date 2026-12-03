@@ -39,6 +39,15 @@ export const modelOrganicMatrix: ModelQuizData = {
       explanation:
         '苯酚羟基对苯环具有极强的邻对位活化效应，与浓溴水在邻对位 3 处发生取代反应，1 mol 苯酚消耗 3 mol Br₂ 并生成 3 mol HBr。',
     },
+    {
+      id: 'step-5',
+      title: '第五步：蔗糖/淀粉酸水解产物的碱性中和检验',
+      type: 'fill-in',
+      questionText: '检验蔗糖或淀粉在稀硫酸催化下水解生成的葡萄糖时，滴加银氨溶液或新制 Cu(OH)₂ 悬浊液前，必须先加入什么溶液中和？',
+      correctAnswer: 'NaOH',
+      explanation:
+        '银氨溶液和新制 Cu(OH)₂ 均只能在碱性条件下与醛基反应；若未先加 NaOH 溶液中和催化剂稀硫酸，酸会破坏试剂导致检验失败。',
+    },
   ],
   variantQuizzes: [
     {
@@ -76,6 +85,24 @@ export const modelOrganicMatrix: ModelQuizData = {
       modelAlignmentAnalysis: '甲酸酚酯母题模型：既有甲酸酯（银镜），又有酚酯（水解消耗 2 mol NaOH）。',
       detailedExplanation:
         'Y 能发生银镜反应且消耗 2 mol NaOH，说明其为酚酯且含有甲酸酯基（HCOO-），结构只可能为 HCOO-C₆H₅（甲酸苯酯）。水解生成甲酸钠（HCOONa，仍含醛基能银镜）和苯酚钠，共耗 2 mol NaOH。',
+    },
+    {
+      id: 'quiz-3',
+      yearProvince: '核心考点 · 情境变式',
+      modelId: 'model-organic-matrix',
+      title: '考点变式三：芳香族多官能团加氢 (含苯环) 与溴介质辨析',
+      contextDescription: '水杨醛（邻羟基苯甲醛，o-HO-C₆H₄-CHO）是有机合成重要中间体。',
+      questionText:
+        '1 mol 水杨醛分别与足量 H₂（催化剂加热）和足量浓溴水充分反应，理论上最多消耗 H₂ 和 Br₂ 的物质的量分别为多少？',
+      options: [
+        { label: 'A', text: '1 mol H₂，4 mol Br₂', isCorrect: false },
+        { label: 'B', text: '4 mol H₂，3 mol Br₂', isCorrect: true },
+        { label: 'C', text: '4 mol H₂，4 mol Br₂', isCorrect: false },
+        { label: 'D', text: '3 mol H₂，2 mol Br₂', isCorrect: false },
+      ],
+      modelAlignmentAnalysis: '苯环加氢 (3 H₂) + 醛基加氢 (1 H₂) = 4 H₂；邻位占位的酚羟基 (2 Br₂ 取代) + 醛基被溴水氧化 (1 Br₂) = 3 Br₂。',
+      detailedExplanation:
+        '1 mol 水杨醛含 1 个苯环（耗 3 mol H₂）和 1 个醛基（耗 1 mol H₂），共消耗 4 mol H₂；与浓溴水反应时，醛基占据酚羟基一个邻位，苯环仅剩 2 处邻对位空位发生溴代（耗 2 mol Br₂），同时醛基被溴水氧化为羧基（耗 1 mol Br₂），共消耗 3 mol Br₂。',
     },
   ],
 }

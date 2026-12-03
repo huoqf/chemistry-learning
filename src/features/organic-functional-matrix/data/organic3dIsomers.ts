@@ -12,7 +12,7 @@ export const ISOMER_3D_MOLECULES: Record<string, Organic3DMolecule> = {
   'alkene-cis-2-butene': {
     id: 'alkene-cis-2-butene',
     name: '顺-2-丁烯 (Cis-2-butene)',
-    formula: 'cis-CH_3CH=CHCH_3',
+    formula: 'cis-CH₃CH=CHCH₃',
     categoryName: '顺反异构体 / 极性构型',
     relatedGroupId: 'alkene-c=c',
     description: '两个甲基 (-CH₃) 处于双键平面的同侧。由于空间位阻使分子产生偶极矩，沸点 (3.7℃) 高于反式 (0.9℃)。',
@@ -57,7 +57,7 @@ export const ISOMER_3D_MOLECULES: Record<string, Organic3DMolecule> = {
   'alkene-trans-2-butene': {
     id: 'alkene-trans-2-butene',
     name: '反-2-丁烯 (Trans-2-butene)',
-    formula: 'trans-CH_3CH=CHCH_3',
+    formula: 'trans-CH₃CH=CHCH₃',
     categoryName: '顺反异构体 / 对称构型',
     relatedGroupId: 'alkene-c=c',
     description: '两个甲基 (-CH₃) 处于双键平面的异侧。分子呈中心对称，偶极矩为 0，晶体堆积紧密，熔点 (-105.5℃) 高于顺式 (-138.9℃)。',
@@ -102,12 +102,12 @@ export const ISOMER_3D_MOLECULES: Record<string, Organic3DMolecule> = {
   'benzyl-alcohol': {
     id: 'benzyl-alcohol',
     name: '苯甲醇 (C₆H₅-CH₂OH)',
-    formula: 'C_6H_5-CH_2OH',
+    formula: 'C₆H₅-CH₂OH',
     categoryName: '芳香醇 / 醇羟基辨析',
     relatedGroupId: 'alcohol-oh',
-    description: '羟基连接在饱和 sp³ 杂化的苄位碳原子 (-CH₂-) 上，而非苯环 sp² 碳。中间隔着 -CH₂- 阻断了 p-π 共轭，因此表现为典型的醇类中性特征，绝不与 NaOH 反应！',
+    description: '羟基连接在饱和 sp³ 杂化的苄位碳原子 (-CH₂-) 上，而非苯环 sp² 碳。中间隔着 -CH₂- 使羟基不受苯环直接影响，因此表现为典型的醇类中性特征，绝不与 NaOH 反应！',
     spatialContrastNote:
-      '【醇 vs 酚本质辨析】：注意观察 -OH 与苯环之间插入的 -CH₂- (sp³ 杂化四面体构型)，正是这个亚甲基阻断了 p-π 共轭，使其失去酚酸性！',
+      '【醇 vs 酚本质辨析】：注意观察 -OH 与苯环之间插入的 -CH₂- (sp³ 杂化四面体构型)，正是这个亚甲基使羟基不受苯环直接影响，失去酚酸性！',
     variants: [
       { id: 'phenol-oh', label: '苯酚 (酚类基准)', formula: 'C₆H₅-OH', differenceHint: '-OH 直连苯环 (弱酸性)', targetMoleculeId: 'phenol-oh' },
       { id: 'benzyl-alcohol', label: '苯甲醇 (芳香醇)', formula: 'C₆H₅-CH₂OH', differenceHint: '-OH 连 sp³ 碳 (中性醇)', targetMoleculeId: 'benzyl-alcohol' },
@@ -137,19 +137,19 @@ export const ISOMER_3D_MOLECULES: Record<string, Organic3DMolecule> = {
     ],
   },
 
-  // 13-A. L-乳酸 (手性对映异构体 - 左旋/人体代谢型)
+  // 13-A. 乳酸（对映体 I · 原像）
   'lactic-acid-chiral': {
     id: 'lactic-acid-chiral',
-    name: 'L-乳酸 (2-羟基丙酸, *C 手性分子)',
-    formula: 'CH_3-*CH(OH)-COOH',
+    name: '乳酸（对映体 I · 原像，*C 手性分子）',
+    formula: 'CH₃-*CH(OH)-COOH',
     categoryName: '手性碳 / 对映立体异构',
     relatedGroupId: 'carboxyl-cooh',
-    description: '中央 2 号碳原子连接了 4 个完全不同的基团（-H, -OH, -CH₃, -COOH），为标准【手性碳原子 (*C)】，具有旋光性与对映异构体。',
+    description: '中央 2 号碳原子连接了 4 个完全不同的基团（-H, -OH, -CH₃, -COOH），为标准【手性碳原子 (*C)】，具有实物与镜像不能重合的对映异构体。',
     spatialContrastNote:
-      '【手性碳判别铁律】：只要饱和 sp³ 碳上连接 4 个各不相同的基团，该碳即为手性碳 (*C)。L-乳酸与 D-乳酸如左手与右手般呈镜像对称但不能重合！',
+      '【手性碳判别铁律】：只要饱和 sp³ 碳上连接 4 个各不相同的基团，该碳即为手性碳 (*C)。两种对映异构体如左手与右手般呈镜像对称但不能重合！',
     variants: [
-      { id: 'lactic-acid-chiral', label: 'L-(+)-乳酸', formula: 'L-CH₃*CH(OH)COOH', differenceHint: '左手对映体 (旋光活性)', targetMoleculeId: 'lactic-acid-chiral' },
-      { id: 'd-lactic-acid-chiral', label: 'D-(-)-乳酸', formula: 'D-CH₃*CH(OH)COOH', differenceHint: '右手对映体 (镜像异构)', targetMoleculeId: 'd-lactic-acid-chiral' },
+      { id: 'lactic-acid-chiral', label: '乳酸（对映体 I · 原像）', formula: 'CH₃*CH(OH)COOH', differenceHint: '原像构型（手性碳 *C）', targetMoleculeId: 'lactic-acid-chiral' },
+      { id: 'd-lactic-acid-chiral', label: '乳酸（对映体 II · 镜像）', formula: 'CH₃*CH(OH)COOH', differenceHint: '镜像异构体（无法重合）', targetMoleculeId: 'd-lactic-acid-chiral' },
     ],
     geometryFeatures: {
       hybridization: '手性碳与甲基碳为 sp³ 四面体，羧基碳为 sp² 平面',
@@ -161,6 +161,11 @@ export const ISOMER_3D_MOLECULES: Record<string, Organic3DMolecule> = {
       '¹H-NMR 显示 4 组吸收峰，面积比为 1:1:1:3',
       '两分子乳酸加热可脱水生成六元环状交酯，或缩聚生成聚乳酸 (PLA)',
     ],
+    relatedKnowledgeNode: {
+      id: 'anim-chirality',
+      name: '手性分子与立体异构 3D 对比',
+      routeHash: '/animation/anim-chirality',
+    },
     atoms: [
       { id: 'c_chiral', symbol: 'C', elementName: '手性碳原子 (*C)', position: [0, 0, 0], color: ATOM_COLORS.C, radius: 0.38, hybridization: 'sp³', isChiral: true, isFunctionalGroup: true },
       { id: 'c_cooh', symbol: 'C', elementName: '羧基碳 (sp²)', position: [1.3, 0.4, 0], color: ATOM_COLORS.C, radius: 0.35, hybridization: 'sp²', isFunctionalGroup: true },
@@ -186,29 +191,34 @@ export const ISOMER_3D_MOLECULES: Record<string, Organic3DMolecule> = {
     ],
   },
 
-  // 13-B. D-乳酸 (手性对映异构体 - 镜像立体)
+  // 13-B. 乳酸（对映体 II · 镜像）
   'd-lactic-acid-chiral': {
     id: 'd-lactic-acid-chiral',
-    name: 'D-乳酸 ((R)-2-羟基丙酸)',
-    formula: 'D-CH_3-*CH(OH)-COOH',
+    name: '乳酸（对映体 II · 镜像，*C 手性分子）',
+    formula: 'CH₃-*CH(OH)-COOH',
     categoryName: '手性对映体 / 镜像立体异构',
     relatedGroupId: 'carboxyl-cooh',
-    description: '与 L-乳酸互为实物与镜象不能重合的对映异构体。旋光方向相反，化学性质基本相同，但在生物酶催化手性环境中具有完全不同的专一活性。',
+    description: '与对映体 I 互为实物与镜像不能重合的对映异构体。两者在熔点、沸点等常规物理性质与一般化学反应中基本相同，但在手性环境中表现不同。',
     spatialContrastNote:
-      '【镜像对称观察】：与 L-乳酸相比，手性中心碳上的 -OH 与 -H 空间朝向发生镜像反转，无法通过空间平移或旋转重合！',
+      '【镜像对称观察】：与原像构型相比，手性中心碳上的 -OH 与 -H 空间朝向发生镜像反转，无法通过空间平移或旋转重合！',
     variants: [
-      { id: 'lactic-acid-chiral', label: 'L-乳酸 (S-型)', formula: 'L-乳酸', differenceHint: '左旋对映体 (人体代谢型)', targetMoleculeId: 'lactic-acid-chiral' },
-      { id: 'd-lactic-acid-chiral', label: 'D-乳酸 (R-型)', formula: 'D-乳酸', differenceHint: '右旋对映体 (镜像构型)', targetMoleculeId: 'd-lactic-acid-chiral' },
+      { id: 'lactic-acid-chiral', label: '乳酸（对映体 I · 原像）', formula: 'CH₃*CH(OH)COOH', differenceHint: '原像构型（手性碳 *C）', targetMoleculeId: 'lactic-acid-chiral' },
+      { id: 'd-lactic-acid-chiral', label: '乳酸（对映体 II · 镜像）', formula: 'CH₃*CH(OH)COOH', differenceHint: '镜像异构体（无法重合）', targetMoleculeId: 'd-lactic-acid-chiral' },
     ],
     geometryFeatures: {
       hybridization: '手性碳与甲基碳为 sp³，羧基碳为 sp²',
       coplanarInfo: '手性中心不存在对称面与对称中心',
-      reactionSite: '手性碳中心 (*C) 具有旋光性',
+      reactionSite: '手性碳中心 (*C) 构成镜像对映异构',
     },
     keyPoints: [
-      '对映异构体熔点、沸点、密度等物理性质完全相同，仅旋光方向相反',
-      '与 L-乳酸组成等量混合物时为外消旋体，无旋光性',
+      '对映异构体熔点、沸点、密度等常规物理性质相同，互为实物与镜像且不能重合',
+      '判断手性碳 (*C)：饱和碳连接 4 个不同的原子或基团',
     ],
+    relatedKnowledgeNode: {
+      id: 'anim-chirality',
+      name: '手性分子与立体异构 3D 对比',
+      routeHash: '/animation/anim-chirality',
+    },
     atoms: [
       { id: 'c_chiral', symbol: 'C', elementName: '手性碳 (*C)', position: [0, 0, 0], color: ATOM_COLORS.C, radius: 0.38, hybridization: 'sp³', isChiral: true, isFunctionalGroup: true },
       { id: 'c_cooh', symbol: 'C', elementName: '羧基碳', position: [1.3, 0.4, 0], color: ATOM_COLORS.C, radius: 0.35, isFunctionalGroup: true },
@@ -238,7 +248,7 @@ export const ISOMER_3D_MOLECULES: Record<string, Organic3DMolecule> = {
   '2-chlorobutane-chiral': {
     id: '2-chlorobutane-chiral',
     name: '2-氯丁烷 (CH₃-*CH(Cl)-CH₂CH₃)',
-    formula: 'CH_3-*CH(Cl)-CH_2CH_3',
+    formula: 'CH₃-*CH(Cl)-CH₂CH₃',
     categoryName: '手性卤代烃 / 消去与水解',
     relatedGroupId: 'halo-alkane-x',
     description: '2 号碳连接 -H, -Cl, -CH₃, -CH₂CH₃ 4 个不同基团，具有手性。在 NaOH 醇溶液加热下消去主要生成 2-丁烯（顺/反异构体）。',
@@ -271,6 +281,47 @@ export const ISOMER_3D_MOLECULES: Record<string, Organic3DMolecule> = {
       ...createMethylGroup([-1.3, -0.5, 0], [-1.3, -0.5, 0], 'cb-me1').bonds,
       ...createMethyleneGroup([1.1, -0.7, 0.4], [0, 0, 0], [2.3, 0.1, -0.1], 'cb-ch2').bonds,
       ...createMethylGroup([2.3, 0.1, -0.1], [1.2, 0.8, -0.5], 'cb-me4').bonds,
+    ],
+  },
+
+  // 15. 甲苯 (苯的同系物)
+  toluene: {
+    id: 'toluene',
+    name: '甲苯 (C₆H₅-CH₃)',
+    formula: 'C₆H₅-CH₃',
+    categoryName: '苯的同系物 / α-H 氧化对比',
+    relatedGroupId: 'benzene-ring',
+    description: '苯环上的一个氢被甲基取代。甲基碳为 sp³ 四面体构型，其中与苯环直接相连的碳上有 α-H，能被酸性 KMnO₄ 溶液氧化为苯甲酸。',
+    spatialContrastNote:
+      '【共面与 α-H 考点】：甲苯分子中苯环 12 原子（含甲基碳原子，即取代了原苯环 H 的位置）共平面；甲基上的 3 个 H 中最多有 1 个可旋转进入苯环平面，故最多 13 个原子共面！',
+    variants: [
+      { id: 'benzene-ring', label: '苯 (C₆H₆)', formula: 'C₆H₆', differenceHint: '12 原子共面，不能使 KMnO₄ 褪色', targetMoleculeId: 'benzene-ring' },
+      { id: 'toluene', label: '甲苯 (C₆H₅-CH₃)', formula: 'C₆H₅-CH₃', differenceHint: '含 α-H，使酸性 KMnO₄ 褪色', targetMoleculeId: 'toluene' },
+    ],
+    geometryFeatures: {
+      hybridization: '苯环碳为 sp² 平面，甲基碳为 sp³ 四面体',
+      coplanarInfo: '至少 12 个原子共面，最多 13 个原子共平面',
+      reactionSite: '甲基 α-H 被酸性 KMnO₄ 氧化；苯环邻对位发生硝化/卤代；催化加氢耗 3 H₂',
+    },
+    keyPoints: [
+      '甲苯使酸性 KMnO₄ 溶液褪色生成苯甲酸，而苯不褪色',
+      '1 mol 甲苯最多与 3 mol H₂ 加成生成甲基环己烷',
+      '共面原子数：至少 12 个，最多 13 个',
+    ],
+    relatedKnowledgeNode: {
+      id: 'anim-isomerism',
+      name: '芳香族同分异构体与等效氢',
+      routeHash: '/animation/anim-isomerism',
+    },
+    atoms: [
+      ...createBenzeneRing([0, 0, 0], 1.35, 'tol-ring', [0]).atoms,
+      { id: 'c_me', symbol: 'C', elementName: '甲基碳 (sp³)', position: [2.45, 0, 0], color: ATOM_COLORS.C, radius: 0.35, hybridization: 'sp³', isFunctionalGroup: true },
+      ...createMethylGroup([2.45, 0, 0], [1.1, 0, 0], 'tol-me').atoms,
+    ],
+    bonds: [
+      ...createBenzeneRing([0, 0, 0], 1.35, 'tol-ring', [0]).bonds,
+      { id: 'ring-c_me', start: [1.35, 0, 0], end: [2.45, 0, 0], order: 1 },
+      ...createMethylGroup([2.45, 0, 0], [1.1, 0, 0], 'tol-me').bonds,
     ],
   },
 }

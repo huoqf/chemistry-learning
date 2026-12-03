@@ -109,4 +109,24 @@ describe('useOrganicQuantitative', () => {
     expect(result.current.breakdowns.NaOH).toHaveLength(1)
     expect(result.current.breakdowns.NaOH[0].reason).toContain('碳酸酯基水解')
   })
+
+  it('含苯环芳香族母题加氢总耗量：阿司匹林耗 3 H₂，水杨醛耗 4 H₂ 且浓溴水耗 3 Br₂', () => {
+    const { result: asp } = renderHook(() =>
+      useOrganicQuantitative(
+        { 'benzene-ring': 1, 'phenol-ester': 1, 'carboxyl-cooh': 1 },
+        'aspirin'
+      )
+    )
+    expect(asp.current.H2).toBe(3)
+    expect(asp.current.NaOH).toBe(3)
+
+    const { result: sal } = renderHook(() =>
+      useOrganicQuantitative(
+        { 'benzene-ring': 1, 'aldehyde-cho': 1, 'phenol-oh': 1 },
+        'salicylaldehyde'
+      )
+    )
+    expect(sal.current.H2).toBe(4)
+    expect(sal.current.Br2).toBe(3)
+  })
 })

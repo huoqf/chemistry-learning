@@ -25,17 +25,42 @@ export interface FunctionalGroupItem {
     H2: number // 1 mol 消耗 H2 的 mol 数 (加氢还原)
   }
   qualitativeFeatures?: {
-    silverOrFehling?: string // 银镜或新制氢氧化铜反应 (如 "生成 2 Ag / 1 Cu₂O" 或 "无")
+    hasSilverMirrorOrCuOH2: boolean // 是否能发生银镜反应或与新制 Cu(OH)2 共热生成 Cu2O
+    silverOrFehling?: string // 银镜或新制氢氧化铜反应 (如 "生成 2 mol Ag / 1 mol Cu₂O" 或 "不反应")
+    br2Medium?: string // 溴反应介质与类型 (区分溴水与 Br₂/CCl₄)
+    specialTest?: string // 专属定性检验 (如卤代烃 AgNO₃ 沉淀、肽键双缩脲反应)
     kmno4?: string // 高锰酸钾反应特征 (如 "紫红色褪色" 或 "不反应")
     gasOutput?: string // 反应产生气体 (如 "0.5 H₂" 或 "1 CO₂" 或 "无")
     reactionTypes?: string[] // 主要反应类型 (如 ["加成", "加氢还原", "氧化"])
   }
+  gaokaoNamingNote?: string // 新教材 2019 选必三答题规范名称提醒
+  syllabusTier?: '【教材主线】' | '【信息题素材】'
   spectroscopy?: {
     ir: string // 红外光谱特征吸收峰（键振动波数区间）
-    hnmr: string // 1H-NMR 核磁共振氢谱化学位移及特征
+    hnmr: string // 1H-NMR 核磁共振氢谱特征（等效氢与化学位移参考）
   }
   notes: string // 高考易错注意事项
 }
+
+export interface BiomoleculeTestItem {
+  id: string
+  name: string
+  category: 'sugar' | 'protein' | 'lipid'
+  representatives: string
+  testReagents: string[]
+  phenomenon: string
+  keyOperation: string
+  equation?: string
+  examTraps: string
+}
+
+export type QualitativeTestReagentId =
+  | 'na'
+  | 'nahco3'
+  | 'fecl3'
+  | 'br2-water'
+  | 'silver-mirror'
+  | 'cuoh2'
 
 export interface ProtectionGroupItem {
   id: string
@@ -113,8 +138,15 @@ export interface PresetMoleculeDetail {
   structureFormula: string
   counts: Record<string, number>
   focusGroupId: string
+  isComparisonPair?: boolean
   examAnalysis: string
   breakdownSummary: string
   keyEquations: string[]
+  equationLabels: string[]
+  teachingPrompt: {
+    condition: string
+    questions: string[]
+    observation: string
+  }
   examTraps: string
 }

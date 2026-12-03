@@ -58,7 +58,7 @@ export const gaokaoModels: GaokaoModelNode[] = [
     category: 'memory-matrix',
     title: '专题三：官能团定性鉴别与反应计量矩阵',
     subtitle: '有机推断基础·特征反应与摩尔比例',
-    description: '结构化展示 16 大高考核心官能团特异性鉴别试剂与波谱特征，提供与 Na、NaOH、NaHCO₃、Br₂、H₂ 反应消耗摩尔比即时计算器与全原子 3D 球棍模型。',
+    description: '结构化展示 17 类核心官能团与特征结构（含苯环）定性鉴别、糖类/油脂/蛋白质鉴别与实时实验现象动画，提供与 Na、NaOH、NaHCO₃、Br₂、H₂ 反应消耗摩尔比即时计算器与全原子 3D 球棍模型。',
     toolRoute: '/gaokao-tool/model-organic-matrix',
     iconName: 'Dna',
     badgeText: '官能团定量',
@@ -66,10 +66,10 @@ export const gaokaoModels: GaokaoModelNode[] = [
     relatedKnowledgeIds: ['carboxylic-acid-ester', 'ethylene', 'organic-synthesis', 'alcohol-phenol', 'aldehyde', 'organic-spectroscopy', 'halogenated-hydrocarbon'],
     examPointSummary: [
       '酚羟基 vs 羧基与 Na/NaOH/NaHCO₃ 反应的定性与定量差异 (阿司匹林母题)',
-      '1 mol 酚酯水解消耗 2 mol NaOH 极值陷阱',
-      '碳碳双键/三键/醛基加成与氧化消耗 Br₂/H₂ 的摩尔比推断',
-      '醇与醚的官能团异构 (C₂H₆O) 及醚键化学惰性特征',
-      '碳酸酯基水解耗 2 碱及酸化释放 CO₂ 的高分子缩聚应用',
+      '1 mol 酚酯水解消耗 2 mol NaOH 极值陷阱与苯环/碳碳不饱和键加氢耗 H₂ 统计',
+      '实时试管定性实验动画（银镜、砖红沉淀、FeCl₃ 显色、溴水萃取/加成、放气）',
+      '糖类（蔗糖/淀粉水解中和检验）、蛋白质鉴别与酚醛树脂/共轭二烯烃聚合',
+      '碳卤键/酰胺基规范命名、醇与醚官能团异构及碳酸酯基水解规律',
     ],
   },
   {

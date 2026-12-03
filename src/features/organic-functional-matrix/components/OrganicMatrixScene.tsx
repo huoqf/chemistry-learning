@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react'
 import type { FunctionalGroupItem, TotalConsumptionResult } from '../types'
 import { PRESET_MOLECULES, FUNCTIONAL_GROUPS } from '../constants'
+import type { QualitativeSimResult } from '../hooks/useOrganicExperimentSim'
+import { OrganicExperimentLabScene } from './OrganicExperimentLabScene'
 import {
   SCENE_COLORS,
   CANVAS_COLORS,
@@ -15,6 +17,8 @@ interface OrganicMatrixSceneProps {
   groupCounts: Record<string, number>
   consumption: TotalConsumptionResult
   activePresetId?: string
+  simResult: QualitativeSimResult
+  animProgress: number
   font: (size: number) => number
 }
 
@@ -22,6 +26,8 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
   groupCounts,
   consumption,
   activePresetId,
+  simResult,
+  animProgress,
   font,
 }) => {
   const reagents = [
@@ -29,19 +35,17 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
     { key: 'NaOH' as const, label: '氢氧化钠 (NaOH)', value: consumption.NaOH, unit: 'mol', color: CHEMISTRY_COLORS.indicator },
     { key: 'NaHCO3' as const, label: '碳酸氢钠 (NaHCO₃)', value: consumption.NaHCO3, unit: 'mol', color: CHEMISTRY_COLORS.volume },
     { key: 'Na2CO3' as const, label: '碳酸钠 (Na₂CO₃)', value: consumption.Na2CO3, unit: 'mol', color: CHEMISTRY_COLORS.cation },
-    { key: 'Br2' as const, label: '溴 (Br₂)', value: consumption.Br2, unit: 'mol', color: PHENOMENON_COLORS.br2Water },
-    { key: 'H2' as const, label: '氢气 (H₂)', value: consumption.H2, unit: 'mol', color: CHEMISTRY_COLORS.forwardDirection },
+    { key: 'Br2' as const, label: '溴水 (Br₂)', value: consumption.Br2, unit: 'mol', color: PHENOMENON_COLORS.br2Water },
+    { key: 'H2' as const, label: '氢气 (H₂ 含苯环)', value: consumption.H2, unit: 'mol', color: CHEMISTRY_COLORS.forwardDirection },
   ]
 
   const maxVal = Math.max(...reagents.map((r) => r.value), 4)
 
-  // 识别当前匹配的母题预设（由父组件根据 panelMode 传入，custom 模式为 undefined）
   const activePreset = useMemo(() => {
     if (!activePresetId) return null
     return PRESET_MOLECULES.find((preset) => preset.id === activePresetId) ?? null
   }, [activePresetId])
 
-  // 当前分子包含的非零官能团列表
   const activeGroups = useMemo(() => {
     return Object.entries(groupCounts)
       .filter(([, count]) => count > 0)
@@ -52,7 +56,6 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
       .filter((item): item is { group: FunctionalGroupItem; count: number } => Boolean(item.group))
   }, [groupCounts])
 
-  // 格式化拆解公式字符串
   const getBreakdownFormula = (key: keyof typeof consumption.breakdowns) => {
     const items = consumption.breakdowns[key]
     if (!items || items.length === 0) return '0 mol (无反应基团)'
@@ -63,140 +66,148 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
 
   return (
     <g className="organic-scene">
-      {/* 1. 顶部：当前目标分子核心档案视窗 (居中聚焦) */}
-      <g transform="translate(420, 85)">
+      <defs>
+        <clipPath id="organic-breakdown-clip">
+          <rect x={0} y={0} width={388} height={24} rx={5} />
+        </clipPath>
+      </defs>
+      {/* 1. 顶部：当前目标分子核心档案视窗 */}
+      <g transform="translate(24, 12)">
         <rect
-          x={-380}
-          y={-55}
-          width={760}
-          height={115}
+          x={0}
+          y={0}
+          width={792}
+          height={80}
           rx={14}
-          fill={withAlpha(SCENE_COLORS.materials.glass, 0.8)}
+          fill={withAlpha(SCENE_COLORS.materials.glass, 0.85)}
           stroke={SCENE_COLORS.materials.glassBorder}
           strokeWidth={1.5}
         />
 
-        {/* 目标分子标题与化学式 */}
-        <g transform="translate(-350, -25)">
-          <text
-            x={0}
-            y={12}
-            fontSize={font(FONT.label)}
-            fontWeight="bold"
-            fill={CANVAS_COLORS.labelText}
-          >
-            {activePreset ? activePreset.title : '目标分子模型'}
-            <tspan fontSize={font(FONT.annotation)} fill={CANVAS_COLORS.annotation} fontWeight="normal">
-              {' '}
-              {activePreset ? `(${activePreset.chemicalName})` : '(自定义组合分子体系)'}
-            </tspan>
-          </text>
-
-          {/* 结构简式或基团列表 */}
-          <g transform="translate(0, 32)">
-            {activeGroups.length > 0 ? (
-              <g>
-                <text x={0} y={14} fontSize={font(FONT.small)} fill={CANVAS_COLORS.labelTextLight} fontWeight="medium">
-                  分子内官能团构成：
-                </text>
-                {(activeGroups.length > 8 ? activeGroups.slice(0, 7) : activeGroups).map((item, idx) => {
-                  const col = idx % 4
-                  const row = Math.floor(idx / 4)
-                  const posX = 120 + col * 144
-                  const posY = row * 24
-                  return (
-                    <g key={item.group.id} transform={`translate(${posX}, ${posY})`}>
-                      <rect
-                        x={0}
-                        y={0}
-                        width={136}
-                        height={21}
-                        rx={5}
-                        fill={CANVAS_COLORS.objectFill}
-                        stroke={CANVAS_COLORS.axis}
-                      />
-                      <text
-                        x={8}
-                        y={14}
-                        fontSize={font(FONT.annotation)}
-                        fontWeight="bold"
-                        fill={CANVAS_COLORS.objectStroke}
-                      >
-                        {item.group.structureSvg}{' '}
-                        <tspan fill={CHEMISTRY_COLORS.concentration}>× {item.count}</tspan>
-                      </text>
-                    </g>
-                  )
-                })}
-                {activeGroups.length > 8 && (
-                  <g transform="translate(552, 24)">
-                    <rect
-                      x={0}
-                      y={0}
-                      width={136}
-                      height={21}
-                      rx={5}
-                      fill={CANVAS_COLORS.objectFillNeutral}
-                      stroke={CANVAS_COLORS.axis}
-                    />
-                    <text
-                      x={68}
-                      y={14}
-                      textAnchor="middle"
-                      fontSize={font(FONT.annotation)}
-                      fontWeight="bold"
-                      fill={CANVAS_COLORS.labelText}
-                    >
-                      +{activeGroups.length - 7} 项官能团
-                    </text>
-                  </g>
-                )}
-              </g>
-            ) : (
-              <text x={0} y={15} fontSize={font(FONT.small)} fill={CANVAS_COLORS.textMuted}>
-                暂未添加官能团，请在左侧选择经典母题或增加基团数量
-              </text>
-            )}
-          </g>
-        </g>
-      </g>
-
-      {/* 2. 中部：试剂定量消耗与来源微观拆解方程式 */}
-      <g transform="translate(40, 165)">
-        <rect
-          x={0}
-          y={0}
-          width={760}
-          height={340}
-          rx={14}
-          fill={withAlpha(SCENE_COLORS.materials.glass, 0.5)}
-          stroke={SCENE_COLORS.materials.glassBorder}
-          strokeWidth={1}
-        />
-
         <text
-          x={25}
-          y={30}
+          x={20}
+          y={26}
           fontSize={font(FONT.label)}
           fontWeight="bold"
           fill={CANVAS_COLORS.labelText}
         >
-          各核心试剂定量反应消耗与加法拆解 (基准：1 mol 目标分子)
+          {activePreset ? activePreset.title : '目标分子模型'}
+          <tspan fontSize={font(FONT.annotation)} fill={CANVAS_COLORS.annotation} fontWeight="normal">
+            {' '}
+            {activePreset ? `(${activePreset.chemicalName})` : '(自定义组合分子体系)'}
+          </tspan>
         </text>
 
-        {/* 柱状图列表 */}
-        <g transform="translate(25, 48)">
+        <g transform="translate(20, 40)">
+          {activeGroups.length > 0 ? (
+            <g>
+              <text x={0} y={16} fontSize={font(FONT.small)} fill={CANVAS_COLORS.labelTextLight} fontWeight="medium">
+                构成：
+              </text>
+              {(activeGroups.length > 5 ? activeGroups.slice(0, 4) : activeGroups).map((item, idx) => {
+                const posX = 48 + idx * 140
+                return (
+                  <g key={item.group.id} transform={`translate(${posX}, 0)`}>
+                    <rect
+                      x={0}
+                      y={0}
+                      width={132}
+                      height={22}
+                      rx={5}
+                      fill={CANVAS_COLORS.objectFill}
+                      stroke={CANVAS_COLORS.axis}
+                    />
+                    <text
+                      x={8}
+                      y={15}
+                      fontSize={font(FONT.annotation)}
+                      fontWeight="bold"
+                      fill={CANVAS_COLORS.objectStroke}
+                    >
+                      {item.group.structureSvg}{' '}
+                      <tspan fill={CHEMISTRY_COLORS.concentration}>× {item.count}</tspan>
+                    </text>
+                  </g>
+                )
+              })}
+              {activeGroups.length > 5 && (
+                <g transform="translate(608, 0)">
+                  <rect
+                    x={0}
+                    y={0}
+                    width={132}
+                    height={22}
+                    rx={5}
+                    fill={CANVAS_COLORS.objectFillNeutral}
+                    stroke={CANVAS_COLORS.axis}
+                  />
+                  <text
+                    x={66}
+                    y={15}
+                    textAnchor="middle"
+                    fontSize={font(FONT.annotation)}
+                    fontWeight="bold"
+                    fill={CANVAS_COLORS.labelText}
+                  >
+                    +{activeGroups.length - 4} 项基团
+                  </text>
+                </g>
+              )}
+            </g>
+          ) : (
+            <text x={0} y={16} fontSize={font(FONT.small)} fill={CANVAS_COLORS.textMuted}>
+              暂未添加官能团，请在左侧选择经典母题或增加基团数量
+            </text>
+          )}
+        </g>
+      </g>
+
+      {/* 2. 中左：定性鉴别实验现象交互动画 */}
+      <OrganicExperimentLabScene
+        simResult={simResult}
+        progress={animProgress}
+        font={font}
+      />
+
+      {/* 3. 中右：试剂定量消耗与完整加法拆解 */}
+      <g transform="translate(392, 104)">
+        <rect
+          x={0}
+          y={0}
+          width={424}
+          height={432}
+          rx={14}
+          fill={withAlpha(SCENE_COLORS.materials.glass, 0.58)}
+          stroke={SCENE_COLORS.materials.glassBorder}
+          strokeWidth={1.2}
+        />
+
+        <text
+          x={18}
+          y={26}
+          fontSize={font(FONT.label)}
+          fontWeight="bold"
+          fill={CANVAS_COLORS.labelText}
+        >
+          {activePreset?.isComparisonPair
+            ? '定量对比 (基准：两种分子各 1 mol 合计)'
+            : '试剂定量消耗与加法拆解 (基准：1 mol 分子)'}
+        </text>
+
+        <g transform="translate(18, 42)">
           {reagents.map((r, idx) => {
-            const barWidth = maxVal > 0 ? (r.value / maxVal) * 230 : 0
-            const posY = idx * 44
+            const barWidth = maxVal > 0 ? (r.value / maxVal) * 165 : 0
+            const posY = idx * 62
             const breakdownStr = getBreakdownFormula(r.key)
+            const displayBreakdown =
+              breakdownStr.length > 48 ? `${breakdownStr.slice(0, 46)}…` : breakdownStr
 
             return (
               <g key={r.label} transform={`translate(0, ${posY})`}>
-                {/* 试剂标签 */}
+                {/* 第一行：试剂名 + 进度条 + 消耗摩尔数 */}
                 <text
                   x={0}
-                  y={18}
+                  y={16}
                   fontSize={font(FONT.small)}
                   fill={CANVAS_COLORS.labelText}
                   fontWeight="bold"
@@ -204,24 +215,21 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
                   {r.label}
                 </text>
 
-                {/* 柱槽背景 */}
-                <rect x={150} y={4} width={230} height={18} rx={5} fill={CANVAS_COLORS.gridSubtle} />
+                <rect x={146} y={3} width={165} height={16} rx={5} fill={CANVAS_COLORS.gridSubtle} />
 
-                {/* 动态柱 */}
                 <rect
-                  x={150}
-                  y={4}
+                  x={146}
+                  y={3}
                   width={Math.max(barWidth, 0)}
-                  height={18}
+                  height={16}
                   rx={5}
                   fill={r.color}
                   opacity={r.value > 0 ? 0.95 : 0.25}
                 />
 
-                {/* 消耗总数 */}
                 <text
-                  x={390}
-                  y={18}
+                  x={320}
+                  y={16}
                   fontSize={font(FONT.label)}
                   fontWeight="bold"
                   fill={r.value > 0 ? r.color : CANVAS_COLORS.textMuted}
@@ -229,25 +237,25 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
                   {r.value} {r.unit}
                 </text>
 
-                {/* 右侧微观拆解公式 */}
-                <g transform="translate(465, 0)">
+                {/* 第二行：整行宽完整拆解公式（带裁切与安全省略，纯 Unicode） */}
+                <g transform="translate(0, 24)" clipPath="url(#organic-breakdown-clip)">
+                  <title>{breakdownStr}</title>
                   <rect
                     x={0}
-                    y={1}
-                    width={245}
-                    height={23}
-                    rx={4}
+                    y={0}
+                    width={388}
+                    height={24}
+                    rx={5}
                     fill={r.value > 0 ? CANVAS_COLORS.objectFillNeutral : CANVAS_COLORS.gridSubtle}
                     stroke={r.value > 0 ? CANVAS_COLORS.grid : 'transparent'}
                   />
                   <text
-                    x={8}
+                    x={10}
                     y={16}
                     fontSize={font(FONT.annotation)}
                     fill={r.value > 0 ? CANVAS_COLORS.objectStroke : CANVAS_COLORS.textMuted}
-                    fontFamily="monospace"
                   >
-                    = {breakdownStr.length > 28 ? breakdownStr.slice(0, 26) + '...' : breakdownStr}
+                    = {displayBreakdown}
                   </text>
                 </g>
               </g>
@@ -256,22 +264,22 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
         </g>
       </g>
 
-      {/* 3. 底部：生成气体与特征沉淀直观指示板 (仅展示当前分子实际生成的产物) */}
-      <g transform="translate(40, 525)">
+      {/* 4. 底部：宏观实验特征产物监控看板 */}
+      <g transform="translate(24, 548)">
         <rect
           x={0}
           y={0}
-          width={760}
-          height={90}
+          width={792}
+          height={88}
           rx={12}
-          fill={withAlpha(SCENE_COLORS.materials.glass, 0.7)}
+          fill={withAlpha(SCENE_COLORS.materials.glass, 0.72)}
           stroke={SCENE_COLORS.materials.glassBorder}
           strokeWidth={1}
         />
 
         <text
-          x={20}
-          y={24}
+          x={18}
+          y={22}
           fontSize={font(FONT.small)}
           fontWeight="bold"
           fill={CANVAS_COLORS.labelText}
@@ -279,7 +287,7 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
           宏观实验特征产物实时监控看板
         </text>
 
-        <g transform="translate(20, 36)">
+        <g transform="translate(18, 34)">
           {(() => {
             const productCards: Array<{
               label: string
@@ -312,7 +320,7 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
             }
             if (consumption.precipitateAg > 0) {
               productCards.push({
-                label: '银镜析出 (Ag 沉淀)',
+                label: '银镜析出 (Ag↓)',
                 valStr: `${consumption.precipitateAg} mol`,
                 bg: CANVAS_COLORS.objectFillNeutral,
                 border: CANVAS_COLORS.axis,
@@ -322,7 +330,7 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
             }
             if (consumption.precipitateCu2O > 0) {
               productCards.push({
-                label: '砖红沉淀 (Cu₂O)',
+                label: '砖红沉淀 (Cu₂O↓)',
                 valStr: `${consumption.precipitateCu2O} mol`,
                 bg: CANVAS_COLORS.dangerBg,
                 border: CANVAS_COLORS.dangerBorder,
@@ -330,19 +338,33 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
                 valColor: PHENOMENON_COLORS.cu2oPrecipitate,
               })
             }
+            if ((groupCounts['phenol-oh'] || 0) > 0) {
+              productCards.push({
+                label: '遇 FeCl₃ 显色',
+                valStr: '紫罗兰色',
+                bg: withAlpha(PHENOMENON_COLORS.phenolFe3Violet, 0.08),
+                border: withAlpha(PHENOMENON_COLORS.phenolFe3Violet, 0.3),
+                textColor: PHENOMENON_COLORS.phenolFe3Violet,
+                valColor: PHENOMENON_COLORS.phenolFe3Violet,
+              })
+            }
 
             if (productCards.length === 0) {
               return (
-                <text x={0} y={26} fontSize={font(FONT.small)} fill={CANVAS_COLORS.textMuted}>
-                  当前分子体系与常用定性试剂反应不产生特征气体或专属沉淀（无 H₂/CO₂ 气体、无银镜或砖红沉淀）。
+                <text x={0} y={24} fontSize={font(FONT.small)} fill={CANVAS_COLORS.textMuted}>
+                  当前分子体系与 Na/NaHCO₃/银氨/FeCl₃ 不产生上述特征气体、沉淀或紫色显色。
                 </text>
               )
             }
 
-            const cardWidth = Math.min(220, (720 - (productCards.length - 1) * 16) / productCards.length)
+            const visibleCards = productCards.slice(0, 5)
+            const cardWidth = Math.min(
+              180,
+              (756 - (visibleCards.length - 1) * 12) / visibleCards.length
+            )
 
-            return productCards.map((card, idx) => (
-              <g key={card.label} transform={`translate(${idx * (cardWidth + 16)}, 0)`}>
+            return visibleCards.map((card, idx) => (
+              <g key={card.label} transform={`translate(${idx * (cardWidth + 12)}, 0)`}>
                 <rect
                   x={0}
                   y={0}
@@ -354,7 +376,7 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
                 />
                 <text
                   x={10}
-                  y={18}
+                  y={17}
                   fontSize={font(FONT.annotation)}
                   fill={card.textColor}
                 >
@@ -362,7 +384,7 @@ export const OrganicMatrixScene: React.FC<OrganicMatrixSceneProps> = ({
                 </text>
                 <text
                   x={10}
-                  y={34}
+                  y={35}
                   fontSize={font(FONT.label)}
                   fontWeight="bold"
                   fill={card.valColor}

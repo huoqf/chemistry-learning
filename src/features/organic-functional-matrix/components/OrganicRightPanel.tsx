@@ -263,7 +263,7 @@ export const OrganicRightPanel: React.FC<OrganicRightPanelProps> = ({
                 key={i}
                 equation={eq}
                 highlight={i === 0}
-                label={i === 0 ? '水解反应机理方程式' : '特征反应与转化'}
+                label={activePreset.equationLabels[i] || '特征反应与转化'}
               />
             ))}
           </div>
@@ -311,7 +311,7 @@ export const OrganicRightPanel: React.FC<OrganicRightPanelProps> = ({
             <div className="bg-white p-1.5 rounded-lg border border-slate-200/80">
               <div className="text-[11px] text-slate-500 font-medium">消耗 H₂</div>
               <div className="text-sm font-bold text-cyan-700 mt-0.5">{consumption.H2} mol</div>
-              <div className="text-[11px] text-slate-400">催化加氢</div>
+              <div className="text-[11px] text-slate-400">含苯环及不饱和键</div>
             </div>
             <div className="bg-white p-1.5 rounded-lg border border-slate-200/80">
               <div className="text-[11px] text-slate-500 font-medium">银镜析出</div>
@@ -337,6 +337,11 @@ export const OrganicRightPanel: React.FC<OrganicRightPanelProps> = ({
 
           {/* 特征鉴别与实验现象（紧凑双列网格，充分利用水平空间） */}
           <div className="bg-white p-2 rounded-lg border border-slate-200/80 space-y-1.5">
+            {activeSelectedGroup.gaokaoNamingNote && (
+              <div className="text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                {activeSelectedGroup.gaokaoNamingNote}
+              </div>
+            )}
             <div className="text-xs text-slate-700 leading-relaxed">
               <span className="font-bold text-slate-900">鉴别试剂：</span>
               {activeSelectedGroup.testReagents.join(' / ')}

@@ -17,16 +17,27 @@ export const OrganicSpectroscopyView: React.FC<OrganicSpectroscopyViewProps> = (
           </span>
           <div>
             <h3 className="font-bold text-slate-900 text-sm md:text-base">
-              高中化学 16 大核心官能团现代波谱特征全景大表
+              高中化学 17 类官能团与特征结构现代波谱参考表
             </h3>
             <p className="text-xs text-slate-500">
-              红外光谱 (IR) 官能团特征吸收区间 + ¹H-NMR 核磁共振氢谱化学位移与峰型规律
+              红外光谱 (IR) 化学键类型 + ¹H-NMR 等效氢组数与面积比（含参考区间）
             </p>
           </div>
         </div>
         <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">
-          新高考前沿必考
+          选必三波谱 · 分层学习
         </span>
+      </div>
+
+      <div className="p-2.5 bg-indigo-50/70 rounded-xl border border-indigo-200 text-xs text-indigo-950 space-y-1">
+        <div>
+          <strong className="text-indigo-900">【教材主线】</strong>
+          高考必考核心：质谱 (MS) 定相对分子质量；红外光谱 (IR) 定化学键与官能团种类；核磁共振氢谱 (¹H-NMR) 峰组数 = 等效氢种类，峰面积比 = 各类氢原子个数比。
+        </div>
+        <div>
+          <strong className="text-amber-800">【信息题素材】</strong>
+          下表所列波数区间 (cm⁻¹) 与化学位移 (δ ppm) 供查表对照与信息题参考，<strong>高中阶段无需背诵具体数值</strong>。
+        </div>
       </div>
 
       <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
@@ -78,7 +89,7 @@ export const OrganicSpectroscopyView: React.FC<OrganicSpectroscopyViewProps> = (
         <strong className="font-bold text-amber-900">💡 新高考波谱推断黄金法则：</strong>
         <ul className="list-disc list-inside space-y-0.5 text-slate-700 leading-relaxed">
           <li>
-            <strong>红外光谱 (IR)</strong> 用于确定分子中所含的<strong>化学键与官能团类型</strong>（如 1700 cm⁻¹ 附近有强吸收必含 C=O 键）；
+            <strong>红外光谱 (IR)</strong> 用于确定分子中所含的<strong>化学键与官能团类型</strong>（如通过特征吸收峰确定分子中含有 O-H、C=O、C-O-C 等化学键）；
           </li>
           <li>
             <strong>核磁共振氢谱 (¹H-NMR)</strong> 吸收峰的<strong>组数</strong>对应<strong>不同化学环境的氢原子种类</strong>；吸收峰的<strong>面积比</strong>对应<strong>各类氢原子的数目比</strong>；

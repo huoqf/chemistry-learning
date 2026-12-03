@@ -21,6 +21,8 @@ import {
 import { OrganicMolecule3DModal } from './OrganicMolecule3DModal'
 import { OrganicSpectroscopyView } from './OrganicSpectroscopyView'
 import { OrganicProtectionPolymerView } from './OrganicProtectionPolymerView'
+import { OrganicBiomoleculeView } from './OrganicBiomoleculeView'
+import { OrganicChemEquation } from './OrganicChemEquation'
 
 interface OrganicFullMatrixViewProps {
   selectedGroupId: string
@@ -28,7 +30,7 @@ interface OrganicFullMatrixViewProps {
   onAddGroupToCustom?: (id: string) => void
 }
 
-type MainTabMode = 'matrix' | 'spectroscopy' | 'protection-polymer'
+type MainTabMode = 'matrix' | 'spectroscopy' | 'protection-polymer' | 'biomolecules'
 type CategoryFilter = 'all' | 'oxygen' | 'hydrocarbon' | 'nitrogen'
 type FeatureFilter = 'all' | 'na' | 'naoh' | 'nahco3' | 'br2' | 'h2' | 'silver'
 
@@ -61,8 +63,7 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
       if (featureFilter === 'h2' && g.consumptions.H2 === 0) return false
       if (
         featureFilter === 'silver' &&
-        (!g.qualitativeFeatures?.silverOrFehling ||
-          g.qualitativeFeatures.silverOrFehling === '不反应')
+        !g.qualitativeFeatures?.hasSilverMirrorOrCuOH2
       ) {
         return false
       }
@@ -147,7 +148,19 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
-            <span>有机合成保护基与高分子聚合</span>
+            <span>保护基与高分子聚合</span>
+          </button>
+
+          <button
+            onClick={() => setMainTab('biomolecules')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              mainTab === 'biomolecules'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>糖类·油脂·蛋白质鉴别</span>
           </button>
         </div>
 
@@ -293,7 +306,7 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
                       <strong className="text-indigo-800">• 苯环加氢</strong>：1 mol 苯环催化加氢完全还原消耗{' '}
                       <span className="text-indigo-700 font-bold">3 mol H₂</span>。
                       <span className="text-slate-600">
-                        （口径提示：矩阵表 H₂ 一栏只计<b>官能团自身的不饱和键</b>，<b>不含苯环加氢</b>；而 Br₂ 一栏按“酚羟基活化苯环”计入邻对位取代。两栏口径不同，跨栏比较数值时务必区分。）
+                        （本表已单独收录【苯环】一行，统计整分子最大耗氢量时须与官能团耗氢合并计入；而 Br₂ 一栏中，苯酚邻对位三取代计入酚羟基，苯环本身与溴水仅发生物理萃取。）
                       </span>
                     </div>
                     <div>
@@ -368,7 +381,7 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
                 { label: '遇 NaHCO₃ 放 CO₂', value: 'nahco3' },
                 { label: '使溴水褪色/取代', value: 'br2' },
                 { label: '与 H₂ 加成还原', value: 'h2' },
-                { label: '银镜 / 斐林反应', value: 'silver' },
+                { label: '银镜 / 新制 Cu(OH)₂', value: 'silver' },
               ].map((item) => {
                 const isActive = featureFilter === item.value
                 return (
@@ -406,14 +419,14 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
               <table className="w-full table-fixed text-left border-collapse divide-y divide-slate-200">
                 <thead className="bg-slate-50 text-slate-800 font-bold select-none text-xs">
                   <tr>
-                    <th className="w-[20%] py-2.5 px-3">官能团 / 结构</th>
-                    <th className="w-[8%] py-2.5 px-1 text-center bg-blue-50/80 text-blue-950">Na</th>
-                    <th className="w-[9%] py-2.5 px-1 text-center bg-pink-50/80 text-pink-950">NaOH</th>
-                    <th className="w-[9%] py-2.5 px-1 text-center bg-purple-50/80 text-purple-950">NaHCO₃</th>
-                    <th className="w-[9%] py-2.5 px-1 text-center bg-indigo-50/80 text-indigo-950">Na₂CO₃</th>
-                    <th className="w-[9%] py-2.5 px-1 text-center bg-orange-50/80 text-orange-950">浓 Br₂</th>
-                    <th className="w-[8%] py-2.5 px-1 text-center bg-emerald-50/80 text-emerald-950">H₂</th>
-                    <th className="w-[34%] py-2.5 px-3">宏观定性检验与特异现象</th>
+                    <th className="w-[19%] py-2.5 px-3">官能团 / 结构</th>
+                    <th className="w-[7%] py-2.5 px-1 text-center bg-blue-50/80 text-blue-950">Na</th>
+                    <th className="w-[8%] py-2.5 px-1 text-center bg-pink-50/80 text-pink-950">NaOH</th>
+                    <th className="w-[8%] py-2.5 px-1 text-center bg-purple-50/80 text-purple-950">NaHCO₃</th>
+                    <th className="w-[8%] py-2.5 px-1 text-center bg-indigo-50/80 text-indigo-950">Na₂CO₃</th>
+                    <th className="w-[10%] py-2.5 px-1 text-center bg-orange-50/80 text-orange-950">Br₂ (水/CCl₄)</th>
+                    <th className="w-[7%] py-2.5 px-1 text-center bg-emerald-50/80 text-emerald-950">H₂</th>
+                    <th className="w-[29%] py-2.5 px-3">宏观定性检验与特异现象</th>
                     <th className="w-[4%] py-2.5 px-1 text-center"></th>
                   </tr>
                 </thead>
@@ -432,8 +445,15 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
                           } ${isExpanded ? 'border-l-4 border-l-indigo-600' : ''}`}
                         >
                           <td className="py-2.5 px-3">
-                            <div className="font-extrabold text-slate-900 text-xs sm:text-[13px] truncate leading-tight">
-                              {g.name.split(' ')[0]}
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-extrabold text-slate-900 text-xs sm:text-[13px] truncate leading-tight">
+                                {g.name.split(' ')[0]}
+                              </span>
+                              {g.syllabusTier === '【信息题素材】' && (
+                                <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded shrink-0">
+                                  信息题素材
+                                </span>
+                              )}
                             </div>
                             <div className="flex items-center gap-1.5 mt-1">
                               <span className="font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-1.5 py-0.2 rounded text-[11px]">
@@ -520,7 +540,7 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
                             )}
                           </td>
 
-                          {/* 浓 Br2 */}
+                          {/* Br2 (水/CCl4) */}
                           <td className="py-2.5 px-1 text-center font-mono">
                             {g.consumptions.Br2 > 0 ? (
                               <div className="inline-flex flex-col items-center">
@@ -534,11 +554,17 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
                                   {g.consumptions.Br2}
                                 </span>
                                 <span className="text-[10px] text-orange-800 font-bold mt-0.5">
-                                  {g.id === 'phenol-oh' ? '三溴代' : '加成/氧'}
+                                  {g.id === 'phenol-oh'
+                                    ? '浓水三代'
+                                    : g.id === 'aldehyde-cho'
+                                      ? '仅溴水氧'
+                                      : '水/CCl₄加'}
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-slate-300 font-semibold">-</span>
+                              <span className="text-[10px] text-slate-400 font-semibold">
+                                {g.id === 'benzene-ring' ? '仅萃取' : '-'}
+                              </span>
                             )}
                           </td>
 
@@ -610,13 +636,7 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
                                 {/* 代表方程式 */}
                                 <div className="space-y-1">
                                   <span className="text-xs font-bold text-slate-600">典型代表反应方程式：</span>
-                                  <div className="p-2 bg-slate-50/90 rounded-lg border border-slate-200 text-center overflow-hidden">
-                                    <KatexFormula
-                                      formula={g.testEquation}
-                                      mode="block"
-                                      className="!bg-transparent text-xs md:text-sm text-indigo-950 font-bold"
-                                    />
-                                  </div>
+                                  <OrganicChemEquation equation={g.testEquation} label="典型方程式" />
                                 </div>
 
                                 {/* 鉴别试剂与现象 */}
@@ -632,9 +652,19 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
                                     <div className="font-bold text-amber-950 text-xs">特征实验现象与定性反应</div>
                                     <div className="text-slate-800 text-xs leading-relaxed">
                                       {g.testPhenomenon}
-                                      {qualitative?.silverOrFehling && qualitative.silverOrFehling !== '不反应' && (
+                                      {qualitative?.hasSilverMirrorOrCuOH2 && qualitative.silverOrFehling && (
                                         <div className="text-amber-900 font-bold mt-1">
-                                          • 银镜/斐林：{qualitative.silverOrFehling}
+                                          • 银镜 / 新制 Cu(OH)₂：{qualitative.silverOrFehling}
+                                        </div>
+                                      )}
+                                      {qualitative?.specialTest && (
+                                        <div className="text-indigo-900 font-bold mt-1">
+                                          • 专属检验：{qualitative.specialTest}
+                                        </div>
+                                      )}
+                                      {g.gaokaoNamingNote && (
+                                        <div className="text-rose-800 font-bold mt-1">
+                                          • 答题规范：{g.gaokaoNamingNote}
                                         </div>
                                       )}
                                     </div>
@@ -688,6 +718,9 @@ export const OrganicFullMatrixView: React.FC<OrganicFullMatrixViewProps> = ({
 
       {/* 模式三：有机合成保护基与高分子聚合 */}
       {mainTab === 'protection-polymer' && <OrganicProtectionPolymerView />}
+
+      {/* 模式四：糖类·油脂·蛋白质鉴别 */}
+      {mainTab === 'biomolecules' && <OrganicBiomoleculeView />}
 
       {/* 原地 3D 空间球棍模型浮层模态窗 */}
       {preview3DMolecule && (

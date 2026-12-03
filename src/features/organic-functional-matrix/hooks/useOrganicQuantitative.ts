@@ -33,12 +33,18 @@ export function useOrganicQuantitative(
     }
 
     // 检查是否为水杨醛/水杨酸甲酯（邻位被取代占据，酚环浓溴水仅发生 2 处取代）
+    const nonBenzeneCount = Object.entries(groupCounts).filter(
+      ([id, c]) => id !== 'benzene-ring' && c > 0
+    ).length
     const isSalicylaldehyde =
       presetId === 'salicylaldehyde' ||
-      (groupCounts['aldehyde-cho'] === 1 && groupCounts['phenol-oh'] === 1 && Object.keys(groupCounts).length === 2 && presetId !== undefined)
+      (groupCounts['aldehyde-cho'] === 1 &&
+        groupCounts['phenol-oh'] === 1 &&
+        nonBenzeneCount === 2 &&
+        presetId !== undefined)
     const isMethylSalicylate = presetId === 'methyl-salicylate'
     const isOrthoSubstitutedPhenol = isSalicylaldehyde || isMethylSalicylate
-    // 检查是否为甲酸苯酯母题（只有 1 个酚酯基，无独立醛基官能团，但结构含甲酰基能发生银镜/斐林反应）
+    // 检查是否为甲酸苯酯母题（只有 1 个酚酯基，无独立醛基官能团，但结构含甲酰基能发生银镜/新制 Cu(OH)₂ 反应）
     const isFormicPhenylEster = presetId === 'formic-phenyl-ester'
 
     Object.entries(groupCounts).forEach(([groupId, count]) => {
@@ -126,17 +132,17 @@ export function useOrganicQuantitative(
         const molPerGroup = isOrthoSubstitutedPhenol && groupId === 'phenol-oh' ? 2 : group.consumptions.Br2
         const mol = molPerGroup * count
         totalBr2 += mol
-        let brReason = '碳碳不饱和键加成反应'
+        let brReason = '碳碳不饱和键加成反应（溴水 / Br₂-CCl₄ 均褪色）'
         if (groupId === 'phenol-oh') {
           if (isSalicylaldehyde) {
             brReason = '水杨醛中醛基占据1个邻位，苯环仅在4,6位发生2处溴代取代'
           } else if (isMethylSalicylate) {
             brReason = '水杨酸甲酯中酯基占据1个邻位，苯环仅剩1邻1对共2处溴代取代'
           } else {
-            brReason = '苯酚邻对位 3 处取代反应'
+            brReason = '苯酚邻对位 3 处取代反应（浓溴水生成白色沉淀）'
           }
         } else if (groupId === 'aldehyde-cho') {
-          brReason = '醛基被溴水氧化为羧基'
+          brReason = '醛基仅被溴水氧化为羧基（不与 Br₂/CCl₄ 反应）'
         }
         breakdowns.Br2.push({
           groupId: group.id,
@@ -154,7 +160,9 @@ export function useOrganicQuantitative(
         const mol = group.consumptions.H2 * count
         totalH2 += mol
         let h2Reason = '碳碳不饱和键催化加氢'
-        if (groupId === 'aldehyde-cho') {
+        if (groupId === 'benzene-ring') {
+          h2Reason = '苯环完全催化加氢（生成环己烷环，消耗 3 H₂）'
+        } else if (groupId === 'aldehyde-cho') {
           h2Reason = '醛基加氢还原为伯醇'
         } else if (groupId === 'ketone-co') {
           h2Reason = '酮羰基加氢还原为仲醇'

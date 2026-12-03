@@ -86,7 +86,14 @@ export const OrganicLeftPanel: React.FC<OrganicLeftPanelProps> = ({
       >
         {/* 第一行：名字与结构式 + 3D 按钮 */}
         <div className="flex items-center justify-between gap-1">
-          <span className="font-bold text-slate-800 text-[11.5px]">{group.name}</span>
+          <div className="flex items-center gap-1 min-w-0 flex-wrap">
+            <span className="font-bold text-slate-800 text-[11.5px]">{group.name}</span>
+            {group.syllabusTier === '【信息题素材】' && (
+              <span className="text-[9.5px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1 py-0.2 rounded shrink-0">
+                信息题素材
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1 shrink-0">
             <span className="font-mono text-indigo-700 bg-indigo-50 border border-indigo-100 px-1.5 py-0.2 rounded text-[10px] font-bold">
               {group.structureSvg}
@@ -249,7 +256,7 @@ export const OrganicLeftPanel: React.FC<OrganicLeftPanelProps> = ({
                     实验与反应条件：
                   </div>
                   <div className="text-[10.5px] text-slate-600 leading-relaxed">
-                    常温下中和酸性基团；在 <strong className="text-indigo-700">NaOH 溶液 + 加热</strong> 条件下发生完全水解；与 NaHCO₃ 反应常温即可进行。
+                    {activePreset.teachingPrompt.condition}
                   </div>
                 </div>
 
@@ -258,15 +265,18 @@ export const OrganicLeftPanel: React.FC<OrganicLeftPanelProps> = ({
                   <div className="font-bold text-indigo-950 text-[11px]">
                     核心设问与思考：
                   </div>
-                  <div className="text-[10.5px] text-indigo-900 leading-relaxed">
-                    1. 1 mol 该分子水解时断开哪些化学键？生成物是否具有酸性？<br />
-                    2. 为什么最终消耗的 NaOH 摩尔数与 NaHCO₃ 摩尔数不同？
+                  <div className="text-[10.5px] text-indigo-900 leading-relaxed space-y-1">
+                    {activePreset.teachingPrompt.questions.map((q, idx) => (
+                      <div key={idx}>
+                        {idx + 1}. {q}
+                      </div>
+                    ))}
                   </div>
                 </div>
 
                 {/* 观察指引 */}
                 <div className="text-[10.5px] text-slate-500 leading-relaxed">
-                  观察中屏各试剂消耗柱的加法拆解，并在右屏核对高考标准方程式与避坑踩分点。
+                  {activePreset.teachingPrompt.observation}
                 </div>
               </div>
             </LeftPanelSection>
@@ -304,13 +314,13 @@ export const OrganicLeftPanel: React.FC<OrganicLeftPanelProps> = ({
 
             {/* 烃与卤代烃 */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-slate-500">烃与卤代烃 (双键/三键/卤素)</div>
+              <div className="text-[11px] font-bold text-slate-500">烃、苯环与卤代烃 (双键/三键/苯环/碳卤键)</div>
               <div className="space-y-1.5">{hydrocarbonGroups.map(renderGroupItem)}</div>
             </div>
 
             {/* 含氮衍生物 */}
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-slate-500">含氮衍生物 (氨基/肽键/酰胺键)</div>
+              <div className="text-[11px] font-bold text-slate-500">含氮衍生物 (氨基/酰胺基/硝基/氰基)</div>
               <div className="space-y-1.5">{nitrogenGroups.map(renderGroupItem)}</div>
             </div>
           </div>
@@ -324,7 +334,7 @@ export const OrganicLeftPanel: React.FC<OrganicLeftPanelProps> = ({
             <div className="p-2.5 bg-indigo-50/70 rounded-lg border border-indigo-200/80 space-y-1">
               <span className="font-bold text-indigo-950 text-[11.5px]">中屏已展开全景大表</span>
               <p className="text-[10.5px] leading-relaxed text-indigo-900">
-                中屏已全屏呈现 16 大官能团与核心试剂定量反应矩阵及三大秒杀口诀。点击下方任一基团，可在中屏大表与右屏同步高亮锁定。
+                中屏已全屏呈现 17 类核心官能团与特征结构定量反应矩阵、生物大分子鉴别及三大秒杀口诀。点击下方任一基团，可在中屏大表与右屏同步高亮锁定。
               </p>
             </div>
 

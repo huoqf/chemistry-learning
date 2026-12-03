@@ -1,6 +1,6 @@
 import React from 'react'
 import { PROTECTION_GROUPS, POLYMERIZATION_MODELS } from '../constants'
-import { KatexFormula } from '@/components/UI'
+import { OrganicChemEquation } from './OrganicChemEquation'
 import { ShieldCheck, Layers } from 'lucide-react'
 
 export const OrganicProtectionPolymerView: React.FC = () => {
@@ -22,8 +22,8 @@ export const OrganicProtectionPolymerView: React.FC = () => {
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-            合成大题压轴
+          <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 shrink-0">
+            策略主线 · 试剂属信息题素材
           </span>
         </div>
 
@@ -34,28 +34,29 @@ export const OrganicProtectionPolymerView: React.FC = () => {
               className="p-3.5 bg-gradient-to-br from-slate-50 to-white rounded-xl border border-slate-200 shadow-2xs space-y-2.5 flex flex-col justify-between"
             >
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-1.5 flex-wrap">
                   <h4 className="font-bold text-slate-900 text-xs sm:text-sm text-indigo-950">
                     {p.name}
                   </h4>
-                  <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
-                    保护：{p.targetGroup}
-                  </span>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="text-[10.5px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                      信息题素材
+                    </span>
+                    <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                      保护：{p.targetGroup}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="p-2 bg-white rounded-lg border border-slate-100 text-[11.5px] space-y-1">
+                <div className="p-2 bg-white rounded-lg border border-slate-100 text-[11.5px] space-y-1.5">
                   <div>
                     <strong className="text-emerald-800">引入保护：</strong> {p.protectionReagent}
                   </div>
-                  <div className="text-center font-mono py-1 overflow-x-auto">
-                    <KatexFormula formula={p.protectionEquation} mode="inline" className="!bg-transparent text-xs" />
-                  </div>
+                  <OrganicChemEquation equation={p.protectionEquation} label="引入保护" />
                   <div>
                     <strong className="text-rose-800">脱除保护：</strong> {p.deprotectionCondition}
                   </div>
-                  <div className="text-center font-mono py-1 overflow-x-auto">
-                    <KatexFormula formula={p.deprotectionEquation} mode="inline" className="!bg-transparent text-xs" />
-                  </div>
+                  <OrganicChemEquation equation={p.deprotectionEquation} label="脱除保护" />
                 </div>
               </div>
 
@@ -106,9 +107,7 @@ export const OrganicProtectionPolymerView: React.FC = () => {
                   <div className="text-slate-700 font-medium">
                     <strong>原料单体：</strong> {poly.monomers.map((m) => `${m.name} (${m.formula})`).join(' + ')}
                   </div>
-                  <div className="text-center font-mono py-1.5 overflow-x-auto bg-slate-50/80 rounded border border-slate-100">
-                    <KatexFormula formula={poly.reactionEquation} mode="block" className="!bg-transparent text-xs" />
-                  </div>
+                  <OrganicChemEquation equation={poly.reactionEquation} label="聚合反应方程式" />
                   <div className="text-indigo-900 font-bold">
                     • 脱除规律：{poly.smallMoleculeOutput}
                   </div>

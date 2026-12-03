@@ -4,18 +4,25 @@ import {
   GAOKAO_CLUES,
   PROTECTION_GROUPS,
   POLYMERIZATION_MODELS,
+  BIOMOLECULE_TESTS,
   PRESET_MOLECULES,
 } from '../constants'
 import { ORGANIC_3D_MOLECULES } from '../data/organic3dData'
+import { ANIMATION_PAGES } from '@/data/e2ePageCatalog'
 import { useOrganicQuantitative } from '../hooks/useOrganicQuantitative'
+import {
+  evaluateQualitativeExperiment,
+  getExperimentStageInfo,
+} from '../hooks/useOrganicExperimentSim'
 import { renderHook } from '@testing-library/react'
 
 describe('有机官能团定性特征与定量转化反应矩阵数据与计算审计', () => {
-  it('应包含 16 大新高考高频官能团与核心题眼', () => {
-    expect(FUNCTIONAL_GROUPS.length).toBe(16)
+  it('应包含 17 类新高考高频官能团与特征结构及 15 条核心题眼', () => {
+    expect(FUNCTIONAL_GROUPS.length).toBe(17)
     const ids = FUNCTIONAL_GROUPS.map((g) => g.id)
     expect(ids).toContain('alkene-c=c')
     expect(ids).toContain('alkyne-c#c')
+    expect(ids).toContain('benzene-ring')
     expect(ids).toContain('alcohol-oh')
     expect(ids).toContain('phenol-oh')
     expect(ids).toContain('aldehyde-cho')
@@ -31,7 +38,7 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     expect(ids).toContain('ether-bond')
     expect(ids).toContain('carbonate-ester')
 
-    expect(GAOKAO_CLUES.length).toBe(14)
+    expect(GAOKAO_CLUES.length).toBe(15)
   })
 
   it('酚酯水解必须消耗 2 mol NaOH，普通酯水解消耗 1 mol NaOH', () => {
@@ -170,7 +177,7 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     const benzylAlcohol = ORGANIC_3D_MOLECULES['benzyl-alcohol']
     expect(benzylAlcohol).toBeDefined()
     expect(benzylAlcohol.geometryFeatures.hybridization).toContain('sp³')
-    expect(benzylAlcohol.spatialContrastNote).toContain('阻断了 p-π 共轭')
+    expect(benzylAlcohol.spatialContrastNote).toContain('使羟基不受苯环直接影响')
 
     // 3. 验证所有 variants 中的 targetMoleculeId 均真实存在
     for (const mol of Object.values(ORGANIC_3D_MOLECULES)) {
@@ -190,7 +197,7 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     }
 
     const aldehyde = FUNCTIONAL_GROUPS.find((g) => g.id === 'aldehyde-cho')
-    expect(aldehyde?.spectroscopy?.ir).toContain('2720')
+    expect(aldehyde?.spectroscopy?.ir).toContain('1720')
     expect(aldehyde?.spectroscopy?.hnmr).toContain('9.5')
 
     const carboxyl = FUNCTIONAL_GROUPS.find((g) => g.id === 'carboxyl-cooh')
@@ -217,16 +224,20 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     expect(cb?.keyPoints[0]).toContain('手性碳消失')
   })
 
-  it('有机合成保护基与高分子聚合矩阵完整性审计', () => {
+  it('有机合成保护基、高分子聚合与生物大分子鉴别矩阵完整性审计', () => {
     expect(PROTECTION_GROUPS.length).toBeGreaterThanOrEqual(4)
     const bnProtect = PROTECTION_GROUPS.find((p) => p.id === 'phenol-benzyl-protect')
     expect(bnProtect).toBeDefined()
     expect(bnProtect?.deprotectionCondition).toContain('Pd-C')
 
-    expect(POLYMERIZATION_MODELS.length).toBeGreaterThanOrEqual(4)
+    expect(POLYMERIZATION_MODELS.length).toBe(6)
     const pet = POLYMERIZATION_MODELS.find((m) => m.id === 'poly-pet')
     expect(pet).toBeDefined()
     expect(pet?.smallMoleculeOutput).toContain('(2n - 1)')
+
+    expect(BIOMOLECULE_TESTS.length).toBe(5)
+    expect(BIOMOLECULE_TESTS.some((b) => b.id === 'sucrose-hydrolysis')).toBe(true)
+    expect(BIOMOLECULE_TESTS.some((b) => b.id === 'starch-iodine')).toBe(true)
   })
 
   it('含氮官能团扩展：硝基还原消耗 3 H₂，氰基加氢消耗 2 H₂ 且水解消耗 1 NaOH', () => {
@@ -269,7 +280,7 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     }
   })
 
-  it('CI 守门机制：极端全量混合物（包含全部 16 种官能团各 1 个）多维定量计算一致性', () => {
+  it('CI 守门机制：极端全量混合物（包含全部 17 类官能团与特征结构各 1 个）多维定量计算一致性', () => {
     const allCounts: Record<string, number> = {}
     FUNCTIONAL_GROUPS.forEach((g) => {
       allCounts[g.id] = 1
@@ -283,7 +294,7 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     // NaHCO3 = 羧(1) = 1
     // Na2CO3 = 酚(1) + 羧(0.5) = 1.5
     // Br2 = 双键(1) + 三键(2) + 酚(3) + 醛(1) = 7
-    // H2 = 双键(1) + 三键(2) + 醛(1) + 酮(1) + 硝基(3) + 氰基(2) = 10
+    // H2 = 双键(1) + 三键(2) + 苯环(3) + 醛(1) + 酮(1) + 硝基(3) + 氰基(2) = 13
     // gasH2 = 醇(0.5) + 酚(0.5) + 羧(0.5) = 1.5
     // gasCO2 = 羧(1) = 1.0
     // precipitateAg = 醛(2) = 2.0
@@ -292,7 +303,7 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     expect(result.current.NaHCO3).toBe(1)
     expect(result.current.Na2CO3).toBe(1.5)
     expect(result.current.Br2).toBe(7)
-    expect(result.current.H2).toBe(10)
+    expect(result.current.H2).toBe(13)
     expect(result.current.gasH2).toBe(1.5)
     expect(result.current.gasCO2).toBe(1.0)
     expect(result.current.precipitateAg).toBe(2.0)
@@ -329,6 +340,8 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
       'formic-phenyl-ester': 6, // 甲酸苯酯 C7H6O2
       'methyl-salicylate': 8, // 水杨酸甲酯 C8H8O3
       salicylaldehyde: 6, // 水杨醛 C7H6O2
+      'benzene-ring': 6, // 苯 C6H6
+      toluene: 8, // 甲苯 C7H8
     }
 
     for (const [id, mol] of Object.entries(ORGANIC_3D_MOLECULES)) {
@@ -508,5 +521,107 @@ describe('有机官能团定性特征与定量转化反应矩阵数据与计算�
     const aldehyde = FUNCTIONAL_GROUPS.find((g) => g.id === 'aldehyde-cho')
     expect(aldehyde?.qualitativeFeatures?.silverOrFehling).toContain('甲醛 1 mol 产生 4 Ag')
     expect(aldehyde?.notes).toContain('1 mol HCHO 产生 4 mol Ag')
+  })
+
+  it('表达式无原始 LaTeX 泄漏 & 3D 外链路由有效 & 阿司匹林立体扭转校验', () => {
+    for (const g of FUNCTIONAL_GROUPS) {
+      expect(g.formula, `官能团 [${g.id}] formula 不得包含原始 LaTeX`).not.toMatch(/[_\\]/)
+    }
+
+    const validAnimIds = new Set(ANIMATION_PAGES.map((a) => a.id))
+    for (const [id, mol] of Object.entries(ORGANIC_3D_MOLECULES)) {
+      expect(mol.formula, `3D 分子 [${id}] formula 不得包含原始 LaTeX`).not.toMatch(/[_\\]/)
+      if (mol.relatedKnowledgeNode) {
+        expect(mol.relatedKnowledgeNode.routeHash).toMatch(/^\/animation\//)
+        const targetId = mol.relatedKnowledgeNode.routeHash.replace('/animation/', '')
+        expect(validAnimIds.has(targetId), `3D 分子 [${id}] 链接目标 [${targetId}] 必须存在`).toBe(true)
+      }
+    }
+
+    const aspirin3d = ORGANIC_3D_MOLECULES['aspirin']
+    const heavyAtomsWithZ = aspirin3d.atoms.filter(
+      (a) => a.symbol !== 'H' && Math.abs(a.position[2]) > 0.1
+    )
+    expect(heavyAtomsWithZ.length).toBeGreaterThan(0)
+  })
+
+  it('定性实验仿真与三段式阶段划分：甲酸苯酯银镜反应 / 溴水三分支 / 新制 Cu(OH)₂ 两分支', () => {
+    // 1. 甲酸苯酯 + 银氨溶液：60℃ 水浴 + 析出 2 mol Ag 银镜 + 3 段步骤文案
+    const formicCounts = { 'benzene-ring': 1, 'phenol-ester': 1 }
+    const { result: formicCons } = renderHook(() =>
+      useOrganicQuantitative(formicCounts, 'formic-phenyl-ester')
+    )
+    const silverSim = evaluateQualitativeExperiment(
+      'silver-mirror',
+      formicCounts,
+      formicCons.current,
+      'formic-phenyl-ester'
+    )
+    expect(silverSim.hasSilverMirror).toBe(true)
+    expect(silverSim.heatingMode).toBe('water-bath')
+    expect(getExperimentStageInfo(silverSim, 0.1)).toMatchObject({
+      stageIndex: 1,
+      label: '向新制银氨溶液滴加待测液',
+    })
+    expect(getExperimentStageInfo(silverSim, 0.45)).toMatchObject({
+      stageIndex: 2,
+      label: '60℃ 水浴均匀加热',
+    })
+    expect(getExperimentStageInfo(silverSim, 0.85)).toMatchObject({
+      stageIndex: 3,
+      label: '析出 2 mol Ag 银镜',
+    })
+
+    // 甲酸苯酯遇浓溴水不得误判为“上层橙红物理萃取”
+    const br2Formic = evaluateQualitativeExperiment(
+      'br2-water',
+      formicCounts,
+      formicCons.current,
+      'formic-phenyl-ester'
+    )
+    expect(br2Formic.isExtractionOnly).toBe(false)
+
+    // 全部官能团展示简式不得使用 SMILES '#' 记法
+    for (const g of FUNCTIONAL_GROUPS) {
+      expect(g.structureSvg, `官能团 [${g.id}] structureSvg 不得使用 SMILES # 符号`).not.toContain('#')
+    }
+
+    // 2. 浓溴水三分支：乙烯褪色 / 苯酚白沉+褪色 / 苯环萃取分层
+    const alkeneCounts = { 'alkene-c=c': 1 }
+    const { result: alkeneCons } = renderHook(() => useOrganicQuantitative(alkeneCounts))
+    const br2Alkene = evaluateQualitativeExperiment('br2-water', alkeneCounts, alkeneCons.current)
+    expect(br2Alkene.hasReaction).toBe(true)
+    expect(br2Alkene.precipitateType).toBe('none')
+    expect(getExperimentStageInfo(br2Alkene, 0.45).label).toContain('溴水扩散并发生反应')
+
+    const phenolCounts = { 'phenol-oh': 1 }
+    const { result: phenolCons } = renderHook(() => useOrganicQuantitative(phenolCounts))
+    const br2Phenol = evaluateQualitativeExperiment('br2-water', phenolCounts, phenolCons.current)
+    expect(br2Phenol.hasReaction).toBe(true)
+    expect(br2Phenol.precipitateType).toBe('white-tribromophenol')
+
+    const benzeneCounts = { 'benzene-ring': 1 }
+    const { result: benzeneCons } = renderHook(() => useOrganicQuantitative(benzeneCounts))
+    const br2Benzene = evaluateQualitativeExperiment('br2-water', benzeneCounts, benzeneCons.current)
+    expect(br2Benzene.hasReaction).toBe(false)
+    expect(br2Benzene.isExtractionOnly).toBe(true)
+    expect(getExperimentStageInfo(br2Benzene, 0.45).label).toContain('振荡混匀并静置分层')
+
+    // 3. 新制 Cu(OH)₂：阿司匹林常温中和溶解 vs 水杨醛酒精灯煮沸砖红沉淀
+    const aspirinCounts = { 'benzene-ring': 1, 'phenol-ester': 1, 'carboxyl-cooh': 1 }
+    const { result: aspirinCons } = renderHook(() =>
+      useOrganicQuantitative(aspirinCounts, 'aspirin')
+    )
+    const cuAspirin = evaluateQualitativeExperiment('cuoh2', aspirinCounts, aspirinCons.current, 'aspirin')
+    expect(cuAspirin.precipitateType).toBe('blue-cuoh2-dissolve')
+    expect(cuAspirin.heatingMode).toBe('none')
+
+    const salCounts = { 'benzene-ring': 1, 'phenol-oh': 1, 'aldehyde-cho': 1 }
+    const { result: salCons } = renderHook(() =>
+      useOrganicQuantitative(salCounts, 'salicylaldehyde')
+    )
+    const cuSal = evaluateQualitativeExperiment('cuoh2', salCounts, salCons.current, 'salicylaldehyde')
+    expect(cuSal.precipitateType).toBe('brick-red-cu2o')
+    expect(cuSal.heatingMode).toBe('alcohol-lamp')
   })
 })
