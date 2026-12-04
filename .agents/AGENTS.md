@@ -220,7 +220,7 @@ const history = fullHistory.filter(p => p.time <= time)
 4. **颜色来源（按语义隔离）**：化学量 -> CHEMISTRY_COLORS；场景器材 -> SCENE_COLORS；图表 -> CHART_COLORS；Canvas 基础设施 -> CANVAS_COLORS；透明度变体 -> withAlpha()
 5. **坐标系统**：worldToDesign() 转换，useSceneScale 比例尺，禁止手写 x * scale + offset；SVG 字体必须 font(N) 包裹
 6. **Registry 注册（4 个核心文件全部完成 + 知识点核对）**：`data/registries/<domain>.ts`（`paramMeta`/`controlMeta`/`defaultParams as const`）+ `data/quantities/<domain>/<topic>.ts`（化学量构建器）+ `data/chemistryQuantities.ts`（注册构建器）+ `data/knowledge/<domain>.ts` 与 `data/knowledgeTree.ts`（确认 `knowledgeId` 存在及同步回退列表）
-7. **组件复用检查**：新增场景前必须查阅 `docs/agent-rules/ui/COMPONENT_REGISTRY.md` 与 `src/components/Chemistry/index.ts`，有现成组件时禁止手写等效实现
+7. **组件复用检查**：新增实验场景前必须查阅 `docs/agent-rules/ui/COMPONENT_REGISTRY.md` 与 `src/components/Chemistry/index.ts`，严格按 **L3 标准套组（`FiltrationSetup` / `TitrationSetup` / `EvaporationRoastSetup` / `GalvanicCellSetup` / `AirtightCheckSetup` / `DistillationSetup`）→ L1 原子器材 + L2 装配原语（`solveAlcoholLampPlacement` / `solveIronStandForVessel` / `solveBeakerForFunnelTip` / `createOrthogonalTubingPath`）→ 补公共库** 顺序选用，严禁在 `src/features/` 就地手画或新建本地器材（由 `check-apparatus-reuse` 与 `check-apparatus-registry` 门禁强制）
 8. **化学逻辑对照**：涉及热化学（ΔH）、平衡移动方向、酸碱滴定、电极极性时，完成代码后必须对照高中化学教材逐字核对"反应方向 - 吸/放热 - 浓度/压强/温度影响方向"三要素，禁止仅凭直觉编写化学逻辑
 
 ---

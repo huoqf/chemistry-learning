@@ -26,6 +26,7 @@ description: 新建动画页面 / 创建新的化学动画组件 / 新增动画�
 ⚠️ **高度账本**：多图表时用 `flex-1 min-h-0` 弹性平分，严禁手写 `h-[280px]` 固定高度与 `overflow-y-auto` 滚动。
 
 > 三屏内容分配铁律（主屏禁止教学文字、左屏走 paramMeta/controlMeta、右屏由框架渲染）见 AGENTS.md 开头。
+> 实验装置绘制强制顺序：**① 先查 L3 标准套组（`@/components/Chemistry` 的 `*Setup`）→ ② 再用 L1 原子器材 + L2 装配原语（`solveAlcoholLampPlacement` / `solveIronStandForVessel` / `solveBeakerForFunnelTip` / `createOrthogonalTubingPath`）→ ③ 确无器材才按 `new-chem-component` 补公共库**，并在单测中使用 `collectApparatusInvariantIssues` 校验几何不变量（由 `check-apparatus-reuse` 门禁强制）。
 
 ### 0B：controlsMode
 

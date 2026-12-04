@@ -29,7 +29,7 @@ description: 新建化学器材组件 / 新建实验装置SVG组件 / 实现化�
 | **电化学仪表** | ElectrochemCellApparatus, SaltBridgeApparatus, IonMembraneApparatus, PhMeterApparatus, ThermometerApparatus, BalanceApparatus, FlowMeterApparatus |
 | **化工流程设备** | CrusherEquipment, RoastingFurnaceEquipment, RotaryKilnEquipment, LeachingReactorEquipment, AbsorptionTowerEquipment, IndustrialElectrolyzerEquipment, CrystallizerEquipment, IonExchangeColumnEquipment |
 
-**规则**：先确认无现成组件或无法满足需求，方可新建。
+**规则**：先确认无现成组件或无法满足需求，方可新建。所有带 `<clipPath>` 的组件必须使用 React `useId()` 生成唯一 ID（禁止 `${x}-${y}` 坐标拼接）；所有需对接导管或铁夹的器材必须同步在 `apparatusPorts.ts` 导出 `get<Name>Ports()`（区分外壁夹持点与中心点）并在 `COMPONENT_REGISTRY.md` 登记（由 `check-apparatus-reuse` 与 `check-apparatus-registry` 门禁强制）。
 
 ### 0B：组件类型判断
 

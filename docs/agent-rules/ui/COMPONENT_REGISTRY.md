@@ -31,9 +31,10 @@
 | 组件 | 用途 | 常用定位 props |
 |------|------|----------------|
 | `BeakerApparatus` | 烧杯（配套 `getBeakerPorts`） | `x, y, width?, height?, fillLevel?, fillColor?` |
-| `ErlenmeyerFlaskApparatus` | 锥形瓶 | `x, y, ...` |
-| `VolumetricFlaskApparatus` | 容量瓶（定容刻度线） | `x, y, ...` |
-| `TestTubeApparatus` | 试管 | `x, y, ...` |
+| `ErlenmeyerFlaskApparatus` | 锥形瓶（配套 `getErlenmeyerFlaskPorts`） | `x, y, ...` |
+| `VolumetricFlaskApparatus` | 容量瓶（定容刻度线，配套 `getVolumetricFlaskPorts`） | `x, y, ...` |
+| `TestTubeApparatus` | 试管（倾斜时自动保持水平液面，配套 `getTestTubePorts`） | `x, y, ...` |
+| `TestTubeRackApparatus` | 单/双孔木质试管架（防圆底试管悬空） | `x, y, slots?` |
 | `GasJarApparatus` | 集气瓶（配套 `getGasJarPorts`） | `x, y, ...` |
 | `BuretteApparatus` | 酸式/碱式滴定管（配套 `getBurettePorts`） | `x, y, ...` |
 | `DropperApparatus` | 胶头滴管 | `x, y, ...` |
@@ -51,23 +52,26 @@
 | `LiquidHeatingGeneratorApparatus` | 固/液-液加热制气装置 | `getLiquidHeatingGeneratorPorts` |
 | `NoHeatGeneratorApparatus` | 固-液不加热制气装置 | `getNoHeatGeneratorPorts` |
 | `KippApparatus` | 启普发生器（三球联通、随开随用） | `getKippApparatusPorts` |
-| `AlcoholLampApparatus` | 酒精灯 | — |
+| `AlcoholLampApparatus` | 酒精灯（外焰顶在 `y - 0.13*h - 6`） | `getAlcoholLampPorts` |
 | `WaterBathApparatus` | 水浴/油浴加热锅 | — |
-| `IronSupportApparatus` | 铁架台与铁夹 | `getIronSupportPorts` |
+| `IronSupportApparatus` | 铁架台与铁夹（支持 `clampSide='left' \| 'right'`） | `getIronSupportPorts` |
 | `TripodMeshApparatus` | 三脚架与陶土网 | — |
 | `ClayTriangleApparatus` | 泥三角 | — |
 | `CrucibleApparatus` | 瓷坩埚与坩埚钳（高温灼烧） | `getCruciblePorts` |
-| `EvaporatingDishApparatus` | 蒸发皿 | — |
+| `EvaporatingDishApparatus` | 蒸发皿 | `getEvaporatingDishPorts` |
 | `GlassTubingConnectionApparatus` | 双壁透明玻璃导管（直管/L型/Z型） | `getGlassTubingPorts` |
 
 ### 2.3 分离提纯、尾气吸收与收集
 
 | 组件 | 用途 | 配套 Ports |
 |------|------|-----------|
-| `SeparatoryFunnelApparatus` | 分液漏斗 | `getSeparatoryFunnelPorts` |
+| `SeparatoryFunnelApparatus` | 分液漏斗（支持 `tipSide='right' \| 'left'`） | `getSeparatoryFunnelPorts` |
+| `FilterFunnelApparatus` | 标准 60° 圆锥过滤漏斗（含“一贴二低”滤纸与 45° 斜切尖嘴） | `getFilterFunnelPorts` |
+| `LongNeckFunnelApparatus` | 一体化长颈漏斗（液差法/液封） | `getLongNeckFunnelPorts` |
+| `ConstantPressureFunnelApparatus` | 一体化恒压滴液漏斗（单颈插单孔塞） | `getConstantPressureFunnelPorts` |
 | `SeparatoryFunnelSetup` | 萃取分液全套装配体（铁架台+漏斗+双烧杯） | — |
 | `DistillationFlaskApparatus` | 具支蒸馏烧瓶 | `getDistillationFlaskPorts` |
-| `CondenserApparatus` | 直形冷凝管 | — |
+| `CondenserApparatus` | 直形冷凝管（倾斜时文字自动水平可读） | `getCondenserPorts` |
 | `RefluxCondenserApparatus` | 球形回流冷凝管 | `getRefluxCondenserPorts` |
 | `AdapterApparatus` | 牛角管 / 接液管 | — |
 | `BuchnerFunnelApparatus` | 布氏漏斗与抽滤装置 | — |
@@ -89,6 +93,36 @@
 | `ExternalLoadApparatus` | 外部负载（灯泡/电流表等） |
 | `ElectronFlowPath` | 导线电子流向动态路径 |
 | `ElectrodeReactionBadge` | 电极半反应标注徽章 |
+
+### 2.5 L2 全站通用装配与路由原语（`@/components/Chemistry`）
+
+| 导出 | 用途 |
+|---|---|
+| `createOrthogonalTubingPath` | 正交微圆角（90° `radius=5`）双壁玻璃导管统一路径生成器 |
+| `solveAlcoholLampPlacement` | 按受热底面与桌面 `baseY` 自动计算酒精灯 `lampY` 与木垫块高度（外焰误差 `<= 2px`） |
+| `solveIronStandForVessel` | 根据器皿外壁 X 与 `clampSide` 反解铁架台立柱坐标，杜绝夹反或插穿管内 |
+| `solveBeakerForFunnelTip` | 根据漏斗 45° 尖嘴触点反解烧杯坐标，保证紧贴内壁零穿壁 |
+| `collectApparatusInvariantIssues` | 实验装置桌面落位、外焰接触、铁夹外壁、漏斗靠壁、端口连通五大几何不变量单元测试断言 |
+
+### 2.6 L3 高频高考标准实验套组（`@/components/Chemistry`）
+
+> **强制查库顺序**：新建实验页面时，① 先查本节标准套组 → ② 再用 L1 原子器材 + L2 装配原语组合 → ③ 真缺器材才按 `new-chem-component` 补公共库，严禁在 `src/features/` 就地手画。
+
+| 套组 | 适用高频实验场景 | 核心组成 |
+|---|---|---|
+| `SeparatoryFunnelSetup` | 萃取分液全流程 | 铁架台+铁圈+分液漏斗+双烧杯 |
+| `FiltrationSetup` | 过滤、沉淀洗涤、趁热过滤 | 铁架台+铁圈+`FilterFunnelApparatus`+玻璃棒+靠壁烧杯 |
+| `TitrationSetup` | 酸碱/氧化还原滴定 | 铁架台外壁夹持+`BuretteApparatus`+锥形瓶 |
+| `EvaporationRoastSetup` | 蒸发结晶（`evaporate`）/ 坩埚灼烧（`roast`） | 三脚架+蒸发皿或泥三角+瓷坩埚+自动垫块酒精灯 |
+| `GalvanicCellSetup` | 双液盐桥原电池 | 双烧杯+`SaltBridgeApparatus`+双电极+电流表+分段电子流 |
+| `AirtightCheckSetup` | 微热法 / 液差法气密性检验 | 锥形瓶+漏斗+三层遮挡橡皮塞+正交导气管 |
+| `DistillationSetup` | 液体蒸馏与分馏 | 固液加热发生器+温度计+倾斜冷凝管+牛角管+锥形瓶 |
+
+### 2.7 高危默认参数与装配避坑速查
+
+- **`GasJarApparatus`**：显式传入 `mode="open"` / `"covered"` / `"double-tube"`（历史默认 `hasTubes=true`，敞口燃烧实验忘传会多出双孔塞与导管）。
+- **`IronSupportApparatus`**：立柱在器皿右侧时必须传 `clampSide="left"`；`targetClampPoint` 必须传器皿**外壁**（如 `burettePorts.clampLeftWall.x - 4`），不可传管中心。
+- **`clipPath` 唯一性**：所有 SVG 容器组件必须用 React `useId()` 生成 `clipPath` ID，禁止坐标拼接。
 
 ---
 
