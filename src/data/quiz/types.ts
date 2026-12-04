@@ -15,9 +15,18 @@ export interface ScoringStep {
   explanation: string
 }
 
+export interface VerifiedPastExamMeta {
+  year: number
+  region: string
+  questionNumber: string
+  verifiedAt: string
+  verificationNote: string
+}
+
 export interface GaokaoVariantItem {
   id: string
   yearProvince: string
+  verifiedPastExam?: VerifiedPastExamMeta
   modelId: string
   title: string
   contextDescription: string

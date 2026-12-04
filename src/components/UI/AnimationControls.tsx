@@ -1,7 +1,13 @@
 import React, { useCallback } from 'react'
-import { Play, Pause, RotateCcw, RefreshCw } from 'lucide-react'
+import { Play, Pause, RotateCcw, RefreshCw, ChevronLeft, ChevronRight, Scale } from 'lucide-react'
 import { colors, duration } from '@/theme'
 import { useRadioGroup } from '@/hooks/useRadioGroup'
+
+export interface AnimationStage {
+  label: string
+  time: number
+  hint?: string
+}
 
 interface AnimationControlsProps {
   isPlaying: boolean
@@ -14,6 +20,8 @@ interface AnimationControlsProps {
   onTimeChange: (time: number) => void
   controlsMode?: 'timed' | 'loop' | 'param' | 'pause-only'
   equilibriumReached?: boolean
+  stages?: AnimationStage[]
+  showStepButtons?: boolean
 }
 
 // 速度选择器：互斥单选，已接入 useRadioGroup（radiogroup + roving tabindex + 方向键导航）
@@ -82,9 +90,16 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
   onSpeedChange,
   onTimeChange,
   controlsMode = 'timed',
-  equilibriumReached: _equilibriumReached = false,
+  equilibriumReached = false,
+  stages,
+  showStepButtons = true,
 }) => {
-  const percentage = maxTime > 0 ? (time / maxTime) * 100 : 0
+  const percentage = maxTime > 0 ? Math.min(100, Math.max(0, (time / maxTime) * 100)) : 0
+  const hasStages = Boolean(stages && stages.length > 0)
+  const activeStageIndex = hasStages
+    ? stages!.reduce((acc, st, idx) => (time >= st.time - 0.05 ? idx : acc), 0)
+    : -1
+  const activeStage = activeStageIndex >= 0 && stages ? stages[activeStageIndex] : undefined
 
   const getSpeedColor = () => {
     if (speed < 1) return colors.secondary[400]
@@ -149,12 +164,48 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
   }
 
   return (
-    <div className="w-full bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
+    <div className="w-full bg-white rounded-lg shadow-sm border border-neutral-200 p-3 flex flex-col gap-2.5">
+      {hasStages && stages && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-neutral-100">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="化学过程阶段">
+            {stages.map((st, idx) => {
+              const isActive = idx === activeStageIndex
+              return (
+                <button
+                  key={`${st.label}-${st.time}`}
+                  type="button"
+                  onClick={() => onTimeChange(st.time)}
+                  className={[
+                    'px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer active:scale-[0.97]',
+                    isActive
+                      ? 'bg-primary-600 text-white shadow-2xs'
+                      : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200',
+                  ].join(' ')}
+                  style={{
+                    transitionProperty: 'all',
+                    transitionDuration: `${duration.fast}ms`,
+                    transitionTimingFunction: 'ease-out',
+                  }}
+                >
+                  {st.label}
+                </button>
+              )
+            })}
+          </div>
+          {activeStage?.hint && (
+            <span className="text-xs text-neutral-600 font-medium truncate max-w-full">
+              {activeStage.hint}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={onPlayPause}
-            className="w-10 h-10 rounded-full bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 active:scale-[0.97] flex items-center justify-center transition-all"
+            className="w-9 h-9 rounded-full bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 active:scale-[0.97] flex items-center justify-center transition-all cursor-pointer"
             style={{
               transitionProperty: 'all',
               transitionDuration: `${duration.fast}ms`,
@@ -163,15 +214,16 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
             aria-label={isPlaying ? '暂停' : '播放'}
           >
             {isPlaying ? (
-              <Pause className="w-5 h-5" />
+              <Pause className="w-4 h-4" />
             ) : (
-              <Play className="w-5 h-5 ml-0.5" />
+              <Play className="w-4 h-4 ml-0.5" />
             )}
           </button>
 
           <button
+            type="button"
             onClick={onReset}
-            className="w-10 h-10 rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 active:bg-neutral-300 active:scale-[0.97] flex items-center justify-center transition-all"
+            className="w-9 h-9 rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 active:bg-neutral-300 active:scale-[0.97] flex items-center justify-center transition-all cursor-pointer"
             style={{
               transitionProperty: 'all',
               transitionDuration: `${duration.fast}ms`,
@@ -179,20 +231,53 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
             }}
             aria-label="重置"
           >
-            <RotateCcw className="w-5 h-5" />
+            <RotateCcw className="w-4 h-4" />
           </button>
+
+          {hasStages && stages && showStepButtons && (
+            <>
+              <button
+                type="button"
+                disabled={activeStageIndex <= 0}
+                onClick={() => {
+                  if (activeStageIndex > 0) {
+                    onTimeChange(stages[activeStageIndex - 1].time)
+                  }
+                }}
+                className="w-8 h-8 rounded-lg bg-neutral-100 text-neutral-700 hover:bg-neutral-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-all cursor-pointer"
+                aria-label="上一阶段"
+                title="上一阶段"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                disabled={activeStageIndex >= stages.length - 1}
+                onClick={() => {
+                  if (activeStageIndex < stages.length - 1) {
+                    onTimeChange(stages[activeStageIndex + 1].time)
+                  }
+                }}
+                className="w-8 h-8 rounded-lg bg-neutral-100 text-neutral-700 hover:bg-neutral-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-all cursor-pointer"
+                aria-label="下一阶段"
+                title="下一阶段"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
         </div>
 
-        <SpeedSelector speed={speed} onSpeedChange={onSpeedChange} labelMinWidth="60px" />
+        <SpeedSelector speed={speed} onSpeedChange={onSpeedChange} labelMinWidth="44px" />
 
-        <div className="flex-1 flex items-center gap-3">
+        <div className="flex-1 min-w-[180px] flex items-center gap-2.5">
           <span className="text-xs font-medium px-1.5 py-0.5 rounded" style={{
             color: speedColor,
-            backgroundColor: `${speedColor}22`
+            backgroundColor: `${speedColor}22`,
           }}>
             {speed}x
           </span>
-          <span className="text-sm text-neutral-600 min-w-[40px]">
+          <span className="text-xs text-neutral-600 min-w-[36px] font-mono tabular-nums">
             {time.toFixed(1)}s
           </span>
           <div className="flex-1 relative h-2 bg-neutral-200 rounded-full flex items-center">
@@ -203,8 +288,19 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
               step={0.1}
               value={time}
               onChange={handleSliderChange}
-              className="peer absolute -inset-y-2 left-0 w-full h-6 opacity-0 cursor-pointer z-10"
+              aria-label="动画时间进度"
+              className="peer absolute -inset-y-2 left-0 w-full h-6 opacity-0 cursor-pointer z-20"
             />
+            {hasStages && stages && maxTime > 0 && stages.map((st) => {
+              const markerPct = Math.min(100, Math.max(0, (st.time / maxTime) * 100))
+              return (
+                <span
+                  key={`marker-${st.label}-${st.time}`}
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white border border-neutral-400 pointer-events-none z-10"
+                  style={{ left: `${markerPct}%` }}
+                />
+              )
+            })}
             <div
               className="absolute left-0 top-0 h-full rounded-full pointer-events-none transition-all duration-150"
               style={{
@@ -213,7 +309,7 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
               }}
             />
             <div
-              className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-sm pointer-events-none transition-all duration-150 peer-hover:scale-115 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-300 peer-focus-visible:ring-offset-1 peer-active:scale-95"
+              className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-sm pointer-events-none transition-all duration-150 z-10 peer-hover:scale-115 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-300 peer-focus-visible:ring-offset-1 peer-active:scale-95"
               style={{
                 left: `calc(${percentage}% - 8px)`,
                 borderColor: speedColor,
@@ -222,10 +318,24 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
               }}
             />
           </div>
-          <span className="text-sm text-neutral-600 min-w-[40px]">
+          <span className="text-xs text-neutral-600 min-w-[36px] font-mono tabular-nums">
             {maxTime.toFixed(1)}s
           </span>
         </div>
+
+        {equilibriumReached && (
+          <span
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold shrink-0"
+            style={{
+              backgroundColor: colors.accent[50],
+              color: colors.accent[700],
+              border: `1px solid ${colors.accent[200]}`,
+            }}
+          >
+            <Scale className="w-3 h-3" />
+            已达平衡
+          </span>
+        )}
       </div>
     </div>
   )

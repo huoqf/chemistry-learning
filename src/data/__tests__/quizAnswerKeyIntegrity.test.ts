@@ -128,7 +128,7 @@ describe('高考题库答案键合理性校验', () => {
     }
   })
 
-  it('严禁编造伪真题：题库不得保留虚假年份省份卷名、模考名或“真题精选/实验原图”署名', () => {
+  it('严禁编造伪真题：未附核实记录不得出现真题署名，已核实真题须元数据完整且口径一致', () => {
     const yearOrRegionPattern =
       /(?:19|20)\d{2}|全国|山东|广东|湖南|湖北|浙江|江苏|河北|北京|辽宁|河南|四川|安徽|福建|重庆|天津|陕西|山西|江西|广西|云南|贵州|甘肃|吉林|黑龙江|上海|海南|内蒙古|新疆|宁夏|青海|西藏|新课标|甲卷|乙卷|高考真题|新高考真题|真题精选|实验原图|一模|二模|三模|联考/
     const stemSourcePattern =
@@ -140,6 +140,24 @@ describe('高考题库答案键合理性校验', () => {
       if (!quiz) return
 
       quiz.variantQuizzes.forEach((variant) => {
+        if (variant.verifiedPastExam) {
+          const meta = variant.verifiedPastExam
+          if (!Number.isInteger(meta.year) || meta.year < 2015 || meta.year > 2026) {
+            hits.push(`[${model.id}] ${variant.id} verifiedPastExam.year 不合法: ${meta.year}`)
+          }
+          if (!meta.region.trim() || !meta.questionNumber.trim() || !meta.verificationNote.trim()) {
+            hits.push(`[${model.id}] ${variant.id} verifiedPastExam 缺少地区/题号/核实说明`)
+          }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.verifiedAt)) {
+            hits.push(`[${model.id}] ${variant.id} verifiedPastExam.verifiedAt 格式应为 YYYY-MM-DD`)
+          }
+          const expectedLabel = `${meta.year}年${meta.region} · ${meta.questionNumber}（真题）`
+          if (variant.yearProvince !== expectedLabel) {
+            hits.push(`[${model.id}] ${variant.id} yearProvince 应严格为 "${expectedLabel}"，实际为 "${variant.yearProvince}"`)
+          }
+          return
+        }
+
         if (yearOrRegionPattern.test(variant.yearProvince)) {
           hits.push(`[${model.id}] ${variant.id} yearProvince 包含疑似伪真题署名: ${variant.yearProvince}`)
         }

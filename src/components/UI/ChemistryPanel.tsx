@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { ChevronDown, Award, AlertTriangle, AlertCircle, Info, BookOpen, FlaskConical } from 'lucide-react'
 import { KatexFormula } from './KatexFormula'
+import { KatexText } from './KatexText'
 import { colors } from '@/theme'
 import { useTimedPulse } from '@/hooks/useTimedPulse'
 import { formatChemicalEquation } from '@/utils/chemicalEquationFormatter'
@@ -259,7 +260,7 @@ export function FormulaSection({ formulas }: { formulas: Formula[] }) {
                 )}
                 {f.note && (
                   <div className="text-xs mt-0.5" style={{ color: colors.neutral[500] }}>
-                    备注：{f.note}
+                    备注：{f.note.includes('$') ? <KatexText text={f.note} /> : f.note}
                   </div>
                 )}
               </div>
@@ -306,7 +307,9 @@ export function GaokaoSection({ points }: { points: GaokaoPoint[] }) {
                 >
                   {style.label}
                 </span>
-                <span style={{ color: style.text }}>{p.text}</span>
+                <span style={{ color: style.text }}>
+                  {p.text.includes('$') ? <KatexText text={p.text} /> : p.text}
+                </span>
               </div>
             )
           })}
@@ -346,7 +349,7 @@ export function WarningSection({ warnings }: { warnings: WarningItem[] }) {
                 style={{ backgroundColor: style.bg, border: `1px solid ${style.border}`, color: style.text }}
               >
                 {style.icon}
-                <span>{w.text}</span>
+                <span>{w.text.includes('$') ? <KatexText text={w.text} /> : w.text}</span>
               </div>
             )
           })}

@@ -9,7 +9,7 @@
  */
 
 // 常见反应连接符识别正则
-const ARROW_PATTERN = /(\\xrightarrow(?:\[.*?\])?\{.*?\}|\\xlongequal(?:\[.*?\])?\{.*?\}|\\rightleftharpoons|\\longrightarrow|\\rightarrow|\\to|=)/
+const ARROW_PATTERN = /(\\xrightarrow(?:\[.*?\])?\{.*?\}|\\xrightleftharpoons(?:\[.*?\])?\{.*?\}|\\xlongequal(?:\[.*?\])?\{.*?\}|\\rightleftharpoons|\\longrightarrow|\\rightarrow|\\to|=)/
 
 /**
  * 拆分顶级加号（忽略在花括号 {}、圆括号 ()、方括号 [] 内的加号）

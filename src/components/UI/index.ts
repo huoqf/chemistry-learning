@@ -20,6 +20,7 @@ export type { MiniChartLine, MiniChartStaticLine, MiniChartProps } from './MiniC
 export { KatexFormula } from './KatexFormula'
 export { KatexText } from './KatexText'
 export { AnimationControls } from './AnimationControls'
+export type { AnimationStage } from './AnimationControls'
 export { PageTransition } from './PageTransition'
 export { ChemistryPanel, FormulaSection, GaokaoSection, WarningSection } from './ChemistryPanel'
 export { ErrorBoundary } from './ErrorBoundary'

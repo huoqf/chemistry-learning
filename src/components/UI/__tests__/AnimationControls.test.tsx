@@ -1,0 +1,115 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
+import { AnimationControls, type AnimationStage } from '../AnimationControls'
+
+const SAMPLE_STAGES: AnimationStage[] = [
+  { label: '1. 常温平衡', time: 0, hint: '初始呈红棕色平衡态' },
+  { label: '2. 压缩加压', time: 3, hint: '体积骤减，颜色瞬间变深' },
+  { label: '3. 平衡右移', time: 6, hint: '颜色略变浅，但仍比初态深' },
+]
+
+describe('AnimationControls 化学分阶段播放控制测试', () => {
+  it('在无 stages 时保持基础 timed 控制条向后兼容', () => {
+    const onPlayPause = vi.fn()
+    const onReset = vi.fn()
+    render(
+      <AnimationControls
+        isPlaying={false}
+        speed={1}
+        time={2.5}
+        maxTime={10}
+        onPlayPause={onPlayPause}
+        onReset={onReset}
+        onSpeedChange={vi.fn()}
+        onTimeChange={vi.fn()}
+        controlsMode="timed"
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '播放' }))
+    expect(onPlayPause).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: '重置' }))
+    expect(onReset).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('group', { name: '化学过程阶段' })).toBeNull()
+  })
+
+  it('在传入 stages 时渲染化学阶段胶囊、提示文本与上下阶段步进按钮', () => {
+    const onTimeChange = vi.fn()
+    render(
+      <AnimationControls
+        isPlaying={false}
+        speed={1}
+        time={3.2}
+        maxTime={9}
+        onPlayPause={vi.fn()}
+        onReset={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onTimeChange={onTimeChange}
+        controlsMode="timed"
+        stages={SAMPLE_STAGES}
+      />,
+    )
+
+    expect(screen.getByText('体积骤减，颜色瞬间变深')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '3. 平衡右移' }))
+    expect(onTimeChange).toHaveBeenCalledWith(6)
+
+    fireEvent.click(screen.getByRole('button', { name: '上一阶段' }))
+    expect(onTimeChange).toHaveBeenCalledWith(0)
+
+    fireEvent.click(screen.getByRole('button', { name: '下一阶段' }))
+    expect(onTimeChange).toHaveBeenCalledWith(6)
+  })
+
+  it('equilibriumReached 为 true 时显示已达平衡徽章', () => {
+    render(
+      <AnimationControls
+        isPlaying={false}
+        speed={1}
+        time={9}
+        maxTime={9}
+        onPlayPause={vi.fn()}
+        onReset={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onTimeChange={vi.fn()}
+        controlsMode="timed"
+        equilibriumReached={true}
+      />,
+    )
+
+    expect(screen.getByText('已达平衡')).toBeInTheDocument()
+  })
+
+  it('param 模式返回 null，loop 与 pause-only 模式正常工作', () => {
+    const { container, rerender } = render(
+      <AnimationControls
+        isPlaying={false}
+        speed={1}
+        time={0}
+        maxTime={10}
+        onPlayPause={vi.fn()}
+        onReset={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onTimeChange={vi.fn()}
+        controlsMode="param"
+      />,
+    )
+    expect(container.firstChild).toBeNull()
+
+    rerender(
+      <AnimationControls
+        isPlaying={true}
+        speed={1}
+        time={1}
+        maxTime={10}
+        onPlayPause={vi.fn()}
+        onReset={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onTimeChange={vi.fn()}
+        controlsMode="loop"
+      />,
+    )
+    expect(screen.getByText('循环运行中')).toBeInTheDocument()
+  })
+})
