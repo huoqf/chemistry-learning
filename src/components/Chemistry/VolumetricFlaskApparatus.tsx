@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { SCENE_COLORS, withAlpha, STROKE, FONT } from '@/theme'
 import type { FontScaler } from '@/theme'
 
@@ -41,6 +42,7 @@ export function VolumetricFlaskApparatus({
   specification = '250mL',
   font = (n) => n,
 }: VolumetricFlaskApparatusProps) {
+  const clipId = `vol-clip-${useId().replace(/:/g, '')}`
   const w = width
   const h = height
   const isTiny = w < 40
@@ -104,7 +106,7 @@ export function VolumetricFlaskApparatus({
 
       {/* 液体填充与凹液面 */}
       {fillLevel > 0 && (
-        <g clipPath={`url(#flask-clip-${x}-${y})`}>
+        <g clipPath={`url(#${clipId})`}>
           <rect
             x={0}
             y={liquidY}
@@ -127,7 +129,7 @@ export function VolumetricFlaskApparatus({
       )}
 
       <defs>
-        <clipPath id={`flask-clip-${x}-${y}`}>
+        <clipPath id={clipId}>
           <path d={flaskPath} />
         </clipPath>
       </defs>

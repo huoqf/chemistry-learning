@@ -10,6 +10,7 @@
  */
 
 import type { PhysicalChainSolveResult, TubingRouteSegment, ApparatusLayout } from './types'
+import { createOrthogonalTubingPath } from '@/components/Chemistry'
 import { getGasWashingBottlePorts } from '@/components/Chemistry/apparatusPorts'
 import { getDryingTubePorts } from '@/components/Chemistry/apparatusPorts'
 import { getGasJarPorts } from '@/components/Chemistry/apparatusPorts'
@@ -51,62 +52,7 @@ function createAbsoluteSmoothTubingPath(
   _isSideArm = false,
   customTopY = 305
 ): string {
-  const radius = 5
-  const topY = customTopY
-
-  // 1. 起点朝右 (如蒸馏烧瓶支管口、试管侧管、启普发生器出气管) -> 终点朝上 (进入后级洗气瓶/干燥管/集气瓶)
-  if (start.direction === 'right') {
-    if (end.direction === 'left') {
-      // 侧出直接水平插入左侧平插口 (如水平球形干燥管)
-      if (Math.abs(start.y - end.y) <= 4) {
-        return `M ${start.x} ${start.y} L ${end.x} ${end.y}`
-      }
-      const midX = Math.round((start.x + end.x) / 2)
-      return [
-        `M ${start.x} ${start.y}`,
-        `L ${midX - radius} ${start.y}`,
-        `Q ${midX} ${start.y} ${midX} ${start.y + (end.y > start.y ? radius : -radius)}`,
-        `L ${midX} ${end.y + (end.y > start.y ? -radius : radius)}`,
-        `Q ${midX} ${end.y} ${midX + radius} ${end.y}`,
-        `L ${end.x} ${end.y}`,
-      ].join(' ')
-    }
-
-    // 教材标准画法：支管口出来直接水平向右直行至 end.x 上方，然后 90° 微圆角垂直向下插入
-    // 若支管口高度与水平主线有微小差距，直接沿支管口高度直线横行到洗气瓶上方垂直折下！
-    const lineY = start.y
-    return [
-      `M ${start.x} ${start.y}`,
-      `L ${end.x - radius} ${lineY}`,
-      `Q ${end.x} ${lineY} ${end.x} ${lineY + radius}`,
-      `L ${end.x} ${end.y}`,
-    ].join(' ')
-  }
-
-  // 2. 终点朝向为 left (如球形干燥管左侧粗管平插口)
-  if (end.direction === 'left') {
-    return [
-      `M ${start.x} ${start.y}`,
-      `L ${start.x} ${topY + radius}`,
-      `Q ${start.x} ${topY} ${start.x + radius} ${topY}`,
-      `L ${end.x - 20 - radius} ${topY}`,
-      `Q ${end.x - 20} ${topY} ${end.x - 20} ${topY + radius}`,
-      `L ${end.x - 20} ${end.y - radius}`,
-      `Q ${end.x - 20} ${end.y} ${end.x - 20 + radius} ${end.y}`,
-      `L ${end.x} ${end.y}`,
-    ].join(' ')
-  }
-
-  // 3. 标准教材形态：起点朝上 -> 终点朝上 (经典倒 U 形门字跨越桥管)
-  // 两个端口垂直向上引出，在同一高度 topY 绝对水平相通
-  return [
-    `M ${start.x} ${start.y}`,
-    `L ${start.x} ${topY + radius}`,
-    `Q ${start.x} ${topY} ${start.x + radius} ${topY}`,
-    `L ${end.x - radius} ${topY}`,
-    `Q ${end.x} ${topY} ${end.x} ${topY + radius}`,
-    `L ${end.x} ${end.y}`,
-  ].join(' ')
+  return createOrthogonalTubingPath(start, end, { topY: customTopY })
 }
 
 export function solvePhysicalChainLayout(

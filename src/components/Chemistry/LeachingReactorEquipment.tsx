@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { SCENE_COLORS, STROKE, FONT } from '@/theme'
 import type { FontScaler } from '@/theme'
 
@@ -50,6 +51,7 @@ export function LeachingReactorEquipment({
   title = '浸出槽',
   font = (n) => n,
 }: LeachingReactorEquipmentProps) {
+  const clipId = `leaching-clip-${useId().replace(/:/g, '')}`
   const w = width
   const h = height
   const isTiny = w < 40
@@ -112,7 +114,7 @@ export function LeachingReactorEquipment({
 
       {/* 3. 槽内浸出液/矿浆 (带凹液面与沉淀悬浮) */}
       {fillLevel > 0 && (
-        <g clipPath={`url(#leaching-clip-${x}-${y})`}>
+        <g clipPath={`url(#${clipId})`}>
           <rect
             x={wallT}
             y={h - wallT - liquidH}
@@ -135,7 +137,7 @@ export function LeachingReactorEquipment({
 
       {/* 剪裁模板 */}
       <defs>
-        <clipPath id={`leaching-clip-${x}-${y}`}>
+        <clipPath id={clipId}>
           <rect x={0} y={bodyY} width={w} height={bodyH} rx={8} />
         </clipPath>
       </defs>

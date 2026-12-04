@@ -57,6 +57,18 @@ export type { AlcoholLampApparatusProps } from './AlcoholLampApparatus'
 export { SeparatoryFunnelApparatus } from './SeparatoryFunnelApparatus'
 export type { SeparatoryFunnelApparatusProps } from './SeparatoryFunnelApparatus'
 
+export { FilterFunnelApparatus } from './FilterFunnelApparatus'
+export type { FilterFunnelApparatusProps } from './FilterFunnelApparatus'
+
+export { LongNeckFunnelApparatus } from './LongNeckFunnelApparatus'
+export type { LongNeckFunnelApparatusProps } from './LongNeckFunnelApparatus'
+
+export { ConstantPressureFunnelApparatus } from './ConstantPressureFunnelApparatus'
+export type { ConstantPressureFunnelApparatusProps } from './ConstantPressureFunnelApparatus'
+
+export { TestTubeRackApparatus } from './TestTubeRackApparatus'
+export type { TestTubeRackApparatusProps } from './TestTubeRackApparatus'
+
 export { SolidHeatingGeneratorApparatus } from './SolidHeatingGeneratorApparatus'
 export type { SolidHeatingGeneratorApparatusProps } from './SolidHeatingGeneratorApparatus'
 
@@ -239,6 +251,15 @@ export {
   getDryingTubePorts,
   getDistillationFlaskPorts,
   getLiquidHeatingGeneratorPorts,
+  getFilterFunnelPorts,
+  getLongNeckFunnelPorts,
+  getConstantPressureFunnelPorts,
+  getTestTubePorts,
+  getAlcoholLampPorts,
+  getCondenserPorts,
+  getErlenmeyerFlaskPorts,
+  getEvaporatingDishPorts,
+  getVolumetricFlaskPorts,
 } from './apparatusPorts'
 
 export type {
@@ -261,4 +282,68 @@ export type {
   DryingTubePorts,
   DistillationFlaskPorts,
   LiquidHeatingGeneratorPorts,
+  FilterFunnelPorts,
+  LongNeckFunnelPorts,
+  ConstantPressureFunnelPorts,
+  TestTubePorts,
+  AlcoholLampPorts,
+  CondenserPorts,
+  ErlenmeyerFlaskPorts,
+  EvaporatingDishPorts,
+  VolumetricFlaskPorts,
 } from './apparatusPorts'
+
+// ── L2 全站通用实验装置装配与路由原语 ──
+export {
+  createOrthogonalTubingPath,
+  getErlenmeyerStopperGeometry,
+  getBeakerLiquidSurfaceY,
+  getVolumetricMarkY,
+  computeTiltedTubeMouth,
+  getTestTubeLiquidSurfaceY,
+  getSphericalDryingTubeHolderHeight,
+  getEvaporatingDishBottomY,
+  computeTiltedTubeBottom,
+  getAlcoholLampFlameTipY,
+  solveAlcoholLampPlacement,
+  getAlcoholLampPlacement,
+  getIronSupportPoleCenterX,
+  computeTiltedTubeWallPoint,
+  solveIronStandForVessel,
+  solveBeakerForFunnelTip,
+  checkBenchSeating,
+  checkFlameContact,
+  checkClampOuterWall,
+  checkFunnelTipBeakerWall,
+  checkPortConnection,
+  collectApparatusInvariantIssues,
+} from './assembly'
+
+export type {
+  TubingEndpoint,
+  OrthogonalTubingOptions,
+  ErlenmeyerStopperGeometry,
+  AlcoholLampPlacement,
+  IronStandPlacement,
+  FunnelBeakerPlacement,
+  ApparatusInvariantIssue,
+} from './assembly'
+
+// ── L3 高频高考标准实验套组 (Setups) ──
+export {
+  FiltrationSetup,
+  TitrationSetup,
+  EvaporationRoastSetup,
+  GalvanicCellSetup,
+  AirtightCheckSetup,
+  DistillationSetup,
+} from './setups'
+
+export type {
+  FiltrationSetupProps,
+  TitrationSetupProps,
+  EvaporationRoastSetupProps,
+  GalvanicCellSetupProps,
+  AirtightCheckSetupProps,
+  DistillationSetupProps,
+} from './setups'

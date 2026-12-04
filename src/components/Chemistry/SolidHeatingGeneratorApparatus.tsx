@@ -12,6 +12,8 @@ export interface SolidHeatingGeneratorApparatusProps {
   targetGas?: string
   /** 是否开启酒精灯加热 */
   lit?: boolean
+  /** 是否显示顶部管口倾斜提示框（默认 true，向后兼容） */
+  showNotice?: boolean
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -35,6 +37,7 @@ export function SolidHeatingGeneratorApparatus({
   y,
   targetGas = 'NH₃',
   lit = true,
+  showNotice = true,
   font = (n) => n,
 }: SolidHeatingGeneratorApparatusProps) {
   // 试管内平铺药粉颜色
@@ -188,6 +191,7 @@ export function SolidHeatingGeneratorApparatus({
       </g>
 
       {/* ── 4. 警告与提示标语 ── */}
+      {showNotice && (
       <g transform={`translate(${x}, ${y})`}>
         {isWrongGenerator ? (
           <g transform="translate(25, -215)">
@@ -237,6 +241,7 @@ export function SolidHeatingGeneratorApparatus({
           </g>
         )}
       </g>
+      )}
     </g>
   )
 }

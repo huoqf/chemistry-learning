@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { SCENE_COLORS, withAlpha, STROKE, FONT } from '@/theme'
 import type { FontScaler } from '@/theme'
 
@@ -59,6 +60,7 @@ export function TestTubeApparatus({
   font = (n) => n,
   label,
 }: TestTubeApparatusProps) {
+  const clipId = `testtube-clip-${useId().replace(/:/g, '')}`
   const w = width
   const h = height
   const isTiny = w < 24
@@ -104,31 +106,55 @@ export function TestTubeApparatus({
         strokeWidth={STROKE.reference}
       />
 
-      {/* 3. 液体填充与表面凹液面 */}
+      {/* 3. 液体填充与表面凹液面（倾斜时反向旋转保持液面水平） */}
       {fillLevel > 0 && (
-        <g clipPath={`url(#testtube-clip-${x}-${y})`}>
-          <rect
-            x={wallT}
-            y={liquidY}
-            width={innerW}
-            height={liquidH}
-            fill={fillColor}
-            opacity={0.85}
-          />
-          {/* 凹液面 */}
-          <path
-            d={`M ${wallT} ${liquidY} Q ${w * 0.5} ${liquidY + 2} ${w - wallT} ${liquidY}`}
-            fill="none"
-            stroke={fillColor}
-            strokeWidth={STROKE.reference}
-            opacity={0.9}
-          />
+        <g clipPath={`url(#${clipId})`}>
+          {tiltAngle !== 0 ? (
+            <g transform={`rotate(${-tiltAngle}, ${w * 0.5}, ${liquidY})`}>
+              <rect
+                x={-h}
+                y={liquidY}
+                width={w + h * 2}
+                height={h * 2}
+                fill={fillColor}
+                opacity={0.85}
+              />
+              <line
+                x1={-h}
+                y1={liquidY}
+                x2={w + h}
+                y2={liquidY}
+                stroke={fillColor}
+                strokeWidth={STROKE.reference}
+                opacity={0.9}
+              />
+            </g>
+          ) : (
+            <>
+              <rect
+                x={wallT}
+                y={liquidY}
+                width={innerW}
+                height={liquidH}
+                fill={fillColor}
+                opacity={0.85}
+              />
+              {/* 凹液面 */}
+              <path
+                d={`M ${wallT} ${liquidY} Q ${w * 0.5} ${liquidY + 2} ${w - wallT} ${liquidY}`}
+                fill="none"
+                stroke={fillColor}
+                strokeWidth={STROKE.reference}
+                opacity={0.9}
+              />
+            </>
+          )}
         </g>
       )}
 
       {/* 4. 底部沉淀填充与颗粒质感 */}
       {precipitateLevel > 0 && (
-        <g clipPath={`url(#testtube-clip-${x}-${y})`}>
+        <g clipPath={`url(#${clipId})`}>
           <rect
             x={wallT}
             y={h - pptH}
@@ -173,7 +199,7 @@ export function TestTubeApparatus({
 
       {/* ClipPath 裁剪模板 */}
       <defs>
-        <clipPath id={`testtube-clip-${x}-${y}`}>
+        <clipPath id={clipId}>
           <path d={tubePath} />
         </clipPath>
       </defs>

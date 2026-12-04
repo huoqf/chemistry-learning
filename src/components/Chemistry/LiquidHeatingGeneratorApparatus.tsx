@@ -14,8 +14,12 @@ export interface LiquidHeatingGeneratorApparatusProps {
   y: number
   /** 是否正在加热 (酒精灯点燃) */
   heating?: boolean
-  /** 是否为乙烯实验 (C₂H₄: 需装配 170°C 温度计，无分液漏斗) */
+  /** 是否为乙烯实验 (C₂H₄: 需装配温度计，无分液漏斗) */
   isEthylene?: boolean
+  /** 温度计水银球位置：'liquid' 浸入反应液（制乙烯，默认） | 'vapor' 对齐支管口（蒸馏） */
+  thermometerPosition?: 'liquid' | 'vapor'
+  /** 温度计显示温度值（°C，默认 170） */
+  tempValue?: number
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -34,6 +38,8 @@ export const LiquidHeatingGeneratorApparatus: React.FC<LiquidHeatingGeneratorApp
   y,
   heating = true,
   isEthylene = false,
+  thermometerPosition = 'liquid',
+  tempValue = 170,
 }) => {
   // ── 核心几何常量（人教版教材标准正交装配一体化）──────────────────────
   // 1. 铁架台大铸铁底座：平铺桌面 (baseY)，长 135px，厚 10px，统一承托立柱与酒精灯
@@ -201,11 +207,17 @@ export const LiquidHeatingGeneratorApparatus: React.FC<LiquidHeatingGeneratorApp
         />
       </g>
 
-      {/* 6. 上部：乙烯用温度计 (170°C 水银球完全浸没在反应液中央，距离烧瓶底悬空 10.4px)，常规用分液漏斗 */}
+      {/* 6. 上部：温度计（制乙烯浸入液面下；蒸馏对齐支管口），常规用分液漏斗 */}
       {isEthylene ? (
-        <g transform={`translate(${flaskPorts.topNeckPort.x}, ${flaskPorts.topNeckPort.y - 56})`}>
-          <ThermometerApparatus x={0} y={0} tempValue={170} height={175} />
-        </g>
+        thermometerPosition === 'vapor' ? (
+          <g transform={`translate(${flaskPorts.topNeckPort.x}, ${flaskPorts.sideArmPort.y - 103})`}>
+            <ThermometerApparatus x={0} y={0} tempValue={tempValue} height={110} />
+          </g>
+        ) : (
+          <g transform={`translate(${flaskPorts.topNeckPort.x}, ${flaskPorts.topNeckPort.y - 56})`}>
+            <ThermometerApparatus x={0} y={0} tempValue={tempValue} height={175} />
+          </g>
+        )
       ) : (
         <SeparatoryFunnelApparatus
           x={funnelX}

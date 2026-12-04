@@ -20,6 +20,10 @@ export interface AntiSiphonFunnelApparatusProps {
   touchDepth?: number
   /** 浸没深度模式: 'tangent' (默认: 相切/微浸液面 [规范防倒吸]) | 'deep' (探底下沉 [错用倒吸失灵]) */
   depthMode?: 'tangent' | 'deep'
+  /** 吸收烧杯高度（默认 65，向后兼容） */
+  beakerHeight?: number
+  /** 倒置漏斗宽腔内吸液上升比例 0~1（用于演示微倒吸后回落） */
+  funnelRiseRatio?: number
   /** 说明文字 */
   label?: string
   /** 字体缩放 */
@@ -45,6 +49,8 @@ export function AntiSiphonFunnelApparatus({
   liquidColor = withAlpha(SCENE_COLORS.reagent.acid, 0.45),
   isAbsorbing = true,
   depthMode = 'tangent',
+  beakerHeight = 65,
+  funnelRiseRatio = 0,
   label,
   font = (n) => n,
 }: AntiSiphonFunnelApparatusProps) {
@@ -61,14 +67,20 @@ export function AntiSiphonFunnelApparatus({
   const stemLeft = (w - stemW) / 2
 
   // 吸收烧杯结构常量
-  const beakerW = w + 30     // 110px
-  const beakerH = 65         // 65px
-  const beakerLeft = -15     // 烧杯左边缘
-  const beakerTopY = h - 25  // 烧杯上沿
+  const beakerW = w + 30
+  const beakerH = beakerHeight
+  const beakerLeft = -15
+  const beakerTopY = h - Math.round(beakerHeight * 0.38)
 
   // 漏斗在 deep 模式下的 Y 偏移（下沉 30px 直达烧杯底部）
   const funnelOffsetY = isDeep ? 30 : 0
   const funnelBottomY = h + funnelOffsetY
+  const clampedRise = Math.max(0, Math.min(1, funnelRiseRatio))
+  const riseH = clampedRise * (funnelBottomY - stemH) * 0.72
+  const riseFrac = (funnelBottomY - stemH) > 0 ? riseH / (funnelBottomY - stemH) : 0
+  const riseTopY = funnelBottomY - riseH
+  const riseLeftX = riseFrac * stemLeft
+  const riseRightX = w - riseFrac * (w - (stemLeft + stemW))
 
   return (
     <g transform={`translate(${x}, ${y})`} id="anti-siphon-funnel-group">
@@ -140,6 +152,15 @@ export function AntiSiphonFunnelApparatus({
         stroke={SCENE_COLORS.materials.glassBorder}
         strokeWidth={STROKE.objectLine}
       />
+
+      {/* ── 3B. 相切模式下漏斗宽腔内吸液上升柱（funnelRiseRatio > 0 时） ── */}
+      {!isDeep && clampedRise > 0.01 && (
+        <polygon
+          points={`${riseLeftX},${riseTopY} ${riseRightX},${riseTopY} ${w - 2},${funnelBottomY - 1} 2,${funnelBottomY - 1}`}
+          fill={liquidColor}
+          opacity={0.78}
+        />
+      )}
 
       {/* ── 4. 正规相切常态通气 (漏斗内部全空透明，仅在切口处呈现气体吸收脱离气泡) ── */}
       {isAbsorbing && !isDeep && (

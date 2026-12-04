@@ -97,6 +97,17 @@ export function DryingTubeApparatus({
           {/* 脱脂棉 (左右两侧塞脱脂棉防粉末被气体吹飞) */}
           <ellipse cx={w * 0.3} cy={0} rx={3} ry={6} fill={SCENE_COLORS.materials.asbestos} />
           <ellipse cx={w * 0.78} cy={0} rx={3} ry={3.5} fill={SCENE_COLORS.materials.asbestos} />
+          {/* 左侧大口单孔橡皮塞（教材规范：导气管经单孔塞接入球形干燥管大口） */}
+          <rect
+            x={-4}
+            y={-7}
+            width={8}
+            height={14}
+            rx={1.5}
+            fill={SCENE_COLORS.stopper.rubberStopper}
+            stroke={SCENE_COLORS.stopper.rubberStopperBorder}
+            strokeWidth={1}
+          />
         </g>
       ) : (
         /* 2. U型管 (高保真标准高中化学画法：双壁玻璃管、双孔橡皮塞、脱脂棉与干燥颗粒，平稳立于台面) */
@@ -153,6 +164,12 @@ export function DryingTubeApparatus({
                 <ellipse cx={cx1} cy={h * 0.42} rx={innerR - 1} ry={4} fill={SCENE_COLORS.materials.asbestos} />
                 <ellipse cx={cx2} cy={h * 0.42} rx={innerR - 1} ry={4} fill={SCENE_COLORS.materials.asbestos} />
 
+                {/* 塞内下段导管（绘制在橡皮塞下方，保证橡皮塞遮挡穿孔） */}
+                <line x1={cx1} y1={2} x2={cx1} y2={24} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={6} strokeLinecap="square" />
+                <line x1={cx1} y1={2} x2={cx1} y2={24} stroke={withAlpha(SCENE_COLORS.tube.glass, 0.85)} strokeWidth={3} strokeLinecap="square" />
+                <line x1={cx2} y1={2} x2={cx2} y2={24} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={6} strokeLinecap="square" />
+                <line x1={cx2} y1={2} x2={cx2} y2={24} stroke={withAlpha(SCENE_COLORS.tube.glass, 0.85)} strokeWidth={3} strokeLinecap="square" />
+
                 {/* 左右管口单孔橡胶塞 (倒梯形内嵌塞，上顶面在 y=2) */}
                 <polygon
                   points={`
@@ -177,45 +194,11 @@ export function DryingTubeApparatus({
                   strokeWidth={1}
                 />
 
-                {/* 左短导管 (外壁 6px / 高光 3px，顶端露出到 y=-10) */}
-                <line
-                  x1={cx1}
-                  y1={-10}
-                  x2={cx1}
-                  y2={24}
-                  stroke={SCENE_COLORS.materials.glassBorder}
-                  strokeWidth={6}
-                  strokeLinecap="square"
-                />
-                <line
-                  x1={cx1}
-                  y1={-10}
-                  x2={cx1}
-                  y2={24}
-                  stroke={withAlpha(SCENE_COLORS.tube.glass, 0.85)}
-                  strokeWidth={3}
-                  strokeLinecap="square"
-                />
-
-                {/* 右短导管 (外壁 6px / 高光 3px，顶端露出到 y=-10) */}
-                <line
-                  x1={cx2}
-                  y1={-10}
-                  x2={cx2}
-                  y2={24}
-                  stroke={SCENE_COLORS.materials.glassBorder}
-                  strokeWidth={6}
-                  strokeLinecap="square"
-                />
-                <line
-                  x1={cx2}
-                  y1={-10}
-                  x2={cx2}
-                  y2={24}
-                  stroke={withAlpha(SCENE_COLORS.tube.glass, 0.85)}
-                  strokeWidth={3}
-                  strokeLinecap="square"
-                />
+                {/* 塞顶上方外露短导管（仅在 y=-10..2，不覆盖橡皮塞） */}
+                <line x1={cx1} y1={-10} x2={cx1} y2={2} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={6} strokeLinecap="square" />
+                <line x1={cx1} y1={-10} x2={cx1} y2={2} stroke={withAlpha(SCENE_COLORS.tube.glass, 0.85)} strokeWidth={3} strokeLinecap="square" />
+                <line x1={cx2} y1={-10} x2={cx2} y2={2} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={6} strokeLinecap="square" />
+                <line x1={cx2} y1={-10} x2={cx2} y2={2} stroke={withAlpha(SCENE_COLORS.tube.glass, 0.85)} strokeWidth={3} strokeLinecap="square" />
               </g>
             )
           })()}

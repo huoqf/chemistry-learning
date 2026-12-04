@@ -14,6 +14,8 @@ export interface GasJarApparatusProps {
   fillLevel?: number
   /** 内部洗液/气体颜色 */
   fillColor?: string
+  /** 气体收集/塞管显式模式（推荐传入，避免依赖默认 hasTubes=true） */
+  mode?: 'open' | 'covered' | 'double-tube'
   /** 是否盖有毛玻璃片 */
   hasCover?: boolean
   /** 是否配有洗气/除杂双玻璃导管 */
@@ -48,8 +50,9 @@ export function GasJarApparatus({
   height = 110,
   fillLevel = 0,
   fillColor = SCENE_COLORS.reagent.solution,
-  hasCover = false,
-  hasTubes = true,
+  mode,
+  hasCover: rawHasCover = false,
+  hasTubes: rawHasTubes = true,
   tubeMode = 'long-in-short-out',
   hasTailGas = true,
   gasLabel,
@@ -57,6 +60,8 @@ export function GasJarApparatus({
   inverted = false,
   font = (n) => n,
 }: GasJarApparatusProps) {
+  const hasCover = mode ? mode === 'covered' : rawHasCover
+  const hasTubes = mode ? mode === 'double-tube' : rawHasTubes
   const w = width
   const h = height
   const isTiny = w < 40

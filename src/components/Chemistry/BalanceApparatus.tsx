@@ -10,6 +10,16 @@ export interface BalanceApparatusProps {
   variant?: 'pan' | 'digital'
   /** 当前称量质量/读数 (g) */
   weight?: number
+  /** 横梁倾斜角度（度，负值表示左盘偏重下沉，默认 0） */
+  tiltAngle?: number
+  /** 是否显示中央质量读数文本（默认 true） */
+  showWeightText?: boolean
+  /** 左盘上方物料标签 */
+  leftPanLabel?: string
+  /** 右盘上方砝码标签 */
+  rightPanLabel?: string
+  /** 左盘物料颜色（可选，传入时在左盘绘制小烧杯+物料） */
+  leftPanColor?: string
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -27,9 +37,19 @@ export function BalanceApparatus({
   y,
   variant = 'pan',
   weight = 5.8,
+  tiltAngle = 0,
+  showWeightText = true,
+  leftPanLabel,
+  rightPanLabel,
+  leftPanColor,
   font = (n) => n,
 }: BalanceApparatusProps) {
   const isDigital = variant === 'digital'
+  const rad = (tiltAngle * Math.PI) / 180
+  const leftPivotDx = 50 - 32 * Math.cos(rad) - 18
+  const leftPivotDy = 12 - 32 * Math.sin(rad) - 12
+  const rightPivotDx = 50 + 32 * Math.cos(rad) - 82
+  const rightPivotDy = 12 + 32 * Math.sin(rad) - 12
 
   return (
     <g transform={`translate(${x}, ${y})`} id="balance-apparatus">
@@ -177,7 +197,7 @@ export function BalanceApparatus({
             <line x1={0} y1={-1} x2={0} y2={-11} stroke="#EF4444" strokeWidth={1} />
             <line x1={-6} y1={-2} x2={-6} y2={-8} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth={0.8} />
             <line x1={6} y1={-2} x2={6} y2={-8} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth={0.8} />
-            {/* 竖直下垂指针 (从横梁中心延伸向下指零) */}
+            {/* 竖直下垂指针 (左重左偏：负倾角下末端向左摆) */}
             <line
               x1={0}
               y1={-30}
@@ -186,24 +206,27 @@ export function BalanceApparatus({
               stroke="#B91C1C"
               strokeWidth={1.5}
               strokeLinecap="round"
+              transform={tiltAngle !== 0 ? `rotate(${-tiltAngle} 0 -30)` : undefined}
             />
           </g>
 
           {/* 横梁 (Balance Beam) */}
-          <line
-            x1={14}
-            y1={12}
-            x2={86}
-            y2={12}
-            stroke={SCENE_COLORS.materials.iron}
-            strokeWidth={STROKE.objectLine + 0.5}
-          />
-          {/* 左右平衡螺母 (Balance Nuts) */}
-          <rect x={11} y={10} width={4} height={4} rx={1} fill={SCENE_COLORS.materials.metalSheen} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth={0.5} />
-          <rect x={85} y={10} width={4} height={4} rx={1} fill={SCENE_COLORS.materials.metalSheen} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth={0.5} />
+          <g transform={tiltAngle !== 0 ? `rotate(${tiltAngle} 50 12)` : undefined}>
+            <line
+              x1={14}
+              y1={12}
+              x2={86}
+              y2={12}
+              stroke={SCENE_COLORS.materials.iron}
+              strokeWidth={STROKE.objectLine + 0.5}
+            />
+            {/* 左右平衡螺母 (Balance Nuts) */}
+            <rect x={11} y={10} width={4} height={4} rx={1} fill={SCENE_COLORS.materials.metalSheen} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth={0.5} />
+            <rect x={85} y={10} width={4} height={4} rx={1} fill={SCENE_COLORS.materials.metalSheen} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth={0.5} />
+          </g>
 
-          {/* 左托盘与吊架 (左物) */}
-          <g id="left-pan">
+          {/* 左托盘与吊架 (左物，竖直悬挂) */}
+          <g id="left-pan" transform={`translate(${leftPivotDx}, ${leftPivotDy})`}>
             {/* 托盘吊杆 */}
             <path
               d="M 18 13 L 18 26 L 10 32 M 18 26 L 26 32"
@@ -221,10 +244,21 @@ export function BalanceApparatus({
               stroke={SCENE_COLORS.materials.metalBorder}
               strokeWidth={STROKE.reference}
             />
+            {leftPanColor && (
+              <g>
+                <rect x={9} y={19} width={18} height={12} rx={1.5} fill={SCENE_COLORS.container.beaker} fillOpacity={0.35} stroke={SCENE_COLORS.container.beakerBorder} strokeWidth={0.8} />
+                <rect x={10} y={24} width={16} height={6} rx={1} fill={leftPanColor} />
+              </g>
+            )}
+            {leftPanLabel && (
+              <text x={18} y={16} textAnchor="middle" fontSize={font(5.5)} fill={SCENE_COLORS.labels.chemicalFormula} fontWeight="bold">
+                {leftPanLabel}
+              </text>
+            )}
           </g>
 
-          {/* 右托盘与吊架 (右码) */}
-          <g id="right-pan">
+          {/* 右托盘与吊架 (右码，竖直悬挂) */}
+          <g id="right-pan" transform={`translate(${rightPivotDx}, ${rightPivotDy})`}>
             {/* 托盘吊杆 */}
             <path
               d="M 82 13 L 82 26 L 74 32 M 82 26 L 90 32"
@@ -242,19 +276,29 @@ export function BalanceApparatus({
               stroke={SCENE_COLORS.materials.metalBorder}
               strokeWidth={STROKE.reference}
             />
+            {rightPanLabel && (
+              <g>
+                <rect x={76} y={21} width={12} height={10} rx={1.5} fill={SCENE_COLORS.materials.iron} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth={0.8} />
+                <text x={82} y={16} textAnchor="middle" fontSize={font(5.5)} fill={SCENE_COLORS.labels.chemicalFormula} fontWeight="bold">
+                  {rightPanLabel}
+                </text>
+              </g>
+            )}
           </g>
 
           {/* 质量读数标注 */}
-          <text
-            x={50}
-            y={34}
-            textAnchor="middle"
-            fontSize={font(FONT.annotation)}
-            fill={SCENE_COLORS.labels.chemicalFormula}
-            fontWeight="bold"
-          >
-            {`${weight.toFixed(1)} g`}
-          </text>
+          {showWeightText && (
+            <text
+              x={50}
+              y={34}
+              textAnchor="middle"
+              fontSize={font(FONT.annotation)}
+              fill={SCENE_COLORS.labels.chemicalFormula}
+              fontWeight="bold"
+            >
+              {`${weight.toFixed(1)} g`}
+            </text>
+          )}
         </g>
       )}
     </g>

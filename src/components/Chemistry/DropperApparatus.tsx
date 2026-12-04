@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { SCENE_COLORS, withAlpha } from '@/theme'
 
 export interface DropperApparatusProps {
@@ -48,6 +49,7 @@ export function DropperApparatus({
   dropTargetY,
   isDeep = false,
 }: DropperApparatusProps) {
+  const clipId = `dropper-clip-${useId().replace(/:/g, '')}`
   const actualBodyHeight = isDeep ? bodyHeight + 40 : bodyHeight
   const bulbHeight = isSqueezed ? 20 : 26
   const bulbWidth = isSqueezed ? 18 : 16
@@ -115,7 +117,7 @@ export function DropperApparatus({
       {/* 2. 管内吸收试剂液体 (Reagent Liquid) */}
       {liquidLevel > 0 && (
         <g>
-          <clipPath id={`dropper-clip-${x}-${y}`}>
+          <clipPath id={clipId}>
             <path
               d={`
                 M ${x - halfW + 1} ${bodyTopY}
@@ -134,7 +136,7 @@ export function DropperApparatus({
             width={bodyWidth}
             height={liquidH}
             fill={liquidColor}
-            clipPath={`url(#dropper-clip-${x}-${y})`}
+            clipPath={`url(#${clipId})`}
           />
         </g>
       )}

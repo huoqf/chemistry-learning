@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { SCENE_COLORS, withAlpha, STROKE } from '@/theme'
 import type { FontScaler } from '@/theme'
 
@@ -24,6 +25,8 @@ export interface SeparatoryFunnelApparatusProps {
   hasStopper?: boolean
   /** 自定义下颈 Stem 长度 (用于穿过橡皮塞深插入发生容器) */
   stemLength?: number
+  /** 45° 斜切尖嘴长边朝向：'right' (默认朝右紧贴右侧烧杯内壁) | 'left' (朝左紧贴左侧内壁) */
+  tipSide?: 'right' | 'left'
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -48,7 +51,9 @@ export function SeparatoryFunnelApparatus({
   isOpen = false,
   hasStopper = true,
   stemLength,
+  tipSide = 'right',
 }: SeparatoryFunnelApparatusProps) {
+  const clipId = `funnel-clip-${useId().replace(/:/g, '')}`
   const w = width
   const h = height
   const isTiny = w < 40
@@ -64,18 +69,20 @@ export function SeparatoryFunnelApparatus({
   // 旋塞活塞紧靠球腹下锥处，为活塞下方留出 50px 以上的修长导管！
   const valveY = neckH + bulbH + 12
 
-  // 管嘴下端 45° 斜切尖嘴 (Beveled Tip) 几何 (长边朝右，紧贴右侧烧杯内壁)
+  // 管嘴下端 45° 斜切尖嘴 (Beveled Tip) 几何
   const stemLeftX = w * 0.5 - 4
   const stemRightX = w * 0.5 + 4
   const tipCutY = h - 14
+  const leftTipY = tipSide === 'left' ? h : tipCutY
+  const rightTipY = tipSide === 'right' ? h : tipCutY
 
-  // 梨形漏斗主体 Path (长边延伸至 stemRightX, h)
+  // 梨形漏斗主体 Path
   const funnelPath = `
     M ${neckLeft} ${neckH}
     L ${neckRight} ${neckH}
     C ${w * 1.1} ${neckH + bulbH * 0.3}, ${w * 0.9} ${neckH + bulbH * 0.7}, ${stemRightX} ${neckH + bulbH}
-    L ${stemRightX} ${h}
-    L ${stemLeftX} ${tipCutY}
+    L ${stemRightX} ${rightTipY}
+    L ${stemLeftX} ${leftTipY}
     L ${stemLeftX} ${neckH + bulbH}
     C ${w * 0.1} ${neckH + bulbH * 0.7}, -${w * 0.1} ${neckH + bulbH * 0.3}, ${neckLeft} ${neckH}
     Z
@@ -108,12 +115,12 @@ export function SeparatoryFunnelApparatus({
         strokeWidth={STROKE.objectLine}
       />
 
-      {/* 45° 斜切口切面高光线 (从左切面斜向右下尖端) */}
+      {/* 45° 斜切口切面高光线 */}
       <line
         x1={stemLeftX}
-        y1={tipCutY}
+        y1={leftTipY}
         x2={stemRightX}
-        y2={h}
+        y2={rightTipY}
         stroke={SCENE_COLORS.materials.glassBorder}
         strokeWidth={1.5}
       />
@@ -131,7 +138,7 @@ export function SeparatoryFunnelApparatus({
       )}
 
       {/* 液体填充层 (双层萃取相裁剪) */}
-      <g clipPath={`url(#funnel-clip-${x}-${y})`}>
+      <g clipPath={`url(#${clipId})`}>
         {/* 下层水相 */}
         {bottomFillLevel > 0 && (
           <rect
@@ -157,7 +164,7 @@ export function SeparatoryFunnelApparatus({
       </g>
 
       <defs>
-        <clipPath id={`funnel-clip-${x}-${y}`}>
+        <clipPath id={clipId}>
           <path d={funnelPath} />
         </clipPath>
       </defs>

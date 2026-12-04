@@ -26,6 +26,8 @@ export interface IronSupportApparatusProps {
   ringRadius?: number
   /** 底座朝向：'left' 时底座向左展开(立柱靠右，完全避开右侧酒精灯)，默认向右 */
   baseAlign?: 'left' | 'right'
+  /** 铁夹伸出方向：'right' (默认向右夹持) | 'left' (向左夹持) */
+  clampSide?: 'right' | 'left'
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -50,6 +52,7 @@ export function IronSupportApparatus({
   ringPos = 0.65,
   ringRadius = 35,
   baseAlign = 'right',
+  clampSide = 'right',
 }: IronSupportApparatusProps) {
   const w = width
   const h = height
@@ -64,13 +67,15 @@ export function IronSupportApparatus({
   const poleLeft = baseAlign === 'left' ? (baseLeft + baseW - 12) : (baseLeft + baseW * 0.2)
   const poleCenterX = poleLeft + poleW / 2
 
+  const armSign = clampSide === 'left' ? -1 : 1
+
   // 若提供了 targetClampPoint，智能反推 clampPos
   let effectiveClampPos = clampPos
   let armLength = w * 0.45
   if (targetClampPoint) {
     const targetRelY = targetClampPoint.y - y
     effectiveClampPos = Math.max(0.05, Math.min(0.95, (targetRelY - 10) / (h - baseH - 20)))
-    armLength = Math.max(20, targetClampPoint.x - (x + poleCenterX))
+    armLength = Math.max(20, (targetClampPoint.x - (x + poleCenterX)) * armSign)
   }
 
   const clampY = 10 + (h - baseH - 20) * effectiveClampPos
@@ -120,20 +125,20 @@ export function IronSupportApparatus({
             strokeWidth={1}
           />
           {/* 紧固旋钮柄 */}
-          <circle cx={-9} cy={0} r={3} fill="#475569" stroke="#0F172A" strokeWidth={0.8} />
+          <circle cx={-9 * armSign} cy={0} r={3} fill="#475569" stroke="#0F172A" strokeWidth={0.8} />
 
           {/* 横向延伸金属臂 */}
           <line
             x1={0}
             y1={0}
-            x2={armLength}
+            x2={armSign * armLength}
             y2={0}
             stroke={SCENE_COLORS.heatingAndSupport.ironRing}
             strokeWidth={STROKE.objectLine}
           />
 
           {/* 教材标准两爪夹 (Prong Clamp Jaws: 紧扣瓶颈) */}
-          <g transform={`translate(${armLength}, 0) rotate(${clampAngle})`}>
+          <g transform={`translate(${armSign * armLength}, 0) rotate(${clampAngle}) scale(${armSign}, 1)`}>
             {/* 上夹爪主体与防滑胶套 (紧贴瓶颈上半弧) */}
             <path
               d="M -6,-2 L 0,-10 L 14,-13"

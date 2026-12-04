@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { SCENE_COLORS, withAlpha, STROKE, FONT } from '@/theme'
 import type { FontScaler } from '@/theme'
 
@@ -55,6 +56,7 @@ export function BeakerApparatus({
   font = (n) => n,
   label,
 }: BeakerApparatusProps) {
+  const clipId = `beaker-clip-${useId().replace(/:/g, '')}`
   const w = width
   const h = height
   const wallT = Math.max(2, w * 0.04)
@@ -109,7 +111,7 @@ export function BeakerApparatus({
 
       {/* 3. 溶液填充与表面张力凹液面 (Meniscus curve) */}
       {fillLevel > 0 && (
-        <g clipPath={`url(#beaker-clip-${x}-${y})`}>
+        <g clipPath={`url(#${clipId})`}>
           <rect
             x={wallT}
             y={liquidY}
@@ -131,7 +133,7 @@ export function BeakerApparatus({
 
       {/* 4. 底部沉淀物填充与颗粒质感 */}
       {precipitateLevel > 0 && (
-        <g clipPath={`url(#beaker-clip-${x}-${y})`}>
+        <g clipPath={`url(#${clipId})`}>
           <rect
             x={wallT}
             y={h - wallT - pptH}
@@ -179,7 +181,7 @@ export function BeakerApparatus({
 
       {/* 剪裁模版 */}
       <defs>
-        <clipPath id={`beaker-clip-${x}-${y}`}>
+        <clipPath id={clipId}>
           <path d={bodyPath} />
         </clipPath>
       </defs>

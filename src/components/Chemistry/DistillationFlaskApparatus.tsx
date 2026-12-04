@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { SCENE_COLORS, withAlpha, STROKE } from '@/theme'
 import type { FontScaler } from '@/theme'
 
@@ -52,6 +53,7 @@ export function DistillationFlaskApparatus({
   font: _font = (n) => n,
   label: _label,
 }: DistillationFlaskApparatusProps) {
+  const clipId = `distill-clip-${useId().replace(/:/g, '')}`
   const w = width
   const h = height
   const isTiny = w < 40
@@ -94,7 +96,7 @@ export function DistillationFlaskApparatus({
 
       {/* 内部液体 (球体底部剪裁填充) */}
       {fillLevel > 0 && (
-        <g clipPath={`url(#flask-clip-${x}-${y})`}>
+        <g clipPath={`url(#${clipId})`}>
           <rect
             x={0}
             y={h - (bulbR * 2 + 10) * fillLevel}
@@ -107,7 +109,7 @@ export function DistillationFlaskApparatus({
       )}
 
       <defs>
-        <clipPath id={`flask-clip-${x}-${y}`}>
+        <clipPath id={clipId}>
           <path d={bodyPath} />
         </clipPath>
       </defs>

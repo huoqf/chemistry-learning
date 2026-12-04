@@ -113,11 +113,23 @@ export function CondenserApparatus({
         </g>
       )}
 
-      {/* 进出水文字说明 */}
+      {/* 进出水文字说明（反向旋转保持水平可读） */}
       {!isTiny && hasWater && (
         <g fontSize={font(FONT.annotation)} fill={SCENE_COLORS.industrialPipeline.liquidPipe}>
-          <text x={w * 0.75 + 4} y={outerY + outerH + 12}>水进</text>
-          <text x={w * 0.25 + 4} y={outerY - 12}>水出</text>
+          <text
+            x={w * 0.75 + 4}
+            y={outerY + outerH + 12}
+            transform={tiltAngle !== 0 ? `rotate(${-tiltAngle}, ${w * 0.75 + 4}, ${outerY + outerH + 12})` : undefined}
+          >
+            水进
+          </text>
+          <text
+            x={w * 0.25 + 4}
+            y={outerY - 12}
+            transform={tiltAngle !== 0 ? `rotate(${-tiltAngle}, ${w * 0.25 + 4}, ${outerY - 12})` : undefined}
+          >
+            水出
+          </text>
         </g>
       )}
     </g>

@@ -9,6 +9,25 @@
 
 import { applyRotate } from '@/utils/svgTransform'
 
+export {
+  getBeakerPorts,
+  getBurettePorts,
+  getTestTubePorts,
+  getAlcoholLampPorts,
+  getCondenserPorts,
+  getErlenmeyerFlaskPorts,
+  getEvaporatingDishPorts,
+  getVolumetricFlaskPorts,
+  type BeakerPorts,
+  type BurettePorts,
+  type TestTubePorts,
+  type AlcoholLampPorts,
+  type CondenserPorts,
+  type ErlenmeyerFlaskPorts,
+  type EvaporatingDishPorts,
+  type VolumetricFlaskPorts,
+} from './ports/containerAndHeatingPorts'
+
 // ── NoHeatGeneratorApparatus 内部几何常量（与组件文件共享同一推导，保持端口 100% 一致）──
 const FLASK_W = 90
 const FLASK_H = 110
@@ -55,6 +74,10 @@ export interface IronSupportPorts {
   ringCenterPos: { x: number; y: number }
   /** 铁架台底座中心 */
   baseCenterPos: { x: number; y: number }
+  /** 竖立铁杆中心 X（Design Space） */
+  poleCenterX: number
+  /** 铁架台底座底边 Y（Design Space） */
+  baseY: number
 }
 
 /**
@@ -67,21 +90,27 @@ export function getIronSupportPorts(
   height = 240,
   clampPos = 0.35,
   ringPos = 0.65,
-  ringRadius = 35
+  ringRadius = 35,
+  baseAlign: 'right' | 'left' = 'right',
+  clampSide: 'right' | 'left' = 'right'
 ): IronSupportPorts {
-  const baseH = 14
-  const baseW = width * 0.9
-  const baseLeft = (width - baseW) / 2
+  const baseH = 10
+  const baseW = baseAlign === 'left' ? 56 : width * 0.9
+  const baseLeft = baseAlign === 'left' ? width - baseW : (width - baseW) / 2
   const poleW = 6
-  const poleLeft = baseLeft + baseW * 0.2
+  const poleLeft = baseAlign === 'left' ? baseLeft + baseW - 12 : baseLeft + baseW * 0.2
+  const poleCenterX = x + poleLeft + poleW / 2
 
   const clampY = y + 10 + (height - baseH - 20) * clampPos
   const ringY = y + 10 + (height - baseH - 20) * ringPos
+  const armSign = clampSide === 'left' ? -1 : 1
 
   return {
-    clampTipPos: { x: x + poleLeft + poleW / 2 + width * 0.45, y: clampY },
-    ringCenterPos: { x: x + poleLeft + poleW / 2 + width * 0.3 + ringRadius * 0.6, y: ringY },
+    clampTipPos: { x: poleCenterX + armSign * width * 0.45, y: clampY },
+    ringCenterPos: { x: poleCenterX + width * 0.3 + ringRadius * 0.6, y: ringY },
     baseCenterPos: { x: x + width * 0.5, y: y + height - baseH / 2 },
+    poleCenterX,
+    baseY: y + height,
   }
 }
 
@@ -185,12 +214,14 @@ export function getSeparatoryFunnelPorts(
   x: number,
   y: number,
   width = 80,
-  height = 180
+  height = 180,
+  tipSide: 'right' | 'left' = 'right'
 ): SeparatoryFunnelPorts {
+  const tipX = tipSide === 'left' ? x + width * 0.5 - 4 : x + width * 0.5 + 4
   return {
     topNeckPort: { x: x + width * 0.5, y: y },
-    bottomTipPort: { x: x + width * 0.5 + 4, y: y + height },
-    tipContactPort: { x: x + width * 0.5 + 4, y: y + height },
+    bottomTipPort: { x: tipX, y: y + height },
+    tipContactPort: { x: tipX, y: y + height },
     ringSupportPoint: { x: x + width * 0.5, y: y + height * 0.35 },
   }
 }
@@ -386,60 +417,6 @@ export function getAntiSiphonFunnelPorts(
   }
 }
 
-export interface BeakerPorts {
-  /** 烧杯左侧内壁坐标 (高考靠壁放液对齐点) */
-  innerWallLeft: { x: number; y: number }
-  /** 烧杯右侧内壁坐标 */
-  innerWallRight: { x: number; y: number }
-  /** 烧杯口左上边沿 */
-  mouthLeft: { x: number; y: number }
-  /** 烧杯底部中心 */
-  bottomPort: { x: number; y: number }
-}
-
-/**
- * 静态计算烧杯组件的关键连接锚点 (Design Space)
- */
-export function getBeakerPorts(
-  x: number,
-  y: number,
-  width = 80,
-  height = 100
-): BeakerPorts {
-  const wallT = Math.max(2, width * 0.04)
-  return {
-    innerWallLeft: { x: x + wallT, y: y + 10 },
-    innerWallRight: { x: x + width - wallT, y: y + 10 },
-    mouthLeft: { x: x + width * 0.3, y: y - 10 },
-    bottomPort: { x: x + width * 0.5, y: y + height },
-  }
-}
-
-export interface BurettePorts {
-  /** 滴定管顶部加液口 */
-  topPort: { x: number; y: number }
-  /** 滴定管下端尖嘴 (滴落点) */
-  tipPort: { x: number; y: number }
-  /** 滴定管双夹/铁夹夹持点 */
-  clampPoint: { x: number; y: number }
-}
-
-/**
- * 静态计算滴定管组件的关键连接锚点 (Design Space)
- */
-export function getBurettePorts(
-  x: number,
-  y: number,
-  width = 30,
-  height = 240
-): BurettePorts {
-  return {
-    topPort: { x: x + width * 0.5, y: y },
-    tipPort: { x: x + width * 0.5, y: y + height },
-    clampPoint: { x: x + width * 0.5, y: y + height * 0.4 },
-  }
-}
-
 export interface DryingTubePorts {
   inletPort: { x: number; y: number; direction?: 'left' | 'up' }
   outletPort: { x: number; y: number; direction?: 'right' | 'up' }
@@ -529,5 +506,86 @@ export function getLiquidHeatingGeneratorPorts(
   return {
     sideArmPort: flaskPorts.sideArmPort,
     topNeckPort: flaskPorts.topNeckPort,
+  }
+}
+
+export interface FilterFunnelPorts {
+  /** 漏斗上口中心 */
+  topRimCenter: { x: number; y: number }
+  /** 漏斗铁圈卡位点 */
+  ringSupportY: number
+  /** 45° 斜切尖嘴贴壁触点 */
+  tipContactPort: { x: number; y: number }
+}
+
+/**
+ * 静态计算过滤漏斗关键锚点 (Design Space)
+ */
+export function getFilterFunnelPorts(
+  x: number,
+  y: number,
+  width = 120,
+  height = 180,
+  tipSide: 'left' | 'right' = 'left',
+): FilterFunnelPorts {
+  const cx = x + width * 0.5
+  const coneH = Math.round(height * 0.55)
+  const tipX = tipSide === 'left' ? cx - 6 : cx + 6
+  return {
+    topRimCenter: { x: cx, y },
+    ringSupportY: y + Math.round(coneH * 0.72),
+    tipContactPort: { x: tipX, y: y + height },
+  }
+}
+
+export interface LongNeckFunnelPorts {
+  /** 上口加液中心 */
+  topCupCenter: { x: number; y: number }
+  /** 细颈中心 x */
+  stemCenterX: number
+  /** 长颈最底端 */
+  bottomTipPort: { x: number; y: number }
+}
+
+/**
+ * 静态计算长颈漏斗关键锚点 (Design Space)
+ */
+export function getLongNeckFunnelPorts(
+  x: number,
+  y: number,
+  width = 76,
+  height = 260,
+): LongNeckFunnelPorts {
+  const cx = x + width * 0.5
+  return {
+    topCupCenter: { x: cx, y },
+    stemCenterX: cx,
+    bottomTipPort: { x: cx, y: y + height },
+  }
+}
+
+export interface ConstantPressureFunnelPorts {
+  /** 主漏斗单颈中心 x（穿单孔塞） */
+  stemCenterX: number
+  /** 单颈最底端 */
+  bottomTipPort: { x: number; y: number }
+  /** 右侧一体化恒压支管中点（用于标注 p1 = p2） */
+  sideTubeMidPort: { x: number; y: number }
+}
+
+/**
+ * 静态计算恒压滴液漏斗关键锚点 (Design Space)
+ */
+export function getConstantPressureFunnelPorts(
+  x: number,
+  y: number,
+  width = 110,
+  height = 210,
+): ConstantPressureFunnelPorts {
+  const bodyCenterX = x + Math.round(width * 0.4)
+  return {
+    stemCenterX: bodyCenterX,
+    bottomTipPort: { x: bodyCenterX, y: y + height },
+    sideTubeMidPort: { x: x + width - 12, y: y + Math.round(height * 0.35) },
   }
 }

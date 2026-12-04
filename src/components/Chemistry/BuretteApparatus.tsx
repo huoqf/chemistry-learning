@@ -107,10 +107,10 @@ export function BuretteApparatus({
         />
       )}
 
-      {/* 刻度线（非微缩模式） */}
+      {/* 刻度线（非微缩模式：标准 50 mL 滴定管 0~50 刻度） */}
       {!isTiny && (
         <g opacity={0.7}>
-          {[0, 0.2, 0.4, 0.6, 0.8, 1.0].map((ratio, idx) => {
+          {[0, 0.25, 0.5, 0.75, 1.0].map((ratio, idx) => {
             const lineY = 12 + mainTubeH * 0.9 * ratio
             const isMajor = idx % 2 === 0
             const tickLength = isMajor ? tubeW * 0.6 : tubeW * 0.35
@@ -133,7 +133,7 @@ export function BuretteApparatus({
                     fill={SCENE_COLORS.labels.coefficient}
                     opacity={0.7}
                   >
-                    {idx * 10}
+                    {Math.round(ratio * 50)}
                   </text>
                 )}
               </g>
@@ -144,7 +144,7 @@ export function BuretteApparatus({
 
       {/* 底部阀门 / 活塞结构 */}
       {variant === 'acid' ? (
-        /* 酸式：玻璃活塞 */
+        /* 酸式：玻璃活塞（竖直开通、水平关闭） */
         <g transform={`translate(${w * 0.5}, ${valveY})`}>
           <rect
             x={-tubeW * 0.8}
@@ -158,10 +158,10 @@ export function BuretteApparatus({
           />
           {/* 旋转手柄 */}
           <line
-            x1={0}
+            x1={isOpen ? 0 : -10}
             y1={isOpen ? -10 : 0}
-            x2={0}
-            y2={isOpen ? 10 : 10}
+            x2={isOpen ? 0 : 10}
+            y2={isOpen ? 10 : 0}
             stroke={SCENE_COLORS.titrationAndMeasurement.buretteAcidBorder}
             strokeWidth={STROKE.objectLine}
           />

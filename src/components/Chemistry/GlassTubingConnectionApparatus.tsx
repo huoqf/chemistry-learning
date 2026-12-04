@@ -18,6 +18,10 @@ export interface GlassTubingConnectionApparatusProps {
   tubeType?: 'straight' | 'L-shape' | 'Z-shape' | 'bridge' | 'low-bridge' | 'horizontal-socket'
   /** 是否在起点/终点增加橡皮塞套接扣 */
   hasStopperJoint?: boolean
+  /** 自定义绝对/相对 SVG path d（传入时直接使用该路径） */
+  customPathD?: string
+  /** 端点线帽样式（默认 'round'） */
+  lineCap?: 'round' | 'butt'
   /** 气体名称/说明 */
   label?: string
   /** 字体缩放函数 */
@@ -41,6 +45,8 @@ export function GlassTubingConnectionApparatus({
   tubeWidth = 8,
   tubeType = 'L-shape',
   hasStopperJoint = false,
+  customPathD,
+  lineCap = 'round',
   label,
   font = (n) => n,
 }: GlassTubingConnectionApparatusProps) {
@@ -70,7 +76,7 @@ export function GlassTubingConnectionApparatus({
     }
   }
 
-  const pathD = getPathD()
+  const pathD = customPathD ?? getPathD()
 
   return (
     <g transform={`translate(${x}, ${y})`}>
@@ -80,7 +86,7 @@ export function GlassTubingConnectionApparatus({
         fill="none"
         stroke={SCENE_COLORS.materials.glassBorder}
         strokeWidth={tw}
-        strokeLinecap="round"
+        strokeLinecap={lineCap}
         strokeLinejoin="round"
       />
 
@@ -90,7 +96,7 @@ export function GlassTubingConnectionApparatus({
         fill="none"
         stroke={withAlpha(SCENE_COLORS.materials.glass, 0.85)}
         strokeWidth={Math.max(2, tw - 3)}
-        strokeLinecap="round"
+        strokeLinecap={lineCap}
         strokeLinejoin="round"
       />
 

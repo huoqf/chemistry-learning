@@ -65,16 +65,6 @@ export function SafetyBottleApparatus({
         strokeWidth={STROKE.reference}
       />
 
-      {/* 双孔橡皮塞 */}
-      <rect
-        x={lipLeft + 2}
-        y={2}
-        width={lipW - 4}
-        height={12}
-        fill={SCENE_COLORS.materials.rubber}
-        rx={1}
-      />
-
       {/* 瓶身（广口集气瓶形，偏矮胖） */}
       <rect
         x={0}
@@ -100,45 +90,27 @@ export function SafetyBottleApparatus({
         />
       )}
 
-      {/* 左侧短进气管（不伸入液面） */}
-      <line
-        x1={lipLeft + lipW * 0.3}
-        y1={-14}
-        x2={lipLeft + lipW * 0.3}
-        y2={bodyTopY + tubeShortH}
-        stroke={SCENE_COLORS.materials.glassBorder}
-        strokeWidth={6}
-        strokeLinecap="square"
-      />
-      <line
-        x1={lipLeft + lipW * 0.3}
-        y1={-14}
-        x2={lipLeft + lipW * 0.3}
-        y2={bodyTopY + tubeShortH}
-        stroke={withAlpha(SCENE_COLORS.materials.glass, 0.85)}
-        strokeWidth={3}
-        strokeLinecap="square"
+      {/* 塞内下段导管（绘制在橡皮塞下方，保证橡皮塞遮挡穿孔） */}
+      <line x1={lipLeft + lipW * 0.3} y1={10} x2={lipLeft + lipW * 0.3} y2={bodyTopY + tubeShortH} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={6} strokeLinecap="square" />
+      <line x1={lipLeft + lipW * 0.3} y1={10} x2={lipLeft + lipW * 0.3} y2={bodyTopY + tubeShortH} stroke={withAlpha(SCENE_COLORS.materials.glass, 0.85)} strokeWidth={3} strokeLinecap="square" />
+      <line x1={lipLeft + lipW * 0.7} y1={10} x2={lipLeft + lipW * 0.7} y2={bodyTopY + tubeShortH} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={6} strokeLinecap="square" />
+      <line x1={lipLeft + lipW * 0.7} y1={10} x2={lipLeft + lipW * 0.7} y2={bodyTopY + tubeShortH} stroke={withAlpha(SCENE_COLORS.materials.glass, 0.85)} strokeWidth={3} strokeLinecap="square" />
+
+      {/* 双孔橡皮塞（位于导管中间层，遮住塞内对接） */}
+      <rect
+        x={lipLeft + 2}
+        y={2}
+        width={lipW - 4}
+        height={12}
+        fill={SCENE_COLORS.materials.rubber}
+        rx={1}
       />
 
-      {/* 右侧短出气管（不伸入液面） */}
-      <line
-        x1={lipLeft + lipW * 0.7}
-        y1={-14}
-        x2={lipLeft + lipW * 0.7}
-        y2={bodyTopY + tubeShortH}
-        stroke={SCENE_COLORS.materials.glassBorder}
-        strokeWidth={6}
-        strokeLinecap="square"
-      />
-      <line
-        x1={lipLeft + lipW * 0.7}
-        y1={-14}
-        x2={lipLeft + lipW * 0.7}
-        y2={bodyTopY + tubeShortH}
-        stroke={withAlpha(SCENE_COLORS.materials.glass, 0.85)}
-        strokeWidth={3}
-        strokeLinecap="square"
-      />
+      {/* 塞顶上方外露短导管（仅在 y=-14..2） */}
+      <line x1={lipLeft + lipW * 0.3} y1={-14} x2={lipLeft + lipW * 0.3} y2={2} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={6} strokeLinecap="square" />
+      <line x1={lipLeft + lipW * 0.3} y1={-14} x2={lipLeft + lipW * 0.3} y2={2} stroke={withAlpha(SCENE_COLORS.materials.glass, 0.85)} strokeWidth={3} strokeLinecap="square" />
+      <line x1={lipLeft + lipW * 0.7} y1={-14} x2={lipLeft + lipW * 0.7} y2={2} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={6} strokeLinecap="square" />
+      <line x1={lipLeft + lipW * 0.7} y1={-14} x2={lipLeft + lipW * 0.7} y2={2} stroke={withAlpha(SCENE_COLORS.materials.glass, 0.85)} strokeWidth={3} strokeLinecap="square" />
 
       {/* 侧壁反光高光 */}
       <line

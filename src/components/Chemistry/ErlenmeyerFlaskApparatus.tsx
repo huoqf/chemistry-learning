@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { SCENE_COLORS, withAlpha, STROKE, FONT } from '@/theme'
 import type { FontScaler } from '@/theme'
 
@@ -51,6 +52,7 @@ export function ErlenmeyerFlaskApparatus({
   font = (n) => n,
   label,
 }: ErlenmeyerFlaskApparatusProps) {
+  const clipId = `erlen-clip-${useId().replace(/:/g, '')}`
   const w = width
   const h = height
   const isTiny = w < 40
@@ -109,7 +111,7 @@ export function ErlenmeyerFlaskApparatus({
 
       {/* 3. 液体填充与表面凹液面 */}
       {fillLevel > 0 && (
-        <g clipPath={`url(#erlen-clip-${x}-${y})`}>
+        <g clipPath={`url(#${clipId})`}>
           <path
             d={`
               M ${currentLeft} ${liquidTopY}
@@ -160,7 +162,7 @@ export function ErlenmeyerFlaskApparatus({
 
       {/* 剪裁模板 */}
       <defs>
-        <clipPath id={`erlen-clip-${x}-${y}`}>
+        <clipPath id={clipId}>
           <path d={flaskPath} />
         </clipPath>
       </defs>
