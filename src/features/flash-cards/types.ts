@@ -1,15 +1,56 @@
+import type { AnimationStage } from '@/components/UI'
+
 export type FlashCardCategory =
   | 'all'
+  | 'experiment-templates'
   | 'bleaching-redox'
   | 'passivation-acid'
-  | 'equilibrium-color'
+  | 'equilibrium-electrochem'
+  | 'structure-property'
   | 'inorganic-facts'
   | 'organic-experiment'
-  | 'experiment-templates'
+
+export type FlashCardSceneType =
+  | 'bleach-heating'
+  | 'bleach-mix'
+  | 'so2-co2-compare'
+  | 'passivation-heat'
+  | 'cu-hno3-compare'
+  | 'halogen-iron-valence'
+  | 'na-water-cuso4'
+  | 'na2o2-disproportionation'
+  | 'colloid-prep-dialysis'
+  | 'na-stp-state'
+  | 'no2-compress'
+  | 'inert-gas-equilibrium'
+  | 'fe-kscn-equilibrium'
+  | 'salt-evaporation'
+  | 'electrochem-circuit'
+  | 'ionization-energy'
+  | 'hydrogen-bond-compare'
+  | 'bond-crystal-trap'
+  | 'complex-inner-outer'
+  | 'haloalkane-test'
+  | 'sugar-hydrolysis-test'
+  | 'ethanol-temp-control'
+  | 'alcohol-catalytic-ox'
+  | 'benzene-toluene-kmno4'
+  | 'ester-prep-trap'
+  | 'precip-wash'
+  | 'precip-wash-test'
+  | 'wash-reagent-paper'
+  | 'titration-endpoint'
+  | 'airtight-heat'
+  | 'airtight-liquid-level'
+  | 'constant-pressure-funnel'
+  | 'anti-siphon-funnel'
+  | 'crystallization-choice'
+  | 'separation-volumetric'
+  | 'inert-gas-purge'
 
 export interface FlashCard {
   id: string
-  category: FlashCardCategory
+  category: Exclude<FlashCardCategory, 'all'>
   categoryLabel: string
   title: string
   question: string
@@ -22,23 +63,18 @@ export interface FlashCard {
   warningTip: string
   examPoint: string
   relatedKnowledgeIds: string[]
-  sceneType:
-    | 'bleach-heating'
-    | 'passivation-heat'
-    | 'gas-compress'
-    | 'na-water-cuso4'
-    | 'haloalkane-test'
-    | 'fe-kscn-equilibrium'
-    | 'colloid-tyndall'
-    | 'ethanol-reaction'
+  sceneType: FlashCardSceneType
+  stages: AnimationStage[]
+  maxTime?: number
 }
 
+export type FlashCardStudyMode = 'study' | 'quiz'
+
 export interface FlashCardParams {
-  viewMode: number // 0: 盲盒动画/现象场景, 1: 规范踩分, 2: 高考真题变式
-  category: FlashCardCategory // 分类筛选
-  cardIndex: number // 当前卡片索引
-  isRevealed: boolean // 是否显示解析揭晓/翻面
-  selectedOption: 'A' | 'B' | null // 用户选择的选项
-  isHeating: boolean // 实验交互：加热开关
-  isCompressing: boolean // 实验交互：加压开关
+  viewMode: number // 0: 动画/现象场景, 1: 规范踩分, 2: 真题与变式演练
+  studyMode: FlashCardStudyMode
+  category: FlashCardCategory
+  cardIndex: number
+  isRevealed: boolean
+  selectedOption: 'A' | 'B' | null
 }

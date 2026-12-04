@@ -1,130 +1,145 @@
-import { LeftPanel, LeftPanelSection, Button } from '@/components/UI'
+import { Shuffle } from 'lucide-react'
+import {
+  LeftPanel,
+  LeftPanelSection,
+  Button,
+  SegmentedControl,
+  OptionButton,
+} from '@/components/UI'
 import { FLASH_CARD_CATEGORIES } from '../constants'
-import type { FlashCardCategory } from '../types'
-import { Sparkles, Shuffle, ChevronLeft, ChevronRight, Eye, Flame, Gauge } from 'lucide-react'
+import type { FlashCard, FlashCardCategory, FlashCardStudyMode } from '../types'
+import type { FlashCardQuizStats } from '../hooks/useFlashCardChemistry'
 
 interface FlashCardLeftPanelProps {
+  studyMode: FlashCardStudyMode
+  quizStats: FlashCardQuizStats
   category: FlashCardCategory
+  cards: FlashCard[]
   currentIndex: number
   totalCards: number
-  isRevealed: boolean
-  isHeating: boolean
-  isCompressing: boolean
-  sceneType: string
-  cardId?: string
+  onChangeStudyMode: (mode: FlashCardStudyMode) => void
   onChangeCategory: (cat: FlashCardCategory) => void
-  onNextCard: () => void
-  onPrevCard: () => void
+  onSelectCard: (index: number) => void
   onRandomCard: () => void
-  onToggleReveal: () => void
-  onToggleHeating: () => void
-  onToggleCompressing: () => void
 }
 
+const STUDY_MODE_OPTIONS = [
+  { label: '系统精学', value: 'study' },
+  { label: '易错自测', value: 'quiz' },
+]
+
 export function FlashCardLeftPanel({
+  studyMode,
+  quizStats,
   category,
+  cards,
   currentIndex,
   totalCards,
-  isRevealed,
-  isHeating,
-  isCompressing,
-  sceneType,
-  cardId,
+  onChangeStudyMode,
   onChangeCategory,
-  onNextCard,
-  onPrevCard,
+  onSelectCard,
   onRandomCard,
-  onToggleReveal,
-  onToggleHeating,
-  onToggleCompressing,
 }: FlashCardLeftPanelProps) {
-  const supportsHeating = cardId ? (cardId === 'card-1' || cardId === 'card-4') : (sceneType === 'bleach-heating' || sceneType === 'passivation-heat')
-  const supportsCompressing = cardId ? cardId === 'card-6' : sceneType === 'gas-compress'
+  const accuracy =
+    quizStats.answered > 0
+      ? Math.round((quizStats.correct / quizStats.answered) * 100)
+      : 0
+
   return (
     <LeftPanel>
-      <LeftPanelSection title="易错事实盲盒分类筛选">
-            <div className="flex flex-col gap-1.5">
-              {FLASH_CARD_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.value}
-                  onClick={() => onChangeCategory(cat.value as FlashCardCategory)}
-                  className={`px-3 py-2 rounded-lg text-xs font-semibold text-left transition-all flex items-center justify-between ${
-                    category === cat.value
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  {category === cat.value && <Sparkles className="w-3.5 h-3.5 text-amber-300" />}
-                </button>
-              ))}
+      <LeftPanelSection compact title="学习模式">
+        <SegmentedControl
+          options={STUDY_MODE_OPTIONS}
+          value={studyMode}
+          onChange={(val) => onChangeStudyMode(val as FlashCardStudyMode)}
+        />
+        {studyMode === 'quiz' ? (
+          <div className="flex flex-col gap-1.5 pt-1">
+            <div className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-800">
+              <span>
+                已测 <strong>{quizStats.answered}</strong> 题 · 正确{' '}
+                <strong>{quizStats.correct}</strong>
+              </span>
+              <span className="font-semibold">
+                {quizStats.answered > 0 ? `${accuracy}%` : '--'}
+              </span>
             </div>
-          </LeftPanelSection>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={onRandomCard}
+              className="w-full"
+            >
+              <Shuffle className="w-3.5 h-3.5 mr-1.5" />
+              随机抽测一题
+            </Button>
+          </div>
+        ) : (
+          <p className="text-[11px] text-neutral-500 leading-relaxed">
+            精学模式默认展开右屏解析与分阶段动画，适合系统梳理易错点与答题模板。
+          </p>
+        )}
+      </LeftPanelSection>
 
-          <LeftPanelSection title="盲盒抽卡与探究控制">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between text-xs text-slate-600 font-mono font-semibold pb-1">
-                <span>当前盲盒进度：</span>
-                <span className="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
-                  {currentIndex + 1} / {totalCards}
+      <LeftPanelSection compact title="考点分类筛选">
+        <div className="grid grid-cols-2 gap-1.5">
+          {FLASH_CARD_CATEGORIES.map((cat) => (
+            <OptionButton
+              key={cat.value}
+              label={cat.label}
+              selected={category === cat.value}
+              onClick={() => onChangeCategory(cat.value)}
+              className="!px-2 !py-1.5 !text-xs text-center justify-center"
+            />
+          ))}
+        </div>
+      </LeftPanelSection>
+
+      <LeftPanelSection
+        compact
+        title={`考点与模板列表 (${totalCards})`}
+        subtitle={studyMode === 'study' ? '点击切换精学专题' : '自测模式切换自动锁定解析'}
+      >
+        <div className="flex flex-col gap-1.5">
+          {cards.map((card, idx) => {
+            const isSelected = idx === currentIndex
+            return (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() => onSelectCard(idx)}
+                className={`w-full shrink-0 text-left px-2.5 py-2 rounded-lg text-xs transition-colors border flex items-start gap-1.5 ${
+                  isSelected
+                    ? 'bg-primary-50 border-primary-300 text-primary-700 font-semibold shadow-2xs'
+                    : 'bg-white border-neutral-200 text-neutral-700 hover:bg-neutral-50 hover:border-neutral-300'
+                }`}
+              >
+                <span className="font-mono text-[11px] opacity-65 shrink-0 pt-0.5">
+                  {idx + 1}.
                 </span>
-              </div>
+                <span className="leading-snug">{card.title}</span>
+              </button>
+            )
+          })}
+        </div>
+      </LeftPanelSection>
 
-              <div className="grid grid-cols-2 gap-2">
-                <Button variant="secondary" size="sm" onClick={onPrevCard}>
-                  <ChevronLeft className="w-4 h-4 mr-1" />
-                  上一张
-                </Button>
-                <Button variant="secondary" size="sm" onClick={onNextCard}>
-                  下一张
-                  <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </div>
-
-              <Button variant="primary" size="sm" onClick={onRandomCard} className="w-full">
-                <Shuffle className="w-4 h-4 mr-1" />
-                随机抽取盲盒对比卡片
-              </Button>
-
-              <Button
-                variant={isRevealed ? 'secondary' : 'primary'}
-                size="sm"
-                onClick={onToggleReveal}
-                className="w-full mt-1"
-              >
-                <Eye className="w-4 h-4 mr-1" />
-                {isRevealed ? '隐藏盲盒事实解析' : '揭晓盲盒真相 (答案解析)'}
-              </Button>
-            </div>
-          </LeftPanelSection>
-
-          {supportsHeating && (
-            <LeftPanelSection title="实验场景交互控制">
-              <Button
-                variant={isHeating ? 'danger' : 'secondary'}
-                size="sm"
-                onClick={onToggleHeating}
-                className="w-full"
-              >
-                <Flame className="w-4 h-4 mr-1" />
-                {isHeating ? '停止加热 (恢复常温)' : '开启酒精灯加热 (观察现象)'}
-              </Button>
-            </LeftPanelSection>
-          )}
-
-          {supportsCompressing && (
-            <LeftPanelSection title="实验场景交互控制">
-              <Button
-                variant={isCompressing ? 'primary' : 'secondary'}
-                size="sm"
-                onClick={onToggleCompressing}
-                className="w-full"
-              >
-                <Gauge className="w-4 h-4 mr-1" />
-                {isCompressing ? '释放活塞 (恢复常压)' : '快速推动活塞 (压缩加压)'}
-              </Button>
-            </LeftPanelSection>
-          )}
+      <LeftPanelSection compact title="教学思考与探究提示">
+        <div className="text-xs text-neutral-600 leading-relaxed space-y-1.5">
+          <p>
+            <strong className="text-neutral-800">实验条件：</strong>
+            关注常温/加热、浓度差异、溶液酸碱性及表面钝化膜等限定条件。
+          </p>
+          <p>
+            <strong className="text-neutral-800">核心设问：</strong>
+            为何现象看似相同（如褪色、沉淀溶解），微观粒子与反应机理却截然不同？
+          </p>
+          <p>
+            <strong className="text-neutral-800">观察指引：</strong>
+            拖动或点击中屏底部阶段节点，对比操作规范与化学量变化，再结合右屏模板校准表述。
+          </p>
+        </div>
+      </LeftPanelSection>
     </LeftPanel>
   )
 }
