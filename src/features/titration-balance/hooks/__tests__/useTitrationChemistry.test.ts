@@ -195,9 +195,9 @@ describe('useTitrationChemistry — 滴定平衡与离子排序测试', () => {
       )
     })
 
-    it('三大守恒卡片：质子守恒槽位不得塞入物料守恒/近似式', () => {
+    it('三大守恒卡片：非特殊节点显示电荷与物料联立式，半中和点显示标志性质子守恒式', () => {
       const { result } = renderHook(() => useTitrationChemistry({ ...baseParams, vRatio: 0.7 }))
-      expect(result.current.protonBalance.title).toContain('质子守恒')
+      expect(result.current.protonBalance.title).toContain('电荷与物料联立式')
       // 半中和点必须给出标志性守恒式
       const { result: half } = renderHook(() =>
         useTitrationChemistry({ ...baseParams, vRatio: 0.5 })
@@ -279,6 +279,38 @@ describe('useTitrationChemistry — 滴定平衡与离子排序测试', () => {
       ).result.current
       expect(neutralCross.pH).toBeGreaterThan(7)
       expect(neutralCross.orderingExplanation).not.toContain('仍显酸性')
+    })
+
+    it('中性点 (pH=7) 体积、水的电离程度 (计量点极大值) 与浓度对突跃宽度的影响', () => {
+      const neutralPt = renderHook(() =>
+        useTitrationChemistry({ ...baseParams, pKa: 4.75, vRatio: 1.0 })
+      ).result.current
+      const atNeutral = renderHook(() =>
+        useTitrationChemistry({ ...baseParams, pKa: 4.75, vRatio: neutralPt.neutralVRatio })
+      ).result.current
+      expect(atNeutral.pH).toBeCloseTo(7.0, 2)
+      expect(neutralPt.neutralV).toBeLessThan(neutralPt.vEq)
+
+      // 水的电离程度：化学计量点 > 半中和点 & > 过量碱点
+      const halfPt = renderHook(() =>
+        useTitrationChemistry({ ...baseParams, pKa: 4.75, vRatio: 0.5 })
+      ).result.current
+      const overPt = renderHook(() =>
+        useTitrationChemistry({ ...baseParams, pKa: 4.75, vRatio: 1.5 })
+      ).result.current
+      expect(neutralPt.cHWater).toBeGreaterThan(1e-7)
+      expect(neutralPt.cHWater).toBeGreaterThan(halfPt.cHWater)
+      expect(neutralPt.cHWater).toBeGreaterThan(overPt.cHWater)
+
+      // 浓度越稀 (0.01 vs 0.10 mol/L)，突跃上界越低、突跃越窄
+      const dilute = renderHook(() =>
+        useTitrationChemistry({ ...baseParams, c0: 0.01, pKa: 4.75, vRatio: 1.0 })
+      ).result.current
+      expect(dilute.jumpEndPH).toBeLessThan(neutralPt.jumpEndPH)
+
+      // 计量点附近加密采样 (包含 0.999 Veq 与 1.001 Veq)
+      expect(neutralPt.curvePoints.some((p) => Math.abs(p.vRatio - 0.999) < 1e-6)).toBe(true)
+      expect(neutralPt.curvePoints.some((p) => Math.abs(p.vRatio - 1.001) < 1e-6)).toBe(true)
     })
   })
 })

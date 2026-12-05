@@ -144,13 +144,31 @@ export function useAqueousEquilibria(params: TitrationParams) {
       { label: acid.a2Label, fraction: currentDist.delta2 },
     ].sort((a, b) => b.fraction - a.fraction)
 
+    let speciesOrderingText = `c(${speciesSorted[0].label})`
+    for (let i = 1; i < speciesSorted.length; i++) {
+      const prev = speciesSorted[i - 1].fraction
+      const cur = speciesSorted[i].fraction
+      const isEqual = Math.abs(prev - cur) <= Math.max(prev, cur) * 1e-4
+      speciesOrderingText += `${isEqual ? ' = ' : ' > '}c(${speciesSorted[i].label})`
+    }
+
     const precipIon = PRECIP_HYDROXIDES[precipId]
     const allPrecipLines = (Object.values(PRECIP_HYDROXIDES) as PrecipHydroxideConfig[]).map((cfg) => {
+      // 严格裁切在 x ∈ [0, 14] 且 y ∈ [0, 8] 显示域内，防止穿出坐标轴
+      const phAtPm0 = 14 - cfg.pKsp / cfg.chargeN
+      const phAtPm8 = 14 - (cfg.pKsp - 8) / cfg.chargeN
+      const phMin = Math.max(0, Math.min(phAtPm0, phAtPm8))
+      const phMax = Math.min(14, Math.max(phAtPm0, phAtPm8))
       const points: Array<{ x: number; y: number }> = []
-      for (let p = 0; p <= 14; p += 0.5) {
-        const pm = computeEquilibriumPm(cfg, p)
-        if (pm >= -2 && pm <= 12) {
-          points.push({ x: p, y: Math.round(pm * 100) / 100 })
+      if (phMax > phMin) {
+        const steps = 12
+        for (let i = 0; i <= steps; i++) {
+          const p = phMin + ((phMax - phMin) * i) / steps
+          const pm = computeEquilibriumPm(cfg, p)
+          points.push({
+            x: Math.round(p * 1000) / 1000,
+            y: Math.round(Math.max(0, Math.min(8, pm)) * 1000) / 1000,
+          })
         }
       }
       const startPh = Math.round((14 - (cfg.pKsp - 1) / cfg.chargeN) * 100) / 100
@@ -164,9 +182,12 @@ export function useAqueousEquilibria(params: TitrationParams) {
     })
 
     const eqPmAtPh = computeEquilibriumPm(precipIon, ph)
+    const amphotericDissolved = precipIon.id === 'al3' && ph >= 10.5
     // pM = -lg c(M^{n+}): 纵坐标越靠下(pM 越小)，离子浓度越高；故 pM < pM_eq 时 Q > Ksp（过饱和沉淀）
     const precipState: 'precipitate' | 'equilibrium' | 'unsaturated' =
-      Math.abs(testPm - eqPmAtPh) < 0.15
+      amphotericDissolved
+        ? 'unsaturated'
+        : Math.abs(testPm - eqPmAtPh) < 0.15
         ? 'equilibrium'
         : testPm < eqPmAtPh
         ? 'precipitate'
@@ -179,12 +200,14 @@ export function useAqueousEquilibria(params: TitrationParams) {
       ph,
       currentDist,
       speciesSorted,
+      speciesOrderingText,
       distSeries0,
       distSeries1,
       distSeries2,
       precipIon,
       testPm,
       eqPmAtPh: Math.round(eqPmAtPh * 100) / 100,
+      amphotericDissolved,
       precipState,
       allPrecipLines,
       activePrecipLine,

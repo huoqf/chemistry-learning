@@ -16,7 +16,7 @@ export const AqueousEquilibriaRightPanel: React.FC<AqueousEquilibriaRightPanelPr
   const mode = params.exploreMode ?? 'titration'
 
   if (mode === 'distribution') {
-    const { acid, ph, currentDist, speciesSorted } = equilibria
+    const { acid, ph, currentDist, speciesOrderingText } = equilibria
     return (
       <div className="w-full p-2">
         <ChemistryPanel
@@ -31,8 +31,8 @@ export const AqueousEquilibriaRightPanel: React.FC<AqueousEquilibriaRightPanelPr
           formulas={[
             {
               name: '交点求解电离常数公式',
-              latex: `\\mathrm{pH}_{1\\text{交}} = \\mathrm{p}K_{a1} = ${acid.pKa1}; \\quad \\mathrm{pH}_{2\\text{交}} = \\mathrm{p}K_{a2} = ${acid.pKa2}`,
-              note: `当前粒子浓度排序：${speciesSorted.map((s) => `c(${s.label})`).join(' > ')}。`,
+              latex: `\\begin{aligned} & \\mathrm{pH}_{1\\text{交}} = \\mathrm{p}K_{a1} = ${acid.pKa1} \\\\ & \\mathrm{pH}_{2\\text{交}} = \\mathrm{p}K_{a2} = ${acid.pKa2} \\end{aligned}`,
+              note: `当前粒子浓度排序：${speciesOrderingText}。`,
               level: 'core',
             },
             {
@@ -54,7 +54,7 @@ export const AqueousEquilibriaRightPanel: React.FC<AqueousEquilibriaRightPanelPr
     )
   }
 
-  const { precipIon, ph, testPm, eqPmAtPh, precipState, activePrecipLine } = equilibria
+  const { precipIon, ph, testPm, eqPmAtPh, amphotericDissolved, precipState, activePrecipLine } = equilibria
   return (
     <div className="w-full p-2">
       <ChemistryPanel
@@ -62,14 +62,14 @@ export const AqueousEquilibriaRightPanel: React.FC<AqueousEquilibriaRightPanelPr
         title={`沉淀溶解平衡：${precipIon.hydroxideFormula}`}
         quantities={[
           { label: '当前溶液 pH', value: ph.toFixed(1), unit: '', color: CHEMISTRY_COLORS.pH },
-          { label: '平衡态 pM_eq', value: eqPmAtPh.toFixed(2), unit: `n = ${precipIon.chargeN}`, color: CHEMISTRY_COLORS.equilibrium },
-          { label: '测试点 pM', value: testPm.toFixed(2), unit: precipState === 'precipitate' ? 'Q > Ksp 沉淀' : precipState === 'unsaturated' ? 'Q < Ksp 澄清' : '饱和平衡', color: precipState === 'precipitate' ? CHEMISTRY_COLORS.acid : CHEMISTRY_COLORS.base },
-          { label: '完全沉淀 pH (10⁻⁵ M)', value: activePrecipLine.completePh, unit: `开始: ${activePrecipLine.startPh}`, color: CHEMISTRY_COLORS.salt },
+          { label: '平衡态 pM', value: eqPmAtPh.toFixed(2), unit: `n = ${precipIon.chargeN}`, color: CHEMISTRY_COLORS.equilibrium },
+          { label: '测试点 pM', value: testPm.toFixed(2), unit: amphotericDissolved ? '两性溶解为 [Al(OH)₄]⁻' : precipState === 'precipitate' ? 'Q > Ksp 沉淀' : precipState === 'unsaturated' ? 'Q < Ksp 澄清' : '饱和平衡', color: !amphotericDissolved && precipState === 'precipitate' ? CHEMISTRY_COLORS.acid : CHEMISTRY_COLORS.base },
+          { label: '完全沉淀 pH (10⁻⁵ mol/L)', value: activePrecipLine.completePh, unit: `开始(0.1 mol/L): ${activePrecipLine.startPh}`, color: CHEMISTRY_COLORS.salt },
         ]}
         formulas={[
           {
             name: 'pM — pH 直线截距与斜率',
-            latex: `\\mathrm{p}M = -\\lg c(\\mathrm{M}^{${precipIon.chargeN}+}) = \\mathrm{p}K_{sp} - ${precipIon.chargeN}(14 - \\mathrm{pH})`,
+            latex: `\\begin{aligned} \\mathrm{p}M &= -\\lg c(\\mathrm{M}^{${precipIon.chargeN}+}) \\\\ &= \\mathrm{p}K_{sp} - ${precipIon.chargeN}(14 - \\mathrm{pH}) \\end{aligned}`,
             note: `斜率 = +${precipIon.chargeN}（等于阳离子电荷数 n），当前 pKsp = ${precipIon.pKsp}。`,
             level: 'core',
           },
@@ -80,6 +80,9 @@ export const AqueousEquilibriaRightPanel: React.FC<AqueousEquilibriaRightPanelPr
         ]}
         warnings={[
           { text: '【坐标方向警示】：若题目纵轴改为 lg c(Mⁿ⁺)（不带负号），则沉淀区与澄清区上下关系恰好反转！读题第一秒先看清是否带负号。', level: 'danger' },
+          ...(precipIon.id === 'al3'
+            ? [{ text: '【两性氢氧化物特例】：Al(OH)₃ 为两性氢氧化物，当强碱使 pH ≥ 10.5 时溶解生成 [Al(OH)₄]⁻，不能再用单纯 Ksp 直线外推沉淀。', level: 'warning' as const }]
+            : []),
         ]}
       />
     </div>

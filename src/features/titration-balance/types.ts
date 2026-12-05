@@ -59,13 +59,18 @@ export interface TitrationChemistryResult {
   cTitrant: number // 滴定剂浓度
   vEq: number // 计量点体积 (mL)
   vAdd: number // 已滴加体积 (mL)
+  neutralV: number // 常温 25℃ 中性点 (pH = 7) 滴加体积 (mL)
+  neutralVRatio: number // 中性点滴加比例 V_neutral / V_eq
 
   // 各微粒浓度 (mol/L)
   ionConcs: IonConcentration[]
 
-  // 当前点 c(H⁺) / c(OH⁻) (mol/L)，由同一组精确解导出
+  // 当前点 c(H⁺) / c(OH⁻) / 水的电离程度 c_水(H⁺) (mol/L)
   cH: number
   cOH: number
+  cHWater: number
+  cHWaterFormatted: string
+  waterIonizationNote: string
 
   // 离子浓度排序 (如 c(Na⁺) > c(A⁻) > c(OH⁻) > c(H⁺))
   concOrderingLatex: string

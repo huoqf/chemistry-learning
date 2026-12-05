@@ -4,7 +4,8 @@
  */
 
 import { useMemo } from 'react'
-import { LeftPanel, LeftPanelSection, SegmentedControl, ParamControl, Button } from '@/components/UI'
+import { LeftPanel, LeftPanelSection, SegmentedControl, Slider, Button } from '@/components/UI'
+import { DIPROTIC_ACIDS, PRECIP_HYDROXIDES } from '../hooks/useAqueousEquilibria'
 import type {
   TitrationParams,
   TitrationSystemType,
@@ -13,7 +14,7 @@ import type {
   DiproticAcidId,
   PrecipIonId,
 } from '../types'
-import { Zap, RotateCcw } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 
 export interface TitrationLeftPanelProps {
   params: TitrationParams
@@ -28,81 +29,53 @@ export function TitrationLeftPanel({
 }: TitrationLeftPanelProps) {
   const systemOptions = useMemo(
     () => [
-      { label: 'NaOH 滴定 CH₃COOH (弱酸)', value: 'strongBaseWeakAcid' },
-      { label: 'HCl 滴定 NH₃·H₂O (弱碱)', value: 'strongAcidWeakBase' },
-      { label: 'NaOH 滴定 HCl (强强)', value: 'strongBaseStrongAcid' },
+      { label: 'NaOH 滴定一元弱酸 HA (如 CH₃COOH)', value: 'strongBaseWeakAcid' },
+      { label: 'HCl 滴定一元弱碱 BOH (如 NH₃·H₂O)', value: 'strongAcidWeakBase' },
+      { label: 'NaOH 滴定强酸 HCl (强强)', value: 'strongBaseStrongAcid' },
     ],
     []
   )
 
   const indicatorOptions = useMemo(
     () => [
-      { label: '无指示剂', value: 'none' },
-      { label: '酚酞 (8.2-10.0)', value: 'phenolphthalein' },
-      { label: '甲基橙 (3.1-4.4)', value: 'methylOrange' },
+      { label: '无', value: 'none' },
+      { label: '酚酞', value: 'phenolphthalein' },
+      { label: '甲基橙', value: 'methylOrange' },
     ],
     []
   )
 
-  const paramConfigs = useMemo(() => {
-    const list = [
-      {
-        key: 'vRatio',
-        label: '滴定比例 (V / Veq)',
-        value: params.vRatio,
-        min: 0,
-        max: 2.0,
-        step: 0.01,
-        unit: 'Veq',
-      },
-    ]
-
-    if (params.systemType !== 'strongBaseStrongAcid') {
-      list.push({
-        key: 'pKa',
-        label: '解离常数 (pKa / pKb)',
-        value: params.pKa,
-        min: 3.5,
-        max: 5.5,
-        step: 0.1,
-        unit: '',
-      })
-    }
-
-    return list
-  }, [params.vRatio, params.pKa, params.systemType])
-
   const exploreMode = params.exploreMode ?? 'titration'
+  const activeAcid = DIPROTIC_ACIDS[params.diproticAcidId ?? 'h2c2o4']
+  const activeHydroxide = PRECIP_HYDROXIDES[params.precipIonId ?? 'fe3']
+  const currentPh = params.aqueousPh ?? 4.27
+  const currentPm = params.precipLogConc ?? 2.0
 
-  const aqueousParamConfigs = useMemo(() => {
-    const list = [
-      {
-        key: 'aqueousPh',
-        label: '溶液 pH 值',
-        value: params.aqueousPh ?? 4.27,
-        min: 0,
-        max: 14,
-        step: 0.1,
-        unit: '',
-      },
-    ]
-    if (exploreMode === 'ksp-precip') {
-      list.push({
-        key: 'precipLogConc',
-        label: '测试点 pM (−lg c)',
-        value: params.precipLogConc ?? 2.0,
-        min: 0,
-        max: 8,
-        step: 0.2,
-        unit: '',
-      })
-    }
-    return list
-  }, [exploreMode, params.aqueousPh, params.precipLogConc])
+  const startPrecipPh = useMemo(
+    () => Math.round((14 - (activeHydroxide.pKsp - 1) / activeHydroxide.chargeN) * 10) / 10,
+    [activeHydroxide]
+  )
+  const completePrecipPh = useMemo(
+    () => Math.round((14 - (activeHydroxide.pKsp - 5) / activeHydroxide.chargeN) * 10) / 10,
+    [activeHydroxide]
+  )
+
+  const resetAction = (
+    <button
+      type="button"
+      onClick={onReset}
+      title="重置参数"
+      aria-label="重置参数"
+      className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-neutral-600 hover:text-primary-700 hover:bg-primary-50 border border-neutral-200 transition-colors cursor-pointer"
+    >
+      <RotateCcw className="w-3 h-3" />
+      <span>重置</span>
+    </button>
+  )
 
   return (
     <LeftPanel>
-      <LeftPanelSection title="水溶液平衡专题模式">
+      <LeftPanelSection title="水溶液平衡专题模式" action={resetAction}>
         <SegmentedControl
           cols={1}
           options={[
@@ -129,11 +102,65 @@ export function TitrationLeftPanel({
               onChange={(v) => updateParam('diproticAcidId', v as DiproticAcidId)}
             />
           </LeftPanelSection>
-          <LeftPanelSection title="pH 游标控制">
-            <ParamControl
-              params={aqueousParamConfigs}
-              onParamChange={(key, val) => updateParam(key as keyof TitrationParams, val)}
-            />
+
+          <LeftPanelSection title="pH 游标与特征交点">
+            <div className="space-y-3">
+              <Slider
+                label="溶液 pH 值"
+                value={currentPh}
+                min={0}
+                max={14}
+                step={0.1}
+                showInput={true}
+                onChange={(val) => updateParam('aqueousPh', val)}
+              />
+              <div className="grid grid-cols-3 gap-1.5">
+                <Button
+                  variant={Math.abs(currentPh - activeAcid.pKa1) < 0.08 ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => updateParam('aqueousPh', activeAcid.pKa1)}
+                >
+                  交点1 (pKa₁)
+                </Button>
+                <Button
+                  variant={
+                    Math.abs(currentPh - (activeAcid.pKa1 + activeAcid.pKa2) / 2) < 0.08
+                      ? 'primary'
+                      : 'secondary'
+                  }
+                  size="sm"
+                  onClick={() =>
+                    updateParam(
+                      'aqueousPh',
+                      Math.round(((activeAcid.pKa1 + activeAcid.pKa2) / 2) * 100) / 100
+                    )
+                  }
+                >
+                  酸式盐峰值
+                </Button>
+                <Button
+                  variant={Math.abs(currentPh - activeAcid.pKa2) < 0.08 ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => updateParam('aqueousPh', activeAcid.pKa2)}
+                >
+                  交点2 (pKa₂)
+                </Button>
+              </div>
+            </div>
+          </LeftPanelSection>
+
+          <LeftPanelSection title="教学思考与探究提示">
+            <ul className="space-y-1.5 text-[11px] text-neutral-600 leading-relaxed">
+              <li>
+                <strong className="text-neutral-800">实验条件：</strong>常温 25℃ 水溶液，分布系数满足 δ₀ + δ₁ + δ₂ = 1。
+              </li>
+              <li>
+                <strong className="text-neutral-800">核心设问：</strong>为何 NaHSO₃ 显酸性而 NaHCO₃ 显碱性？
+              </li>
+              <li>
+                <strong className="text-neutral-800">观察指引：</strong>快跳两曲线交点读出 pKa₁ / pKa₂，并在右屏核对 Ka₂ 与 Kh₂ 大小关系。
+              </li>
+            </ul>
           </LeftPanelSection>
         </>
       )}
@@ -153,94 +180,156 @@ export function TitrationLeftPanel({
               onChange={(v) => updateParam('precipIonId', v as PrecipIonId)}
             />
           </LeftPanelSection>
-          <LeftPanelSection title="pH 与离子浓度定位">
-            <ParamControl
-              params={aqueousParamConfigs}
-              onParamChange={(key, val) => updateParam(key as keyof TitrationParams, val)}
-            />
+
+          <LeftPanelSection title="pH 与 pM 定位">
+            <div className="space-y-3">
+              <Slider
+                label="溶液 pH 值"
+                value={currentPh}
+                min={0}
+                max={14}
+                step={0.1}
+                showInput={true}
+                onChange={(val) => updateParam('aqueousPh', val)}
+              />
+              <Slider
+                label="测试点 pM (−lg c)"
+                value={currentPm}
+                min={0}
+                max={8}
+                step={0.2}
+                showInput={true}
+                onChange={(val) => updateParam('precipLogConc', val)}
+              />
+              <div className="grid grid-cols-3 gap-1.5">
+                <Button
+                  variant={Math.abs(currentPh - startPrecipPh) < 0.08 && Math.abs(currentPm - 1.0) < 0.15 ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => {
+                    updateParam('aqueousPh', startPrecipPh)
+                    updateParam('precipLogConc', 1.0)
+                  }}
+                >
+                  开始沉淀
+                </Button>
+                <Button
+                  variant={Math.abs(currentPh - completePrecipPh) < 0.08 && Math.abs(currentPm - 5.0) < 0.15 ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => {
+                    updateParam('aqueousPh', completePrecipPh)
+                    updateParam('precipLogConc', 5.0)
+                  }}
+                >
+                  完全沉淀
+                </Button>
+                {activeHydroxide.id === 'al3' ? (
+                  <Button
+                    variant={currentPh >= 10.5 ? 'primary' : 'secondary'}
+                    size="sm"
+                    onClick={() => {
+                      updateParam('aqueousPh', 12.0)
+                      updateParam('precipLogConc', 2.0)
+                    }}
+                  >
+                    强碱两性溶解
+                  </Button>
+                ) : (
+                  <Button
+                    variant={currentPh < startPrecipPh && Math.abs(currentPm - 2.0) < 0.15 ? 'primary' : 'secondary'}
+                    size="sm"
+                    onClick={() => {
+                      updateParam('aqueousPh', Math.max(0.5, Math.round((startPrecipPh - 1.5) * 10) / 10))
+                      updateParam('precipLogConc', 2.0)
+                    }}
+                  >
+                    不饱和澄清区
+                  </Button>
+                )}
+              </div>
+            </div>
+          </LeftPanelSection>
+
+          <LeftPanelSection title="教学思考与探究提示">
+            <ul className="space-y-1.5 text-[11px] text-neutral-600 leading-relaxed">
+              <li>
+                <strong className="text-neutral-800">实验条件：</strong>常温 25℃，按初始浓度 0.1 mol/L（pM = 1）与完全沉淀 10⁻⁵ mol/L（pM = 5）定位。
+              </li>
+              <li>
+                <strong className="text-neutral-800">核心设问：</strong>为何 pM−pH 直线的“下方”才是过饱和沉淀区？
+              </li>
+              <li>
+                <strong className="text-neutral-800">观察指引：</strong>对比 +3 价与 +2 价金属直线斜率，并留意 Al(OH)₃ 强碱区的两性溶解。
+              </li>
+            </ul>
           </LeftPanelSection>
         </>
       )}
 
       {exploreMode === 'titration' && (
         <>
-          <LeftPanelSection title="滴定体系选择">
-        <div className="flex flex-col gap-1.5">
-          {systemOptions.map((opt) => (
-            <button
-              key={opt.value}
-              onClick={() => updateParam('systemType', opt.value as TitrationSystemType)}
-              className={`p-2.5 rounded-lg text-xs font-medium text-left border transition-all flex items-center justify-between ${
-                params.systemType === opt.value
-                  ? 'bg-amber-500/10 border-amber-500 text-amber-900 font-bold shadow-2xs'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <span>{opt.label}</span>
-              {params.systemType === opt.value && <Zap className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
-            </button>
-          ))}
-        </div>
-      </LeftPanelSection>
+          <LeftPanelSection title="滴定体系与实验条件">
+            <div className="space-y-3">
+              <SegmentedControl
+                cols={1}
+                label="滴定体系"
+                options={systemOptions}
+                value={params.systemType}
+                onChange={(v) => updateParam('systemType', v as TitrationSystemType)}
+              />
 
-      <LeftPanelSection title="高考选择题关键解题节点">
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant={params.vRatio === 0 ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => updateParam('vRatio', 0)}
-          >
-            起点 (V=0)
-          </Button>
-          <Button
-            variant={Math.abs(params.vRatio - 0.5) < 0.05 ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => updateParam('vRatio', 0.5)}
-          >
-            半中和点 (0.5Veq)
-          </Button>
-          <Button
-            variant={Math.abs(params.vRatio - 1.0) < 0.05 ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => updateParam('vRatio', 1.0)}
-          >
-            计量点 (1.0Veq)
-          </Button>
-          <Button
-            variant={Math.abs(params.vRatio - 1.5) < 0.05 ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => updateParam('vRatio', 1.5)}
-          >
-            {params.systemType === 'strongAcidWeakBase' ? '酸过量点 (1.5Veq)' : '碱过量点 (1.5Veq)'}
-          </Button>
-        </div>
-      </LeftPanelSection>
+              <SegmentedControl
+                cols={2}
+                label="初始浓度 c₀ = c(滴定剂)"
+                options={[
+                  { label: '0.10 mol/L', value: '0.1' },
+                  { label: '0.01 mol/L', value: '0.01' },
+                ]}
+                value={String(params.c0)}
+                onChange={(v) => updateParam('c0', Number(v))}
+              />
 
-      <LeftPanelSection title="滴定进度与常数调节">
-        <ParamControl
-          params={paramConfigs}
-          onParamChange={(key, val) => updateParam(key as keyof TitrationParams, val)}
-        />
-      </LeftPanelSection>
+              {params.systemType !== 'strongBaseStrongAcid' && (
+                <Slider
+                  label={params.systemType === 'strongAcidWeakBase' ? '弱碱电离常数 (pKb)' : '弱酸电离常数 (pKa)'}
+                  value={params.pKa}
+                  min={3.5}
+                  max={5.5}
+                  step={0.1}
+                  showInput={true}
+                  onChange={(val) => updateParam('pKa', val)}
+                />
+              )}
 
-      <LeftPanelSection title="滴定指示剂">
-        <div className="flex flex-col gap-2">
-          <SegmentedControl
-            options={indicatorOptions}
-            value={params.indicator}
-            onChange={(v) => updateParam('indicator', v as IndicatorType)}
-          />
-        </div>
-      </LeftPanelSection>
+              <SegmentedControl
+                cols={3}
+                label="滴定指示剂"
+                options={indicatorOptions}
+                value={params.indicator}
+                onChange={(v) => updateParam('indicator', v as IndicatorType)}
+              />
+            </div>
+          </LeftPanelSection>
+
+          <LeftPanelSection title="教学思考与探究提示">
+            <ul className="space-y-1.5 text-[11px] text-neutral-600 leading-relaxed">
+              <li>
+                <strong className="text-neutral-800">实验条件：</strong>常温 25℃（Kw = 1.0×10⁻¹⁴），被滴定液体积 V₀ = 20.0 mL。
+              </li>
+              <li>
+                <strong className="text-neutral-800">核心设问：</strong>
+                {params.systemType === 'strongAcidWeakBase'
+                  ? '为何强酸滴定弱碱的 pH=7 中性点也在计量点之前？计量点因何显酸性？'
+                  : params.systemType === 'strongBaseStrongAcid'
+                  ? '为何强酸强碱滴定突跃最宽（0.10 mol/L 时 pH 4.3~9.7），酚酞与甲基橙均可选用？'
+                  : '为何强碱滴定弱酸的 pH=7 中性点总在计量点之前？水电离何时达极大值？'}
+              </li>
+              <li>
+                <strong className="text-neutral-800">观察指引：</strong>使用中屏底栏“特征节点”快跳对比五大离散点，或用“+1 滴”体会突跃崖壁变化，在右屏核对三大守恒。
+              </li>
+            </ul>
+          </LeftPanelSection>
         </>
       )}
-
-      <LeftPanelSection title="重置演练">
-        <Button variant="secondary" onClick={onReset} className="w-full">
-          <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-          重置参数
-        </Button>
-      </LeftPanelSection>
     </LeftPanel>
   )
 }

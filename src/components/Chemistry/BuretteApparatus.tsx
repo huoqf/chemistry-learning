@@ -65,9 +65,13 @@ export function BuretteApparatus({
   // 阀门位置 (距离底部 15% 处)
   const valveY = h * 0.82
   const mainTubeH = valveY - 10
+  const scaleTopOffset = Math.max(8, mainTubeH * 0.06)
+  const scaleSpanH = Math.max(20, mainTubeH * 0.82)
 
-  const liquidH = mainTubeH * Math.min(1, Math.max(0, fillLevel))
-  const liquidTopY = mainTubeH - liquidH
+  // fillLevel: 1 -> 0 mL 刻度线; 0 -> 接近尖嘴排空
+  const clampedFill = Math.min(1, Math.max(0, fillLevel))
+  const liquidTopY = scaleTopOffset + scaleSpanH * (1 - clampedFill)
+  const liquidH = Math.max(0, mainTubeH - liquidTopY)
 
   return (
     <g transform={`translate(${x}, ${y})`}>
@@ -95,25 +99,35 @@ export function BuretteApparatus({
         strokeWidth={STROKE.objectThin}
       />
 
-      {/* 液体 */}
-      {fillLevel > 0 && (
-        <rect
-          x={tubeLeft + 1}
-          y={8 + liquidTopY}
-          width={tubeW - 2}
-          height={liquidH}
-          fill={fillColor}
-          opacity={0.85}
-        />
+      {/* 管内液体与凹液面 */}
+      {clampedFill > 0 && liquidH > 0 && (
+        <g>
+          <rect
+            x={tubeLeft + 1}
+            y={8 + liquidTopY}
+            width={tubeW - 2}
+            height={liquidH}
+            fill={fillColor}
+            opacity={0.85}
+          />
+          <path
+            d={`M ${tubeLeft + 1} ${8 + liquidTopY} Q ${w * 0.5} ${8 + liquidTopY + 2.2} ${tubeRight - 1} ${8 + liquidTopY}`}
+            fill="none"
+            stroke={SCENE_COLORS.titrationAndMeasurement.buretteAcidBorder}
+            strokeWidth={STROKE.reference}
+            opacity={0.85}
+          />
+        </g>
       )}
 
-      {/* 刻度线（非微缩模式：标准 50 mL 滴定管 0~50 刻度） */}
+      {/* 刻度线（非微缩模式：标准 50 mL 滴定管 0~50 刻度，顶部与底部均留白无刻度区） */}
       {!isTiny && (
-        <g opacity={0.7}>
-          {[0, 0.25, 0.5, 0.75, 1.0].map((ratio, idx) => {
-            const lineY = 12 + mainTubeH * 0.9 * ratio
-            const isMajor = idx % 2 === 0
-            const tickLength = isMajor ? tubeW * 0.6 : tubeW * 0.35
+        <g opacity={0.75}>
+          {[0, 0.2, 0.4, 0.6, 0.8, 1.0].map((ratio, idx) => {
+            const lineY = 8 + scaleTopOffset + scaleSpanH * ratio
+            const mlValue = Math.round(ratio * 50)
+            const isMajor = idx === 0 || idx === 2 || idx === 4 || idx === 5
+            const tickLength = isMajor ? tubeW * 0.58 : tubeW * 0.34
             return (
               <g key={ratio}>
                 <line
@@ -126,14 +140,14 @@ export function BuretteApparatus({
                 />
                 {isMajor && (
                   <text
-                    x={tubeLeft - 2}
+                    x={tubeLeft - 3}
                     y={lineY + 3}
                     textAnchor="end"
                     fontSize={font(FONT.annotation)}
                     fill={SCENE_COLORS.labels.coefficient}
-                    opacity={0.7}
+                    opacity={0.8}
                   >
-                    {Math.round(ratio * 50)}
+                    {mlValue}
                   </text>
                 )}
               </g>
@@ -189,7 +203,19 @@ export function BuretteApparatus({
         </g>
       )}
 
-      {/* 尖嘴下管 */}
+      {/* 尖嘴下管（排尽气泡后内部充满溶液） */}
+      {clampedFill > 0 && (
+        <polygon
+          points={`
+            ${tubeLeft + 2}, ${valveY + 8}
+            ${tubeRight - 2}, ${valveY + 8}
+            ${w * 0.5 + 1}, ${h - 1}
+            ${w * 0.5 - 1}, ${h - 1}
+          `}
+          fill={fillColor}
+          opacity={0.85}
+        />
+      )}
       <polygon
         points={`
           ${tubeLeft + 1}, ${valveY + 8}
@@ -197,7 +223,7 @@ export function BuretteApparatus({
           ${w * 0.5 + 1.5}, ${h}
           ${w * 0.5 - 1.5}, ${h}
         `}
-        fill={withAlpha(SCENE_COLORS.titrationAndMeasurement.buretteAcid, 0.5)}
+        fill={withAlpha(SCENE_COLORS.titrationAndMeasurement.buretteAcid, 0.35)}
         stroke={SCENE_COLORS.titrationAndMeasurement.buretteAcidBorder}
         strokeWidth={STROKE.reference}
       />

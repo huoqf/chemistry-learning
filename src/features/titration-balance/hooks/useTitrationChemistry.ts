@@ -32,8 +32,8 @@ const SPECIES_META: Record<SpeciesKey, { name: string; labelLatex: string; color
   A: { name: 'A⁻', labelLatex: 'c(\\text{A}^-)', color: CHART_COLORS.compareA },
   HA: { name: 'HA', labelLatex: 'c(\\text{HA})', color: CHART_COLORS.compareB },
   Cl: { name: 'Cl⁻', labelLatex: 'c(\\text{Cl}^-)', color: CHART_COLORS.compareA },
-  BH: { name: 'BH⁺', labelLatex: 'c(\\text{BH}^+)', color: CHART_COLORS.primary },
-  B: { name: 'B', labelLatex: 'c(\\text{B})', color: CHART_COLORS.compareB },
+  BH: { name: 'B⁺', labelLatex: 'c(\\text{B}^+)', color: CHART_COLORS.primary },
+  B: { name: 'BOH', labelLatex: 'c(\\text{BOH})', color: CHART_COLORS.compareB },
   H: { name: 'H⁺', labelLatex: 'c(\\text{H}^+)', color: CHART_COLORS.criticalPt },
   OH: { name: 'OH⁻', labelLatex: 'c(\\text{OH}^-)', color: CHART_COLORS.highlight },
 }
@@ -218,8 +218,10 @@ export function useTitrationChemistry(params: TitrationParams): TitrationChemist
     let massEq = { title: '', equationLatex: '', explanation: '' }
     let protonEq = { title: '', equationLatex: '', explanation: '' }
 
-    const kFixed = k.toFixed(2)
-    const oneMinusK = (1 - k).toFixed(2)
+    const kRounded = Math.round(k * 100) / 100
+    const kFixed = kRounded.toFixed(2)
+    const oneMinusK = (1 - kRounded).toFixed(2)
+    const kMinusOne = (kRounded - 1).toFixed(2)
 
     if (systemType === 'strongBaseWeakAcid') {
       chargeEq = {
@@ -270,8 +272,8 @@ export function useTitrationChemistry(params: TitrationParams): TitrationChemist
             ? '化学计量点之后：过量强碱占主导，溶液中 c(OH⁻) 已超过弱酸根 c(A⁻)，显强碱性。'
             : '化学计量点之后：过量强碱抑制弱酸根水解，当前主电解质 c(A⁻) 仍高于 c(OH⁻)。'
         protonEq = {
-          title: '质子守恒 (NaA + 过量 NaOH，已消去 c(Na⁺))',
-          equationLatex: `c(\\text{OH}^-) = c(\\text{H}^+) + ${kFixed}c(\\text{HA}) + ${(k - 1).toFixed(2)}c(\\text{A}^-)`,
+          title: '电荷与物料联立式 (NaA + 过量 NaOH，消去 c(Na⁺))',
+          equationLatex: `c(\\text{OH}^-) = c(\\text{H}^+) + ${kFixed}c(\\text{HA}) + ${kMinusOne}c(\\text{A}^-)`,
           explanation:
             '由电荷守恒减去物料守恒（消去 c(Na⁺)）化简得到，过量 NaOH 的贡献已并入 c(OH⁻)。',
         }
@@ -285,7 +287,7 @@ export function useTitrationChemistry(params: TitrationParams): TitrationChemist
         orderingExplanation =
           `缓冲过渡区：HA 与 NaA 共存，溶液由弱酸电离与酸根水解共同控制，${acidBasePhrase}。`
         protonEq = {
-          title: '质子守恒 (HA–NaA 混合液，已消去 c(Na⁺))',
+          title: '电荷与物料联立式 (HA–NaA 混合液，消去 c(Na⁺))',
           equationLatex: `c(\\text{H}^+) + ${kFixed}c(\\text{HA}) = ${oneMinusK}c(\\text{A}^-) + c(\\text{OH}^-)`,
           explanation:
             '由电荷守恒减去物料守恒（消去 c(Na⁺)）化简得到；严格半中和点时即化为 2c(H⁺) + c(HA) = c(A⁻) + 2c(OH⁻)。',
@@ -294,49 +296,53 @@ export function useTitrationChemistry(params: TitrationParams): TitrationChemist
     } else if (systemType === 'strongAcidWeakBase') {
       chargeEq = {
         title: '电荷守恒 (全过程恒成立)',
-        equationLatex: 'c(\\text{BH}^+) + c(\\text{H}^+) = c(\\text{Cl}^-) + c(\\text{OH}^-)',
+        equationLatex: 'c(\\text{B}^+) + c(\\text{H}^+) = c(\\text{Cl}^-) + c(\\text{OH}^-)',
         explanation: '溶液呈电中性：阳离子所带正电荷总浓度等于阴离子所带负电荷总浓度。',
       }
       massEq = {
         title: '物料守恒 (B 元素与 Cl 元素来源比例)',
-        equationLatex: `c(\\text{Cl}^-) : [c(\\text{BH}^+) + c(\\text{B})] = ${vAdd.toFixed(1)} : ${V0.toFixed(1)}`,
-        explanation: 'Cl 元素全部来源于滴加的 HCl；B 元素全部来源于初始弱碱。',
+        equationLatex: `c(\\text{Cl}^-) : [c(\\text{B}^+) + c(\\text{BOH})] = ${vAdd.toFixed(1)} : ${V0.toFixed(1)}`,
+        explanation: 'Cl 元素全部来源于滴加的 HCl；B 元素全部来源于初始弱碱 BOH。',
       }
 
       if (vRatio < 0.002) {
         orderingExplanation =
-          '滴定起点：溶液中只有弱碱 B，仅少量电离出 BH⁺ 与 OH⁻，故分子浓度远大于离子浓度。'
+          '滴定起点：溶液中只有弱碱 BOH，仅少量电离出 B⁺ 与 OH⁻，故分子浓度远大于离子浓度。'
         protonEq = {
-          title: '质子守恒 (纯 B 弱碱溶液)',
-          equationLatex: 'c(\\text{OH}^-) = c(\\text{BH}^+) + c(\\text{H}^+)',
-          explanation: '以 B 与 H₂O 为零水准：H₂O 失去的质子数（留下的 OH⁻）等于结合到 B 上的质子与游离 H⁺ 之和。',
+          title: '质子守恒 (纯 BOH 弱碱溶液)',
+          equationLatex: 'c(\\text{OH}^-) = c(\\text{B}^+) + c(\\text{H}^+)',
+          explanation: '由水电离出的 OH⁻ 与 H⁺ 守恒推得：总 c(OH⁻) 等于电离生成的 c(B⁺) 与游离 c(H⁺) 之和。',
         }
       } else if (inHalf) {
         orderingExplanation =
           pH > 7.05
-            ? '半中和点：B 与 BHCl 按 1:1 混合成缓冲溶液。弱碱 B 的电离程度大于 BH⁺ 的水解程度，故 c(BH⁺) 略大于 c(Cl⁻)，且溶液显弱碱性（pH ≈ 14 − pKb）。'
-            : '半中和点：B 与 BHCl 按 1:1 混合成缓冲溶液（pH ≈ 14 − pKb）。'
+            ? '半中和点：BOH 与 BCl 按 1:1 混合成缓冲溶液。弱碱 BOH 的电离程度大于 B⁺ 的水解程度，故 c(B⁺) 略大于 c(Cl⁻)，且溶液显弱碱性（pH ≈ 14 − pKb）。'
+            : '半中和点：BOH 与 BCl 按 1:1 混合成缓冲溶液（pH ≈ 14 − pKb）。'
         protonEq = {
           title: '质子守恒 (半中和点 1:1 混合液)',
-          equationLatex: 'c(\\text{BH}^+) + 2c(\\text{H}^+) = c(\\text{B}) + 2c(\\text{OH}^-)',
+          equationLatex: 'c(\\text{B}^+) + 2c(\\text{H}^+) = c(\\text{BOH}) + 2c(\\text{OH}^-)',
           explanation:
             '由电荷守恒减去物料守恒（消去 c(Cl⁻)）化简得到；这是半中和点的标志性守恒式。',
         }
       } else if (atEquiv) {
         orderingExplanation =
-          '化学计量点：恰好完全中和生成强酸弱碱盐 BHCl。BH⁺ 水解产生 H⁺ 显酸性，故 c(H⁺) 大于 c(B) 与 c(OH⁻)。'
+          '化学计量点：恰好完全中和生成强酸弱碱盐 BCl。B⁺ 水解产生 H⁺ 显酸性，故 c(H⁺) 大于 c(BOH) 与 c(OH⁻)。'
         protonEq = {
-          title: '质子守恒 (计量点纯 BHCl 溶液)',
-          equationLatex: 'c(\\text{H}^+) = c(\\text{B}) + c(\\text{OH}^-)',
+          title: '质子守恒 (计量点纯 BCl 溶液)',
+          equationLatex: 'c(\\text{H}^+) = c(\\text{BOH}) + c(\\text{OH}^-)',
           explanation:
-            '以 BH⁺ 与 H₂O 为零水准：水电离出的 H⁺ 一部分游离，一部分结合 OH⁻ 生成弱碱 B。',
+            '以 B⁺ 与 H₂O 为零水准：水电离出的 H⁺ 一部分游离，另一部分因 B⁺ 水解生成 BOH 而消耗 OH⁻。',
         }
       } else if (over) {
+        const cHCur = current.values.H ?? 0
+        const cBHCur = current.values.BH ?? 0
         orderingExplanation =
-          '化学计量点之后：HCl 过量，c(H⁺) 由过量强酸主导，弱碱已全部转化为 BH⁺。'
+          cHCur > cBHCur
+            ? '化学计量点之后：过量强酸占主导，溶液中 c(H⁺) 已超过阳离子 c(B⁺)，显强酸性。'
+            : '化学计量点之后：过量 HCl 抑制 B⁺ 水解，弱碱几乎全部转化为 B⁺，当前 c(B⁺) 仍高于 c(H⁺)。'
         protonEq = {
-          title: '质子守恒 (BHCl + 过量 HCl，已消去 c(Cl⁻))',
-          equationLatex: `c(\\text{H}^+) = c(\\text{OH}^-) + ${kFixed}c(\\text{B}) + ${(k - 1).toFixed(2)}c(\\text{BH}^+)`,
+          title: '电荷与物料联立式 (BCl + 过量 HCl，消去 c(Cl⁻))',
+          equationLatex: `c(\\text{H}^+) = c(\\text{OH}^-) + ${kFixed}c(\\text{BOH}) + ${kMinusOne}c(\\text{B}^+)`,
           explanation:
             '由电荷守恒减去物料守恒（消去 c(Cl⁻)）化简得到，过量 HCl 的贡献已并入 c(H⁺)。',
         }
@@ -348,12 +354,12 @@ export function useTitrationChemistry(params: TitrationParams): TitrationChemist
             ? '溶液已接近中性'
             : '随酸量增加已呈弱酸性'
         orderingExplanation =
-          `缓冲过渡区：B 与 BHCl 共存，溶液由弱碱电离与阳离子水解共同控制，${acidBasePhrase}。`
+          `缓冲过渡区：BOH 与 BCl 共存，溶液由弱碱电离与阳离子水解共同控制，${acidBasePhrase}。`
         protonEq = {
-          title: '质子守恒 (B–BHCl 混合液，已消去 c(Cl⁻))',
-          equationLatex: `c(\\text{H}^+) + ${oneMinusK}c(\\text{BH}^+) = ${kFixed}c(\\text{B}) + c(\\text{OH}^-)`,
+          title: '电荷与物料联立式 (BOH–BCl 混合液，消去 c(Cl⁻))',
+          equationLatex: `c(\\text{H}^+) + ${oneMinusK}c(\\text{B}^+) = ${kFixed}c(\\text{BOH}) + c(\\text{OH}^-)`,
           explanation:
-            '由电荷守恒减去物料守恒（消去 c(Cl⁻)）化简得到；严格半中和点时即化为 c(BH⁺) + 2c(H⁺) = c(B) + 2c(OH⁻)。',
+            '由电荷守恒减去物料守恒（消去 c(Cl⁻)）化简得到；严格半中和点时即化为 c(B⁺) + 2c(H⁺) = c(BOH) + 2c(OH⁻)。',
         }
       }
     } else {
@@ -476,13 +482,86 @@ export function useTitrationChemistry(params: TitrationParams): TitrationChemist
       }
     }
 
-    // 7. 全量采样（0 → 2 V_eq，101 点）：pH 曲线与 c-V 曲线共用同一批精确解
-    const SAMPLE_COUNT = 100
-    const samples: PointSolution[] = []
-    for (let i = 0; i <= SAMPLE_COUNT; i++) {
-      const r = (i / SAMPLE_COUNT) * 2.0
-      samples.push(build(r * vEq))
+    // 5.5 常温 25℃ 中性点 (pH = 7) 体积与水的电离程度 c_水(H⁺)
+    let neutralVRatio = 1.0
+    if (systemType === 'strongBaseWeakAcid') {
+      const kaVal = Math.pow(10, -pKa)
+      neutralVRatio = kaVal / (1e-7 + kaVal)
+    } else if (systemType === 'strongAcidWeakBase') {
+      const kbVal = Math.pow(10, -pKa)
+      neutralVRatio = kbVal / (1e-7 + kbVal)
     }
+    const neutralV = neutralVRatio * vEq
+
+    let cHWater = 1e-7
+    let waterIonizationNote = ''
+    if (systemType === 'strongBaseWeakAcid') {
+      if (atEquiv) {
+        cHWater = cOH
+        waterIonizationNote = '计量点纯 NaA 盐水解促进水电离，水电离出的 c(H⁺) 达全过程极大值（> 10⁻⁷ mol/L）。'
+      } else if (vRatio < 1.0) {
+        cHWater = cOH
+        if (vRatio < 0.002) {
+          waterIonizationNote = '纯弱酸 HA 电离出 H⁺ 显著抑制水的电离，水电离出的 c(H⁺) = c(OH⁻) < 10⁻⁷ mol/L。'
+        } else if (Math.abs(pH - 7) < 0.05) {
+          waterIonizationNote = '中性点 (pH ≈ 7)：HA 电离抑制与 A⁻ 水解促进相抵，25℃ 下水电离出的 c(H⁺) = 1.0×10⁻⁷ mol/L。'
+        } else {
+          waterIonizationNote = pH < 7
+            ? '溶液仍呈酸性（HA 电离为主），水电离受抑制，水电离出的 c(H⁺) = c(OH⁻)。'
+            : '溶液呈碱性（A⁻ 水解占优），水的电离已被促进，水电离出的 c(H⁺) = c(OH⁻) > 10⁻⁷ mol/L。'
+        }
+      } else {
+        cHWater = cH + current.values.HA
+        waterIonizationNote = '过量 NaOH 释放大量 OH⁻ 抑制 A⁻ 水解与水电离，水电离出的 c(H⁺) = c(H⁺) + c(HA) 随碱量增大迅速下降。'
+      }
+    } else if (systemType === 'strongAcidWeakBase') {
+      if (atEquiv) {
+        cHWater = cH
+        waterIonizationNote = '计量点纯 BCl 盐水解促进水电离，水电离出的 c(H⁺) 达全过程极大值（> 10⁻⁷ mol/L）。'
+      } else if (vRatio < 1.0) {
+        cHWater = cH
+        if (vRatio < 0.002) {
+          waterIonizationNote = '纯弱碱 BOH 电离出 OH⁻ 显著抑制水的电离，水电离出的 c(H⁺) = c(H⁺) < 10⁻⁷ mol/L。'
+        } else if (Math.abs(pH - 7) < 0.05) {
+          waterIonizationNote = '中性点 (pH ≈ 7)：BOH 电离抑制与 B⁺ 水解促进相抵，25℃ 下水电离出的 c(H⁺) = 1.0×10⁻⁷ mol/L。'
+        } else {
+          waterIonizationNote = pH > 7
+            ? '溶液仍呈碱性（BOH 电离为主），水电离受抑制，水电离出的 c(H⁺) = c(H⁺)。'
+            : '溶液呈酸性（B⁺ 水解占优），水的电离已被促进，水电离出的 c(H⁺) = c(H⁺) > 10⁻⁷ mol/L。'
+        }
+      } else {
+        cHWater = cOH + current.values.B
+        waterIonizationNote = '过量 HCl 释放大量 H⁺ 抑制 B⁺ 水解与水电离，水电离出的 c(H⁺) = c(OH⁻) + c(BOH) 随酸量增大迅速下降。'
+      }
+    } else {
+      if (atEquiv) {
+        cHWater = 1e-7
+        waterIonizationNote = '恰好中和生成强酸强碱盐 NaCl，对水电离无影响，25℃ 下水电离出的 c(H⁺) = 1.0×10⁻⁷ mol/L（全过程极大值）。'
+      } else if (vRatio < 1.0) {
+        cHWater = cOH
+        waterIonizationNote = '过量强酸 HCl 抑制水的电离，水电离出的 c(H⁺) = c(OH⁻) < 10⁻⁷ mol/L。'
+      } else {
+        cHWater = cH
+        waterIonizationNote = '过量强碱 NaOH 抑制水的电离，水电离出的 c(H⁺) = c(H⁺) < 10⁻⁷ mol/L。'
+      }
+    }
+    const cHWaterFormatted = cHWater >= 1e-3 ? cHWater.toFixed(4) : cHWater.toExponential(2)
+
+    // 7. 全量非均匀加密采样（0 → 2 V_eq，计量点附近步长 0.001 Veq）：pH 曲线与 c-V 曲线共用同一批精确解
+    const ratioSet = new Set<number>([0, 0.5, neutralVRatio, 0.999, 1.0, 1.001, 1.5, 2.0])
+    for (let i = 0; i <= 100; i++) {
+      ratioSet.add(Number(((i / 100) * 2.0).toFixed(4)))
+    }
+    for (let r = 0.92; r <= 1.0801; r += 0.005) {
+      ratioSet.add(Number(r.toFixed(4)))
+    }
+    for (let r = 0.99; r <= 1.0101; r += 0.001) {
+      ratioSet.add(Number(r.toFixed(4)))
+    }
+    const sortedRatios = Array.from(ratioSet)
+      .filter((r) => r >= 0 && r <= 2.0)
+      .sort((a, b) => a - b)
+    const samples: PointSolution[] = sortedRatios.map((r) => build(r * vEq))
 
     const curvePoints: TitrationCurvePoint[] = samples.map((s) => ({
       vRatio: s.vRatio,
@@ -506,6 +585,8 @@ export function useTitrationChemistry(params: TitrationParams): TitrationChemist
       cTitrant,
       vEq,
       vAdd,
+      neutralV,
+      neutralVRatio,
       ionConcs,
       concOrderingLatex,
       orderingExplanation,
@@ -522,6 +603,9 @@ export function useTitrationChemistry(params: TitrationParams): TitrationChemist
       speciesCurves,
       cH,
       cOH,
+      cHWater,
+      cHWaterFormatted,
+      waterIonizationNote,
     }
   }, [systemType, vRatio, pKa, c0, indicator])
 }

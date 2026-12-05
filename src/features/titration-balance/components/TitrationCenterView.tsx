@@ -5,9 +5,17 @@
 
 import { useMemo } from 'react'
 import { useAnimationViewport } from '@/hooks/useAnimationViewport'
-import { CANVAS_PRESETS, SCENE_COLORS, FONT, withAlpha } from '@/theme'
+import { CANVAS_PRESETS, CANVAS_COLORS, SCENE_COLORS, CHART_COLORS, FONT, STROKE, withAlpha } from '@/theme'
 import { AnimationSvgCanvas } from '@/components/Layout'
-import { BuretteApparatus, PhMeterApparatus } from '@/components/Chemistry'
+import {
+  IronSupportApparatus,
+  BuretteApparatus,
+  ErlenmeyerFlaskApparatus,
+  PhMeterApparatus,
+  getBurettePorts,
+  getErlenmeyerFlaskPorts,
+  solveIronStandForVessel,
+} from '@/components/Chemistry'
 import { TitrationCurveChart } from '@/components/Chart/TitrationCurveChart'
 import { BaseChart } from '@/components/Chart/BaseChart'
 import { ChartLine } from '@/components/Chart/ChartLine'
@@ -28,7 +36,8 @@ export interface TitrationCenterViewProps {
   quizData: ModelQuizData | undefined
   updateParam: (key: keyof TitrationParams, value: any) => void
   isAutoPlaying: boolean
-  setIsAutoPlaying: (playing: boolean) => void
+  isDropping: boolean
+  onPlayPause: () => void
   onSingleDrop: () => void
   onBulkAdd: () => void
   onReset: () => void
@@ -40,7 +49,8 @@ export function TitrationCenterView({
   quizData,
   updateParam,
   isAutoPlaying,
-  setIsAutoPlaying,
+  isDropping,
+  onPlayPause,
   onSingleDrop,
   onBulkAdd,
   onReset,
@@ -53,6 +63,7 @@ export function TitrationCenterView({
   })
 
   const isAcidTitrant = params.systemType === 'strongAcidWeakBase'
+  const isWeakSystem = params.systemType !== 'strongBaseStrongAcid'
 
   // 滴定突跃曲线点集
   const chartPoints = useMemo(() => {
@@ -62,28 +73,100 @@ export function TitrationCenterView({
     }))
   }, [chemistry.curvePoints])
 
-  // 微粒浓度演变图：直接使用 Hook 由「同源精确解」导出的物种曲线，杜绝拼凑曲线
+  // 微粒浓度演变图：直接使用 Hook 由「同源精确解」导出的物种曲线，游标 series 与 curve.color 严格一致
   const speciesCurves = chemistry.speciesCurves
-  const cursorPoints = useMemo(
-    () =>
-      chemistry.ionConcs
-        .filter((ion) => speciesCurves.some((c) => c.name === ion.name))
-        .map((ion) => ({
-          y: ion.conc,
-          label: `${ion.name}: ${ion.conc >= 1e-3 ? ion.conc.toFixed(3) : ion.conc.toExponential(1)} mol/L`,
-        })),
-    [chemistry.ionConcs, speciesCurves]
-  )
+  const cursorPoints = useMemo(() => {
+    return speciesCurves.map((curve) => {
+      const ion = chemistry.ionConcs.find((i) => i.name === curve.name)
+      const series: 'secondary' | 'accent' | 'primary' =
+        curve.color === CHART_COLORS.compareA
+          ? 'secondary'
+          : curve.color === CHART_COLORS.compareB || curve.color === CHART_COLORS.highlight
+          ? 'accent'
+          : 'primary'
+      return {
+        y: ion?.conc ?? 0,
+        label: curve.name,
+        series,
+      }
+    })
+  }, [chemistry.ionConcs, speciesCurves])
 
-  // 滴定控制条的快跳特征节点 (0Veq, 0.5Veq, 1.0Veq, 1.5Veq)
+  // 滴定控制条的快跳特征节点（高考核心离散节点，集中于底栏避免与左屏重复）
   const stepsForControls = useMemo(() => {
+    const overLabel = isAcidTitrant ? '酸过量点 (1.5Veq)' : '碱过量点 (1.5Veq)'
     return [
       { title: '起点 (V=0)', volume: 0 },
-      { title: '半中和 (0.5Veq)', volume: chemistry.vEq * 0.5 },
-      { title: '突跃/计量 (1.0Veq)', volume: chemistry.vEq },
-      { title: '过量 (1.5Veq)', volume: chemistry.vEq * 1.5 },
+      ...(isWeakSystem ? [{ title: '半中和点 (0.5Veq)', volume: chemistry.vEq * 0.5 }] : []),
+      ...(isWeakSystem && Math.abs(chemistry.neutralV - chemistry.vEq) > 0.05
+        ? [{ title: '中性点 (pH=7)', volume: chemistry.neutralV }]
+        : []),
+      { title: '计量点 (1.0Veq)', volume: chemistry.vEq },
+      { title: overLabel, volume: chemistry.vEq * 1.5 },
     ]
-  }, [chemistry.vEq])
+  }, [chemistry.vEq, chemistry.neutralV, isWeakSystem, isAcidTitrant])
+
+  // 280 × 650 装置画布标准装配坐标解算（L3 标准组件组合）
+  const apparatusLayout = useMemo(() => {
+    const baseY = 560
+    const buretteCenterX = 148
+    const buretteTopY = 86
+    const buretteW = 34
+    const buretteH = 250
+    const buretteX = buretteCenterX - buretteW * 0.5
+    const burettePorts = getBurettePorts(buretteX, buretteTopY, buretteW, buretteH)
+    const stand = solveIronStandForVessel({
+      vesselWallX: burettePorts.clampLeftWall.x - 4,
+      clampY: burettePorts.clampLeftWall.y,
+      standY: 74,
+      baseY,
+      clampSide: 'right',
+      standWidth: 225,
+      clearance: 82,
+    })
+
+    const flaskW = 110
+    const flaskH = 154
+    const paperTopY = 546
+    const flaskX = buretteCenterX - flaskW * 0.5
+    const flaskY = paperTopY - flaskH
+    const flaskFillLevel = Math.min(0.68, 0.22 + (chemistry.vAdd / (chemistry.vEq * 2)) * 0.42)
+    const flaskPorts = getErlenmeyerFlaskPorts(flaskX, flaskY, flaskW, flaskH, flaskFillLevel)
+
+    const isColorlessSolution = chemistry.indicatorColor.endsWith(', 0)')
+    const flaskLiquidColor = isColorlessSolution
+      ? withAlpha(SCENE_COLORS.reagent.solution, 0.45)
+      : chemistry.indicatorColor
+
+    return {
+      baseY,
+      buretteCenterX,
+      buretteTopY,
+      buretteW,
+      buretteH,
+      buretteX,
+      stand,
+      flaskW,
+      flaskH,
+      flaskX,
+      flaskY,
+      paperTopY,
+      flaskFillLevel,
+      flaskLiquidColor,
+      probeStemTopY: flaskY - 24,
+      probeTarget: {
+        x: flaskPorts.rightHoleX + 3,
+        y: Math.min(paperTopY - 10, flaskPorts.liquidSurfaceY + 18),
+      },
+    }
+  }, [chemistry.vAdd, chemistry.vEq, chemistry.indicatorColor])
+
+  const shortIndicatorLabel =
+    params.indicator === 'phenolphthalein'
+      ? '指示剂：酚酞 (8.2–10.0)'
+      : params.indicator === 'methylOrange'
+      ? '指示剂：甲基橙 (3.1–4.4)'
+      : '指示剂：无'
 
   if (viewMode === 1 && quizData && quizData.scoringSteps.length > 0) {
     return (
@@ -129,57 +212,125 @@ export function TitrationCenterView({
           <AnimationSvgCanvas containerRef={containerRef} transform={vp.transform}>
             <defs>
               <pattern id="titration-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#E2E8F0" strokeWidth="0.5" />
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke={CANVAS_COLORS.grid} strokeWidth="0.5" />
               </pattern>
             </defs>
-            <rect x="0" y="0" width="280" height="650" fill="url(#titration-grid)" opacity={0.5} />
+            <rect x="0" y="0" width="280" height="650" fill="url(#titration-grid)" opacity={0.45} />
 
-            {/* 铁架台与固定连杆 */}
-            <rect x={110} y={430} width={120} height={10} fill="#64748B" rx={2} />
-            <rect x={165} y={215} width={10} height={220} fill="#94A3B8" rx={1} />
-            <rect x={165} y={250} width={45} height={6} fill="#475569" rx={1} />
-            <rect x={165} y={320} width={45} height={6} fill="#475569" rx={1} />
+            {/* 实验台桌面基准线 */}
+            <line
+              x1={12}
+              y1={apparatusLayout.baseY}
+              x2={268}
+              y2={apparatusLayout.baseY}
+              stroke={CANVAS_COLORS.axis}
+              strokeWidth={STROKE.objectLine}
+            />
 
-            {/* 滴定管 (酸式 / 碱式) */}
+            {/* 铁架台 + 两爪滴定管夹（立杆靠左、底座承托右侧容器） */}
+            <IronSupportApparatus
+              x={apparatusLayout.stand.x}
+              y={apparatusLayout.stand.y}
+              width={apparatusLayout.stand.width}
+              height={apparatusLayout.stand.height}
+              hasClamp={true}
+              clampSide={apparatusLayout.stand.clampSide}
+              targetClampPoint={apparatusLayout.stand.targetClampPoint}
+              font={canvasSize.font}
+            />
+
+            {/* 锥形瓶底白色衬垫（高锰酸钾/酸碱滴定观察终点变色习惯，完整置于铁架台底座上） */}
+            <rect
+              x={apparatusLayout.buretteCenterX - 60}
+              y={apparatusLayout.paperTopY}
+              width={120}
+              height={4}
+              rx={1}
+              fill={SCENE_COLORS.porcelain.porcelainWhite}
+              stroke={CANVAS_COLORS.axis}
+              strokeWidth={STROKE.reference}
+            />
+
+            {/* 滴定管 (酸式 / 碱式，无色酸碱液柱与 0~50 mL 刻度精确联动) */}
             <BuretteApparatus
-              x={190}
-              y={210}
-              width={30}
-              height={150}
+              x={apparatusLayout.buretteX}
+              y={apparatusLayout.buretteTopY}
+              width={apparatusLayout.buretteW}
+              height={apparatusLayout.buretteH}
               variant={isAcidTitrant ? 'acid' : 'base'}
-              fillLevel={Math.max(0.1, 1 - params.vRatio * 0.45)}
-              fillColor={isAcidTitrant ? SCENE_COLORS.reagent.acid : SCENE_COLORS.reagent.base}
-              isOpen={isAutoPlaying || (params.vRatio > 0 && params.vRatio < 2.0)}
-              showDrop={params.vRatio > 0}
+              fillLevel={Math.max(0.08, 1 - chemistry.vAdd / 50)}
+              fillColor={withAlpha(SCENE_COLORS.reagent.solution, 0.65)}
+              isOpen={isAutoPlaying || isDropping}
+              showDrop={isAutoPlaying || isDropping}
               font={canvasSize.font}
             />
 
-            {/* 锥形瓶与实时 indicator 变色溶液 */}
-            <g transform="translate(175, 355)">
-              <polygon
-                points="20,0 40,0 52,65 8,65"
-                fill={withAlpha(SCENE_COLORS.materials.glass, 0.4)}
-                stroke={SCENE_COLORS.materials.glassBorder}
-                strokeWidth={1.5}
-              />
-              <polygon points="12,58 48,58 51,64 9,64" fill={chemistry.indicatorColor} />
-              <ellipse cx={30} cy={58} rx={18} ry={3} fill={chemistry.indicatorColor} opacity={0.9} />
-            </g>
+            {/* 标准锥形瓶（瓶口在尖嘴下方，液位随滴定体积升高） */}
+            <ErlenmeyerFlaskApparatus
+              x={apparatusLayout.flaskX}
+              y={apparatusLayout.flaskY}
+              width={apparatusLayout.flaskW}
+              height={apparatusLayout.flaskH}
+              fillLevel={apparatusLayout.flaskFillLevel}
+              fillColor={apparatusLayout.flaskLiquidColor}
+              label="250 mL"
+              font={canvasSize.font}
+            />
 
-            {/* pH 计探头 */}
+            {/* 数字 pH 计（仪表位于右上画布内，柔性导线连至高出瓶口的电极帽，电极垂直浸入液面下） */}
             <PhMeterApparatus
-              x={230}
-              y={240}
+              x={190}
+              y={62}
               phValue={chemistry.pH}
+              probeStemTopY={apparatusLayout.probeStemTopY}
+              probeTarget={apparatusLayout.probeTarget}
               font={canvasSize.font}
             />
 
-            {/* 标注提示 */}
-            <text x={20} y={245} fontSize={canvasSize.font(FONT.annotation)} fill="#475569" fontWeight="bold">
-              {isAcidTitrant ? '滴定管 (HCl)' : '滴定管 (NaOH)'}
+            {/* 规范器材与条件标注（位于立柱右缘与滴定管刻度之间空白区） */}
+            <text
+              x={64}
+              y={104}
+              fontSize={canvasSize.font(FONT.annotation)}
+              fill={SCENE_COLORS.labels.chemicalFormula}
+              fontWeight="bold"
+            >
+              {isAcidTitrant ? '酸式滴定管' : '碱式滴定管'}
             </text>
-            <text x={20} y={385} fontSize={canvasSize.font(FONT.annotation)} fill="#475569" fontWeight="bold">
-              {chemistry.indicatorName}
+            <text
+              x={64}
+              y={119}
+              fontSize={canvasSize.font(FONT.annotation)}
+              fill={SCENE_COLORS.labels.coefficient}
+            >
+              {isAcidTitrant ? 'HCl 标准液' : 'NaOH 标准液'}
+            </text>
+            <text
+              x={64}
+              y={134}
+              fontSize={canvasSize.font(FONT.annotation)}
+              fill={SCENE_COLORS.labels.stateSymbol}
+            >
+              {`${params.c0.toFixed(2)} mol/L`}
+            </text>
+            <text
+              x={140}
+              y={584}
+              textAnchor="middle"
+              fontSize={canvasSize.font(FONT.annotation)}
+              fill={SCENE_COLORS.labels.coefficient}
+              fontWeight="bold"
+            >
+              {shortIndicatorLabel}
+            </text>
+            <text
+              x={140}
+              y={602}
+              textAnchor="middle"
+              fontSize={canvasSize.font(FONT.annotation)}
+              fill={SCENE_COLORS.labels.stateSymbol}
+            >
+              常温 25℃ · Kw = 1.0×10⁻¹⁴ · 瓶底垫白纸
             </text>
           </AnimationSvgCanvas>
 
@@ -188,10 +339,14 @@ export function TitrationCenterView({
             <span className="font-bold text-slate-800 flex items-center gap-1">
               <Eye className="w-3.5 h-3.5 text-amber-500" />
               {params.systemType === 'strongAcidWeakBase'
-                ? 'HCl 滴定 NH₃·H₂O'
+                ? Math.abs(params.pKa - 4.75) < 0.05
+                  ? 'HCl 滴定 BOH (氨水)'
+                  : `HCl 滴定 BOH (pKb=${params.pKa.toFixed(1)})`
                 : params.systemType === 'strongBaseStrongAcid'
                 ? 'NaOH 滴定 HCl'
-                : 'NaOH 滴定 CH₃COOH'}
+                : Math.abs(params.pKa - 4.75) < 0.05
+                ? 'NaOH 滴定 HA (醋酸)'
+                : `NaOH 滴定 HA (pKa=${params.pKa.toFixed(1)})`}
             </span>
             <span className="text-indigo-700 font-bold">
               pH {chemistry.pH.toFixed(2)}
@@ -225,7 +380,13 @@ export function TitrationCenterView({
                 points={chartPoints}
                 currentV={chemistry.vAdd}
                 equivalencePointV={chemistry.vEq}
-                halfEquivalenceV={chemistry.vEq * 0.5}
+                equivalenceLabel="化学计量点"
+                halfEquivalenceV={isWeakSystem ? chemistry.vEq * 0.5 : undefined}
+                halfEquivalenceLabel={
+                  isAcidTitrant ? '半中和点(pH≈14-pKb)' : '半中和点(pH≈pKa)'
+                }
+                neutralPointV={isWeakSystem ? chemistry.neutralV : undefined}
+                jumpRange={[chemistry.jumpStartPH, chemistry.jumpEndPH]}
                 indicator={params.indicator}
               />
             </div>
@@ -267,7 +428,11 @@ export function TitrationCenterView({
                     strokeWidth={2}
                   />
                 ))}
-                <ChartCursor x={chemistry.vAdd} dataPoints={cursorPoints} />
+                <ChartCursor
+                  x={chemistry.vAdd}
+                  dataPoints={cursorPoints}
+                  formatValue={(v) => (v >= 1e-3 ? v.toFixed(3) : v.toExponential(1))}
+                />
               </BaseChart>
             </div>
           </div>
@@ -279,19 +444,21 @@ export function TitrationCenterView({
         <TitrationControls
           volume={chemistry.vAdd}
           maxVolume={chemistry.vEq * 2.0}
+          equivalenceVolume={chemistry.vEq}
           reagentName={`${params.c0.toFixed(2)} mol/L ${isAcidTitrant ? 'HCl' : 'NaOH'} 滴加试剂`}
           isPlaying={isAutoPlaying}
-          onPlayPause={() => setIsAutoPlaying(!isAutoPlaying)}
+          onPlayPause={onPlayPause}
           onSingleDrop={onSingleDrop}
           onBulkAdd={onBulkAdd}
           onReset={onReset}
+          singleDropTitle="滴定管滴加 1 滴（+0.05 mL）"
+          bulkAddTitle="滴定管滴加 1.0 mL"
+          resetTitle="洗净锥形瓶，重置滴定"
           onVolumeChange={(vol) => {
-            setIsAutoPlaying(false)
             updateParam('vRatio', vol / chemistry.vEq)
           }}
           steps={stepsForControls}
           onJumpToStep={(vol) => {
-            setIsAutoPlaying(false)
             updateParam('vRatio', vol / chemistry.vEq)
           }}
         />

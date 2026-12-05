@@ -3,7 +3,7 @@
  * 滴定突跃与离子浓度排序解题工具 - 右屏展示 UI Component (规范 KaTeX 表达式渲染)
  */
 
-import { Sparkles, BookOpen, Layers, AlertTriangle, ArrowRight } from 'lucide-react'
+import { Sparkles, BookOpen, Layers, AlertTriangle, ArrowRight, Droplets } from 'lucide-react'
 import type { TitrationChemistryResult } from '../types'
 import type { GaokaoModelNode } from '@/data/gaokaoModels'
 import { getKnowledgeNode } from '@/data/knowledgeTree'
@@ -98,6 +98,20 @@ export function TitrationRightPanel({ chemistry, model }: TitrationRightPanelPro
             <span className="text-[10px] text-slate-500">{chemistry.protonBalance.explanation}</span>
           </div>
         </div>
+      </div>
+
+      {/* 2.5 水的电离程度 (常温 25℃ 高考高频对比项) */}
+      <div className="p-3 bg-sky-50/70 border border-sky-200 rounded-xl flex flex-col gap-1.5 text-xs text-sky-950 shadow-2xs">
+        <div className="flex items-center justify-between">
+          <h5 className="font-bold flex items-center gap-1 text-sky-900">
+            <Droplets className="w-3.5 h-3.5 text-sky-600" />
+            水的电离程度 (25℃)
+          </h5>
+          <span className="font-mono font-bold text-sky-800 bg-white px-2 py-0.5 rounded border border-sky-200 text-[11px]">
+            c<sub>水</sub>(H⁺) = {chemistry.cHWaterFormatted} mol/L
+          </span>
+        </div>
+        <p className="leading-relaxed text-[11px] text-sky-900">{chemistry.waterIonizationNote}</p>
       </div>
 
       {/* 3. 指示剂选择与突跃评价 */}

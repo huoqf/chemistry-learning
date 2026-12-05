@@ -10,6 +10,10 @@ export interface PhMeterApparatusProps {
   variant?: 'meter' | 'strip'
   /** 当前 pH 读数 (0~14) */
   phValue?: number
+  /** 探头浸入目标的绝对设计坐标（可选；传入时用柔性导线引至该液面以下） */
+  probeTarget?: { x: number; y: number }
+  /** 复合电极顶端（电极帽处）绝对设计 Y 坐标（可选；传入时确保电极高出瓶口，导线不穿瓶壁） */
+  probeStemTopY?: number
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -26,18 +30,71 @@ export function PhMeterApparatus({
   y,
   variant = 'meter',
   phValue = 7.0,
+  probeTarget,
+  probeStemTopY,
   font = (n) => n,
 }: PhMeterApparatusProps) {
   const isMeter = variant === 'meter'
+  const relProbeX = probeTarget ? probeTarget.x - x : 40
+  const relProbeY = probeTarget ? probeTarget.y - y : 110
+  const stemTopY =
+    probeStemTopY != null
+      ? Math.max(46, probeStemTopY - y)
+      : Math.max(52, relProbeY - 90)
 
   return (
     <g transform={`translate(${x}, ${y})`}>
       {isMeter ? (
         /* 1. 数字 pH 计与探头 */
         <g>
-          {/* 探头玻璃线 */}
-          <line x1={40} y1={40} x2={40} y2={110} stroke={SCENE_COLORS.tube.glass} strokeWidth={STROKE.objectLine} />
-          <circle cx={40} cy={110} r={4} fill={SCENE_COLORS.container.beaker} stroke={SCENE_COLORS.container.beakerBorder} strokeWidth={STROKE.reference} />
+          {probeTarget ? (
+            <g>
+              {/* 柔性传感器导线：从仪表底端平滑引至瓶口上方电极帽处，绝不穿透玻璃瓶壁 */}
+              <path
+                d={`M 40 40 C 40 ${40 + (stemTopY - 40) * 0.45}, ${relProbeX + 26} ${stemTopY - 35}, ${relProbeX} ${stemTopY - 4}`}
+                fill="none"
+                stroke={SCENE_COLORS.materials.rubber}
+                strokeWidth={STROKE.objectLine}
+                strokeLinecap="round"
+              />
+              {/* 电极帽 */}
+              <rect
+                x={relProbeX - 3}
+                y={stemTopY - 6}
+                width={6}
+                height={8}
+                rx={1.5}
+                fill={SCENE_COLORS.materials.rubber}
+                stroke={SCENE_COLORS.materials.metalBorder}
+                strokeWidth={0.8}
+              />
+              {/* 复合 pH 电极管身 */}
+              <line
+                x1={relProbeX}
+                y1={stemTopY}
+                x2={relProbeX}
+                y2={relProbeY}
+                stroke={SCENE_COLORS.tube.glass}
+                strokeWidth={STROKE.objectLine + 1}
+                strokeLinecap="round"
+              />
+              {/* 电极敏感玻璃球泡 */}
+              <circle
+                cx={relProbeX}
+                cy={relProbeY}
+                r={4}
+                fill={SCENE_COLORS.container.beaker}
+                stroke={SCENE_COLORS.container.beakerBorder}
+                strokeWidth={STROKE.reference}
+              />
+            </g>
+          ) : (
+            <g>
+              {/* 探头玻璃线 */}
+              <line x1={40} y1={40} x2={40} y2={110} stroke={SCENE_COLORS.tube.glass} strokeWidth={STROKE.objectLine} />
+              <circle cx={40} cy={110} r={4} fill={SCENE_COLORS.container.beaker} stroke={SCENE_COLORS.container.beakerBorder} strokeWidth={STROKE.reference} />
+            </g>
+          )}
           {/* 数显仪表盘 */}
           <rect x={0} y={0} width={80} height={40} rx={4} fill={SCENE_COLORS.materials.rubber} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth={STROKE.objectLine} />
           <text x={40} y={26} textAnchor="middle" fontSize={font(FONT.label)} fill={SCENE_COLORS.titrationAndMeasurement.buretteAcidBorder} fontFamily="monospace" fontWeight="bold">

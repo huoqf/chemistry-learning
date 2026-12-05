@@ -67,7 +67,7 @@ export const AqueousEquilibriaCenterView: React.FC<AqueousEquilibriaCenterViewPr
     )
   }
 
-  const { precipIon, ph, testPm, eqPmAtPh, precipState, allPrecipLines } = equilibria
+  const { precipIon, ph, testPm, eqPmAtPh, amphotericDissolved, precipState, allPrecipLines } = equilibria
   const isEqInView = eqPmAtPh >= 0 && eqPmAtPh <= 8
   const cursorDataPoints = [
     ...(isEqInView
@@ -121,12 +121,14 @@ export const AqueousEquilibriaCenterView: React.FC<AqueousEquilibriaCenterViewPr
               : 'bg-amber-100 text-amber-800'
           }`}
         >
-          {precipState === 'precipitate'
+          {amphotericDissolved
+            ? '强碱区 · Al(OH)₃ 两性溶解为 [Al(OH)₄]⁻'
+            : precipState === 'precipitate'
             ? `Q > Ksp · 过饱和析出 ${precipIon.hydroxideFormula}↓`
             : precipState === 'unsaturated'
             ? 'Q < Ksp · 不饱和澄清溶液'
             : 'Q = Ksp · 沉淀溶解平衡线'}
-          {!isEqInView ? ` (平衡 pM = ${eqPmAtPh.toFixed(1)} 超出纵轴范围)` : ''}
+          {!amphotericDissolved && !isEqInView ? ` (平衡 pM = ${eqPmAtPh.toFixed(1)} 超出纵轴范围)` : ''}
         </span>
       </div>
 

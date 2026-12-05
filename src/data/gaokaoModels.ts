@@ -128,7 +128,7 @@ export const gaokaoModels: GaokaoModelNode[] = [
     category: 'master-model',
     title: '母题一：滴定曲线突跃与离子浓度排序',
     subtitle: '水溶液平衡压轴·三大守恒与粒子排序',
-    description: '强酸滴定弱酸/弱碱滴定 pH 突跃与三大守恒实时比对，并集成二元弱酸 δ-pH 分布曲线与氢氧化物 pM-pH 沉淀溶解平衡直线图谱。',
+    description: '强碱滴定弱酸 / 强酸滴定弱碱 pH 突跃与三大守恒实时比对，并集成二元弱酸 δ-pH 分布曲线与氢氧化物 pM-pH 沉淀溶解平衡直线图谱。',
     toolRoute: '/gaokao-tool/model-titration-balance',
     iconName: 'Zap',
     badgeText: '水溶液平衡',

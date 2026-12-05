@@ -756,6 +756,9 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
         [2, 1.7],
       ]
     } else if (isDiprotic && typeof pKa2 === 'number') {
+      const mid1 = (pKa1 + pKa2) / 2
+      const eq1Low = Math.max(pKa1 + 0.9, mid1 - 1.1)
+      const eq1High = Math.min(pKa2 - 0.9, mid1 + 1.1)
       const eq2Low = Math.min(9.6, pKa2 + 2.2)
       const eq2High = Math.min(11.0, Math.max(eq2Low + 1.2, pKa2 + 3.8))
       const postEq1 = Math.max(eq2High + 0.3, 10.8)
@@ -763,10 +766,13 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
       const postEq3 = Math.max(postEq2 + 0.4, 12.2)
       const postEq4 = Math.max(postEq3 + 0.3, 12.5)
       anchors = [
-        [0, Math.max(1.2, pKa1 - 1.0)],
+        [0, Math.max(1.2, pKa1 - 0.3)],
         [0.25, pKa1],
-        [0.4, (pKa1 + pKa2) / 2],
-        [0.5, (pKa1 + pKa2) / 2],
+        [0.45, Math.max(pKa1 + 0.5, eq1Low - 0.3)],
+        [0.495, eq1Low],
+        [0.5, mid1],
+        [0.505, eq1High],
+        [0.55, Math.min(pKa2 - 0.5, eq1High + 0.3)],
         [0.75, pKa2],
         [0.97, Math.min(eq2Low - 0.4, pKa2 + 1.6)],
         [0.999, eq2Low],
@@ -799,7 +805,7 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
 
     const halfV = isDiprotic ? vEq / 4 : vEq / 2
     const halfLabel = isWeakBase
-      ? `pH = ${pKa1.toFixed(2)} (= 共轭酸 pKa)`
+      ? `pH = ${pKa1.toFixed(2)} (= 14 - pKb)`
       : `pH = ${pKa1.toFixed(2)}${isDiprotic ? ' (= pKa₁)' : ' (= pKa)'}`
     const titrantLabel = isWeakBase ? 'V(HCl) / mL' : 'V(NaOH) / mL'
     const jumpTop = Math.max(phJump[0], phJump[1])
