@@ -19,10 +19,19 @@ export { MiniChart } from './MiniChart'
 export type { MiniChartLine, MiniChartStaticLine, MiniChartProps } from './MiniChart'
 export { KatexFormula } from './KatexFormula'
 export { KatexText } from './KatexText'
+export { AdaptiveFormula } from './AdaptiveFormula'
+export type { AdaptiveFormulaProps } from './AdaptiveFormula'
 export { AnimationControls } from './AnimationControls'
 export type { AnimationStage } from './AnimationControls'
 export { PageTransition } from './PageTransition'
 export { ChemistryPanel, FormulaSection, GaokaoSection, WarningSection } from './ChemistryPanel'
+export type {
+  ChemistryQuantity,
+  Formula,
+  GaokaoPoint,
+  WarningItem,
+  ChemistryPanelProps,
+} from './ChemistryPanel'
 export { ErrorBoundary } from './ErrorBoundary'
 export { ScoringCardSection } from './ScoringCardSection'
 export { GaokaoVariantQuiz } from './GaokaoVariantQuiz'

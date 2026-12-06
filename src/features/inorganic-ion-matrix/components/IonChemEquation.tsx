@@ -1,7 +1,6 @@
 import React from 'react'
-import katex from 'katex'
-import 'katex/dist/katex.min.css'
-import { parseEquationSteps, formatLatexForWrap } from '../utils/equationLatex'
+import { AdaptiveFormula } from '@/components/UI'
+import { parseEquationSteps, toChemistryUprightLatex } from '../utils/equationLatex'
 
 interface IonChemEquationProps {
   equation?: string
@@ -13,44 +12,10 @@ interface IonChemEquationProps {
 }
 
 /**
- * 单个方程式 KaTeX 渲染节点
- */
-const SingleStepKatex: React.FC<{ formula: string; compact?: boolean }> = ({
-  formula,
-  compact = false,
-}) => {
-  const containerRef = React.useRef<HTMLSpanElement>(null)
-
-  React.useEffect(() => {
-    const el = containerRef.current
-    if (!el || !formula) return
-
-    const latex = formatLatexForWrap(formula)
-    try {
-      katex.render(latex, el, {
-        throwOnError: false,
-        displayMode: false,
-      })
-    } catch {
-      el.textContent = formula
-    }
-  }, [formula])
-
-  return (
-    <span
-      ref={containerRef}
-      className={`inline-block align-middle select-text leading-normal max-w-full ${
-        compact ? 'text-xs' : 'text-sm'
-      }`}
-    />
-  )
-}
-
-/**
  * 高中化学方程式自适应渲染组件
  * - 规范正体渲染化学式元素符号（\mathrm{}）
  * - 分步展示（①、②）与现象注释 Badge 分离
- * - 自动在反应符号处等号对齐折行，绝不暴露原始 LaTeX 源码
+ * - 复用 AdaptiveFormula 原生 flex-wrap 自动折行，绝不静默截断或出现滚动条
  */
 export const IonChemEquation: React.FC<IonChemEquationProps> = ({
   equation,
@@ -64,7 +29,7 @@ export const IonChemEquation: React.FC<IonChemEquationProps> = ({
 
   return (
     <div
-      className={`w-full max-w-full ${compact ? 'space-y-1' : 'space-y-1.5'} overflow-hidden select-text ${className}`}
+      className={`w-full max-w-full ${compact ? 'space-y-1' : 'space-y-1.5'} select-text ${className}`}
     >
       {steps.map((step, idx) => (
         <div
@@ -82,13 +47,16 @@ export const IonChemEquation: React.FC<IonChemEquationProps> = ({
                   {idx === 0 ? '①' : idx === 1 ? '②' : `(${idx + 1})`}
                 </span>
               )}
-              <div className="overflow-hidden max-w-full break-words">
+              <div className="min-w-0 flex-1 max-w-full break-words">
                 {step.isPlainDescription ? (
                   <span className="text-xs font-semibold text-slate-800 leading-relaxed">
                     {step.cleanFormula}
                   </span>
                 ) : (
-                  <SingleStepKatex formula={step.cleanFormula} compact={compact} />
+                  <AdaptiveFormula
+                    formula={toChemistryUprightLatex(step.cleanFormula)}
+                    className={compact ? 'text-xs' : 'text-sm'}
+                  />
                 )}
               </div>
             </div>

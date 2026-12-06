@@ -5,18 +5,21 @@ import 'katex/dist/katex.min.css'
 interface KatexFormulaProps {
   formula: string
   mode?: 'inline' | 'block'
+  bare?: boolean
   className?: string
 }
 
 export const KatexFormula: React.FC<KatexFormulaProps> = ({
   formula,
   mode = 'inline',
+  bare = false,
   className = '',
 }) => {
-  const containerRef = useRef<HTMLDivElement>(null)
+  const spanRef = useRef<HTMLSpanElement>(null)
+  const divRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const el = containerRef.current
+    const el = mode === 'block' ? divRef.current : spanRef.current
     if (!el || !formula) return
 
     try {
@@ -24,24 +27,29 @@ export const KatexFormula: React.FC<KatexFormulaProps> = ({
         throwOnError: false,
         displayMode: mode === 'block',
       })
-
     } catch {
-      if (containerRef.current) {
-        containerRef.current.textContent = formula
-      }
+      el.textContent = formula
     }
   }, [formula, mode])
 
   const isBlock = mode === 'block'
+  const wrapClass = bare ? '' : 'katex-wrap '
 
-  const baseClass = isBlock
-    ? 'katex-wrap my-1 px-1 py-0.5 rounded-sm w-full max-w-full text-left text-sm select-text'
-    : 'katex-wrap inline-block align-middle mx-1 my-0.5 max-w-full text-sm select-text'
+  if (isBlock) {
+    return (
+      <div
+        ref={divRef}
+        className={`${wrapClass}my-1 px-1 py-0.5 rounded-sm w-full max-w-full text-left text-sm select-text ${className}`}
+      />
+    )
+  }
+
+  const inlineSizeClass = bare ? '' : 'text-sm '
 
   return (
-    <div
-      ref={containerRef}
-      className={`${baseClass} ${className}`}
+    <span
+      ref={spanRef}
+      className={`${wrapClass}inline-block align-middle mx-1 my-0.5 max-w-full ${inlineSizeClass}select-text ${className}`}
     />
   )
 }

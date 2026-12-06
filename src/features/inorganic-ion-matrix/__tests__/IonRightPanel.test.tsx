@@ -124,19 +124,27 @@ describe('IonRightPanel 右屏布局与模式联动测试', () => {
     const { container, getByLabelText } = render(
       <IonCoexistenceMatrixView selectedPair={{ cationId: 'Al3+', anionId: 'HCO3-' }} />
     )
-    const katexHtml = container.querySelector('.katex-html')
-    expect(katexHtml).toBeTruthy()
-    expect(katexHtml?.textContent).not.toContain('\\downarrow')
-    expect(katexHtml?.textContent).not.toContain('\\uparrow')
-    expect(katexHtml?.textContent).toContain('↓')
+    const getVisualText = (wrap: Element) =>
+      Array.from(wrap.querySelectorAll('.katex-html'))
+        .map((el) => el.textContent ?? '')
+        .join(' ')
+
+    const katexWrap = container.querySelector('.katex-wrap')
+    expect(katexWrap).toBeTruthy()
+    const visualText = getVisualText(katexWrap!)
+    expect(visualText).not.toContain('\\downarrow')
+    expect(visualText).not.toContain('\\uparrow')
+    expect(visualText).toContain('↓')
 
     fireEvent.click(getByLabelText('全屏全景大表'))
     expect(container.textContent).toContain('退出全屏')
-    const allKatexHtml = container.querySelectorAll('.katex-html')
-    expect(allKatexHtml.length).toBeGreaterThanOrEqual(2)
-    allKatexHtml.forEach((el) => {
-      expect(el.textContent).not.toContain('\\downarrow')
-      expect(el.textContent).not.toContain('\\uparrow')
+    const allKatexWraps = container.querySelectorAll('.katex-wrap')
+    expect(allKatexWraps.length).toBeGreaterThanOrEqual(2)
+    allKatexWraps.forEach((wrap) => {
+      const text = getVisualText(wrap)
+      expect(text).not.toContain('\\downarrow')
+      expect(text).not.toContain('\\uparrow')
+      expect(text).toContain('↓')
     })
   })
 })

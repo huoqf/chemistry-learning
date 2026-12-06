@@ -2,13 +2,13 @@ import React, { useState } from 'react'
 import { ChevronDown, Award, AlertTriangle, AlertCircle, Info, BookOpen, FlaskConical } from 'lucide-react'
 import { KatexFormula } from './KatexFormula'
 import { KatexText } from './KatexText'
+import { AdaptiveFormula } from './AdaptiveFormula'
 import { colors } from '@/theme'
 import { useTimedPulse } from '@/hooks/useTimedPulse'
-import { formatChemicalEquation } from '@/utils/chemicalEquationFormatter'
 
 // ─── 类型定义 ──────────────────────────────────────────────
 
-interface ChemistryQuantity {
+export interface ChemistryQuantity {
   label: string
   symbol?: string
   value: number | string
@@ -17,7 +17,7 @@ interface ChemistryQuantity {
   highlight?: 'positive' | 'negative' | 'zero' | 'extreme' | 'equilibrium'
 }
 
-interface Formula {
+export interface Formula {
   name: string
   latex: string
   condition?: string
@@ -25,17 +25,17 @@ interface Formula {
   level?: 'core' | 'important' | 'derived' | 'supplementary'
 }
 
-interface GaokaoPoint {
+export interface GaokaoPoint {
   text: string
   importance: 'gaokao' | 'hard' | 'core' | 'basic' | 'extend'
 }
 
-interface WarningItem {
+export interface WarningItem {
   text: string
   level: 'info' | 'warning' | 'danger'
 }
 
-interface ChemistryPanelProps {
+export interface ChemistryPanelProps {
   quantities: ChemistryQuantity[]
   formulas?: Formula[]
   gaokaoPoints?: GaokaoPoint[]
@@ -232,7 +232,6 @@ export function FormulaSection({ formulas }: { formulas: Formula[] }) {
           {formulas.map((f, i) => {
             const level = f.level ?? 'important'
             const style = FORMULA_LEVEL_STYLES[level] ?? FORMULA_LEVEL_STYLES.important
-            const formattedLatex = formatChemicalEquation(f.latex, 24)
             return (
               <div
                 key={i}
@@ -248,10 +247,12 @@ export function FormulaSection({ formulas }: { formulas: Formula[] }) {
                   </span>
                   <span className="text-sm font-medium" style={{ color: colors.neutral[700] }}>{f.name}</span>
                 </div>
-                <KatexFormula formula={formattedLatex} mode="block" className="!my-1 !bg-transparent !px-0 !py-0" />
+                <AdaptiveFormula formula={f.latex} className="!my-1" />
                 {f.condition && (
                   <div className="text-xs mt-1" style={{ color: colors.neutral[500] }}>
-                    条件：{f.condition.includes('\\') ? (
+                    条件：{f.condition.includes('$') ? (
+                      <KatexText text={f.condition} />
+                    ) : f.condition.includes('\\') ? (
                       <KatexFormula formula={f.condition} mode="inline" className="!bg-transparent !px-0 !py-0" />
                     ) : (
                       f.condition

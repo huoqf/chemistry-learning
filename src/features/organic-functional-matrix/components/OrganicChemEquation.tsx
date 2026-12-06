@@ -1,7 +1,6 @@
 import React from 'react'
-import katex from 'katex'
-import 'katex/dist/katex.min.css'
-import { parseEquationSteps, prepareEquationLatex } from '../utils/equationFormat'
+import { AdaptiveFormula } from '@/components/UI'
+import { parseEquationSteps, formatChemLatexToUpright } from '../utils/equationFormat'
 
 interface OrganicChemEquationProps {
   equation?: string
@@ -13,36 +12,8 @@ interface OrganicChemEquationProps {
 }
 
 /**
- * 单个方程式 KaTeX 节点（采用 displayMode: false 配合 aligned，100% 杜绝水平滚动条）
- */
-const SingleStepKatex: React.FC<{ formula: string }> = ({ formula }) => {
-  const containerRef = React.useRef<HTMLSpanElement>(null)
-
-  React.useEffect(() => {
-    const el = containerRef.current
-    if (!el || !formula) return
-
-    const latex = prepareEquationLatex(formula)
-    try {
-      katex.render(latex, el, {
-        throwOnError: false,
-        displayMode: false,
-      })
-    } catch {
-      el.textContent = formula
-    }
-  }, [formula])
-
-  return (
-    <span
-      ref={containerRef}
-      className="inline-block align-middle select-text text-xs sm:text-[13px] leading-relaxed max-w-full"
-    />
-  )
-}
-
-/**
  * 有机化学方程式自适应排版组件
+ * - 复用 AdaptiveFormula 原生 flex-wrap 自动折行与标准字号，绝不缩小截断或引入滚动条
  */
 export const OrganicChemEquation: React.FC<OrganicChemEquationProps> = ({
   equation,
@@ -55,7 +26,7 @@ export const OrganicChemEquation: React.FC<OrganicChemEquationProps> = ({
   const steps = parseEquationSteps(equation)
 
   return (
-    <div className={`w-full max-w-full space-y-1.5 overflow-hidden select-text ${className}`}>
+    <div className={`w-full max-w-full space-y-1.5 select-text ${className}`}>
       {steps.map((step, idx) => (
         <div
           key={idx}
@@ -87,9 +58,9 @@ export const OrganicChemEquation: React.FC<OrganicChemEquationProps> = ({
             )}
           </div>
 
-          {/* 渲染区域：无水平滚动条，自动科学换行 */}
-          <div className="overflow-hidden max-w-full break-words py-0.5">
-            <SingleStepKatex formula={step.cleanFormula} />
+          {/* 渲染区域：复用 AdaptiveFormula 标准字号自适应换行，零截断零滚动条 */}
+          <div className="min-w-0 max-w-full py-0.5">
+            <AdaptiveFormula formula={formatChemLatexToUpright(step.cleanFormula)} />
           </div>
         </div>
       ))}
