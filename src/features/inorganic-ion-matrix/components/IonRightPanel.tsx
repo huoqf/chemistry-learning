@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import type { IonItem, CoexistenceConflict, ReagentOption, InquiryMode } from '../types'
 import {
   AlertCircle,
@@ -12,10 +12,9 @@ import {
   Flame,
   Zap,
   Beaker,
-  ChevronDown,
-  ChevronRight,
   Droplet,
 } from 'lucide-react'
+import { GaokaoSection, WarningSection } from '@/components/UI'
 import { findMechanismItem, MECHANISM_GROUPS } from '../data/mechanismGridData'
 import { getIonPairCell, CONFLICT_CATEGORY_CONFIG } from '../data/coexistenceMatrixData'
 import { IonChemEquation } from './IonChemEquation'
@@ -43,9 +42,6 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
   selectedPair,
   onNavigateToBeaker,
 }) => {
-  // 控制全景大表模式下“审题四步法”和“暗语破译字典”的折叠状态（默认收起或精简展示，不喧宾夺主）
-  const [showMethodology, setShowMethodology] = useState<boolean>(false)
-
   return (
     <div className="p-2.5 space-y-2.5 text-slate-800 text-xs w-full max-w-full overflow-x-hidden select-none">
       {/* ────────────────── 模式 1：单个离子特征检验 ────────────────── */}
@@ -156,15 +152,10 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
           </div>
 
           {/* 4. 干扰离子排除指南 (高考避坑雷达) */}
-          <div className="p-2.5 bg-amber-50/70 rounded-lg border border-amber-300 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-950">
-              <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>干扰离子排除法则 (避坑指南)</span>
-            </div>
-            <div className="text-xs text-amber-900 leading-relaxed font-medium">
-              {selectedIon.interference}
-            </div>
-          </div>
+          <WarningSection
+            title="干扰离子排除法则 (避坑指南)"
+            warnings={[{ text: selectedIon.interference, level: 'warning' }]}
+          />
 
           {/* 5. 高考标准答题规范句式 (必背模板) */}
           <div className="p-2.5 bg-emerald-50/70 rounded-lg border border-emerald-300 space-y-1.5">
@@ -261,38 +252,27 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
           )}
 
           {/* 3. 高考离子共存四大互斥铁律口诀 */}
-          <div className="p-2.5 bg-indigo-50/70 rounded-lg border border-indigo-200 space-y-1.5 text-indigo-950">
-            <div className="flex items-center gap-1.5 font-bold text-xs">
-              <BookOpen className="w-4 h-4 text-indigo-600 shrink-0" />
-              <span>高考离子共存四大互斥铁律口诀</span>
-            </div>
-            <div className="space-y-1 text-xs text-slate-700">
-              <div className="p-1.5 bg-white rounded border border-indigo-100">
-                <span className="font-bold text-indigo-900">① 看颜色：</span>
-                <span className="text-slate-600">
-                  无色溶液排斥 Cu²⁺(蓝)、Fe³⁺(黄)、Fe²⁺(浅绿)、Cr³⁺(绿)、MnO₄⁻(紫红)、Cr₂O₇²⁻(橙红)、CrO₄²⁻(黄)。
-                </span>
-              </div>
-              <div className="p-1.5 bg-white rounded border border-indigo-100">
-                <span className="font-bold text-indigo-900">② 看介质(酸碱)：</span>
-                <span className="text-slate-600">
-                  强酸性排斥弱酸根及 OH⁻；两性酸式根(HCO₃⁻/HSO₃⁻/HS⁻)酸碱皆排斥。
-                </span>
-              </div>
-              <div className="p-1.5 bg-white rounded border border-indigo-100">
-                <span className="font-bold text-indigo-900">③ 看氧化还原与络合：</span>
-                <span className="text-slate-600">
-                  Fe³⁺/NO₃⁻(H⁺)/Cr₂O₇²⁻(H⁺)/ClO⁻ 遇 S²⁻/HS⁻/I⁻/SO₃²⁻/Fe²⁺ 自发氧化还原；Fe³⁺ 与 SCN⁻ 络合互斥。
-                </span>
-              </div>
-              <div className="p-1.5 bg-white rounded border border-indigo-100">
-                <span className="font-bold text-indigo-900">④ 看剧烈双水解：</span>
-                <span className="text-slate-600">
-                  Al³⁺/Fe³⁺/Cr³⁺ 遇 CO₃²⁻/HCO₃⁻/S²⁻/HS⁻/[Al(OH)₄]⁻ 水解彻底生成沉淀与气体。
-                </span>
-              </div>
-            </div>
-          </div>
+          <GaokaoSection
+            title="高考离子共存四大互斥铁律口诀"
+            points={[
+              {
+                text: '① 看颜色：无色溶液排斥 Cu²⁺(蓝)、Fe³⁺(黄)、Fe²⁺(浅绿)、Cr³⁺(绿)、MnO₄⁻(紫红)、Cr₂O₇²⁻(橙红)、CrO₄²⁻(黄)。',
+                importance: 'gaokao',
+              },
+              {
+                text: '② 看介质(酸碱)：强酸性排斥弱酸根及 OH⁻；两性酸式根(HCO₃⁻/HSO₃⁻/HS⁻)酸碱皆排斥。',
+                importance: 'core',
+              },
+              {
+                text: '③ 看氧化还原与络合：Fe³⁺/NO₃⁻(H⁺)/Cr₂O₇²⁻(H⁺)/ClO⁻ 遇 S²⁻/HS⁻/I⁻/SO₃²⁻/Fe²⁺ 自发氧化还原；Fe³⁺ 与 SCN⁻ 络合互斥。',
+                importance: 'hard',
+              },
+              {
+                text: '④ 看剧烈双水解：Al³⁺/Fe³⁺/Cr³⁺ 遇 CO₃²⁻/HCO₃⁻/S²⁻/HS⁻/[Al(OH)₄]⁻ 水解彻底生成沉淀与气体。',
+                importance: 'gaokao',
+              },
+            ]}
+          />
         </>
       )}
 
@@ -365,15 +345,10 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
                   </div>
 
                   {/* 高考命题陷阱与破题点拨 */}
-                  <div className="p-2.5 bg-rose-50/70 rounded-lg border border-rose-200 space-y-1 text-xs text-rose-950">
-                    <div className="flex items-center gap-1.5 font-bold text-rose-900">
-                      <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
-                      <span>高考命题陷阱与破题点拨</span>
-                    </div>
-                    <div className="p-2 bg-white rounded border border-rose-100 leading-relaxed font-medium">
-                      {currentItem.examTrap}
-                    </div>
-                  </div>
+                  <WarningSection
+                    title="高考命题陷阱与破题点拨"
+                    warnings={[{ text: currentItem.examTrap, level: 'danger' }]}
+                  />
 
                   {/* 维度归属 */}
                   <div className="p-2 bg-slate-100/80 rounded-lg border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
@@ -554,83 +529,48 @@ export const IonRightPanel: React.FC<IonRightPanelProps> = ({
                   </div>
                 )}
 
-                {/* 2. 高考离子共存解题“四步秒杀法” (支持紧凑展开/折叠) */}
-                <div className="p-2.5 bg-blue-50/70 rounded-lg border border-blue-200 space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowMethodology((v) => !v)}
-                    className="w-full flex items-center justify-between text-xs font-bold text-blue-950 cursor-pointer"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <Lightbulb className="w-4 h-4 text-blue-600 shrink-0" />
-                      <span>高考离子共存审题“四步秒杀法”</span>
-                    </div>
-                    {showMethodology ? (
-                      <ChevronDown className="w-4 h-4 text-blue-600" />
-                    ) : (
-                      <ChevronRight className="w-4 h-4 text-blue-600" />
-                    )}
-                  </button>
-
-                  {showMethodology && (
-                    <div className="space-y-1.5 text-xs text-slate-700 pt-1 border-t border-blue-200/60">
-                      <div className="p-2 bg-white rounded border border-blue-100">
-                        <span className="font-bold text-blue-800">第 1 步【看限制条件】：</span>
-                        <p className="text-slate-600 mt-0.5 font-medium">
-                          抓“无色透明”、“酸性/碱性”、“水电离 c(H⁺)=10⁻¹³”等前置约束。
-                        </p>
-                      </div>
-                      <div className="p-2 bg-white rounded border border-blue-100">
-                        <span className="font-bold text-blue-800">第 2 步【排查酸碱冲突】：</span>
-                        <p className="text-slate-600 mt-0.5 font-medium">
-                          弱酸根见酸互斥；多元弱酸酸式根（HCO₃⁻/HSO₃⁻）酸碱皆排斥。
-                        </p>
-                      </div>
-                      <div className="p-2 bg-white rounded border border-blue-100">
-                        <span className="font-bold text-blue-800">第 3 步【排查氧化还原】：</span>
-                        <p className="text-slate-600 mt-0.5 font-medium">
-                          NO₃⁻(H⁺) 和 ClO⁻ 强氧化性，必氧化 Fe²⁺/I⁻/SO₃²⁻/S²⁻。
-                        </p>
-                      </div>
-                      <div className="p-2 bg-white rounded border border-blue-100">
-                        <span className="font-bold text-blue-800">第 4 步【排查双水解与沉淀】：</span>
-                        <p className="text-slate-600 mt-0.5 font-medium">
-                          Al³⁺/Fe³⁺ 遇 HCO₃⁻/CO₃²⁻ 必水解生成沉淀与气体。
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                {/* 2. 高考离子共存解题“四步秒杀法” */}
+                <GaokaoSection
+                  title="高考离子共存审题“四步秒杀法”"
+                  defaultExpanded={false}
+                  points={[
+                    {
+                      text: '第 1 步【看限制条件】：抓“无色透明”、“酸性/碱性”、“水电离 c(H⁺)=10⁻¹³”等前置约束。',
+                      importance: 'core',
+                    },
+                    {
+                      text: '第 2 步【排查酸碱冲突】：弱酸根见酸互斥；多元弱酸酸式根（HCO₃⁻/HSO₃⁻）酸碱皆排斥。',
+                      importance: 'core',
+                    },
+                    {
+                      text: '第 3 步【排查氧化还原】：NO₃⁻(H⁺) 和 ClO⁻ 强氧化性，必氧化 Fe²⁺/I⁻/SO₃²⁻/S²⁻。',
+                      importance: 'hard',
+                    },
+                    {
+                      text: '第 4 步【排查双水解与沉淀】：Al³⁺/Fe³⁺ 遇 HCO₃⁻/CO₃²⁻ 必水解生成沉淀与气体。',
+                      importance: 'gaokao',
+                    },
+                  ]}
+                />
 
                 {/* 3. 题干高频“暗语”破译字典 */}
-                <div className="p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-950">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>题干高频“暗语”破译字典</span>
-                  </div>
-                  <div className="space-y-1 text-xs">
-                    <div className="bg-white p-2 rounded border border-amber-100">
-                      <span className="font-bold text-amber-950">“pH=1 的溶液”</span>
-                      <p className="text-slate-600 font-medium">
-                        含大量 H⁺，排斥 OH⁻ 及所有弱酸根/弱酸酸式根。
-                      </p>
-                    </div>
-                    <div className="bg-white p-2 rounded border border-amber-100">
-                      <span className="font-bold text-amber-950">
-                        “由水电离的 c(H⁺) = 10⁻¹³ mol/L”
-                      </span>
-                      <p className="text-slate-600 font-medium">
-                        水的电离受抑制，溶液可能为强酸性（含大量 H⁺）或强碱性（含大量 OH⁻），所选离子需在酸碱双重环境中均能共存。
-                      </p>
-                    </div>
-                    <div className="bg-white p-2 rounded border border-amber-100">
-                      <span className="font-bold text-amber-950">“加入铝粉产生 H₂ 的溶液”</span>
-                      <p className="text-slate-600 font-medium">
-                        可能为强酸溶液（但不能含 NO₃⁻，否则生成 NO），也可能为强碱溶液。
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <WarningSection
+                  title="题干高频“暗语”破译字典"
+                  warnings={[
+                    {
+                      text: '“pH=1 的溶液”：含大量 H⁺，排斥 OH⁻ 及所有弱酸根/弱酸酸式根。',
+                      level: 'warning',
+                    },
+                    {
+                      text: '“由水电离的 c(H⁺) = 10⁻¹³ mol/L”：水的电离受抑制，溶液可能为强酸性（含大量 H⁺）或强碱性（含大量 OH⁻），所选离子需在酸碱双重环境中均能共存。',
+                      level: 'warning',
+                    },
+                    {
+                      text: '“加入铝粉产生 H₂ 的溶液”：可能为强酸溶液（但不能含 NO₃⁻，否则生成 NO），也可能为强碱溶液。',
+                      level: 'danger',
+                    },
+                  ]}
+                />
               </div>
             )
           })()}

@@ -1,15 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import {
   Layers,
-  ArrowRight,
   Beaker,
-  BookOpen,
   Sparkles,
   Zap,
 } from 'lucide-react'
 import type { ElementValenceConfig, ValenceSubstanceNode, ValenceTransformation } from '@/data/valence-matrix'
-import { ChemicalFormula } from '@/components/UI'
+import { ChemicalFormula, GaokaoSection, RelatedKnowledgeSection } from '@/components/UI'
 import { getGaokaoModel } from '@/data/gaokaoModels'
 import {
   matchesSubstance,
@@ -62,7 +59,6 @@ export const ValenceRightPanel: React.FC<ValenceRightPanelProps> = ({
   targetSubstance,
   activePairTransformation,
 }) => {
-  const navigate = useNavigate()
   const modelNode = getGaokaoModel('model-valence-matrix')
   const [filterType, setFilterType] = useState<TransformationFilter>('all')
 
@@ -162,7 +158,7 @@ export const ValenceRightPanel: React.FC<ValenceRightPanelProps> = ({
           {activePairTransformation.equation && (
             <div className="p-2 bg-white rounded-lg border border-amber-200/90 text-xs">
               <div className="text-[11px] font-bold text-slate-500 mb-1">规范配平方程式：</div>
-              <ChemicalEquationView equation={activePairTransformation.equation} className="text-xs font-bold" />
+              <ChemicalEquationView equation={activePairTransformation.equation} className="font-bold" />
             </div>
           )}
         </div>
@@ -233,7 +229,7 @@ export const ValenceRightPanel: React.FC<ValenceRightPanelProps> = ({
               <span className="text-[11px] text-indigo-800 font-bold">
                 高考规范化学 / 离子方程式：
               </span>
-              <ChemicalEquationView equation={selectedSubstance.equation} className="text-xs text-indigo-950 font-bold" />
+              <ChemicalEquationView equation={selectedSubstance.equation} className="text-indigo-950 font-bold" />
             </div>
           )}
 
@@ -349,7 +345,7 @@ export const ValenceRightPanel: React.FC<ValenceRightPanelProps> = ({
                       {/* 4. 规范离子/化学方程式 */}
                       {t.equation && (
                         <div className="pt-1 border-t border-slate-200/70">
-                          <ChemicalEquationView equation={t.equation} className="text-xs text-slate-900 font-bold" />
+                          <ChemicalEquationView equation={t.equation} className="text-slate-900 font-bold" />
                         </div>
                       )}
                     </div>
@@ -374,65 +370,22 @@ export const ValenceRightPanel: React.FC<ValenceRightPanelProps> = ({
       {/* ─────────────────────────────────────────────────────────────────── */}
       {/* 模块 2：高考必考要点提炼 */}
       {/* ─────────────────────────────────────────────────────────────────── */}
-      <div className="p-3 bg-white rounded-xl border border-slate-200 flex flex-col gap-2 shadow-2xs min-w-0">
-        <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1.5 pb-1 border-b border-slate-100">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-          <span>
-            {currentConfig.name}
-            {currentConfig.isCoreGaokao ? ' 高考必考要点提炼' : ' 【信息题素材】要点提炼'}
-          </span>
-        </h4>
-        <div className="flex flex-col gap-1.5">
-          {(currentConfig.examTips || (modelNode ? modelNode.examPointSummary : [])).map((pt, idx) => (
-            <div key={idx} className="flex items-start gap-1.5 text-xs text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 leading-relaxed break-words">
-              <span className="text-amber-600 font-bold shrink-0">•</span>
-              <span className="font-medium">{pt}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <GaokaoSection
+        title={`${currentConfig.name}${currentConfig.isCoreGaokao ? ' 高考必考要点提炼' : ' 【信息题素材】要点提炼'}`}
+        points={(currentConfig.examTips || (modelNode ? modelNode.examPointSummary : [])).map((pt) => ({
+          text: pt,
+          importance: currentConfig.isCoreGaokao ? ('gaokao' as const) : ('extend' as const),
+        }))}
+      />
 
       {/* ─────────────────────────────────────────────────────────────────── */}
       {/* 模块 3：当前元素关联教材章节 (直达微观场景) */}
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {currentElementKnowledgeNodes.length > 0 && (
-        <div className="p-3 bg-white rounded-xl border border-slate-200 flex flex-col gap-2 shadow-2xs min-w-0">
-          <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-            <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-              <span>{currentConfig.symbol} 关联课标教材章节</span>
-            </h4>
-            <span className="text-xs text-indigo-600 font-medium">直达微观场景</span>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            {currentElementKnowledgeNodes.map(knode => {
-              const animId = knode.animationIds?.[0]
-              return (
-                <button
-                  key={knode.id}
-                  onClick={() => {
-                    if (animId) {
-                      navigate(`/animation/${animId}`)
-                    } else {
-                      navigate('/')
-                    }
-                  }}
-                  className="p-2 rounded-lg border border-indigo-100 bg-indigo-50/50 hover:bg-indigo-100/70 text-xs flex items-center justify-between transition-colors text-left group min-w-0 gap-2"
-                >
-                  <span className="font-bold text-indigo-950 group-hover:text-indigo-700 break-words flex-1 leading-snug">
-                    {knode.title}
-                  </span>
-                  <div className="flex items-center gap-1 text-[11px] text-slate-500 shrink-0">
-                    <span>{knode.chapter}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
+      <RelatedKnowledgeSection
+        nodes={currentElementKnowledgeNodes}
+        title={`${currentConfig.symbol} 关联课标教材章节`}
+        subtitle="直达微观场景"
+      />
     </div>
   )
 }

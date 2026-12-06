@@ -106,7 +106,7 @@ export const ChemicalEquationView: React.FC<ChemicalEquationViewProps> = ({
   if (!equation || parsedLines.length === 0) return null
 
   return (
-    <div className={`flex flex-col gap-1 text-slate-900 leading-normal select-text ${className}`}>
+    <div className={`flex flex-col gap-1.5 text-sm text-slate-900 leading-normal select-text ${className}`}>
       {parsedLines.map(line => (
         <div key={line.id} className="flex flex-wrap items-center gap-x-1 gap-y-1">
           {line.tokens.map(seg => {
@@ -114,7 +114,7 @@ export const ChemicalEquationView: React.FC<ChemicalEquationViewProps> = ({
               return (
                 <span
                   key={seg.id}
-                  className="inline-block px-0.5 text-slate-500 font-bold shrink-0 text-xs"
+                  className="inline-block px-0.5 text-slate-500 font-bold shrink-0 text-sm"
                 >
                   {seg.text}
                 </span>
@@ -127,10 +127,10 @@ export const ChemicalEquationView: React.FC<ChemicalEquationViewProps> = ({
                     key={seg.id}
                     className="inline-flex flex-col items-center justify-center px-1.5 whitespace-nowrap shrink-0 leading-none"
                   >
-                    <span className="text-[10px] font-medium text-indigo-700 leading-tight">
+                    <span className="text-xs font-medium text-indigo-700 leading-tight">
                       <ChemicalFormula formula={seg.condition} />
                     </span>
-                    <span className="text-xs font-bold text-slate-600 -mt-0.5 leading-none">
+                    <span className="text-sm font-bold text-slate-600 -mt-0.5 leading-none">
                       {seg.symbol === '=' ? '══' : seg.symbol}
                     </span>
                   </span>
@@ -139,7 +139,7 @@ export const ChemicalEquationView: React.FC<ChemicalEquationViewProps> = ({
               return (
                 <span
                   key={seg.id}
-                  className="inline-block px-0.5 text-slate-500 font-bold shrink-0 text-xs"
+                  className="inline-block px-0.5 text-slate-500 font-bold shrink-0 text-sm"
                 >
                   {seg.symbol}
                 </span>

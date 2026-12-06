@@ -1,7 +1,5 @@
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { BookOpen } from 'lucide-react'
-import { ChemistryPanel } from '@/components/UI'
+import { ChemistryPanel, RelatedKnowledgeSection } from '@/components/UI'
 import type {
   AlTitrationMode,
   CarbonateMode,
@@ -13,7 +11,6 @@ import type {
   RedoxMode,
 } from '../types'
 import type { ChemistryQuantity } from '@/data/chemistryQuantities'
-import { getKnowledgeNode } from '@/data/knowledgeTree'
 import { getGaokaoModel } from '@/data/gaokaoModels'
 
 export interface ReagentStepRightPanelProps {
@@ -51,7 +48,6 @@ export function ReagentStepRightPanel({
   isReverseTitration,
   isWeakBase,
 }: ReagentStepRightPanelProps) {
-  const navigate = useNavigate()
   const model = getGaokaoModel('model-reagent-step')
 
   const metricLabel = chartMetric?.rightPanelLabel ?? '沉淀相对量'
@@ -167,41 +163,10 @@ export function ReagentStepRightPanel({
       {/* 下半部分：关联教材知识节点区 */}
       {model && model.relatedKnowledgeIds.length > 0 && (
         <div className="p-3 shrink-0 bg-slate-50/80 border-t border-slate-100">
-          <h4 className="font-bold text-slate-800 text-xs flex items-center gap-1.5 mb-2">
-            <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
-            关联教材知识节点 ({model.relatedKnowledgeIds.length})
-          </h4>
-          <div className="flex flex-col gap-1.5">
-            {model.relatedKnowledgeIds.map((kid) => {
-              const knode = getKnowledgeNode(kid)
-              const animId = knode?.animationIds?.[0]
-              return (
-                <button
-                  key={kid}
-                  onClick={() => {
-                    if (animId) {
-                      navigate(`/animation/${animId}`)
-                    } else {
-                      navigate('/')
-                    }
-                  }}
-                  className="p-2 rounded-md bg-white hover:bg-indigo-50/80 border border-slate-200 text-xs flex items-center justify-between text-slate-800 transition-colors text-left group"
-                >
-                  <div className="flex flex-col">
-                    <span className="font-semibold text-slate-800 group-hover:text-indigo-700">
-                      {knode ? knode.title : kid}
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-mono">
-                      {knode ? `${knode.chapter} · ${knode.module}` : '教材考点'}
-                    </span>
-                  </div>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold group-hover:bg-indigo-600 group-hover:text-white transition-colors shrink-0">
-                    {animId ? '去学习' : '考点'}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+          <RelatedKnowledgeSection
+            knowledgeIds={model.relatedKnowledgeIds}
+            title={`关联教材知识节点 (${model.relatedKnowledgeIds.length})`}
+          />
         </div>
       )}
     </div>

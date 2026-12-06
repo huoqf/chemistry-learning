@@ -2,6 +2,7 @@ import React, { useMemo } from 'react'
 import type { FunctionalGroupItem, TotalConsumptionResult } from '../types'
 import { GAOKAO_CLUES, PRESET_MOLECULES, FUNCTIONAL_GROUPS } from '../constants'
 import {
+  GaokaoSection,
   WarningSection,
 } from '@/components/UI'
 import { OrganicChemEquation } from './OrganicChemEquation'
@@ -171,9 +172,9 @@ export const OrganicRightPanel: React.FC<OrganicRightPanelProps> = ({
           {/* 标题栏与结构式 */}
           <div className="flex items-start justify-between gap-1.5 pb-2 border-b border-slate-200">
             <div className="min-w-0">
-              <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                <span className="truncate">{activePreset.title}</span>
+              <div className="font-bold text-slate-900 text-sm flex items-start gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                <span className="break-words">{activePreset.title}</span>
               </div>
               <div className="text-xs text-slate-500 font-medium mt-0.5">
                 {activePreset.chemicalName}
@@ -242,15 +243,10 @@ export const OrganicRightPanel: React.FC<OrganicRightPanelProps> = ({
           )}
 
           {/* 高考要点深度解析 */}
-          <div className="space-y-1">
-            <div className="text-xs font-bold text-slate-700 flex items-center gap-1">
-              <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
-              <span>代表分子推断规律精析</span>
-            </div>
-            <div className="p-2 bg-white rounded-lg border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
-              {activePreset.examAnalysis}
-            </div>
-          </div>
+          <GaokaoSection
+            title="代表分子推断规律精析"
+            points={[{ text: activePreset.examAnalysis, importance: 'gaokao' }]}
+          />
 
           {/* 核心反应方程式（无水平滚动条，自动折行排版） */}
           <div className="space-y-1.5">
