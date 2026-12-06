@@ -1,11 +1,10 @@
 import { useState, useRef } from 'react'
-import { Eye, FileCheck, HelpCircle, GitCompare, Compass, BookOpen, Play, Pause } from 'lucide-react'
+import { Eye, FileCheck, HelpCircle, Play, Pause } from 'lucide-react'
 import { ThreePanel, AnimationSvgCanvas } from '@/components/Layout'
 import {
   LeftPanel,
   LeftPanelSection,
   ControlPanel,
-  ChemistryPanel,
   ScoringCardSection,
   GaokaoVariantQuiz,
   GaokaoToolHeader,
@@ -15,12 +14,8 @@ import { useAnimationFrame } from '@/utils/animation'
 import { CANVAS_PRESETS } from '@/theme'
 import type { ControlMeta } from '@/data/types'
 import { getModelQuizData } from '@/data/quiz'
-import { getKnowledgeNode } from '@/data/knowledgeTree'
-import { getGaokaoModel } from '@/data/gaokaoModels'
 import {
   MECHANISM_DETAILS,
-  CONTRAST_MATRICES,
-  GAOKAO_ADVANCED_TIPS,
   MECHANISM_TEACHING_GUIDES,
   getMechanismQuantities,
   getMechanismFormulas,
@@ -30,6 +25,7 @@ import {
 } from './constants'
 import { scenes } from './scenes'
 import { ConditionCleavageMatrixView } from './components/ConditionCleavageMatrixView'
+import { OrganicMechanismRightPanel } from './components/OrganicMechanismRightPanel'
 
 const ORGANIC_MECHANISM_CONTROLS: ControlMeta[] = [
   {
@@ -200,7 +196,6 @@ export function OrganicMechanismCanvas() {
 
   const currentMeta = MECHANISM_DETAILS[params.mechanism] || MECHANISM_DETAILS[0]
   const currentGuide = MECHANISM_TEACHING_GUIDES[params.mechanism] || MECHANISM_TEACHING_GUIDES[0]
-  const model = getGaokaoModel('model-organic-mechanism')
   const quizData = getModelQuizData('model-organic-mechanism')
 
   const visibleControls = ORGANIC_MECHANISM_CONTROLS
@@ -442,97 +437,14 @@ export function OrganicMechanismCanvas() {
   )
 
   const rightContent = (
-    <div className="flex flex-col gap-3 p-3 w-full">
-      {/* 规范 ChemistryPanel：集成化学量看板、随 stage 联动的动态公式、考点与警示 */}
-      <ChemistryPanel
-        quantities={quantities}
-        formulas={formulas}
-        warnings={warnings}
-        gaokaoPoints={gaokaoPoints}
-        mnemonic={mnemonic}
-        scrollable={false}
-      />
-
-      {/* 当前反应专属易混对比对照 */}
-      <div className="p-3.5 bg-white rounded-xl border border-neutral-200/80 flex flex-col gap-2.5 shadow-2xs">
-        <h4 className="font-bold text-neutral-800 text-sm flex items-center gap-1.5 pb-1.5 border-b border-neutral-100 whitespace-nowrap">
-          <GitCompare className="w-4 h-4 text-emerald-600 shrink-0" />
-          当前机理易混对比
-        </h4>
-        <div className="flex flex-col gap-2.5">
-          {CONTRAST_MATRICES.filter((matrix) => matrix.mechanism === params.mechanism).map((matrix, idx) => (
-            <div key={idx} className="p-2.5 rounded-lg bg-emerald-50/40 border border-emerald-100/90 flex flex-col gap-1.5">
-              <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                {matrix.title}
-              </span>
-              <div className="text-xs text-neutral-800 flex flex-col gap-1 font-mono">
-                <div className="p-1.5 rounded bg-white/80 border border-emerald-100/60 text-emerald-900 leading-relaxed">
-                  {matrix.reactionA}
-                </div>
-                <div className="p-1.5 rounded bg-white/80 border border-teal-100/60 text-teal-900 leading-relaxed">
-                  {matrix.reactionB}
-                </div>
-              </div>
-              <div className="text-xs text-emerald-900 font-medium bg-emerald-100/80 px-2 py-1 rounded-md leading-relaxed">
-                <span className="font-semibold text-emerald-950">速记口诀：</span>{matrix.memoryTip}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 新高考提分通法 */}
-      <div className="p-3.5 bg-white rounded-xl border border-neutral-200/80 flex flex-col gap-2.5 shadow-2xs">
-        <h4 className="font-bold text-neutral-800 text-sm flex items-center gap-1.5 pb-1.5 border-b border-neutral-100 whitespace-nowrap">
-          <Compass className="w-4 h-4 text-indigo-600 shrink-0" />
-          新高考压轴题型破译通法
-        </h4>
-        <div className="flex flex-col gap-2.5">
-          {GAOKAO_ADVANCED_TIPS.map((tip, idx) => (
-            <div key={idx} className="p-3 rounded-lg bg-indigo-50/40 border border-indigo-100 flex flex-col gap-2">
-              <span className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                <span className="w-1.5 h-3.5 rounded-full bg-indigo-600 shrink-0" />
-                {tip.title}
-              </span>
-              <div className="flex flex-col gap-1.5">
-                {tip.points.map((pt, pIdx) => (
-                  <div key={pIdx} className="text-xs text-indigo-950/90 leading-relaxed p-1.5 rounded bg-white/80 border border-indigo-100/50">
-                    {pt}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 关联教材 */}
-      {model && (
-        <div className="p-3 bg-white rounded-xl border border-neutral-200 flex flex-col gap-2 shadow-2xs">
-          <h4 className="font-bold text-neutral-800 text-xs flex items-center gap-1.5 border-b border-neutral-100 pb-1">
-            <BookOpen className="w-4 h-4 text-indigo-600" />
-            关联教材知识节点 ({model.relatedKnowledgeIds.length})
-          </h4>
-          <div className="flex flex-col gap-1.5">
-            {model.relatedKnowledgeIds.map((kid) => {
-              const knode = getKnowledgeNode(kid)
-              return (
-                <div
-                  key={kid}
-                  className="p-2 rounded bg-indigo-50/50 border border-indigo-100 text-xs flex items-center justify-between text-indigo-900"
-                >
-                  <span className="font-medium">{knode ? knode.title : kid}</span>
-                  <span className="text-[10px] text-indigo-600 font-mono">
-                    {knode ? knode.module : '教材节点'}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-    </div>
+    <OrganicMechanismRightPanel
+      mechanism={params.mechanism}
+      quantities={quantities}
+      formulas={formulas}
+      warnings={warnings}
+      gaokaoPoints={gaokaoPoints}
+      mnemonic={mnemonic}
+    />
   )
 
   return (

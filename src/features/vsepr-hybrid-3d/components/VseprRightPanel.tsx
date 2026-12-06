@@ -1,8 +1,9 @@
 import React from 'react'
 import {
+  AdaptiveFormula,
   Card,
   Badge,
-  KatexFormula,
+  GaokaoSection,
   TipCard,
 } from '@/components/UI'
 import type { VseprChemistryResult, DisplayMode } from '../types'
@@ -218,14 +219,22 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
               : 'bg-indigo-50/70 border border-indigo-200'
           }`}
         >
-          <KatexFormula formula={vseprFormulaText} mode="block" />
+          <AdaptiveFormula formula={vseprFormulaText} />
         </div>
 
         <Card className="p-3 bg-slate-50 border-slate-200 text-xs space-y-1.5 text-slate-700">
-          <div className="font-bold text-slate-800 text-[11px] mb-1">分步踩分推导步骤：</div>
-          <pre className="whitespace-pre-wrap font-sans leading-relaxed text-[11px] text-slate-600">
-            {vseprCalculationSteps}
-          </pre>
+          <div className="font-bold text-slate-800 text-xs mb-1">分步踩分推导步骤：</div>
+          <div className="space-y-1 leading-relaxed text-xs text-slate-700">
+            {vseprCalculationSteps
+              .split('\n')
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((line, idx) => (
+                <p key={idx} className={line.startsWith('•') ? 'pl-3 text-slate-600' : ''}>
+                  {line}
+                </p>
+              ))}
+          </div>
         </Card>
 
         {/* 孤电子对排斥理论 TipCard (受 displayMode === 'repulsion_demo' 焦点高亮) */}
@@ -251,18 +260,20 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
       </div>
 
       {/* 5. 高考核心踩分切口 */}
-      <div className="flex flex-col gap-2">
-        <h4 className="text-xs font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1.5">
-          <span>高考命题核心踩分点</span>
-        </h4>
-        <Card className="p-3 bg-amber-50/70 border-amber-200 text-xs space-y-2 text-amber-900">
-          <p className="leading-normal font-medium">{currentMolecule.examNotes}</p>
-          <div className="pt-2 border-t border-amber-200/60 text-[11px] text-amber-800 space-y-1">
-            <p>• <b>键角递减律：</b> 孤电子对排斥力 &gt; 成键电子对排斥力。孤电子对越多，成键电子对被挤压越严重，键角越小。</p>
-            <p>• <b>构型区分：</b> VSEPR 模型包含孤电子对顶点；实际分子空间构型仅由原子核位置决定。</p>
-          </div>
-        </Card>
-      </div>
+      <GaokaoSection
+        title="高考命题核心踩分点"
+        points={[
+          { text: currentMolecule.examNotes, importance: 'gaokao' },
+          {
+            text: '键角递减律：孤电子对排斥力 > 成键电子对排斥力。孤电子对越多，成键电子对被挤压越严重，键角越小。',
+            importance: 'core',
+          },
+          {
+            text: '构型区分：VSEPR 模型包含孤电子对顶点；实际分子空间构型仅由原子核位置决定。',
+            importance: 'core',
+          },
+        ]}
+      />
     </div>
   )
 }
