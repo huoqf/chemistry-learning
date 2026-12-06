@@ -1,0 +1,77 @@
+import { describe, it, expect } from 'vitest'
+import { act, renderHook } from '@testing-library/react'
+import { useGaokaoTimeline } from '../useGaokaoTimeline'
+
+describe('useGaokaoTimeline', () => {
+  it('默认从 t=0 自动播放，且首帧 isWorking=true 防止断电闪烁', () => {
+    const { result } = renderHook(() => useGaokaoTimeline({ maxTime: 20 }))
+    expect(result.current.animTime).toBe(0)
+    expect(result.current.isPlaying).toBe(true)
+    expect(result.current.isWorking).toBe(true)
+    expect(result.current.speed).toBe(1)
+  })
+
+  it('handleReset 归零并暂停，isWorking 变为 false', () => {
+    const { result } = renderHook(() => useGaokaoTimeline({ maxTime: 20 }))
+    act(() => {
+      result.current.handleTimeChange(8)
+    })
+    expect(result.current.animTime).toBe(8)
+
+    act(() => {
+      result.current.handleReset()
+    })
+    expect(result.current.animTime).toBe(0)
+    expect(result.current.isPlaying).toBe(false)
+    expect(result.current.isWorking).toBe(false)
+  })
+
+  it('restartFromZero 归零并立即开始播放；resetAllPlayback 同时重置倍速为 1', () => {
+    const { result } = renderHook(() => useGaokaoTimeline({ maxTime: 20 }))
+    act(() => {
+      result.current.setSpeed(2)
+      result.current.handleTimeChange(15)
+      result.current.handlePlayPause()
+    })
+    expect(result.current.isPlaying).toBe(false)
+
+    act(() => {
+      result.current.restartFromZero()
+    })
+    expect(result.current.animTime).toBe(0)
+    expect(result.current.isPlaying).toBe(true)
+    expect(result.current.speed).toBe(2)
+
+    act(() => {
+      result.current.handleTimeChange(10)
+      result.current.resetAllPlayback()
+    })
+    expect(result.current.animTime).toBe(0)
+    expect(result.current.speed).toBe(1)
+    expect(result.current.isPlaying).toBe(true)
+  })
+
+  it('handleTimeChange 正确钳位到 [0, maxTime]，到达终点后再点播放自动从 0 重播', () => {
+    const { result } = renderHook(() => useGaokaoTimeline({ maxTime: 20 }))
+    act(() => {
+      result.current.handleTimeChange(-5)
+    })
+    expect(result.current.animTime).toBe(0)
+
+    act(() => {
+      result.current.handleTimeChange(30)
+    })
+    expect(result.current.animTime).toBe(20)
+
+    act(() => {
+      result.current.handlePlayPause()
+    })
+    expect(result.current.isPlaying).toBe(false)
+
+    act(() => {
+      result.current.handlePlayPause()
+    })
+    expect(result.current.isPlaying).toBe(true)
+    expect(result.current.animTime).toBe(0)
+  })
+})

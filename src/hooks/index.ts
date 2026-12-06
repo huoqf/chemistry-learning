@@ -25,3 +25,6 @@ export { useDevicePixelRatio, setupCanvasDPR } from './useCanvasDPR'
 export { useTimedPulse } from './useTimedPulse'
 
 export { useRadioGroup } from './useRadioGroup'
+
+export { useGaokaoTimeline } from './useGaokaoTimeline'
+export type { UseGaokaoTimelineOptions, GaokaoTimelineResult } from './useGaokaoTimeline'
