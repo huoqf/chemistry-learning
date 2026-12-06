@@ -39,6 +39,8 @@ export { ChemicalFormula } from './ChemicalFormula'
 export { TitrationControls } from './TitrationControls'
 export { GaokaoToolHeader } from './GaokaoToolHeader'
 export type { GaokaoToolHeaderProps } from './GaokaoToolHeader'
+export { RelatedKnowledgeSection } from './RelatedKnowledgeSection'
+export type { RelatedKnowledgeSectionProps } from './RelatedKnowledgeSection'
 
 export interface DiscoveryStepData {
   title: string

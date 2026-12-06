@@ -208,20 +208,29 @@ function EquilibriumBanner({ isEquilibrium, equilibriumInfo }: { isEquilibrium?:
   )
 }
 
-export function FormulaSection({ formulas }: { formulas: Formula[] }) {
-  const [expanded, setExpanded] = useState(true)
+export function FormulaSection({
+  formulas,
+  title = '公式区',
+  defaultExpanded = true,
+}: {
+  formulas: Formula[]
+  title?: string
+  defaultExpanded?: boolean
+}) {
+  const [expanded, setExpanded] = useState(defaultExpanded)
 
   if (formulas.length === 0) return null
 
   return (
     <div className="w-full max-w-full min-w-0">
       <button
-        className="flex items-center gap-2 w-full text-sm font-semibold py-1.5"
+        type="button"
+        className="flex items-center gap-2 w-full text-sm font-semibold py-1.5 text-left"
         style={{ color: colors.neutral[800] }}
         onClick={() => setExpanded(!expanded)}
       >
-        <FlaskConical className="w-4 h-4" style={{ color: colors.primary[500] }} />
-        <span>公式区</span>
+        <FlaskConical className="w-4 h-4 shrink-0" style={{ color: colors.primary[500] }} />
+        <span className="min-w-0 break-words">{title}</span>
         <ChevronDown
           className="w-4 h-4 ml-auto transition-transform"
           style={{ transform: expanded ? 'rotate(180deg)' : undefined, color: colors.neutral[400] }}
@@ -273,20 +282,29 @@ export function FormulaSection({ formulas }: { formulas: Formula[] }) {
   )
 }
 
-export function GaokaoSection({ points }: { points: GaokaoPoint[] }) {
-  const [expanded, setExpanded] = useState(true)
+export function GaokaoSection({
+  points,
+  title = '高考要点',
+  defaultExpanded = true,
+}: {
+  points: GaokaoPoint[]
+  title?: string
+  defaultExpanded?: boolean
+}) {
+  const [expanded, setExpanded] = useState(defaultExpanded)
 
   if (points.length === 0) return null
 
   return (
     <div>
       <button
-        className="flex items-center gap-2 w-full text-sm font-semibold py-1.5"
+        type="button"
+        className="flex items-center gap-2 w-full text-sm font-semibold py-1.5 text-left"
         style={{ color: colors.neutral[800] }}
         onClick={() => setExpanded(!expanded)}
       >
-        <Award className="w-4 h-4" style={{ color: colors.accent[500] }} />
-        <span>高考要点</span>
+        <Award className="w-4 h-4 shrink-0" style={{ color: colors.accent[500] }} />
+        <span className="min-w-0 break-words">{title}</span>
         <ChevronDown
           className="w-4 h-4 ml-auto transition-transform"
           style={{ transform: expanded ? 'rotate(180deg)' : undefined, color: colors.neutral[400] }}
@@ -308,8 +326,8 @@ export function GaokaoSection({ points }: { points: GaokaoPoint[] }) {
                 >
                   {style.label}
                 </span>
-                <span style={{ color: style.text }}>
-                  {p.text.includes('$') ? <KatexText text={p.text} /> : p.text}
+                <span style={{ color: style.text }} className="min-w-0 break-words">
+                  {typeof p.text === 'string' && p.text.includes('$') ? <KatexText text={p.text} /> : p.text}
                 </span>
               </div>
             )
@@ -320,20 +338,29 @@ export function GaokaoSection({ points }: { points: GaokaoPoint[] }) {
   )
 }
 
-export function WarningSection({ warnings }: { warnings: WarningItem[] }) {
-  const [expanded, setExpanded] = useState(true)
+export function WarningSection({
+  warnings,
+  title = '易错警示',
+  defaultExpanded = true,
+}: {
+  warnings: WarningItem[]
+  title?: string
+  defaultExpanded?: boolean
+}) {
+  const [expanded, setExpanded] = useState(defaultExpanded)
 
   if (warnings.length === 0) return null
 
   return (
     <div>
       <button
-        className="flex items-center gap-2 w-full text-sm font-semibold py-1.5"
+        type="button"
+        className="flex items-center gap-2 w-full text-sm font-semibold py-1.5 text-left"
         style={{ color: colors.neutral[800] }}
         onClick={() => setExpanded(!expanded)}
       >
-        <AlertTriangle className="w-4 h-4" style={{ color: colors.warning[500] }} />
-        <span>易错警示</span>
+        <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: colors.warning[500] }} />
+        <span className="min-w-0 break-words">{title}</span>
         <ChevronDown
           className="w-4 h-4 ml-auto transition-transform"
           style={{ transform: expanded ? 'rotate(180deg)' : undefined, color: colors.neutral[400] }}
@@ -350,7 +377,9 @@ export function WarningSection({ warnings }: { warnings: WarningItem[] }) {
                 style={{ backgroundColor: style.bg, border: `1px solid ${style.border}`, color: style.text }}
               >
                 {style.icon}
-                <span>{w.text.includes('$') ? <KatexText text={w.text} /> : w.text}</span>
+                <span className="min-w-0 break-words">
+                  {typeof w.text === 'string' && w.text.includes('$') ? <KatexText text={w.text} /> : w.text}
+                </span>
               </div>
             )
           })}

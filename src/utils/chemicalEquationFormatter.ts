@@ -28,8 +28,12 @@ const SIMPLE_CONNECTORS = [
   '\\neq',
   '\\leq',
   '\\geq',
+  '\\gg',
+  '\\ll',
   '\\le',
   '\\ge',
+  '\\gt',
+  '\\lt',
   '\\to',
 ] as const
 
@@ -557,6 +561,21 @@ function tokenizeSingleRow(line: string): string[] {
 
     // 4. 顶层等号 '='（排除有机双键 CH_2=CH_2）
     if (ch === '=' && !isOrganicDoubleBond(line, i)) {
+      pushSlice(i)
+      curStart = i
+      continue
+    }
+
+    // 4b. 顶层不等号 '>' / '<'（含 >= / <=）
+    if (ch === '>' || ch === '<') {
+      pushSlice(i)
+      curStart = i
+      if (line[i + 1] === '=') i++
+      continue
+    }
+
+    // 4c. 前后带空白的比号 ' : '（如物料守恒浓度比，不误切 1:1）
+    if (ch === ':' && i > 0 && line[i - 1] === ' ' && line[i + 1] === ' ') {
       pushSlice(i)
       curStart = i
       continue

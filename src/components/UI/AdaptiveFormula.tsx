@@ -9,6 +9,8 @@ export interface AdaptiveFormulaProps {
   className?: string
   /** 是否对包含分式/条件箭头的原子块自动使用 \displaystyle 保持标准清晰字号（默认 true） */
   displayFraction?: boolean
+  /** 折行后各行的水平对齐方式（默认 'left'） */
+  align?: 'left' | 'center'
 }
 
 const DISPLAY_STYLE_TRIGGER_RE = /\\(?:frac|dfrac|sum|int|xrightarrow|xrightleftharpoons|xlongequal)/
@@ -24,6 +26,7 @@ export const AdaptiveFormula: React.FC<AdaptiveFormulaProps> = ({
   formula,
   className = '',
   displayFraction = true,
+  align = 'left',
 }) => {
   const rows = useMemo(() => tokenizeFormulaForFlexWrap(formula), [formula])
 
@@ -37,8 +40,8 @@ export const AdaptiveFormula: React.FC<AdaptiveFormulaProps> = ({
         <div
           key={`row-${rowIdx}`}
           className={`flex flex-wrap items-center gap-x-1 gap-y-1 min-w-0 max-w-full ${
-            row.indent ? 'pl-3' : ''
-          }`}
+            align === 'center' ? 'justify-center' : ''
+          } ${row.indent ? 'pl-3' : ''}`}
         >
           {row.tokens.map((token, tokIdx) => {
             const needsDisplayStyle =

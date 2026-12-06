@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, fireEvent } from '@testing-library/react'
 import { KatexFormula } from '../KatexFormula'
 import { KatexText } from '../KatexText'
 import { AdaptiveFormula } from '../AdaptiveFormula'
-import { FormulaSection } from '../ChemistryPanel'
+import { FormulaSection, GaokaoSection, WarningSection } from '../ChemistryPanel'
 
 describe('KatexFormula / AdaptiveFormula / FormulaSection 自适应零滚动守卫测试', () => {
   it('KatexFormula mode="inline" 必须渲染为 <span>，mode="block" 渲染为 <div> 且正确渲染 ρ', () => {
@@ -83,5 +83,34 @@ describe('KatexFormula / AdaptiveFormula / FormulaSection 自适应零滚动守�
     )
     expect(container.querySelectorAll('.katex-display').length).toBe(0)
     expect(container.querySelectorAll('.katex').length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('FormulaSection / GaokaoSection / WarningSection 支持自定义 title 与 defaultExpanded', () => {
+    const { container, getByRole } = render(
+      <div>
+        <FormulaSection
+          title="三大守恒推导卡片"
+          formulas={[{ name: '电荷守恒', latex: 'c(\\text{H}^+) = c(\\text{OH}^-)', level: 'core' }]}
+        />
+        <GaokaoSection
+          title="四步秒杀法"
+          defaultExpanded={false}
+          points={[{ text: '第 1 步看限制条件', importance: 'core' }]}
+        />
+        <WarningSection
+          title="暗语破译字典"
+          warnings={[{ text: '无色溶液排斥有色离子', level: 'warning' }]}
+        />
+      </div>,
+    )
+
+    expect(container.textContent).toContain('三大守恒推导卡片')
+    expect(container.textContent).toContain('四步秒杀法')
+    expect(container.textContent).toContain('暗语破译字典')
+    // 默认折叠时内容不可见
+    expect(container.textContent).not.toContain('第 1 步看限制条件')
+
+    fireEvent.click(getByRole('button', { name: /四步秒杀法/ }))
+    expect(container.textContent).toContain('第 1 步看限制条件')
   })
 })

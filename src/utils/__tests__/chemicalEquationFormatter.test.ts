@@ -119,4 +119,36 @@ describe('chemicalEquationFormatter', () => {
       }
     }
   })
+
+  it('正确切分离子浓度排序不等号 > / < 与带空白比号 : ，不误切 1:1', () => {
+    const ordering = 'c(\\text{Na}^+) > c(\\text{A}^-) > c(\\text{OH}^-) > c(\\text{HA}) > c(\\text{H}^+)'
+    const orderingRows = tokenizeFormulaForFlexWrap(ordering)
+    expect(orderingRows.length).toBe(1)
+    expect(orderingRows[0].tokens).toEqual([
+      'c(\\text{Na}^+)',
+      '> c(\\text{A}^-)',
+      '> c(\\text{OH}^-)',
+      '> c(\\text{HA})',
+      '> c(\\text{H}^+)',
+    ])
+
+    const ratioEq = 'c(\\text{Na}^+) : [c(\\text{A}^-) + c(\\text{HA})] = 20.0 : 20.0'
+    const ratioRows = tokenizeFormulaForFlexWrap(ratioEq)
+    expect(ratioRows.length).toBe(1)
+    expect(ratioRows[0].tokens).toEqual([
+      'c(\\text{Na}^+)',
+      ': [c(\\text{A}^-) + c(\\text{HA})]',
+      '= 20.0',
+      ': 20.0',
+    ])
+
+    // 紧密比值 1:1 不应拆断
+    const tightRatio = 'n(\\text{Na}^+) : n(\\text{Cl}^-) = 1:1'
+    const tightRows = tokenizeFormulaForFlexWrap(tightRatio)
+    expect(tightRows[0].tokens).toEqual(['n(\\text{Na}^+)', ': n(\\text{Cl}^-)', '= 1:1'])
+
+    for (const token of [...orderingRows[0].tokens, ...ratioRows[0].tokens, ...tightRows[0].tokens]) {
+      expect(() => katex.renderToString(token, { throwOnError: true })).not.toThrow()
+    }
+  })
 })
