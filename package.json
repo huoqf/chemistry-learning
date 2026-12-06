@@ -6,7 +6,7 @@
     "scripts":  {
                     "dev":  "vite",
                     "build":  "tsc -b \u0026\u0026 vite build",
-                    "lint":  "node scripts/check-font-size.mjs && node scripts/check-no-raf.mjs && node scripts/check-no-marker.mjs && node scripts/check-large-files.mjs && node scripts/check-no-webgl-leak.mjs && node scripts/check-code-style.mjs && node scripts/check-syllabus-tier.mjs && node scripts/check-chemistry-symbols.mjs && node scripts/check-theme-import.mjs && node scripts/check-apparatus-reuse.mjs && node scripts/check-apparatus-registry.mjs",
+                    "lint":  "node scripts/check-font-size.mjs && node scripts/check-no-raf.mjs && node scripts/check-no-marker.mjs && node scripts/check-large-files.mjs && node scripts/check-no-webgl-leak.mjs && node scripts/check-code-style.mjs && node scripts/check-syllabus-tier.mjs && node scripts/check-chemistry-symbols.mjs && node scripts/check-theme-import.mjs && node scripts/check-apparatus-reuse.mjs && node scripts/check-apparatus-registry.mjs && node scripts/check-gaokao-controls.mjs",
                     "lint:ox":  "oxlint --max-warnings 0",
                     "preview":  "vite preview",
                     "check:font-size":  "node scripts/check-font-size.mjs",
@@ -20,7 +20,8 @@
                     "check:theme-import":  "node scripts/check-theme-import.mjs",
                     "check:apparatus-reuse":  "node scripts/check-apparatus-reuse.mjs",
                     "check:apparatus-registry":  "node scripts/check-apparatus-registry.mjs",
-                    "check:architecture":  "npm run check:font-size && npm run check:large-files && npm run check:no-raf && npm run check:no-marker && npm run check:no-webgl-leak && npm run check:code-style && npm run check:syllabus-tier && npm run check:chemistry-symbols && npm run check:theme-import && npm run check:apparatus-reuse && npm run check:apparatus-registry",
+                    "check:gaokao-controls":  "node scripts/check-gaokao-controls.mjs",
+                    "check:architecture":  "npm run check:font-size && npm run check:large-files && npm run check:no-raf && npm run check:no-marker && npm run check:no-webgl-leak && npm run check:code-style && npm run check:syllabus-tier && npm run check:chemistry-symbols && npm run check:theme-import && npm run check:apparatus-reuse && npm run check:apparatus-registry && npm run check:gaokao-controls",
                     "test":  "vitest",
                     "test:run":  "vitest --run",
                     "test:coverage":  "vitest --coverage",

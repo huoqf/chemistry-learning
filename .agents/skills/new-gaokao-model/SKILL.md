@@ -30,42 +30,34 @@ description: >
 
 ```tsx
 import React, { useState } from 'react'
-import { ThreePanel, AnimationSvgCanvas } from '@/components/Layout'
+import { AnimationSvgCanvas } from '@/components/Layout'
+import { GaokaoModelShell } from '@/components/Layout/GaokaoModelShell'
 import {
-  GaokaoToolHeader,
   LeftPanel,
   LeftPanelSection,
   ParamControl,
-  ScoringCardSection,
-  GaokaoVariantQuiz,
   ChemistryPanel,
 } from '@/components/UI'
 import { ChemistryVectorArrow } from '@/components/Chemistry'
-import { useAnimationViewport, useSceneScale } from '@/hooks'
-import { useAnimationFrame } from '@/utils/animation'
-import { CANVAS_PRESETS, CHEMISTRY_COLORS } from '@/theme'
+import { useAnimationViewport, useGaokaoTimeline, useSceneScale } from '@/hooks'
+import { CANVAS_PRESETS } from '@/theme'
 import { worldToDesign } from '@/scene'
-import { getGaokaoModel } from '@/data/gaokaoModels'
 import { getModelQuizData } from '@/data/quiz'
 
 export const XxxCanvas: React.FC = () => {
   const modelId = 'model-xxx'
-  const model = getGaokaoModel(modelId)
   const quizData = getModelQuizData(modelId)
 
   // 视角模式 (0: 图谱探究 | 1: 规范踩分 | 2: 变式演练)
   const [viewMode, setViewMode] = useState<number>(0)
-  const [animPhase, setAnimPhase] = useState<number>(0)
 
-  // 动画帧统一调度（切离图谱探究 viewMode !== 0 时必须自动停止 rAF，禁止直接调用 requestAnimationFrame）
-  useAnimationFrame(
-    (deltaTime) => {
-      setAnimPhase((prev) => (prev + deltaTime / 4000) % 1)
-    },
-    { playing: viewMode === 0 },
-  )
+  // 1. 统一时间轴与播控（切至非探究视角自动停帧；切换模型时调用 timeline.restartFromZero() 从 t=0 重播）
+  const timeline = useGaokaoTimeline({
+    maxTime: 20,
+    active: viewMode === 0,
+  })
 
-  // 1. 根据化学内容选择 Preset（非预先推荐，纯内容驱动）：
+  // 2. 根据化学内容选择 Preset（非预先推荐，纯内容驱动）：
   // - 纯 3D/晶体/结构/全景: CANVAS_PRESETS.full (840x650)
   // - 对称容器+对照图: CANVAS_PRESETS.splitH (420x650 + 420x650)
   // - 装置区+宽幅时序图表: CANVAS_PRESETS.splitHw (280x650 + 560x650)
@@ -74,72 +66,61 @@ export const XxxCanvas: React.FC = () => {
     preset: CANVAS_PRESETS.splitHw,
   })
 
-  // 2. 比例尺与设计分辨率计算
+  // 3. 比例尺与设计分辨率计算
   const sceneScale = useSceneScale({
     vp,
     preset: CANVAS_PRESETS.splitHw,
     anchor: 'center',
   })
 
-  // 3. 将化学/物理逻辑坐标精确变换为设计像素坐标（注意返回值为 { px, py }）
   const targetPos = worldToDesign(1.5, 2.0, sceneScale)
-  void targetPos // 若直接定位 SVG 元素（如 <circle cx={targetPos.px} cy={targetPos.py} />）使用此坐标
+  void targetPos
 
   return (
-    <div className="w-full h-full flex flex-col font-sans overflow-hidden select-none">
-      {/* 4. 必须直接使用 GaokaoToolHeader 渲染统一 Header 导航与右侧视角 Tabs */}
-      <GaokaoToolHeader
-        modelId={modelId}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-      />
-
-      <ThreePanel
-        left={
-          <LeftPanel>
-            <LeftPanelSection title="参数调控">
-              {/* 必须使用 ParamControl 滑块组件 */}
-            </LeftPanelSection>
-          </LeftPanel>
-        }
-        center={
-          <div className="w-full h-full flex flex-col overflow-hidden">
-            {viewMode === 0 && (
-              // 中屏自适应 SVG 画布（透出 Theme 统一背景，严禁自写浅色/深色/杂色背景 div）
-              <AnimationSvgCanvas containerRef={containerRef} transform={vp.transform}>
-                <ChemistryVectorArrow
-                  origin={{ x: 0, y: 0 }}
-                  vector={{ x: 1.5, y: 2.0 }}
-                  type="reactionRate"
-                  sceneScale={sceneScale}
-                  label="v = 0.1 mol/(L·s)"
-                  font={canvasSize.font}
-                />
-              </AnimationSvgCanvas>
-            )}
-
-            {viewMode === 1 && quizData && (
-              <div className="w-full max-w-4xl mx-auto py-4 overflow-y-auto">
-                <ScoringCardSection steps={quizData.scoringSteps} />
-              </div>
-            )}
-
-            {viewMode === 2 && quizData && (
-              <div className="w-full max-w-4xl mx-auto py-4 overflow-y-auto">
-                <GaokaoVariantQuiz quizzes={quizData.variantQuizzes} />
-              </div>
-            )}
-          </div>
-        }
-        right={
-          <ChemistryPanel
-            quantities={[]}
-            formulas={[]}
-            gaokaoPoints={[]}
+    <GaokaoModelShell
+      modelId={modelId}
+      viewMode={viewMode}
+      onViewModeChange={setViewMode}
+      quizData={quizData}
+      left={
+        <LeftPanel>
+          <LeftPanelSection title="参数调控">
+            {/* 必须使用 ParamControl / SegmentedControl / Slider，禁止手写散乱原生 input 与 ①②③ 序号 */}
+          </LeftPanelSection>
+        </LeftPanel>
+      }
+      center={
+        // 中屏自适应 SVG 画布（透出 Theme 统一背景，严禁自写浅色/深色/杂色背景 div）
+        <AnimationSvgCanvas containerRef={containerRef} transform={vp.transform}>
+          <ChemistryVectorArrow
+            origin={{ x: 0, y: 0 }}
+            vector={{ x: 1.5, y: 2.0 }}
+            type="reactionRate"
+            sceneScale={sceneScale}
+            label="v = 0.1 mol/(L·s)"
+            font={canvasSize.font}
           />
-        }
-      />
-    </div>
+        </AnimationSvgCanvas>
+      }
+      right={
+        <ChemistryPanel
+          quantities={[]}
+          formulas={[]}
+          gaokaoPoints={[]}
+        />
+      }
+      playback={{
+        controlsMode: 'timed',
+        isPlaying: timeline.isPlaying,
+        speed: timeline.speed,
+        time: timeline.animTime,
+        maxTime: timeline.maxTime,
+        onPlayPause: timeline.handlePlayPause,
+        onReset: timeline.handleReset,
+        onSpeedChange: timeline.setSpeed,
+        onTimeChange: timeline.handleTimeChange,
+      }}
+    />
   )
 }
 ```
@@ -152,7 +133,10 @@ export const XxxCanvas: React.FC = () => {
 
 | 页面层级/需求 | 必须调用的现成资源 | 导入路径 | 职责与效果 |
 |---|---|---|---|
-| **页面顶栏** | `<GaokaoToolHeader>` | `@/components/UI` | 渲染统一 Header 与 `[图谱探究] [规范踩分] [变式演练]` 视角 Tabs。禁止手写 Header。 |
+| **母题统一外壳** | `<GaokaoModelShell>` | `@/components/Layout/GaokaoModelShell` | 统一封装 `GaokaoToolHeader`、`ThreePanel`、三视角页签与底部 `AnimationControls` 插槽，强制显式声明 `playback` 配置（独立路径导入以隔离非高考页面分包）。 |
+| **母题统一时间轴** | `useGaokaoTimeline` | `@/hooks` | 封装 `useSimulationFrame`、播放/暂停、倍速、阶段跳转、`restartFromZero`（切模型归零重播）与 `isWorking` 首帧防闪烁。 |
+| **中屏播放控制条** | `<AnimationControls>` | `@/components/UI` | 由 `GaokaoModelShell` 自动挂载；过程动画必选 `timed` / `loop`，纯静态 3D 可传 `playback="none"`。 |
+| **页面顶栏** | `<GaokaoToolHeader>` | `@/components/UI` | 已内置于 `GaokaoModelShell`，渲染统一 Header 与 `[图谱探究] [规范踩分] [变式演练]` 视角 Tabs。 |
 | **页面三栏基座** | `<ThreePanel>` | `@/components/Layout` | 响应式三栏承载容器。 |
 | **画布自适应 Viewport** | `useAnimationViewport` | `@/hooks` | 传入内容决定的 Preset，自动计算 `containerRef`, `canvasSize.font`, `vp.transform`。 |
 | **动画帧统一调度** | `useAnimationFrame` | `@/utils/animation` | 统一驱动过程动画循环，切换至非探究视角时传入 `{ playing: viewMode === 0 }` 自动停帧，严禁直接调用 `requestAnimationFrame`。 |
@@ -226,7 +210,9 @@ export const XxxCanvas: React.FC = () => {
 
 ## 6. 验收标准
 - [ ] 运行 `npx tsc --noEmit` 0 错误；
-- [ ] 运行 `npm run lint` 全部脚本门禁（`check-font-size`、`check-no-raf`、`check-no-marker`、`check-large-files`、`check-code-style`、`check-chemistry-symbols`、`check-theme-import` 等）0 违规；
+- [ ] 运行 `npm run lint` 全部脚本门禁（含 `check-gaokao-controls`、`check-font-size`、`check-no-raf`、`check-no-marker`、`check-large-files`、`check-code-style`、`check-chemistry-symbols`、`check-theme-import` 等）0 违规；
+- [ ] 过程动画母题均接入 `GaokaoModelShell` + `useGaokaoTimeline`，切换主/子模型自动从 `t = 0` 重播且首帧不断电，重置暂停时粒子与气泡同步静止；
+- [ ] 中屏 SVG 画布充分铺满 `CANVAS_PRESETS` 设计视口（无大片四周/底部留白），正文与反应式字号不低于 `f(12.5)`；
 - [ ] 运行 `npm run test:run` 全量单元测试 100% 通过；
 - [ ] 通过 `gaokaoModels.test.ts` 验证与教材知识树 `relatedKnowledgeIds` / `relatedModelIds` 双向联动完备且路由已显式注册；
 - [ ] 新增方程式与陈述文本已接入 `equationsBalanceScan.coverage.test.ts` 与 `chemistryClaimGuard.test.ts` 全数据源扫描，并在 `gaokaoModelAuditCoverage.test.ts` 登记专属 `<topic>TruthAuditor.test.ts` 学科真理守门测试（核验方程式配平、物理化学不变量与模式隔离）；

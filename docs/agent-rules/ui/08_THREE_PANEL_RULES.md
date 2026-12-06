@@ -16,7 +16,7 @@
 - **体系 A：按教材章节树页面 (`/animation/:id`)**：
   挂载 `AnimationPage.tsx`，顶栏使用系统通用导航/面包屑，由 `data/registries/*.ts` 声明式数据驱动。
 - **体系 B：高考高频解题母题与记忆强化矩阵页面 (`/gaokao-tool/:id`)**：
-  挂载 `GaokaoToolPage.tsx`，使用统一的 `GaokaoToolHeader` 顶栏（含三视角 `[图谱探究] [规范踩分] [变式演练]`），具体调度见专属 Skill `new-gaokao-model`。
+  挂载 `GaokaoToolPage.tsx`，新页面与重构页面统一使用 `GaokaoModelShell`（内置 `GaokaoToolHeader` 顶栏、三视角切换、`ThreePanel` 及底部 `AnimationControls` 插槽）与 `useGaokaoTimeline`（封装 `t = 0` 起播、切模型归零重播与 `isWorking` 首帧防闪烁），并由 `scripts/check-gaokao-controls.mjs` 机器强制检查过程动画播控完整性与左屏无冗余序号，具体调度见专属 Skill `new-gaokao-model`。
 
 ---
 
