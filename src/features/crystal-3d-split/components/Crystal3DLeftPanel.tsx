@@ -1,6 +1,6 @@
 import React from 'react'
 import { LeftPanel, LeftPanelSection, OptionButton, SegmentedControl } from '@/components/UI'
-import type { CrystalTypeId, DisplayMode, CalculationMode, ModelStyle } from '../types'
+import type { CrystalTypeId, DisplayMode, CalculationMode, ModelStyle, LengthUnit } from '../types'
 import { CRYSTAL_DATA_MAP } from '../data/crystalData'
 
 interface Crystal3DLeftPanelProps {
@@ -12,6 +12,8 @@ interface Crystal3DLeftPanelProps {
   onChangeDisplayMode: (mode: DisplayMode) => void
   calculationMode: CalculationMode
   onChangeCalculationMode: (mode: CalculationMode) => void
+  lengthUnit: LengthUnit
+  onChangeLengthUnit: (unit: LengthUnit) => void
   highlightElement: string | null
   onSelectHighlightElement: (element: string | null) => void
 }
@@ -25,21 +27,27 @@ export const Crystal3DLeftPanel: React.FC<Crystal3DLeftPanelProps> = ({
   onChangeDisplayMode,
   calculationMode,
   onChangeCalculationMode,
+  lengthUnit,
+  onChangeLengthUnit,
   highlightElement,
   onSelectHighlightElement,
 }) => {
   const currentCrystal = CRYSTAL_DATA_MAP[selectedTypeId]
 
-  // 查出晶胞中包含的所有唯一元素名称
+  // 仅列出真正参与均摊统计的微粒种类（跳过装饰性卫星原子）
   const availableElements = Array.from(
-    new Set(currentCrystal.atoms.map((a) => a.element))
+    new Set(
+      currentCrystal.atoms
+        .filter((a) => !a.excludeFromCount)
+        .map((a) => a.element),
+    ),
   )
 
   const crystalList = Object.values(CRYSTAL_DATA_MAP)
 
   const modelStyleOptions = [
     { label: '晶格骨架 (点阵)', value: 'ball-stick' },
-    { label: '紧密堆积 (相切刚球)', value: 'space-filling' },
+    { label: '紧密堆积 (刚球)', value: 'space-filling' },
   ]
 
   const displayModeOptions = [
@@ -54,10 +62,15 @@ export const Crystal3DLeftPanel: React.FC<Crystal3DLeftPanelProps> = ({
     { label: '实测数值代入', value: 'numerical' },
   ]
 
+  const lengthUnitOptions = [
+    { label: 'pm (×10⁻³⁰)', value: 'pm' },
+    { label: 'nm (×10⁻²¹)', value: 'nm' },
+  ]
+
   return (
     <LeftPanel>
-      {/* 晶胞模型选择 */}
-      <LeftPanelSection title="晶胞模型">
+      {/* 晶胞模型选择 (12 大高考典型晶胞) */}
+      <LeftPanelSection title="晶胞模型 (四大晶体与晶系)">
         <div className="grid grid-cols-2 gap-1.5">
           {crystalList.map((c) => (
             <OptionButton
@@ -93,6 +106,7 @@ export const Crystal3DLeftPanel: React.FC<Crystal3DLeftPanelProps> = ({
               options={displayModeOptions}
               value={displayMode}
               onChange={(val) => onChangeDisplayMode(val as DisplayMode)}
+              cols={2}
             />
           </div>
         </div>
@@ -127,13 +141,25 @@ export const Crystal3DLeftPanel: React.FC<Crystal3DLeftPanelProps> = ({
         </div>
       </LeftPanelSection>
 
-      {/* 高考大题推导模式 */}
-      <LeftPanelSection title="大题推导模式">
-        <SegmentedControl
-          options={calculationModeOptions}
-          value={calculationMode}
-          onChange={(val) => onChangeCalculationMode(val as CalculationMode)}
-        />
+      {/* 高考大题推导模式与边长单位 */}
+      <LeftPanelSection title="大题推导与单位换算">
+        <div className="space-y-2">
+          <SegmentedControl
+            options={calculationModeOptions}
+            value={calculationMode}
+            onChange={(val) => onChangeCalculationMode(val as CalculationMode)}
+          />
+          <div>
+            <div className="text-[11px] font-semibold text-slate-500 mb-1">
+              晶胞边长单位 (1 pm = 10⁻¹⁰ cm / 1 nm = 10⁻⁷ cm):
+            </div>
+            <SegmentedControl
+              options={lengthUnitOptions}
+              value={lengthUnit}
+              onChange={(val) => onChangeLengthUnit(val as LengthUnit)}
+            />
+          </div>
+        </div>
       </LeftPanelSection>
     </LeftPanel>
   )

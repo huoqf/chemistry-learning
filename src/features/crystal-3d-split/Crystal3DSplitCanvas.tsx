@@ -6,7 +6,14 @@ import {
   GaokaoVariantQuiz,
 } from '@/components/UI'
 import { getModelQuizData } from '@/data/quiz'
-import type { CrystalTypeId, DisplayMode, CalculationMode, ModelStyle, AtomLocationType } from './types'
+import type {
+  CrystalTypeId,
+  DisplayMode,
+  CalculationMode,
+  ModelStyle,
+  AtomLocationType,
+  LengthUnit,
+} from './types'
 import { CRYSTAL_DATA_MAP } from './data/crystalData'
 import { useCrystalChemistry } from './hooks/useCrystalChemistry'
 import { Crystal3DScene } from './components/Crystal3DScene'
@@ -25,6 +32,7 @@ export const Crystal3DSplitCanvas: React.FC = () => {
   const [modelStyle, setModelStyle] = useState<ModelStyle>('ball-stick')
   const [displayMode, setDisplayMode] = useState<DisplayMode>('default')
   const [calculationMode, setCalculationMode] = useState<CalculationMode>('algebraic')
+  const [lengthUnit, setLengthUnit] = useState<LengthUnit>('pm')
   const [highlightElement, setHighlightElement] = useState<string | null>(null)
   const [selectedLocationType, setSelectedLocationType] = useState<AtomLocationType | null>(null)
 
@@ -37,8 +45,8 @@ export const Crystal3DSplitCanvas: React.FC = () => {
     setSelectedLocationType(null)
   }
 
-  // 纯化学导出计算 Hook (双模：代数推导 vs 真实常数计算)
-  const calcResult = useCrystalChemistry(currentCrystal, calculationMode)
+  // 纯化学导出计算 Hook (双模：代数推导 vs 真实常数计算，支持 pm / nm 切换)
+  const calcResult = useCrystalChemistry(currentCrystal, calculationMode, lengthUnit)
 
   return (
     <div className="w-full h-full flex flex-col font-sans text-slate-900 bg-slate-100 overflow-hidden select-none">
@@ -63,18 +71,21 @@ export const Crystal3DSplitCanvas: React.FC = () => {
                 onChangeDisplayMode={setDisplayMode}
                 calculationMode={calculationMode}
                 onChangeCalculationMode={setCalculationMode}
+                lengthUnit={lengthUnit}
+                onChangeLengthUnit={setLengthUnit}
                 highlightElement={highlightElement}
                 onSelectHighlightElement={setHighlightElement}
               />
             }
             center={
-              <div className="w-full h-full p-2 bg-slate-50 overflow-hidden">
+              <div className="w-full h-full p-2 overflow-hidden">
                 <Crystal3DScene
                   crystalData={currentCrystal}
                   displayMode={displayMode}
                   modelStyle={modelStyle}
                   highlightElement={highlightElement}
                   edgeLengthPm={currentCrystal.defaultEdgeLengthPm}
+                  lengthUnit={lengthUnit}
                   onSelectLocationType={setSelectedLocationType}
                 />
               </div>
