@@ -5,6 +5,7 @@
  * 支持点击选中 + 高亮发光 + 局域悬浮回调。
  */
 import { useMemo } from 'react'
+import * as THREE from 'three'
 import { SCENE_COLORS, CHEMISTRY_COLORS, CANVAS_COLORS } from '@/theme'
 
 export interface AtomMeshProps {
@@ -24,6 +25,14 @@ export interface AtomMeshProps {
   onHoverChange?: (isHovered: boolean) => void
   /** 自定义 emissive 颜色（非选中态），用于浅色原子增加可见度 */
   emissiveColor?: string
+  /** 透明度 (默认 1) */
+  opacity?: number
+  /** 是否开启半透明 (默认 false) */
+  transparent?: boolean
+  /** 3D 剖切平面数组 (世界空间) */
+  clippingPlanes?: THREE.Plane[]
+  /** 是否双面渲染 (剖切时建议开启) */
+  doubleSided?: boolean
 }
 
 export function AtomMesh({
@@ -34,12 +43,17 @@ export function AtomMesh({
   onSelect,
   onHoverChange,
   emissiveColor,
+  opacity = 1,
+  transparent = false,
+  clippingPlanes,
+  doubleSided = false,
 }: AtomMeshProps) {
   const highlightColor = CHEMISTRY_COLORS.concentration
   const meshColor = useMemo(
     () => (isSelected ? highlightColor : color),
     [isSelected, color, highlightColor],
   )
+  const hasClipping = Boolean(clippingPlanes && clippingPlanes.length > 0)
 
   return (
     <group position={position}>
@@ -58,11 +72,18 @@ export function AtomMesh({
       >
         <sphereGeometry args={[radius, 32, 32]} />
         <meshStandardMaterial
+          key={hasClipping ? `clipped-${clippingPlanes!.length}` : 'solid'}
           color={meshColor}
           roughness={0.25}
           metalness={0.2}
           emissive={isSelected ? highlightColor : (emissiveColor ?? CANVAS_COLORS.labelText)}
           emissiveIntensity={isSelected ? 0.45 : (emissiveColor ? 0.15 : 0)}
+          transparent={transparent}
+          opacity={opacity}
+          depthWrite={!transparent}
+          clippingPlanes={hasClipping ? clippingPlanes : null}
+          clipShadows={hasClipping}
+          side={doubleSided ? THREE.DoubleSide : THREE.FrontSide}
         />
       </mesh>
     </group>
