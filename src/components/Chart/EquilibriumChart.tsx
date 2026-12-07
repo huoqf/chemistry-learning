@@ -26,6 +26,8 @@ export interface EquilibriumChartProps {
   yLabel?: string
   /** 图表标题，默认 "反应速率与化学平衡-时间图" */
   title?: string
+  /** 设计基准尺寸 */
+  initialSize?: { width: number; height: number }
   /** 固定尺寸 */
   fixedSize?: { width: number; height: number }
 }
@@ -51,6 +53,7 @@ export function EquilibriumChart({
   xLabel = '时间 t / s',
   yLabel = '反应速率 v / (mol·L⁻¹·s⁻¹)',
   title = '反应速率与化学平衡-时间图',
+  initialSize,
   fixedSize,
 }: EquilibriumChartProps) {
   // 逆反应速率追加系列
@@ -96,6 +99,7 @@ export function EquilibriumChart({
       cursorX={currentTime}
       cursorLabel={(x, y) => `t=${x.toFixed(1)}s, v=${y.toFixed(2)}`}
       markers={markers}
+      initialSize={initialSize}
       fixedSize={fixedSize}
     />
   )

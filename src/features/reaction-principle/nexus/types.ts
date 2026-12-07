@@ -1,9 +1,11 @@
 export type ChartTabMode =
+  | 'spontaneity'
   | 'energy-profile'
   | 'le-chatelier'
+  | 'kinetics-curves'
   | 'lnk-invt'
   | 'alpha-tp'
-  | 'spontaneity'
+  | 'equilibrium-flags'
   | 'competition'
 
 export type SystemReactionId =
@@ -12,37 +14,52 @@ export type SystemReactionId =
   | 'methanol-synthesis'
   | 'c-co2-reforming'
   | 'hi-synthesis'
+  | 'ozone-formation'
 
 export type CatalystType = 'none' | 'catalyst-a' | 'catalyst-b'
+
+export interface FeedRatioConfig {
+  reactantA: string
+  reactantB: string
+  product: string
+  stoichA: number
+  stoichB: number
+  stoichP: number
+}
 
 export interface ReactionSystemConfig {
   id: SystemReactionId
   name: string
+  shortLabel: string
   equation: string
   deltaH: number // kJ/mol (负为放热，正为吸热)
-  /**
-   * 标准摩尔熵变 ΔS° (J·mol⁻¹·K⁻¹)，取 298 K 文献值。
-   * 作用：范特霍夫方程 `ln K = -ΔH/(RT) + C` 的积分常数 `C = ΔS°/R`，
-   * 由热力学恒等式 ΔG° = ΔH° - TΔS° 与 ΔG° = -RT ln K 直接导出。
-   * 之前该截距被硬编码为 -12（三体系共用），使 Kc 量级严重失真（如 NO₂ 体系算出 Kc ≈ 6.5×10⁴）。
-   */
-  deltaS: number
+  deltaS: number // J/(mol·K)
   baseEaForward: number // kJ/mol
   baseEaReverse: number // kJ/mol
   gasMolesDiff: number // 产物气体系数和 - 反应物气体系数和
-  cProductPerCReactant: number // 浓度变化比 Δc(产物)/Δc(反应物) = ν(产物)/ν(反应物)，用于 c-t 图守恒
+  cProductPerCReactant: number // 浓度变化比 Δc(产物)/Δc(反应物) = ν(产物)/ν(反应物)
   defaultTemp: number // K
-  defaultPressure: number // atm
+  defaultPressure: number // kPa
+  tempRange: [number, number] // K
+  hasSolid: boolean
+  hasColorChange: boolean
+  colorHint?: string
+  reactantLabel: string
+  productLabel: string
+  feedConfig: FeedRatioConfig | null
 }
 
 export interface NexusParams {
   chartTab: ChartTabMode
   reactionId: SystemReactionId
   catalyst: CatalystType
-  temperature: number // K (250 ~ 600)
-  pressure: number // atm (0.5 ~ 5.0)
-  addedReactant: number // mol/L 或 突变加量
+  temperature: number // K
+  pressure: number // kPa (50 ~ 500)
+  addedReactant: number // mol/L
   inertGasMode: 'none' | 'constant-v' | 'constant-p'
+  kineticsCompareMode: 'temp' | 'pressure'
+  feedRatio: number // n0(B) / n0(A)
+  vesselMode: 'constant-v' | 'constant-p'
 }
 
 export interface EnergyProfilePoint {
@@ -52,7 +69,7 @@ export interface EnergyProfilePoint {
   isTS?: boolean
   stepIndex?: number
   stepEa?: number
-  isRDS?: boolean // 是否为决速步 (Rate-Determining Step)
+  isRDS?: boolean
 }
 
 export interface StepBarrierInfo {
@@ -75,8 +92,8 @@ export interface HistoryPoint {
 
 export interface AlphaTpPoint {
   temperature: number
-  alphaLowP: number // 较低压强下的平衡转化率 (%)
-  alphaHighP: number // 较高压强下的平衡转化率 (%)
+  alphaLowP: number // 100 kPa 平衡转化率 (%)
+  alphaHighP: number // 350 kPa 平衡转化率 (%)
 }
 
 export type QuadrantId =
@@ -103,8 +120,8 @@ export interface SpontaneityData {
 
 export interface CompetitionPoint {
   temperature: number
-  mainSelectivity: number // % (动力学主路径选择性)
-  byproductRatio: number // % (热力学副路径比例)
+  mainSelectivity: number // %
+  byproductRatio: number // %
 }
 
 export interface KpThreeLineData {
@@ -114,6 +131,7 @@ export interface KpThreeLineData {
   totalMolesEq: number
   alphaPercent: number
   kpFormulaLatex: string
+  kpUnit: string
   kpValueDisplay: string
 }
 
@@ -125,4 +143,93 @@ export interface CompetitionData {
   currentMainSelectivity: number
   points: CompetitionPoint[]
   kpThreeLine: KpThreeLineData
+}
+
+export interface VantHoffPoint {
+  invT1000: number // 1000 / T (K⁻¹)
+  lnK: number
+  lnKf: number
+  lnKr: number
+  temp: number
+}
+
+export interface VantHoffData {
+  points: VantHoffPoint[]
+  invTDomain: [number, number]
+  currentInvT1000: number
+  currentLnK: number
+  currentLnKf: number
+  currentLnKr: number
+  currentK: number
+  currentKDisplay: string
+  intercept: number
+  criticalTempK: number | null
+}
+
+export interface AlphaTpData {
+  points: AlphaTpPoint[]
+  tempDomain: [number, number]
+  currentAlpha: number
+  currentAlphaLowP: number
+  currentAlphaHighP: number
+  lowPressureLabel: string
+  highPressureLabel: string
+  nonSpontaneousNote: string | null
+}
+
+export interface KineticsCurvePoint {
+  time: number
+  alphaCond1: number // 较低条件 (T1 或 P1)
+  alphaCond2: number // 较高条件 (T2 或 P2)
+}
+
+export interface VolcanoCurvePoint {
+  temperature: number
+  alphaEq: number
+  alphaMeasured: number
+}
+
+export interface KineticsCurvesData {
+  compareMode: 'temp' | 'pressure'
+  cond1Label: string
+  cond2Label: string
+  eqAlpha1: number
+  eqAlpha2: number
+  alphaTPoints: KineticsCurvePoint[]
+  volcanoPoints: VolcanoCurvePoint[]
+  tempDomain: [number, number]
+  turnoverTempK: number
+  currentEqAlpha: number
+  currentMeasuredAlpha: number
+  nonSpontaneousNote: string | null
+}
+
+export interface EquilibriumFlagRow {
+  criterion: string
+  isVariable: boolean
+  verdict: string
+  reason: string
+}
+
+export interface FeedRatioPoint {
+  x: number // r = n(B)/n(A) 或 P/kPa
+  alphaA: number // %
+  alphaB: number // %
+  productFrac: number // %
+}
+
+export interface EquilibriumFlagsData {
+  vesselMode: 'constant-v' | 'constant-p'
+  flags: EquilibriumFlagRow[]
+  hasFeedRatio: boolean
+  feedPoints: FeedRatioPoint[]
+  xDomain: [number, number]
+  xLabel: string
+  optimalRatio: number | null
+  currentX: number
+  currentAlphaA: number
+  currentAlphaB: number
+  currentProductFrac: number
+  rateRatioExample: string
+  singleReactantNote: string | null
 }

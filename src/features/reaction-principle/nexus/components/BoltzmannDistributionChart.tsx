@@ -1,5 +1,5 @@
 import React from 'react'
-import { CHEMISTRY_COLORS, colors, withAlpha } from '@/theme'
+import { CHART_COLORS, CHEMISTRY_COLORS, colors, withAlpha } from '@/theme'
 
 interface BoltzmannDistributionChartProps {
   boltzmannData: {
@@ -8,6 +8,7 @@ interface BoltzmannDistributionChartProps {
     baselineDistribution?: { energy: number; fraction: number; isActivated: boolean }[]
     baselineActivatedFraction?: number
     baselineEa?: number
+    baselineTemp?: number
   }
   eaForward: number
   temperature: number
@@ -20,28 +21,27 @@ export const BoltzmannDistributionChart: React.FC<BoltzmannDistributionChartProp
   temperature,
   font = (v) => v,
 }) => {
-  const width = 560
-  const height = 340
-  const padding = { top: 48, right: 60, bottom: 45, left: 65 }
+  const width = 680
+  const height = 275
+  const padding = { top: 38, right: 48, bottom: 42, left: 68 }
 
   const chartWidth = width - padding.left - padding.right
   const chartHeight = height - padding.top - padding.bottom
+  const baselineTemp = boltzmannData.baselineTemp ?? 298
 
-  // 动态标定能量范围，确保合成氨 (Ea=176) 与甲烷醇等高能垒反应均完整展开
   const maxE = Math.max(
     120,
-    boltzmannData.distribution[boltzmannData.distribution.length - 1]?.energy ?? 120
+    boltzmannData.distribution[boltzmannData.distribution.length - 1]?.energy ?? 120,
   )
   const maxF = Math.max(
     ...boltzmannData.distribution.map((d) => d.fraction),
     ...(boltzmannData.baselineDistribution?.map((d) => d.fraction) || []),
-    0.05
+    0.005,
   )
 
   const toSvgX = (e: number) => padding.left + (e / maxE) * chartWidth
   const toSvgY = (f: number) => padding.top + chartHeight - (f / maxF) * chartHeight
 
-  // 当前态曲线与阴影
   let lineD = ''
   let fillD = ''
   boltzmannData.distribution.forEach((d, i) => {
@@ -62,11 +62,14 @@ export const BoltzmannDistributionChart: React.FC<BoltzmannDistributionChartProp
     fillD += ` L ${toSvgX(activatedPoints[activatedPoints.length - 1].energy)} ${baseY} Z`
   }
 
-  // 基准态曲线 (298K, 无催化剂)
   let baselineLineD = ''
-  const hasBaseline =
-    boltzmannData.baselineDistribution &&
-    (temperature !== 298 || (boltzmannData.baselineEa && boltzmannData.baselineEa !== eaForward))
+  const isTempChanged = temperature !== baselineTemp
+  const isCatalystApplied = Boolean(
+    boltzmannData.baselineEa && boltzmannData.baselineEa !== eaForward,
+  )
+  const hasBaseline = Boolean(
+    boltzmannData.baselineDistribution && (isTempChanged || isCatalystApplied),
+  )
 
   if (hasBaseline && boltzmannData.baselineDistribution) {
     boltzmannData.baselineDistribution.forEach((d, i) => {
@@ -77,26 +80,16 @@ export const BoltzmannDistributionChart: React.FC<BoltzmannDistributionChartProp
     })
   }
 
-  const isTempChanged = temperature !== 298
-  const isCatalystApplied = boltzmannData.baselineEa && boltzmannData.baselineEa !== eaForward
+  const xAxisEnd = width - padding.right + 15
+  const xAxisY = padding.top + chartHeight
+  const yAxisTop = padding.top - 15
+  const eaX = toSvgX(eaForward)
+  const flipEaLeft = eaX > width - padding.right - 210
+  const baseEaX = boltzmannData.baselineEa ? toSvgX(boltzmannData.baselineEa) : 0
+  const flipBaseEaLeft = baseEaX > width - padding.right - 140
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full select-none">
-      {/* 定义轴箭头 */}
-      <defs>
-        <marker
-          id="boltzmann-axis-arrow"
-          viewBox="0 0 10 10"
-          refX="6"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto-start-reverse"
-        >
-          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill={colors.neutral[600]} />
-        </marker>
-      </defs>
-
       {/* 活化高能区阴影 */}
       {fillD && (
         <path
@@ -106,62 +99,52 @@ export const BoltzmannDistributionChart: React.FC<BoltzmannDistributionChartProp
         />
       )}
 
-      {/* 坐标轴 (带正方向箭头) */}
+      {/* 坐标轴 + 内联正方向箭头 */}
       <line
         x1={padding.left}
-        y1={padding.top + chartHeight}
-        x2={width - padding.right + 15}
-        y2={padding.top + chartHeight}
+        y1={xAxisY}
+        x2={xAxisEnd}
+        y2={xAxisY}
         stroke={colors.neutral[600]}
         strokeWidth={1.5}
-        markerEnd="url(#boltzmann-axis-arrow)"
+      />
+      <polygon
+        points={`${xAxisEnd + 6},${xAxisY} ${xAxisEnd - 2},${xAxisY - 3.5} ${xAxisEnd - 2},${xAxisY + 3.5}`}
+        fill={colors.neutral[600]}
       />
       <line
         x1={padding.left}
-        y1={padding.top + chartHeight}
+        y1={xAxisY}
         x2={padding.left}
-        y2={padding.top - 15}
+        y2={yAxisTop}
         stroke={colors.neutral[600]}
         strokeWidth={1.5}
-        markerEnd="url(#boltzmann-axis-arrow)"
+      />
+      <polygon
+        points={`${padding.left},${yAxisTop - 6} ${padding.left - 3.5},${yAxisTop + 2} ${padding.left + 3.5},${yAxisTop + 2}`}
+        fill={colors.neutral[600]}
       />
 
-      {/* 坐标轴标签：严格放置于内部安全区 */}
+      {/* 坐标轴标签 */}
       <text
         x={width - padding.right}
-        y={padding.top + chartHeight + 20}
-        fontSize={font(12)}
+        y={xAxisY + 24}
+        fontSize={font(14)}
         fill={colors.neutral[700]}
         fontWeight="bold"
         textAnchor="end"
       >
-        分子动能 E / (kJ·mol⁻¹) →
+        分子能量 E / (kJ·mol⁻¹) →
       </text>
       <text
         x={padding.left}
-        y={padding.top - 16}
-        fontSize={font(12)}
+        y={padding.top - 14}
+        fontSize={font(14)}
         fill={colors.neutral[700]}
         fontWeight="bold"
         textAnchor="start"
       >
         ↑ 分子数百分数 f(E)
-      </text>
-
-      {/* 顶部醒目标题 */}
-      <text
-        x={width - padding.right}
-        y={padding.top - 16}
-        fontSize={font(11)}
-        fill={isCatalystApplied ? colors.secondary[600] : colors.primary[600]}
-        fontWeight="bold"
-        textAnchor="end"
-      >
-        {isCatalystApplied
-          ? '★ 催化本质：能量分布曲线不变，活化能门槛向左降低！'
-          : isTempChanged
-          ? '★ 升温本质：曲线右移变宽变矮，活化能 Ea 恒定不变！'
-          : '★ 灰色虚线为常温基准态，彩色实线为当前状态'}
       </text>
 
       {/* 基准态对照曲线 (灰色虚线) */}
@@ -179,30 +162,32 @@ export const BoltzmannDistributionChart: React.FC<BoltzmannDistributionChartProp
       <path
         d={lineD}
         fill="none"
-        stroke={colors.primary[600]}
+        stroke={CHART_COLORS.primary}
         strokeWidth={2.8}
         strokeLinecap="round"
       />
 
-      {/* 基准态 Ea 门槛 (若催化剂改变了 Ea) */}
+      {/* 基准态 Ea 门槛（与当前 Ea 错开垂直高度，永不撞车） */}
       {isCatalystApplied && boltzmannData.baselineEa && (
         <g>
           <line
-            x1={toSvgX(boltzmannData.baselineEa)}
-            y1={padding.top + 20}
-            x2={toSvgX(boltzmannData.baselineEa)}
-            y2={padding.top + chartHeight}
+            x1={baseEaX}
+            y1={padding.top + 8}
+            x2={baseEaX}
+            y2={xAxisY}
             stroke={colors.neutral[400]}
             strokeWidth={1.5}
             strokeDasharray="3 3"
           />
           <text
-            x={toSvgX(boltzmannData.baselineEa) + 4}
-            y={padding.top + 32}
-            fontSize={font(11)}
-            fill={colors.neutral[500]}
+            x={flipBaseEaLeft ? baseEaX - 6 : baseEaX + 6}
+            y={padding.top + 22}
+            textAnchor={flipBaseEaLeft ? 'end' : 'start'}
+            fontSize={font(13)}
+            fontWeight="bold"
+            fill={colors.neutral[600]}
             paintOrder="stroke"
-            stroke="#fff"
+            stroke={colors.neutral.white}
             strokeWidth={3}
           >
             无催化 Ea={boltzmannData.baselineEa}
@@ -212,101 +197,69 @@ export const BoltzmannDistributionChart: React.FC<BoltzmannDistributionChartProp
 
       {/* 当前活化能 Ea 门槛线 */}
       <line
-        x1={toSvgX(eaForward)}
+        x1={eaX}
         y1={padding.top + 10}
-        x2={toSvgX(eaForward)}
-        y2={padding.top + chartHeight}
+        x2={eaX}
+        y2={xAxisY}
         stroke={CHEMISTRY_COLORS.temperature}
         strokeWidth={2}
         strokeDasharray="4 4"
       />
 
-      {/* 活化能与活化分子占比标签 (清晰大字 + 白色衬底) */}
       <text
-        x={toSvgX(eaForward) + 8}
-        y={padding.top + 32}
-        fontSize={font(12)}
+        x={flipEaLeft ? eaX - 8 : eaX + 8}
+        y={isCatalystApplied ? padding.top + 44 : padding.top + 26}
+        textAnchor={flipEaLeft ? 'end' : 'start'}
+        fontSize={font(13)}
         fontWeight="bold"
         fill={CHEMISTRY_COLORS.temperature}
         paintOrder="stroke"
-        stroke="#fff"
+        stroke={colors.neutral.white}
         strokeWidth={3}
       >
         Ea = {eaForward} kJ/mol
       </text>
 
       <text
-        x={toSvgX(eaForward) + 8}
-        y={padding.top + 50}
-        fontSize={font(12)}
+        x={flipEaLeft ? eaX - 8 : eaX + 8}
+        y={isCatalystApplied ? padding.top + 64 : padding.top + 46}
+        textAnchor={flipEaLeft ? 'end' : 'start'}
+        fontSize={font(13)}
         fontWeight="bold"
         fill={CHEMISTRY_COLORS.temperature}
         paintOrder="stroke"
-        stroke="#fff"
+        stroke={colors.neutral.white}
         strokeWidth={3}
       >
-        活化分子占比: {boltzmannData.activatedFraction}%
+        活化分子占比(示意): {boltzmannData.activatedFraction}%
       </text>
 
-      {/* 活化分子区指向标注 (避免遮挡，放置在右侧下坡段) */}
-      {activatedPoints.length > 0 && (
+      {/* 活化分子区指向标注 */}
+      {activatedPoints.length > 0 && !flipEaLeft && (
         <g>
           <text
-            x={toSvgX(Math.min(maxE - 18, eaForward + 26))}
-            y={toSvgY(maxF * 0.35)}
-            fontSize={font(12)}
+            x={toSvgX(Math.min(maxE - 22, eaForward + 28))}
+            y={toSvgY(maxF * 0.36)}
+            fontSize={font(13)}
             fontWeight="bold"
             fill={CHEMISTRY_COLORS.temperature}
             textAnchor="middle"
             paintOrder="stroke"
-            stroke="#fff"
+            stroke={colors.neutral.white}
             strokeWidth={3}
           >
             活化分子区 (E ≥ Ea)
           </text>
           <line
-            x1={toSvgX(Math.min(maxE - 18, eaForward + 26))}
+            x1={toSvgX(Math.min(maxE - 22, eaForward + 28))}
             y1={toSvgY(maxF * 0.3)}
-            x2={toSvgX(Math.min(maxE - 18, eaForward + 18))}
+            x2={toSvgX(Math.min(maxE - 22, eaForward + 18))}
             y2={toSvgY(maxF * 0.12)}
             stroke={CHEMISTRY_COLORS.temperature}
             strokeWidth={1.5}
           />
         </g>
       )}
-
-      {/* 图例 (放置于右上角安全空白区域，绝不与左侧曲线和中间 Ea 线撞车) */}
-      <g transform={`translate(${width - padding.right - 145}, ${padding.top + 8})`}>
-        <rect
-          x={-6}
-          y={-6}
-          width={145}
-          height={baselineLineD ? 48 : 28}
-          fill="rgba(255, 255, 255, 0.85)"
-          stroke="#e2e8f0"
-          rx={4}
-        />
-        <line x1={0} y1={8} x2={22} y2={8} stroke={colors.primary[600]} strokeWidth={2.8} />
-        <text x={28} y={12} fontSize={font(11)} fill={colors.neutral[800]} fontWeight="bold">
-          当前温度 T = {temperature} K
-        </text>
-        {baselineLineD && (
-          <>
-            <line
-              x1={0}
-              y1={28}
-              x2={22}
-              y2={28}
-              stroke={colors.neutral[400]}
-              strokeWidth={2}
-              strokeDasharray="4 4"
-            />
-            <text x={28} y={32} fontSize={font(11)} fill={colors.neutral[600]}>
-              基准常温 298 K
-            </text>
-          </>
-        )}
-      </g>
     </svg>
   )
 }

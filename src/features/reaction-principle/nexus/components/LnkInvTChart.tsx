@@ -1,190 +1,141 @@
 import React from 'react'
-import { CHEMISTRY_COLORS, colors, withAlpha } from '@/theme'
+import { BaseChart, ChartCursor, ChartLine } from '@/components/Chart'
+import { CHART_COLORS } from '@/theme'
+import type { VantHoffData } from '../types'
 
 interface LnkInvTChartProps {
-  vantHoffData: {
-    points: { invT: number; lnK: number; temp: number }[]
-    currentLnK: number
-    currentK: number
-    currentKDisplay?: string
-  }
+  vantHoffData: VantHoffData
   temperature: number
   deltaH: number
-  font?: (v: number) => number
 }
+
+const CHART_INITIAL_SIZE = { width: 620, height: 235 }
 
 export const LnkInvTChart: React.FC<LnkInvTChartProps> = ({
   vantHoffData,
   temperature,
   deltaH,
-  font = (v) => v,
 }) => {
-  const width = 560
-  const height = 340
-  const padding = { top: 48, right: 65, bottom: 45, left: 65 }
-
-  const chartWidth = width - padding.left - padding.right
-  const chartHeight = height - padding.top - padding.bottom
-
-  const points = vantHoffData.points
+  const { points, invTDomain, currentInvT1000, currentLnK, currentLnKf, currentLnKr } = vantHoffData
   if (points.length === 0) return null
 
-  const minInvT = 0.0016
-  const maxInvT = 0.0041
-  const minLnK = Math.min(...points.map((p) => p.lnK), -20)
-  const maxLnK = Math.max(...points.map((p) => p.lnK), 20)
+  const lnKPoints = points.map((p) => ({ x: p.invT1000, y: p.lnK }))
+  const lnKfPoints = points.map((p) => ({ x: p.invT1000, y: p.lnKf }))
+  const lnKrPoints = points.map((p) => ({ x: p.invT1000, y: p.lnKr }))
 
-  const toSvgX = (invT: number) =>
-    padding.left + ((invT - minInvT) / (maxInvT - minInvT)) * chartWidth
-  const toSvgY = (lnK: number) =>
-    padding.top + chartHeight - ((lnK - minLnK) / (maxLnK - minLnK)) * chartHeight
+  const minLnK = Math.min(...lnKPoints.map((p) => p.y), -5)
+  const maxLnK = Math.max(...lnKPoints.map((p) => p.y), 5)
+  const padK = Math.max(2, (maxLnK - minLnK) * 0.12)
 
-  let lineD = ''
-  points.forEach((p, i) => {
-    const x = toSvgX(p.invT)
-    const y = toSvgY(p.lnK)
-    if (i === 0) lineD += `M ${x} ${y}`
-    else lineD += ` L ${x} ${y}`
-  })
+  const rateYs = [...lnKfPoints.map((p) => p.y), ...lnKrPoints.map((p) => p.y)]
+  const minRate = Math.min(...rateYs)
+  const maxRate = Math.max(...rateYs)
+  const padRate = Math.max(2, (maxRate - minRate) * 0.12)
 
-  const curInvT = 1 / temperature
-  const curX = toSvgX(curInvT)
-  const curY = toSvgY(vantHoffData.currentLnK)
-  const flipLabelLeft = curX > width - padding.right - 165
+  const inDomain = currentInvT1000 >= invTDomain[0] - 1e-4 && currentInvT1000 <= invTDomain[1] + 1e-4
+  const tcInvT1000 =
+    vantHoffData.criticalTempK !== null
+      ? Math.round((1000 / vantHoffData.criticalTempK) * 1000) / 1000
+      : null
+  const tcInDomain =
+    tcInvT1000 !== null && tcInvT1000 >= invTDomain[0] && tcInvT1000 <= invTDomain[1]
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full select-none">
-      {/* 定义轴箭头 */}
-      <defs>
-        <marker
-          id="lnkt-axis-arrow"
-          viewBox="0 0 10 10"
-          refX="6"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto-start-reverse"
-        >
-          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill={colors.neutral[600]} />
-        </marker>
-      </defs>
+    <div className="w-full h-full flex flex-col gap-2 min-h-0 overflow-hidden">
+      {/* 上图：ln K - (1000/T) 范特霍夫直线图 */}
+      <div className="flex-1 min-h-0 w-full flex flex-col overflow-hidden">
+        <div className="text-xs font-bold text-slate-700 mb-1 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <span>
+            【信息题素材】ln K - (1000/T)：{deltaH < 0 ? '斜率 > 0 ⇒ 放热 (ΔH < 0)' : '斜率 < 0 ⇒ 吸热 (ΔH > 0)'}
+          </span>
+          <span className="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+            ← 升温 (1000/T 减小) ｜ 降温 (1000/T 增大) →
+          </span>
+        </div>
+        <div className="flex-1 min-h-0 w-full relative">
+          <BaseChart
+            title={`T = ${temperature} K: ln K = ${currentLnK}, Kp ≈ ${vantHoffData.currentKDisplay}`}
+            xLabel="(1000/T) / K⁻¹"
+            yLabel="ln K"
+            xDomain={invTDomain}
+            yDomain={[Math.floor(minLnK - padK), Math.ceil(maxLnK + padK)]}
+            initialSize={CHART_INITIAL_SIZE}
+          >
+            <ChartLine
+              points={[
+                { x: invTDomain[0], y: 0 },
+                { x: invTDomain[1], y: 0 },
+              ]}
+              color={CHART_COLORS.reference}
+              strokeWidth={1.2}
+              dash={[5, 4]}
+            />
+            <ChartLine points={lnKPoints} color={CHART_COLORS.primary} strokeWidth={2.5} />
+            {inDomain && (
+              <ChartCursor
+                x={currentInvT1000}
+                dataPoints={[{ y: currentLnK, label: 'ln K', series: 'primary' }]}
+              />
+            )}
+          </BaseChart>
+        </div>
+      </div>
 
-      <line
-        x1={padding.left}
-        y1={toSvgY(0)}
-        x2={width - padding.right}
-        y2={toSvgY(0)}
-        stroke={withAlpha(colors.neutral[400], 0.5)}
-        strokeDasharray="4 4"
-      />
+      <div className="h-px w-full bg-slate-200 shrink-0" />
 
-      {/* 坐标轴 (带正方向箭头) */}
-      <line
-        x1={padding.left}
-        y1={padding.top + chartHeight}
-        x2={width - padding.right + 15}
-        y2={padding.top + chartHeight}
-        stroke={colors.neutral[600]}
-        strokeWidth={1.5}
-        markerEnd="url(#lnkt-axis-arrow)"
-      />
-      <line
-        x1={padding.left}
-        y1={padding.top + chartHeight}
-        x2={padding.left}
-        y2={padding.top - 15}
-        stroke={colors.neutral[600]}
-        strokeWidth={1.5}
-        markerEnd="url(#lnkt-axis-arrow)"
-      />
-
-      {/* 安全坐标标签 */}
-      <text
-        x={width - padding.right}
-        y={padding.top + chartHeight + 20}
-        fontSize={font(12)}
-        fill={colors.neutral[700]}
-        fontWeight="bold"
-        textAnchor="end"
-      >
-        (1/T) / K⁻¹ →
-      </text>
-      <text
-        x={padding.left}
-        y={padding.top - 16}
-        fontSize={font(12)}
-        fill={colors.neutral[700]}
-        fontWeight="bold"
-        textAnchor="start"
-      >
-        ↑ ln K
-      </text>
-
-      {/* 新高考核心横坐标防错标尺 */}
-      <g transform={`translate(${padding.left + chartWidth / 2}, ${padding.top + chartHeight + 24})`}>
-        <text
-          x={0}
-          y={0}
-          fontSize={font(11)}
-          fontWeight="bold"
-          fill={colors.primary[600]}
-          textAnchor="middle"
-        >
-          ← 升温 (T 增大，1/T 减小) ｜ 降温 (T 减小，1/T 增大) →
-        </text>
-      </g>
-
-      <path
-        d={lineD}
-        fill="none"
-        stroke={colors.primary[600]}
-        strokeWidth={2.8}
-      />
-
-      <circle
-        cx={curX}
-        cy={curY}
-        r={6.5}
-        fill={CHEMISTRY_COLORS.temperature}
-        stroke="#fff"
-        strokeWidth={2}
-      />
-
-      <text
-        x={flipLabelLeft ? curX - 10 : curX + 10}
-        y={curY - 10}
-        textAnchor={flipLabelLeft ? 'end' : 'start'}
-        fontSize={font(12)}
-        fontWeight="bold"
-        fill={CHEMISTRY_COLORS.temperature}
-        paintOrder="stroke"
-        stroke="#fff"
-        strokeWidth={3}
-      >
-        T = {temperature} K (ln K⊖ = {vantHoffData.currentLnK}, K⊖(Kp) ≈ {vantHoffData.currentKDisplay ?? vantHoffData.currentK})
-      </text>
-
-      {/* 斜率与吸放热直观判定 */}
-      <g transform={`translate(${padding.left + 20}, ${padding.top + 16})`}>
-        <rect
-          x={-8}
-          y={-6}
-          width={280}
-          height={32}
-          fill="rgba(255, 255, 255, 0.88)"
-          stroke="#cbd5e1"
-          rx={6}
-        />
-        <text
-          x={0}
-          y={15}
-          fontSize={font(11)}
-          fontWeight="bold"
-          fill={deltaH < 0 ? CHEMISTRY_COLORS.temperature : CHEMISTRY_COLORS.amount}
-        >
-          理论斜率 k = -ΔH/R ({deltaH < 0 ? '斜率 k > 0 ⇒ ΔH < 0 (放热)' : '斜率 k < 0 ⇒ ΔH > 0 (吸热)'})
-        </text>
-      </g>
-    </svg>
+      {/* 下图：ln k(正) / ln k(逆) - (1000/T) 速率常数双线交点图 */}
+      <div className="flex-1 min-h-0 w-full flex flex-col overflow-hidden">
+        <div className="text-xs font-bold text-slate-700 mb-1 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <span>速率常数双线：K = k(正)/k(逆) ⇒ ln K = ln k(正) - ln k(逆)</span>
+          <div className="flex items-center gap-3 text-xs font-medium text-slate-600">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-3.5 h-0.5 inline-block" style={{ backgroundColor: CHART_COLORS.compareD }} />
+              ln k(正)
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-3.5 h-0.5 inline-block" style={{ backgroundColor: CHART_COLORS.compareA }} />
+              ln k(逆)
+            </span>
+          </div>
+        </div>
+        <div className="flex-1 min-h-0 w-full relative">
+          <BaseChart
+            title={
+              tcInDomain
+                ? `K = 1 交点: T = ${vantHoffData.criticalTempK} K`
+                : '两线纵向差值等于 ln K'
+            }
+            xLabel="(1000/T) / K⁻¹"
+            yLabel="ln k"
+            xDomain={invTDomain}
+            yDomain={[Math.floor(minRate - padRate), Math.ceil(maxRate + padRate)]}
+            initialSize={CHART_INITIAL_SIZE}
+          >
+            {tcInDomain && tcInvT1000 !== null && (
+              <ChartLine
+                points={[
+                  { x: tcInvT1000, y: Math.floor(minRate - padRate) },
+                  { x: tcInvT1000, y: Math.ceil(maxRate + padRate) },
+                ]}
+                color={CHART_COLORS.reference}
+                strokeWidth={1.3}
+                dash={[4, 4]}
+              />
+            )}
+            <ChartLine points={lnKfPoints} color={CHART_COLORS.compareD} strokeWidth={2.5} />
+            <ChartLine points={lnKrPoints} color={CHART_COLORS.compareA} strokeWidth={2.5} />
+            {inDomain && (
+              <ChartCursor
+                x={currentInvT1000}
+                dataPoints={[
+                  { y: currentLnKf, label: 'ln k正', series: 'success' },
+                  { y: currentLnKr, label: 'ln k逆', series: 'warm' },
+                ]}
+              />
+            )}
+          </BaseChart>
+        </div>
+      </div>
+    </div>
   )
 }

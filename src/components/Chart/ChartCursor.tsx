@@ -60,13 +60,14 @@ export function ChartCursor({
   const lineColor = REFERENCE_MAP[crosshairVariant]
   const smallFont = fontFn(FONT.small)
 
-  // ── 左边界渐进偏移：游标靠近左边缘时，标签向右推移避免与 Y 轴刻度重叠 ──
+  // ── 左右边界自适应偏移：避免游标标签与 Y 轴重叠或右侧被裁切 ──
   const edgeZone = plotSize.width * 0.1
   const maxEdgeOffset = smallFont * 2.5
   const distFromLeft = cursorX - plotOrigin.x
   const edgeOffset = distFromLeft < edgeZone
     ? maxEdgeOffset * (1 - distFromLeft / edgeZone)
     : 0
+  const flipLeft = cursorX > plotOrigin.x + plotSize.width - smallFont * 9
 
   return (
     <g>
@@ -89,11 +90,16 @@ export function ChartCursor({
             <circle cx={cursorX} cy={py} r={smallFont * 0.25} fill={color} stroke={CHART_COLORS.highlight} strokeWidth={1.5} />
             {showLabels && (
               <text
-                x={cursorX + smallFont * 0.6 + edgeOffset}
+                x={flipLeft ? cursorX - smallFont * 0.6 : cursorX + smallFont * 0.6 + edgeOffset}
                 y={py + vShift}
+                textAnchor={flipLeft ? 'end' : 'start'}
                 fontSize={smallFont}
                 fill={color}
                 fontWeight="bold"
+                paintOrder="stroke"
+                stroke={CHART_COLORS.highlight}
+                strokeWidth={3}
+                strokeLinejoin="round"
               >
                 {pt.label}={formatValue(pt.y)}
               </text>

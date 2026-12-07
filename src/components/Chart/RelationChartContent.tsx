@@ -142,6 +142,7 @@ export function RelationChartContent({
 
         if (axis === 'vertical' && m.x != null) {
           const mx = toSvgX(m.x)
+          const flipMarkerLeft = mx > plotOrigin.x + plotSize.width - 96
           return (
             <g key={`marker-${i}`}>
               <line
@@ -160,12 +161,16 @@ export function RelationChartContent({
               />
               {m.label && (
                 <text
-                  x={mx}
-                  y={plotOrigin.y + plotSize.height + font(FONT.small) + 6}
+                  x={flipMarkerLeft ? mx - 4 : mx + 4}
+                  y={plotOrigin.y + font(FONT.small) + 2}
                   fontSize={font(FONT.small)}
                   fill={mColor}
-                  textAnchor="middle"
+                  textAnchor={flipMarkerLeft ? 'end' : 'start'}
                   fontWeight="bold"
+                  paintOrder="stroke"
+                  stroke={CHART_COLORS.highlight}
+                  strokeWidth={3}
+                  strokeLinejoin="round"
                 >
                   {m.label}
                 </text>
@@ -270,36 +275,54 @@ export function RelationChartContent({
       )}
 
       {/* 游标圆点 + 数值标签（画在主曲线上方） */}
-      {cursorX != null && cursorPoints.length > 0 && (
-        <g>
-          {cursorPoints.map((cp, i) => {
-            const cy = toSvgY(cp.y)
-            return (
-              <g key={`cursor-pt-${i}`}>
-                <circle
-                  cx={toSvgX(cursorX)} cy={cy} r={font(FONT.small) * 0.45}
-                  fill={cp.color} stroke={CHART_COLORS.highlight} strokeWidth={1.5}
-                />
-                {cursorLabel && (() => {
-                  const txt = cursorLabel(cp.x, cp.y)
-                  if (txt == null) return null
-                  return (
-                    <text
-                      x={toSvgX(cursorX) + font(FONT.small) * 0.6}
-                      y={cy - font(FONT.small) * 0.4}
-                      fontSize={font(FONT.small)}
-                      fill={cp.color}
-                      fontWeight="bold"
-                    >
-                      {txt}
-                    </text>
-                  )
-                })()}
-              </g>
-            )
-          })}
-        </g>
-      )}
+      {cursorX != null && cursorPoints.length > 0 && (() => {
+        const cx = toSvgX(cursorX)
+        const smallFs = font(FONT.small)
+        const flipCursorLeft = cx > plotOrigin.x + plotSize.width - 96
+        const firstCy = toSvgY(cursorPoints[0].y)
+
+        return (
+          <g>
+            {cursorPoints.map((cp, i) => {
+              const cy = toSvgY(cp.y)
+              const isOverlappingFirst =
+                i > 0 && Math.abs(cy - firstCy) < smallFs * 1.25
+              const labelY = isOverlappingFirst
+                ? cy + smallFs * 1.15
+                : cy - smallFs * 0.4
+
+              return (
+                <g key={`cursor-pt-${i}`}>
+                  <circle
+                    cx={cx} cy={cy} r={smallFs * 0.45}
+                    fill={cp.color} stroke={CHART_COLORS.highlight} strokeWidth={1.5}
+                  />
+                  {cursorLabel && (() => {
+                    const txt = cursorLabel(cp.x, cp.y)
+                    if (txt == null) return null
+                    return (
+                      <text
+                        x={flipCursorLeft ? cx - smallFs * 0.6 : cx + smallFs * 0.6}
+                        y={labelY}
+                        textAnchor={flipCursorLeft ? 'end' : 'start'}
+                        fontSize={smallFs}
+                        fill={cp.color}
+                        fontWeight="bold"
+                        paintOrder="stroke"
+                        stroke={CHART_COLORS.highlight}
+                        strokeWidth={3}
+                        strokeLinejoin="round"
+                      >
+                        {txt}
+                      </text>
+                    )
+                  })()}
+                </g>
+              )
+            })}
+          </g>
+        )
+      })()}
 
       {/* 图例（多系列时显示） */}
       {additionalSeries && additionalSeries.length > 0 && (
