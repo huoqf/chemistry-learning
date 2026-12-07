@@ -45,9 +45,9 @@ describe('OrganicMechanismRightPanel 右屏独立组件与关联节点测试', (
 
     // 新高考压轴题型破译通法支持折叠/展开
     const tipsToggle = getByRole('button', { name: /新高考压轴题型破译通法/ })
-    expect(container.textContent).toContain('新高考过渡金属催化循环破译 3 原则')
+    expect(container.textContent).toContain('新高考催化循环机理图读图 3 原则')
     fireEvent.click(tipsToggle)
-    expect(container.textContent).not.toContain('新高考过渡金属催化循环破译 3 原则')
+    expect(container.textContent).not.toContain('新高考催化循环机理图读图 3 原则')
 
     // 关联教材知识节点可点击导航
     const ethNodeBtn = getByRole('button', { name: /乙烯/ })

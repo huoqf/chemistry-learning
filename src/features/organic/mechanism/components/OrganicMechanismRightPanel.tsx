@@ -36,7 +36,7 @@ export const OrganicMechanismRightPanel: React.FC<OrganicMechanismRightPanelProp
 
   const advancedPoints: GaokaoPoint[] = GAOKAO_ADVANCED_TIPS.flatMap((tip) =>
     tip.points.map((pt, idx) => ({
-      text: idx === 0 ? `【${tip.title}】${pt}` : pt,
+      text: idx === 0 ? `${tip.title.startsWith('【') ? tip.title : `【${tip.title}】`} — ${pt}` : pt,
       importance: idx === 0 ? ('gaokao' as const) : ('core' as const),
     }))
   )

@@ -16,6 +16,8 @@ export type ReactionMechanismType =
   | 'aromatic'
   | 'alkene-ox-hcn'
   | 'nitrogen-polymer'
+  | 'aldehyde-redox'
+  | 'alkane-alkyne'
 
 /**
  * 所有 scene 组件共享的输入参数
@@ -33,6 +35,8 @@ export interface MechanismSceneProps {
 export interface EsterificationSceneProps extends MechanismSceneProps {
   /** 是否显示 ¹⁸O 同位素示踪高亮 */
   show18OTracing: boolean
+  /** 0=乙酸乙酯酯化 ¹⁸O 示踪, 1=酚酯碱性水解耗 2 mol NaOH */
+  conditionMode?: number
 }
 
 /**

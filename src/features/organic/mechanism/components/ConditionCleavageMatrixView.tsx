@@ -87,6 +87,9 @@ export const ConditionCleavageMatrixView: React.FC<ConditionCleavageMatrixViewPr
                   <td className="p-2.5 text-rose-700 font-medium">{row.cleavageSite}</td>
                   <td className="p-2.5">
                     <div className="font-semibold text-slate-800">{row.productSummary}</div>
+                    <div className="font-mono text-[11px] text-indigo-800 bg-indigo-50/70 px-1.5 py-0.5 rounded border border-indigo-100 mt-1">
+                      {row.equation}
+                    </div>
                     <div className="text-[11px] text-slate-500 mt-0.5">{row.trapNote}</div>
                   </td>
                   <td className="p-2.5 text-right">

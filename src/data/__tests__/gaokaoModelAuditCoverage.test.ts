@@ -65,6 +65,7 @@ const MODEL_TEST_COVERAGE_MAP: Record<string, string[]> = {
   ],
   'model-organic-mechanism': [
     'src/features/organic/mechanism/__tests__/OrganicMechanismCanvas.test.tsx',
+    'src/features/organic/mechanism/__tests__/organicMechanismTruthAuditor.test.tsx',
   ],
   'model-hess-law': [
     'src/features/reaction-principle/hess-law/hooks/__tests__/useHessLawChemistry.test.ts',

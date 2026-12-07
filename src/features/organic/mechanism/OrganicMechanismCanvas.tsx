@@ -1,16 +1,16 @@
-import { useState, useRef } from 'react'
-import { Eye, FileCheck, HelpCircle, Play, Pause } from 'lucide-react'
-import { ThreePanel, AnimationSvgCanvas } from '@/components/Layout'
+import { useCallback, useMemo, useState } from 'react'
+import { Eye } from 'lucide-react'
+import { AnimationSvgCanvas } from '@/components/Layout'
+import { GaokaoModelShell } from '@/components/Layout/GaokaoModelShell'
 import {
+  Badge,
+  ControlPanel,
   LeftPanel,
   LeftPanelSection,
-  ControlPanel,
-  ScoringCardSection,
-  GaokaoVariantQuiz,
-  GaokaoToolHeader,
+  SegmentedControl,
+  type AnimationStage,
 } from '@/components/UI'
-import { useAnimationViewport } from '@/hooks/useAnimationViewport'
-import { useAnimationFrame } from '@/utils/animation'
+import { useAnimationViewport, useGaokaoTimeline } from '@/hooks'
 import { CANVAS_PRESETS } from '@/theme'
 import type { ControlMeta } from '@/data/types'
 import { getModelQuizData } from '@/data/quiz'
@@ -22,7 +22,10 @@ import {
   getMechanismWarnings,
   getMechanismGaokaoPoints,
   getMechanismMnemonic,
+  getMechanismFormulaBadge,
+  getMechanismSyllabusTier,
 } from './constants'
+import { CONDITION_CLEAVAGE_MATRIX } from './conditionMatrixData'
 import { scenes } from './scenes'
 import { ConditionCleavageMatrixView } from './components/ConditionCleavageMatrixView'
 import { OrganicMechanismRightPanel } from './components/OrganicMechanismRightPanel'
@@ -31,32 +34,35 @@ const ORGANIC_MECHANISM_CONTROLS: ControlMeta[] = [
   {
     type: 'modeGrid',
     key: 'mechanism',
-    label: '高考 10 大反应机制选择',
+    label: '高考 12 大反应机制选择',
     group: '高考核心机制',
-    cols: 1,
+    cols: 2,
     modes: [
-      { value: 0, label: '烯烃加成与马氏规则', description: '' },
-      { value: 1, label: '卤代烃消去与取代', description: '' },
-      { value: 2, label: '醇的催化氧化机制', description: '' },
-      { value: 3, label: '酯化与酯的水解机制', description: '' },
-      { value: 4, label: '酚羟基邻对位活化机制', description: '' },
-      { value: 5, label: '肽键生成与水解机制', description: '' },
-      { value: 6, label: '醇的温度控向脱水', description: '' },
-      { value: 7, label: '甲苯条件控向反应', description: '' },
-      { value: 8, label: '烯烃氧化断键与羰基增碳', description: '' },
-      { value: 9, label: '含氮转化与高聚物反推单体', description: '' },
+      { value: 0, label: '烯烃与二烯加成', description: '' },
+      { value: 1, label: '卤代烃消去取代', description: '' },
+      { value: 2, label: '醇的催化氧化', description: '' },
+      { value: 3, label: '酯化与酚酯水解', description: '' },
+      { value: 4, label: '苯酚溴代与缩聚', description: '' },
+      { value: 5, label: '肽键缩合与水解', description: '' },
+      { value: 6, label: '醇的温度脱水', description: '' },
+      { value: 7, label: '芳香烃条件控向', description: '' },
+      { value: 8, label: '烯烃氧化与增碳', description: '' },
+      { value: 9, label: '含氮转化与高聚物', description: '' },
+      { value: 10, label: '醛基氧化与加氢', description: '' },
+      { value: 11, label: '烷烃取代与炔烃', description: '' },
     ],
   },
   {
     type: 'segmented',
-    key: 'stage',
-    label: '反应历程演练',
-    group: '反应历程控制',
+    key: 'conditionMode',
+    label: '烯烃加成路径切换',
+    group: '反应条件与竞争',
     options: [
-      { label: '反应物始态', value: 0 },
-      { label: '断键过渡态', value: 1 },
-      { label: '生成物稳态', value: 2 },
+      { label: '丙烯马氏加成', value: 0 },
+      { label: '1,3-丁二烯 1,4-加成', value: 1 },
     ],
+    showIf: 'mechanism',
+    showIfValue: 0,
   },
   {
     type: 'segmented',
@@ -81,6 +87,18 @@ const ORGANIC_MECHANISM_CONTROLS: ControlMeta[] = [
     showIfValue: 2,
   },
   {
+    type: 'segmented',
+    key: 'conditionMode',
+    label: '酯化与酚酯水解切换',
+    group: '反应条件与竞争',
+    options: [
+      { label: '酯化 ¹⁸O 示踪', value: 0 },
+      { label: '酚酯碱解耗 2 NaOH', value: 1 },
+    ],
+    showIf: 'mechanism',
+    showIfValue: 3,
+  },
+  {
     type: 'toggle',
     key: 'show18O',
     label: '¹⁸O 同位素示踪高亮',
@@ -89,6 +107,32 @@ const ORGANIC_MECHANISM_CONTROLS: ControlMeta[] = [
     falseValue: 0,
     showIf: 'mechanism',
     showIfValue: 3,
+    hideIf: 'conditionMode',
+    hideIfValue: 1,
+  },
+  {
+    type: 'segmented',
+    key: 'conditionMode',
+    label: '苯酚邻对位反应切换',
+    group: '反应条件与竞争',
+    options: [
+      { label: '浓溴水三取代', value: 0 },
+      { label: '酚醛缩聚', value: 1 },
+    ],
+    showIf: 'mechanism',
+    showIfValue: 4,
+  },
+  {
+    type: 'segmented',
+    key: 'conditionMode',
+    label: '肽键方向切换',
+    group: '反应条件与竞争',
+    options: [
+      { label: '脱水缩合成肽', value: 0 },
+      { label: '酸/碱水解断键', value: 1 },
+    ],
+    showIf: 'mechanism',
+    showIfValue: 5,
   },
   {
     type: 'segmented',
@@ -105,12 +149,13 @@ const ORGANIC_MECHANISM_CONTROLS: ControlMeta[] = [
   {
     type: 'segmented',
     key: 'conditionMode',
-    label: '甲苯反应控向条件',
+    label: '芳香烃反应控向条件',
     group: '反应条件与竞争',
     options: [
-      { label: 'FeBr₃ 苯环', value: 0 },
+      { label: 'FeBr₃ 环溴代', value: 0 },
       { label: '光照侧链', value: 1 },
       { label: 'KMnO₄ 氧化', value: 2 },
+      { label: '苯的硝化', value: 3 },
     ],
     showIf: 'mechanism',
     showIfValue: 7,
@@ -139,58 +184,103 @@ const ORGANIC_MECHANISM_CONTROLS: ControlMeta[] = [
     showIf: 'mechanism',
     showIfValue: 9,
   },
+  {
+    type: 'segmented',
+    key: 'conditionMode',
+    label: '醛基反应路径切换',
+    group: '反应条件与竞争',
+    options: [
+      { label: '银镜/Cu(OH)₂ 氧化', value: 0 },
+      { label: '催化加氢还原', value: 1 },
+    ],
+    showIf: 'mechanism',
+    showIfValue: 10,
+  },
+  {
+    type: 'segmented',
+    key: 'conditionMode',
+    label: '烷烃/炔烃路径切换',
+    group: '反应条件与竞争',
+    options: [
+      { label: '甲烷光照取代', value: 0 },
+      { label: '乙炔分步加成', value: 1 },
+    ],
+    showIf: 'mechanism',
+    showIfValue: 11,
+  },
+]
+
+const MECHANISM_STAGES: AnimationStage[] = [
+  { label: '反应物始态', time: 0, hint: '观察反应物分子骨架与待断化学键' },
+  { label: '断键过渡态', time: 2.5, hint: '旧键断裂、电子重排与新键形成过渡' },
+  { label: '生成物稳态', time: 5, hint: '新键形成完成，核对产物结构与配平' },
 ]
 
 export function OrganicMechanismCanvas() {
+  const [viewMode, setViewMode] = useState(0)
+  const [subViewMode, setSubViewMode] = useState<'scene' | 'matrix'>('scene')
   const [params, setParamsState] = useState<Record<string, number>>({
-    viewMode: 0,
     mechanism: 0,
-    stage: 1,
     show18O: 1,
     useTertiary: 0,
     solventMode: 0,
     conditionMode: 0,
   })
-  const [subViewMode, setSubViewMode] = useState<'scene' | 'matrix'>('scene')
 
-  const { containerRef, canvasSize, vp } = useAnimationViewport({
+  const timeline = useGaokaoTimeline({
+    maxTime: 6,
+    initialTime: 2.5,
+    autoPlay: false,
+    active: viewMode === 0 && subViewMode === 'scene',
+  })
+
+  const stage = timeline.animTime < 2 ? 0 : timeline.animTime < 4.5 ? 1 : 2
+
+  const { containerRef, vp } = useAnimationViewport({
     preset: CANVAS_PRESETS.full,
   })
 
-  const [isAutoPlaying, setIsAutoPlaying] = useState(false)
-  const autoTimerRef = useRef<number>(0)
+  // 统一内容包围盒自适应填充变换（消除四周大面积空白）
+  const CONTENT_W = 740
+  const CONTENT_H = 495
+  const CONTENT_CX = 420
+  const CONTENT_CY = 270
+  const contentScale = useMemo(() => {
+    const visW = Number.isFinite(vp.designVisibleW) && vp.designVisibleW > 0 ? vp.designVisibleW : 840
+    const visH = Number.isFinite(vp.designVisibleH) && vp.designVisibleH > 0 ? vp.designVisibleH : 650
+    const fit = Math.min((visW - 48) / CONTENT_W, (visH - 36) / CONTENT_H, 1.38)
+    return Math.max(1.0, fit)
+  }, [vp.designVisibleW, vp.designVisibleH])
+  const contentTransform = `translate(420 325) scale(${contentScale.toFixed(4)}) translate(${-CONTENT_CX} ${-CONTENT_CY})`
 
-  useAnimationFrame(
-    (deltaTime) => {
-      autoTimerRef.current += deltaTime
-      if (autoTimerRef.current >= 1800) {
-        autoTimerRef.current = 0
-        setParamsState((prev) => ({
-          ...prev,
-          stage: (prev.stage + 1) % 3,
-        }))
-      }
+  // 外层 <g transform={vp.transform}> 与 contentTransform 已完成整体缩放，
+  // 此处仅做最小可读性下限补偿，避免 canvasSize.font 导致的 scale² 双重缩小
+  const effectiveScale = (vp.scale > 0 ? vp.scale : 1) * contentScale
+  const sceneFont = useCallback(
+    (baseDesignPx: number) => {
+      const minDesignPx = 12.5 / Math.max(effectiveScale, 0.45)
+      return Math.min(Math.max(baseDesignPx, minDesignPx), baseDesignPx * 1.24)
     },
-    { playing: isAutoPlaying && params.viewMode === 0 },
+    [effectiveScale],
   )
 
-  const font = canvasSize?.font || ((n: number) => n)
-
   const updateParam = (key: string, value: number) => {
-    if (key === 'stage' || key === 'mechanism') {
-      autoTimerRef.current = 0
-      setIsAutoPlaying(false)
-    }
     if (key === 'mechanism') {
-      setParamsState((prev) => ({ ...prev, mechanism: value, conditionMode: 0 }))
+      if (timeline.isPlaying) timeline.handlePlayPause()
+      timeline.handleTimeChange(2.5)
+      setParamsState((prev) => ({
+        ...prev,
+        mechanism: value,
+        conditionMode: 0,
+        useTertiary: 0,
+        solventMode: 0,
+      }))
       return
     }
     setParamsState((prev) => ({ ...prev, [key]: value }))
   }
 
   const setParams = (newParams: Record<string, number>) => {
-    autoTimerRef.current = 0
-    setIsAutoPlaying(false)
     setParamsState(newParams)
   }
 
@@ -198,12 +288,9 @@ export function OrganicMechanismCanvas() {
   const currentGuide = MECHANISM_TEACHING_GUIDES[params.mechanism] || MECHANISM_TEACHING_GUIDES[0]
   const quizData = getModelQuizData('model-organic-mechanism')
 
-  const visibleControls = ORGANIC_MECHANISM_CONTROLS
-
-  // 右侧面板规范数据生成 (随 params 全生命周期实时动态同步)
   const quantities = getMechanismQuantities(
     params.mechanism,
-    params.stage,
+    stage,
     params.show18O,
     params.useTertiary,
     params.solventMode ?? 0,
@@ -211,7 +298,7 @@ export function OrganicMechanismCanvas() {
   )
   const formulas = getMechanismFormulas(
     params.mechanism,
-    params.stage,
+    stage,
     params.show18O,
     params.useTertiary,
     params.solventMode ?? 0,
@@ -219,13 +306,24 @@ export function OrganicMechanismCanvas() {
   )
   const warnings = getMechanismWarnings(
     params.mechanism,
-    params.stage,
+    stage,
     params.show18O,
     params.useTertiary,
-    params.solventMode ?? 0
+    params.solventMode ?? 0,
+    params.conditionMode ?? 0
   )
   const gaokaoPoints = getMechanismGaokaoPoints(params.mechanism)
   const mnemonic = getMechanismMnemonic(params.mechanism)
+  const syllabusTier = getMechanismSyllabusTier(params.mechanism, params.conditionMode ?? 0)
+
+  const currentFormulaBadge =
+    getMechanismFormulaBadge(
+      params.mechanism,
+      params.show18O,
+      params.useTertiary,
+      params.solventMode ?? 0,
+      params.conditionMode ?? 0
+    ) || currentMeta.cleavageFormula
 
   const renderMechanismSvgScene = () => {
     const SceneComponent = scenes[params.mechanism]
@@ -233,8 +331,8 @@ export function OrganicMechanismCanvas() {
 
     return (
       <SceneComponent
-        reactionStage={params.stage}
-        font={font}
+        reactionStage={stage}
+        font={sceneFont}
         show18OTracing={params.show18O === 1}
         useTertiaryAlcohol={params.useTertiary === 1}
         solventMode={params.solventMode ?? 0}
@@ -246,12 +344,12 @@ export function OrganicMechanismCanvas() {
   const leftContent = (
     <LeftPanel>
       <ControlPanel
-        controls={visibleControls}
+        controls={ORGANIC_MECHANISM_CONTROLS}
         params={params}
         updateParam={updateParam}
         setParams={setParams}
-        resetAnimation={() => {}}
-        restartAnimation={() => {}}
+        resetAnimation={timeline.handleReset}
+        restartAnimation={timeline.restartFromZero}
       />
       <LeftPanelSection title="高考实验条件与设问指引">
         <div className="flex flex-col gap-2 text-xs">
@@ -272,165 +370,74 @@ export function OrganicMechanismCanvas() {
     </LeftPanel>
   )
 
-  const STAGE_STEPS = [
-    { stage: 0, label: '反应物始态' },
-    { stage: 1, label: '断键过渡态' },
-    { stage: 2, label: '生成物稳态' },
-  ]
-
-  const currentFormulaBadge =
-    params.mechanism === 1 && params.solventMode === 1
-      ? 'CH₃CH₂CHBrCH₃ + NaOH → CH₃CH₂CH(OH)CH₃ + NaBr (水溶液, 取代)'
-      : currentMeta.cleavageFormula
+  const subViewOptions = useMemo(
+    () => [
+      { label: '断键动画演练', value: 'scene' },
+      { label: `条件控向总表 (${CONDITION_CLEAVAGE_MATRIX.length}组)`, value: 'matrix' },
+    ],
+    []
+  )
 
   const centerContent = (
-    <div className="w-full h-full flex flex-col p-3.5 min-h-0 overflow-hidden">
-      {params.viewMode === 0 && (
-        <div key="view-scene" className="w-full h-full flex flex-col min-h-0">
-          {/* 中屏优雅状态与历程指示栏 */}
-          <div className="flex items-center justify-between pb-2.5 mb-1.5 border-b border-neutral-200/80 shrink-0 gap-3">
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs font-bold text-neutral-800 flex items-center gap-1.5 whitespace-nowrap">
-                <Eye className="w-4 h-4 text-indigo-600 shrink-0" />
-                {currentMeta.name}
-              </span>
-              <span className="text-[11px] px-2 py-0.5 rounded bg-neutral-200/80 text-neutral-700 font-medium whitespace-nowrap">
-                {currentMeta.subtitle}
-              </span>
-            </div>
-
-            {/* 历程阶段快捷胶囊指示 (防折行，学术纯粹) */}
-            <div className="flex items-center gap-1 bg-neutral-200/60 p-0.5 rounded-lg shrink-0">
-              {STAGE_STEPS.map((step) => {
-                const isActive = params.stage === step.stage
-                return (
-                  <button
-                    key={step.stage}
-                    type="button"
-                    onClick={() => {
-                      setIsAutoPlaying(false)
-                      autoTimerRef.current = 0
-                      updateParam('stage', step.stage)
-                    }}
-                    className={`px-3 py-1 text-xs rounded-md whitespace-nowrap transition-all ${
-                      isActive
-                        ? 'bg-white text-indigo-700 font-bold shadow-2xs'
-                        : 'text-neutral-600 hover:text-neutral-900'
-                    }`}
-                  >
-                    {step.label}
-                  </button>
-                )
-              })}
-              <button
-                type="button"
-                onClick={() => {
-                  autoTimerRef.current = 0
-                  setIsAutoPlaying((prev) => !prev)
-                }}
-                className={`px-2.5 py-1 text-xs rounded-md whitespace-nowrap transition-all flex items-center gap-1 ${
-                  isAutoPlaying
-                    ? 'bg-indigo-600 text-white font-bold shadow-2xs'
-                    : 'text-indigo-700 hover:bg-white/80 font-medium'
-                }`}
-              >
-                {isAutoPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                {isAutoPlaying ? '暂停' : '自动演示'}
-              </button>
-            </div>
-
-            {/* 右侧微观方程式与视图切换 */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <div className="flex items-center gap-1 bg-neutral-200/70 p-0.5 rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => setSubViewMode('scene')}
-                  className={`px-2 py-0.5 text-[11px] rounded-md whitespace-nowrap transition-all ${
-                    subViewMode === 'scene'
-                      ? 'bg-white text-indigo-700 font-bold shadow-2xs'
-                      : 'text-neutral-600 hover:text-neutral-900'
-                  }`}
-                >
-                  断键动画演练
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSubViewMode('matrix')}
-                  className={`px-2 py-0.5 text-[11px] rounded-md whitespace-nowrap transition-all ${
-                    subViewMode === 'matrix'
-                      ? 'bg-white text-indigo-700 font-bold shadow-2xs'
-                      : 'text-neutral-600 hover:text-neutral-900'
-                  }`}
-                >
-                  条件控向总表 (12组)
-                </button>
-              </div>
-              <span className="hidden xl:inline text-xs text-indigo-700 bg-indigo-50/80 px-2.5 py-1 rounded-md font-mono font-bold border border-indigo-100 truncate max-w-[260px]">
-                {currentFormulaBadge}
-              </span>
-            </div>
-          </div>
-
-          {subViewMode === 'matrix' ? (
-            <ConditionCleavageMatrixView
-              onJumpToMechanism={(mechIdx, condMode) => {
-                setSubViewMode('scene')
-                setParamsState((prev) => ({
-                  ...prev,
-                  mechanism: mechIdx,
-                  conditionMode: condMode ?? 0,
-                  solventMode: mechIdx === 1 ? condMode ?? 0 : prev.solventMode,
-                }))
-              }}
-            />
-          ) : (
-            /* SVG 纯净视口画布容器 */
-            <div className="relative w-full flex-1 min-h-[460px] overflow-hidden rounded-xl border border-neutral-200/60 shadow-2xs">
-              <div className="absolute top-0 left-0 right-0 z-10 h-1 bg-neutral-200/70 flex">
-                {STAGE_STEPS.map((step) => (
-                  <div
-                    key={step.stage}
-                    className={`flex-1 transition-colors duration-300 ${
-                      params.stage >= step.stage ? 'bg-indigo-500' : 'bg-transparent'
-                    }`}
-                  />
-                ))}
-              </div>
-              <AnimationSvgCanvas containerRef={containerRef} transform={vp.transform}>
-                {renderMechanismSvgScene()}
-              </AnimationSvgCanvas>
-            </div>
-          )}
+    <div className="w-full h-full flex flex-col px-3 pt-2 pb-1 min-h-0 overflow-hidden">
+      {/* 精简两翼顶栏：不塞长公式、不堆重复按钮，杜绝中小屏裁切 */}
+      <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-neutral-200/80 shrink-0 gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <Eye className="w-4 h-4 text-primary-600 shrink-0" />
+          <span className="text-sm font-bold text-neutral-800 truncate">{currentMeta.name}</span>
+          <Badge variant={syllabusTier === '信息题素材' ? 'gaokao' : 'core'} className="shrink-0">
+            {syllabusTier}
+          </Badge>
         </div>
-      )}
 
-      {params.viewMode === 1 && quizData && (
-        <div key="view-scoring" className="w-full h-full flex flex-col gap-3 overflow-y-auto p-1">
-          <div className="flex items-center justify-between border-b pb-2">
-            <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-              <FileCheck className="w-4 h-4 text-emerald-600" />
-              高考规范答题踩分点与方程式手算推导
-            </h3>
-            <span className="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md font-medium border border-emerald-200">
-              全套 10 大核心反应机制与延伸踩分
+        <div className="shrink-0 w-[290px]">
+          <SegmentedControl
+            options={subViewOptions}
+            value={subViewMode}
+            onChange={(val) => setSubViewMode(val as 'scene' | 'matrix')}
+          />
+        </div>
+      </div>
+
+      {subViewMode === 'matrix' ? (
+        <ConditionCleavageMatrixView
+          onJumpToMechanism={(mechIdx, condMode) => {
+            if (timeline.isPlaying) timeline.handlePlayPause()
+            timeline.handleTimeChange(2.5)
+            setSubViewMode('scene')
+            setParamsState((prev) => ({
+              ...prev,
+              mechanism: mechIdx,
+              conditionMode: condMode ?? 0,
+              useTertiary: 0,
+              solventMode: mechIdx === 1 ? condMode ?? 0 : 0,
+            }))
+          }}
+        />
+      ) : (
+        <div className="w-full flex-1 min-h-0 flex flex-col gap-1.5">
+          {/* 独立居中化学方程式栏：中小屏也能完整阅读，无截断 */}
+          <div className="shrink-0 flex items-center justify-center px-3 py-1 rounded-lg bg-primary-50/70 border border-primary-100">
+            <span className="text-xs text-primary-800 font-mono font-bold text-center break-words">
+              {currentFormulaBadge}
             </span>
           </div>
-          <ScoringCardSection steps={quizData.scoringSteps} />
-        </div>
-      )}
 
-      {params.viewMode === 2 && quizData && (
-        <div key="view-quiz" className="w-full h-full flex flex-col gap-3 overflow-y-auto p-1">
-          <div className="flex items-center justify-between border-b pb-2">
-            <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-              <HelpCircle className="w-4 h-4 text-amber-600" />
-              有机机理考点变式选择题 & 详细解析
-            </h3>
-            <span className="text-xs text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md font-medium border border-amber-200">
-              包含 10 大核心机制及情境变式
-            </span>
+          <div className="relative w-full flex-1 min-h-0 overflow-hidden rounded-xl border border-neutral-200/60 shadow-2xs">
+            <AnimationSvgCanvas containerRef={containerRef} transform={vp.transform}>
+              <style>
+                {`
+                  .organic-cleavage-dash {
+                    animation: organicCleavageFlow 0.9s linear infinite;
+                  }
+                  @keyframes organicCleavageFlow {
+                    to { stroke-dashoffset: -18; }
+                  }
+                `}
+              </style>
+              <g transform={contentTransform}>{renderMechanismSvgScene()}</g>
+            </AnimationSvgCanvas>
           </div>
-          <GaokaoVariantQuiz quizzes={quizData.variantQuizzes} />
         </div>
       )}
     </div>
@@ -448,17 +455,31 @@ export function OrganicMechanismCanvas() {
   )
 
   return (
-    <div className="w-full h-full flex flex-col font-sans text-neutral-900 bg-neutral-100 overflow-hidden">
-      {/* 统一 Header */}
-      <GaokaoToolHeader
-        modelId="model-organic-mechanism"
-        viewMode={params.viewMode}
-        onViewModeChange={(m) => setParamsState((prev) => ({ ...prev, viewMode: m }))}
-      />
-
-      <div className="flex-1 overflow-hidden">
-        <ThreePanel left={leftContent} center={centerContent} right={rightContent} />
-      </div>
-    </div>
+    <GaokaoModelShell
+      modelId="model-organic-mechanism"
+      viewMode={viewMode}
+      onViewModeChange={setViewMode}
+      quizData={quizData}
+      left={leftContent}
+      center={centerContent}
+      right={rightContent}
+      playback={
+        subViewMode === 'scene'
+          ? {
+              controlsMode: 'timed',
+              isPlaying: timeline.isPlaying,
+              speed: timeline.speed,
+              time: timeline.animTime,
+              maxTime: timeline.maxTime,
+              stages: MECHANISM_STAGES,
+              showStepButtons: true,
+              onPlayPause: timeline.handlePlayPause,
+              onReset: timeline.handleReset,
+              onSpeedChange: timeline.setSpeed,
+              onTimeChange: timeline.handleTimeChange,
+            }
+          : 'none'
+      }
+    />
   )
 }
