@@ -1,24 +1,30 @@
 import React from 'react'
+import type { GaokaoPlaybackConfig } from '@/components/Layout/GaokaoModelShell'
+import { AnimationControls } from '@/components/UI'
+import { WebGLFallback, isWebGLAvailable } from '@/components/Chemistry3D'
 import type { VseprMoleculeData, DisplayMode } from '../types'
 import { VseprScene } from './3d/VseprScene'
 import { VseprCenterLegend } from './VseprCenterLegend'
-import { WebGLFallback, isWebGLAvailable } from '@/components/Chemistry3D'
 
 interface VseprCenterViewProps {
   molecule: VseprMoleculeData
   displayMode: DisplayMode
   showAngleAnnotation: boolean
   showSpaceFilling: boolean
+  compressionProgress?: number
+  repulsionPlayback?: GaokaoPlaybackConfig
 }
 
 /**
- * VSEPR 3D 几何工具中屏容器 (含 3D Canvas 与右下角浮动图例)
+ * VSEPR 3D 几何工具中屏容器 (含 3D Canvas、右下角浮动图例与底部标准 AnimationControls)
  */
 export const VseprCenterView: React.FC<VseprCenterViewProps> = ({
   molecule,
   displayMode,
   showAngleAnnotation,
   showSpaceFilling,
+  compressionProgress = 1,
+  repulsionPlayback,
 }) => {
   if (!isWebGLAvailable()) {
     return (
@@ -27,22 +33,45 @@ export const VseprCenterView: React.FC<VseprCenterViewProps> = ({
   }
 
   return (
-    // 铁律 1：3D 画布包裹 div 不得手写背景色，背景由系统 Light Theme 统一提供
-    <div className="w-full h-full relative overflow-hidden">
-      {/* 1. 3D WebGL 画布 (主屏纯矢量 3D，无文字表情干扰) */}
-      <VseprScene
-        molecule={molecule}
-        displayMode={displayMode}
-        showAngleAnnotation={showAngleAnnotation}
-        showSpaceFilling={showSpaceFilling}
-      />
+    <div className="w-full h-full flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 relative overflow-hidden">
+        <VseprScene
+          molecule={molecule}
+          displayMode={displayMode}
+          showAngleAnnotation={showAngleAnnotation}
+          showSpaceFilling={showSpaceFilling}
+          compressionProgress={compressionProgress}
+        />
 
-      {/* 2. 中屏右下角图例说明 */}
-      <VseprCenterLegend
-        displayMode={displayMode}
-        showAngleAnnotation={showAngleAnnotation}
-        hasLonePairs={molecule.lonePairNodes.length > 0}
-      />
+        <VseprCenterLegend
+          displayMode={displayMode}
+          showAngleAnnotation={showAngleAnnotation}
+          hasLonePairs={molecule.lonePairNodes.length > 0}
+          isAngleCompressed={molecule.actualAngle < molecule.theoreticalAngle}
+          hasUnhybridizedP={(molecule.unhybridizedPOrbitals?.length ?? 0) > 0}
+          hasPiBonds={molecule.piBonds > 0}
+          hybridization={molecule.hybridization}
+        />
+      </div>
+
+      {repulsionPlayback && (
+        <div className="shrink-0 px-3 pb-2 pt-1 border-t border-slate-200">
+          <AnimationControls
+            controlsMode={repulsionPlayback.controlsMode}
+            isPlaying={repulsionPlayback.isPlaying}
+            speed={repulsionPlayback.speed}
+            time={repulsionPlayback.time}
+            maxTime={repulsionPlayback.maxTime}
+            stages={repulsionPlayback.stages}
+            equilibriumReached={repulsionPlayback.equilibriumReached}
+            showStepButtons={repulsionPlayback.showStepButtons}
+            onPlayPause={repulsionPlayback.onPlayPause}
+            onReset={repulsionPlayback.onReset}
+            onSpeedChange={repulsionPlayback.onSpeedChange}
+            onTimeChange={repulsionPlayback.onTimeChange}
+          />
+        </div>
+      )}
     </div>
   )
 }

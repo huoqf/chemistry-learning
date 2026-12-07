@@ -34,6 +34,7 @@ import {
   PRECIP_HYDROXIDES,
 } from '@/features/titration-balance/hooks/useAqueousEquilibria'
 import { REAGENT_SCENES } from '@/features/experiment/reagent-step/data/reagentData'
+import { VSEPR_MOLECULE_LIST } from '@/features/vsepr-hybrid-3d/data/vseprData'
 import { collectStrings, findClaimViolations } from './helpers/chemistryClaimGuard'
 
 /**
@@ -93,6 +94,7 @@ const SOURCES: Array<[string, unknown]> = [
   ['REACTION_PRINCIPLE_SYSTEMS', REACTION_SYSTEMS],
   ['AQUEOUS_EQUILIBRIA_PRESETS', { DIPROTIC_ACIDS, PRECIP_HYDROXIDES }],
   ['REAGENT_SCENES', REAGENT_SCENES],
+  ['VSEPR_MOLECULE_LIST', VSEPR_MOLECULE_LIST],
 ]
 
 describe('现象/术语错误表述守卫（全数据源）', () => {

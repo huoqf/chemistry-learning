@@ -1,54 +1,76 @@
 import React, { useMemo } from 'react'
 import * as THREE from 'three'
 import { Line } from '@react-three/drei'
-import type { AtomNode, LonePairNode } from '../../types'
+import type { AtomNode, BondEdge, LonePairNode } from '../../types'
 import { CHEMISTRY_COLORS } from '@/theme'
 
 interface VseprPolyhedronFrameProps {
   atoms: AtomNode[]
+  bonds: BondEdge[]
   lonePairs: LonePairNode[]
+  focusCenterAtomId?: string
 }
 
 /**
  * VSEPR 理想多面体虚线外框组件 (用于 vsepr_cloud 模式)
- * 将所有价层电子对顶点 (成键原子 + 孤电子对顶点) 连接形成理想外框
+ * 仅连接聚焦中心原子直接相连的电子对顶点（成键原子 + 孤电子对顶点）
  */
-export const VseprPolyhedronFrame: React.FC<VseprPolyhedronFrameProps> = ({ atoms, lonePairs }) => {
-  const centerAtom = atoms.find(a => a.role === 'center') || atoms[0]
+export const VseprPolyhedronFrame: React.FC<VseprPolyhedronFrameProps> = ({
+  atoms,
+  bonds,
+  lonePairs,
+  focusCenterAtomId,
+}) => {
+  const centerAtom =
+    (focusCenterAtomId ? atoms.find((a) => a.id === focusCenterAtomId) : undefined) ||
+    atoms.find((a) => a.role === 'center') ||
+    atoms[0]
   const centerPos = useMemo(() => new THREE.Vector3(...centerAtom.position), [centerAtom])
 
-  // 汇总所有价层电子对顶点
   const vertexPositions = useMemo(() => {
-    const points: THREE.Vector3[] = []
+    const atomMap = new Map<string, AtomNode>()
+    atoms.forEach((a) => atomMap.set(a.id, a))
 
-    // 1. 成键原子顶点
-    atoms.forEach(a => {
-      if (a.role === 'terminal') {
-        points.push(new THREE.Vector3(...a.position))
+    const points: THREE.Vector3[] = []
+    bonds.forEach((bond) => {
+      let neighborId: string | null = null
+      if (bond.fromAtomId === centerAtom.id) neighborId = bond.toAtomId
+      else if (bond.toAtomId === centerAtom.id) neighborId = bond.fromAtomId
+      if (neighborId) {
+        const neighbor = atomMap.get(neighborId)
+        if (neighbor) points.push(new THREE.Vector3(...neighbor.position))
       }
     })
 
-    // 2. 孤电子对顶点
-    lonePairs.forEach(lp => {
+    lonePairs.forEach((lp) => {
+      if (lp.atomId && lp.atomId !== centerAtom.id) return
       const dir = new THREE.Vector3(...lp.direction).normalize()
       const pt = centerPos.clone().add(dir.multiplyScalar(1.3))
       points.push(pt)
     })
 
     return points
-  }, [atoms, lonePairs, centerPos])
+  }, [atoms, bonds, lonePairs, centerAtom.id, centerPos])
 
-  // 生成多面体真实外表面棱线（对三角双锥 n=5 / 正八面体 n=6 剔除对跖穿心对角线）
   const frameLinePairs = useMemo(() => {
     const pairs: [number, number, number][][] = []
     const n = vertexPositions.length
     if (n < 2) return pairs
 
+    if (n === 2) {
+      const p1 = vertexPositions[0].clone().sub(centerPos).multiplyScalar(1.22).add(centerPos)
+      const p2 = vertexPositions[1].clone().sub(centerPos).multiplyScalar(1.22).add(centerPos)
+      pairs.push([
+        [p1.x, p1.y, p1.z],
+        [p2.x, p2.y, p2.z],
+      ])
+      return pairs
+    }
+
     const dirs = vertexPositions.map((pt) => pt.clone().sub(centerPos).normalize())
 
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {
-        // n >= 5 时，反向共线顶点（如三角双锥双轴向顶点、正八面体三组对顶点）连线属于体对角线，非表面棱
         if (n >= 5 && dirs[i].dot(dirs[j]) < -0.85) {
           continue
         }

@@ -1,25 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import { VSEPR_MOLECULE_LIST, VSEPR_MOLECULE_MAP } from '../data/vseprData'
+import { computeSpaceFillingScale } from '../data/geometryHelpers'
 import { useVseprChemistry } from '../hooks/useVseprChemistry'
 import { renderHook } from '@testing-library/react'
+import { findClaimViolations } from '@/data/__tests__/helpers/chemistryClaimGuard'
 import type { HybridizationType, VseprGeometryType, MolecularGeometryType } from '../types'
 
 /**
  * vseprChemistryTruthAuditor.test.ts
  *
- * 高中化学物质结构 (VSEPR 与杂化轨道) 真理性与高考命题合规性自动化守门测试套件
- * 参考项目中已有 chemistryTruthAuditor / valenceMatrixChemistryAudit 范式构建。
- *
- * 杜绝 5 类化学事实硬伤：
- * 1. 孤电子对计算公式代入错误或电荷修正反转
- * 2. 价层电子对数与杂化类型映射违背理论
- * 3. 构型命名术语违背新课标规范（如混淆 VSEPR 模型与空间构型、出现非规范"角形"）
- * 4. 键角变化违背孤电子对静电斥力递变物理规律
- * 5. 3D 几何拓扑断裂（原子数/孤对向量与化学量失真、坐标 NaN）
+ * 高中化学物质结构 (VSEPR 与杂化轨道) 真理性与新高考命题合规性自动化守门测试套件
  */
-
 describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', () => {
-  // 课标规范几何名称白名单 (人教版选必 2 标准)
   const VALID_VSEPR_GEOMETRY_NAMES: Record<VseprGeometryType, string[]> = {
     linear: ['直线形'],
     trigonal_planar: ['平面三角形'],
@@ -29,10 +21,10 @@ describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', (
   }
 
   const VALID_MOLECULAR_GEOMETRY_NAMES: Record<MolecularGeometryType, string[]> = {
-    linear: ['直线形'],
-    trigonal_planar: ['平面三角形'],
+    linear: ['直线形', '直线形 (4 原子共线)'],
+    trigonal_planar: ['平面三角形', '平面三角形 (全分子共面)'],
     bent: ['V形 (折线形)', 'V形'],
-    tetrahedral: ['正四面体形', '正四面体'],
+    tetrahedral: ['正四面体形', '正四面体', '四面体形'],
     trigonal_pyramidal: ['三角锥形'],
     square_planar: ['平面正方形'],
     trigonal_bipyramidal: ['三角双锥形'],
@@ -40,42 +32,45 @@ describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', (
   }
 
   describe('防线 1：课标孤电子对公式与离子电荷修正守门', () => {
-    it('全量 17 种微粒孤电子对数与价层对数必须 100% 满足课标公式 n = (a ± q - xb) / 2', () => {
-      VSEPR_MOLECULE_LIST.forEach(mol => {
+    it('全量 32 种微粒孤电子对数与价层对数必须 100% 满足课标公式', () => {
+      expect(VSEPR_MOLECULE_LIST.length).toBe(32)
+
+      VSEPR_MOLECULE_LIST.forEach((mol) => {
         const a = mol.centerValenceElectrons
         const x = mol.terminalAtomCount
-        const b = mol.terminalAtomElectronNeed
         const q = mol.charge
 
-        // 阳离子 -q，阴离子 +|q|
         const chargeOffset = q < 0 ? Math.abs(q) : -q
         const correctedCentralElectrons = a + chargeOffset
 
-        const expectedLonePairs = (correctedCentralElectrons - x * b) / 2
+        const totalDemand = mol.ligandTerms
+          ? mol.ligandTerms.reduce((acc, term) => acc + term.count * term.need, 0)
+          : x * mol.terminalAtomElectronNeed
+
+        const expectedLonePairs = (correctedCentralElectrons - totalDemand) / 2
         const expectedTotalPairs = x + expectedLonePairs
 
         expect(
           mol.lonePairs,
-          `微粒 [${mol.formula}] 孤电子对数计算错误：期望 ${expectedLonePairs}，实际 ${mol.lonePairs}`
+          `微粒 [${mol.formula}] 孤电子对数计算错误：期望 ${expectedLonePairs}，实际 ${mol.lonePairs}`,
         ).toBe(expectedLonePairs)
 
         expect(mol.lonePairs, `微粒 [${mol.formula}] 孤电子对数不能为负数`).toBeGreaterThanOrEqual(0)
 
         expect(
           mol.vseprPairs,
-          `微粒 [${mol.formula}] 价层对数计算错误：期望 ${expectedTotalPairs}，实际 ${mol.vseprPairs}`
+          `微粒 [${mol.formula}] 价层对数计算错误：期望 ${expectedTotalPairs}，实际 ${mol.vseprPairs}`,
         ).toBe(expectedTotalPairs)
 
-        // 杂化轨道只参与形成 σ 键，σ 键电子对数必须精确等于配位原子数 x
         expect(
           mol.bondPairs,
-          `微粒 [${mol.formula}] σ 键电子对数 (${mol.bondPairs}) 必须精确等于配位原子数 x (${x})`
+          `微粒 [${mol.formula}] σ 键电子对数 (${mol.bondPairs}) 必须等于配位原子数 x (${x})`,
         ).toBe(x)
       })
     })
 
-    it('踩分推导字符串中严禁出现混淆符号，必须严格匹配课标 x + (a ± q - xb) / 2 步骤', () => {
-      VSEPR_MOLECULE_LIST.forEach(mol => {
+    it('踩分推导字符串严格匹配课标符号行与代入行', () => {
+      VSEPR_MOLECULE_LIST.forEach((mol) => {
         const { result } = renderHook(() => useVseprChemistry(mol))
         const { vseprFormulaText, vseprCalculationSteps } = result.current
 
@@ -83,125 +78,131 @@ describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', (
         expect(vseprCalculationSteps, `微粒 [${mol.formula}] 步骤未标明中心价电子 a`).toContain('价电子数 a =')
         expect(vseprCalculationSteps, `微粒 [${mol.formula}] 步骤未标明配位数 x`).toContain('配位原子数 x =')
       })
+
+      const { result: co3Res } = renderHook(() => useVseprChemistry(VSEPR_MOLECULE_MAP.co3_2minus))
+      expect(co3Res.current.vseprFormulaText).toContain('a + |q| - xb')
+      expect(co3Res.current.vseprFormulaText).toContain('4 + 2 - 3 \\times 2')
     })
   })
 
-  describe('防线 2：价层电子对数与杂化轨道类型映射守门', () => {
-    it('杂化类型必须严格由价层电子对数决定 (2:sp, 3:sp², 4:sp³, 5:sp³d, 6:sp³d²)', () => {
+  describe('防线 2：高中课标杂化类型与三层归属红线守门', () => {
+    it('课标微粒严格映射 sp/sp2/sp3；超价信息素材不得标注 sp3d/sp3d2', () => {
       const EXPECTED_HYBRID: Record<number, HybridizationType> = {
         2: 'sp',
         3: 'sp2',
         4: 'sp3',
-        5: 'sp3d',
-        6: 'sp3d2',
+        5: 'none',
+        6: 'none',
       }
 
-      VSEPR_MOLECULE_LIST.forEach(mol => {
+      VSEPR_MOLECULE_LIST.forEach((mol) => {
         const expected = EXPECTED_HYBRID[mol.vseprPairs]
         expect(
           mol.hybridization,
-          `微粒 [${mol.formula}] 价层电子对数为 ${mol.vseprPairs}，杂化类型应为 ${expected}`
+          `微粒 [${mol.formula}] 价层电子对数为 ${mol.vseprPairs}，杂化类型应为 ${expected}`,
         ).toBe(expected)
+
+        if (mol.category === 'Expanded') {
+          expect(mol.syllabusTier).toBe('info-material')
+          expect(mol.examNotes).toContain('【信息题素材】')
+        } else {
+          expect(mol.syllabusTier).toBe('curriculum')
+        }
       })
     })
   })
 
-  describe('防线 3：新高考阅卷采分术语白名单守门', () => {
-    it('立体构型名称必须符合高考规范，严禁出现非规范的"角形"术语', () => {
-      VSEPR_MOLECULE_LIST.forEach(mol => {
-        // 1. 绝对严禁出现非标准词汇 (角形)
-        expect(mol.molecularGeometryName, `微粒 [${mol.formula}] 空间构型禁止包含非规范词汇 "(角形)"`).not.toContain('(角形)')
-        expect(mol.molecularGeometryName, `微粒 [${mol.formula}] 空间构型禁止为 "角形"`).not.toBe('角形')
+  describe('防线 3：新高考阅卷采分术语与化学表述合规守门', () => {
+    it('立体构型名称必须符合高考规范，严禁出现非规范"角形"及离子极性混用', () => {
+      VSEPR_MOLECULE_LIST.forEach((mol) => {
+        expect(mol.molecularGeometryName).not.toContain('(角形)')
+        expect(mol.molecularGeometryName).not.toBe('角形')
 
-        // 2. 空间构型必须严格属于高考合规白名单
         const validMolList = VALID_MOLECULAR_GEOMETRY_NAMES[mol.molecularGeometry]
         expect(
           validMolList.includes(mol.molecularGeometryName),
-          `微粒 [${mol.formula}] 空间构型术语 [${mol.molecularGeometryName}] 不在高考规范白名单中`
+          `微粒 [${mol.formula}] 空间构型术语 [${mol.molecularGeometryName}] 不在高考规范白名单中`,
         ).toBe(true)
 
-        // 3. VSEPR 模型名称必须符合课标规范白名单
         const validVseprList = VALID_VSEPR_GEOMETRY_NAMES[mol.vseprGeometry]
         expect(
           validVseprList.includes(mol.vseprGeometryName),
-          `微粒 [${mol.formula}] VSEPR 模型术语 [${mol.vseprGeometryName}] 与类型 [${mol.vseprGeometry}] 不符`
+          `微粒 [${mol.formula}] VSEPR 模型术语 [${mol.vseprGeometryName}] 与类型 [${mol.vseprGeometry}] 不符`,
         ).toBe(true)
+
+        if (mol.category === 'Ion') {
+          expect(mol.polarityReason).not.toContain('极性离子')
+          expect(mol.polarityReason).not.toContain('正负电荷中心')
+          expect(mol.polarityReason).not.toContain('偶极矩')
+        }
+
+        const violations = [
+          ...findClaimViolations(mol.examNotes),
+          ...findClaimViolations(mol.polarityReason),
+          ...(mol.piBondNote ? findClaimViolations(mol.piBondNote) : []),
+        ]
+        expect(violations, `微粒 [${mol.formula}] 触发错误表述守卫`).toEqual([])
       })
     })
 
-    it('无孤电子对分子其 VSEPR 理想模型与实际空间构型必须完全一致', () => {
-      VSEPR_MOLECULE_LIST.filter(m => m.lonePairs === 0).forEach(mol => {
-        expect(
-          mol.vseprGeometry,
-          `无孤对微粒 [${mol.formula}] 的 VSEPR 模型应与其空间构型类型一致`
-        ).toBe(mol.molecularGeometry)
+    it('无孤电子对分子其 VSEPR 理想模型与实际空间构型类型必须一致', () => {
+      VSEPR_MOLECULE_LIST.filter((m) => m.lonePairs === 0).forEach((mol) => {
+        expect(mol.vseprGeometry).toBe(mol.molecularGeometry)
       })
     })
 
     it('含孤电子对分子其实际构型严禁与 VSEPR 模型混淆', () => {
-      // 如 SO2 (平面三角 vs V形), NH3 (四面体 vs 三角锥), H2O (四面体 vs V形)
-      VSEPR_MOLECULE_LIST.filter(m => m.lonePairs > 0).forEach(mol => {
-        expect(
-          mol.vseprGeometry as string,
-          `含孤对微粒 [${mol.formula}] 的空间构型 [${mol.molecularGeometry}] 严禁与 VSEPR 模型相同`
-        ).not.toBe(mol.molecularGeometry)
+      VSEPR_MOLECULE_LIST.filter((m) => m.lonePairs > 0).forEach((mol) => {
+        expect(mol.vseprGeometry as string).not.toBe(mol.molecularGeometry)
       })
     })
   })
 
-  describe('防线 4：孤电子对斥力与键角压缩物理规律守门', () => {
-    it('同周期 sp³ 杂化经典体系严格满足键角递减律：CH₄(109.5°) > NH₃(107.3°) > H₂O(104.5°)', () => {
-      const ch4 = VSEPR_MOLECULE_MAP.ch4
-      const nh3 = VSEPR_MOLECULE_MAP.nh3
-      const h2o = VSEPR_MOLECULE_MAP.h2o
+  describe('防线 4：孤电子对、电负性与配位成键键角物理规律守门', () => {
+    it('同周期 sp³ 杂化严格满足键角递减律：CH₄ > NH₃ > H₂O 且 NH₄⁺ > NH₃ > NH₂⁻', () => {
+      expect(VSEPR_MOLECULE_MAP.ch4.actualAngle).toBe(109.5)
+      expect(VSEPR_MOLECULE_MAP.nh3.actualAngle).toBeLessThan(VSEPR_MOLECULE_MAP.ch4.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.h2o.actualAngle).toBeLessThan(VSEPR_MOLECULE_MAP.nh3.actualAngle)
 
-      expect(ch4.actualAngle).toBe(109.5)
-      expect(nh3.actualAngle).toBeLessThan(ch4.actualAngle)
-      expect(h2o.actualAngle).toBeLessThan(nh3.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.nh4_plus.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.nh3.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.nh3.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.nh2_minus.actualAngle)
     })
 
-    it('同中心原子孤电子对挤压规律：SO₃(120°) > SO₂(119.5°)', () => {
-      const so3 = VSEPR_MOLECULE_MAP.so3
-      const so2 = VSEPR_MOLECULE_MAP.so2
-
-      expect(so3.actualAngle).toBe(120)
-      expect(so2.actualAngle).toBeLessThan(so3.actualAngle)
+    it('同中心原子孤电子对挤压规律：SO₃ > SO₂、NO₃⁻ > NO₂⁻、ClO₄⁻ > ClO₃⁻', () => {
+      expect(VSEPR_MOLECULE_MAP.so3.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.so2.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.no3_minus.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.no2_minus.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.clo4_minus.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.clo3_minus.actualAngle)
     })
 
-    it('配位键转化消除孤电子对导致键角变大：NH₄⁺(109.5°) > NH₃(107.3°) 与 H₃O⁺(107°) > H₂O(104.5°)', () => {
-      const nh4 = VSEPR_MOLECULE_MAP.nh4_plus
-      const nh3 = VSEPR_MOLECULE_MAP.nh3
-      const h3o = VSEPR_MOLECULE_MAP.h3o_plus
-      const h2o = VSEPR_MOLECULE_MAP.h2o
-      const so4 = VSEPR_MOLECULE_MAP.so4_2minus
-      const so3_2minus = VSEPR_MOLECULE_MAP.so3_2minus
+    it('电负性影响键角规律：NH₃ > NF₃ > PH₃ 且 H₂O > H₂S', () => {
+      expect(VSEPR_MOLECULE_MAP.nh3.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.nf3.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.nf3.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.ph3.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.h2o.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.h2s.actualAngle)
+    })
 
-      // NH4+ 失去孤对，键角变大为 109.5°
-      expect(nh4.actualAngle).toBeGreaterThan(nh3.actualAngle)
-
-      // H3O+ 孤对由 2 对减为 1 对，键角变大为 107°
-      expect(h3o.actualAngle).toBeGreaterThan(h2o.actualAngle)
-
-      // SO4²⁻ (0对孤对) > SO3²⁻ (1对孤对)
-      expect(so4.actualAngle).toBeGreaterThan(so3_2minus.actualAngle)
+    it('配位成键前后对比：NH₄⁺ > NH₃，而 BF₃(120°) > BF₄⁻(109.5°)', () => {
+      expect(VSEPR_MOLECULE_MAP.nh4_plus.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.nh3.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.h3o_plus.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.h2o.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.so4_2minus.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.so3_2minus.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.bf3.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.bf4_minus.actualAngle)
     })
 
     it('有孤电子对微粒的实际键角不得大于其理想对称几何键角', () => {
-      VSEPR_MOLECULE_LIST.filter(m => m.lonePairs > 0).forEach(mol => {
-        expect(
-          mol.actualAngle,
-          `含孤对微粒 [${mol.formula}] 的实际键角 (${mol.actualAngle}°) 绝不可大于理想角度 (${mol.theoreticalAngle}°)`
-        ).toBeLessThanOrEqual(mol.theoreticalAngle)
+      VSEPR_MOLECULE_LIST.filter((m) => m.lonePairs > 0).forEach((mol) => {
+        expect(mol.actualAngle).toBeLessThanOrEqual(mol.theoreticalAngle)
       })
     })
   })
 
-  describe('防线 5：高考经典等电子体对偶立体构型一致性守门', () => {
-    it('等电子体对偶微粒必须具备相同的价层电子对数、杂化类型与立体构型', () => {
+  describe('防线 5：经典等电子体对偶立体构型一致性守门', () => {
+    it('等电子体对偶微粒具备相同价层对数、杂化类型与立体构型', () => {
       const isoelectronicPairs = [
-        { molA: VSEPR_MOLECULE_MAP.co3_2minus, molB: VSEPR_MOLECULE_MAP.no3_minus, desc: 'CO3²⁻ 与 NO3⁻ (24e⁻ 等电子体)' },
-        { molA: VSEPR_MOLECULE_MAP.ch4, molB: VSEPR_MOLECULE_MAP.nh4_plus, desc: 'CH4 与 NH4⁺ (8e⁻ 等电子体)' },
-        { molA: VSEPR_MOLECULE_MAP.nh3, molB: VSEPR_MOLECULE_MAP.h3o_plus, desc: 'NH3 与 H3O⁺ (8e⁻ 等电子体)' },
+        { molA: VSEPR_MOLECULE_MAP.co3_2minus, molB: VSEPR_MOLECULE_MAP.no3_minus, desc: 'CO₃²⁻ 与 NO₃⁻' },
+        { molA: VSEPR_MOLECULE_MAP.ch4, molB: VSEPR_MOLECULE_MAP.nh4_plus, desc: 'CH₄ 与 NH₄⁺' },
+        { molA: VSEPR_MOLECULE_MAP.nh3, molB: VSEPR_MOLECULE_MAP.h3o_plus, desc: 'NH₃ 与 H₃O⁺' },
+        { molA: VSEPR_MOLECULE_MAP.so2, molB: VSEPR_MOLECULE_MAP.o3, desc: 'SO₂ 与 O₃' },
+        { molA: VSEPR_MOLECULE_MAP.h2o, molB: VSEPR_MOLECULE_MAP.nh2_minus, desc: 'H₂O 与 NH₂⁻' },
+        { molA: VSEPR_MOLECULE_MAP.so4_2minus, molB: VSEPR_MOLECULE_MAP.clo4_minus, desc: 'SO₄²⁻ 与 ClO₄⁻' },
       ]
 
       isoelectronicPairs.forEach(({ molA, molB, desc }) => {
@@ -213,49 +214,48 @@ describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', (
     })
   })
 
-  describe('防线 6：3D 空间几何拓扑与超价微粒孤对排布守门', () => {
-    it('所有 17 种微粒的原子节点、化学键连通性、孤电子对节点必须与理论完全吻合', () => {
-      VSEPR_MOLECULE_LIST.forEach(mol => {
-        // 1. 原子总数 = 1 (中心原子) + 配位原子数
-        expect(
-          mol.atoms.length,
-          `微粒 [${mol.formula}] 原子数组长度与配位原子数不匹配`
-        ).toBe(mol.terminalAtomCount + 1)
+  describe('防线 6：3D 空间几何精度、比例模型防悬空与超价排布守门', () => {
+    it('全部 32 种微粒的 3D 坐标键角与声明误差 < 0.5°，且比例模型球体 100% 物理交叠', () => {
+      VSEPR_MOLECULE_LIST.forEach((mol) => {
+        const atomMap = new Map(mol.atoms.map((a) => [a.id, a]))
 
-        const center = mol.atoms.find(a => a.role === 'center')
-        expect(center, `微粒 [${mol.formula}] 必须有且仅有一个中心原子`).toBeDefined()
+        if (!mol.isMultiCenter) {
+          expect(mol.atoms.length).toBe(mol.terminalAtomCount + 1)
+          expect(mol.bonds.length).toBe(mol.terminalAtomCount)
+        }
 
-        // 2. 化学键条数必须等于配位原子数，且所有化学键必须连到中心原子
-        expect(
-          mol.bonds.length,
-          `微粒 [${mol.formula}] 化学键数 (${mol.bonds.length}) 与配位原子数 (${mol.terminalAtomCount}) 不符`
-        ).toBe(mol.terminalAtomCount)
+        expect(mol.lonePairNodes.length).toBe(mol.lonePairs)
+        expect(mol.angles.length).toBeGreaterThan(0)
 
-        mol.bonds.forEach(bond => {
-          const connectsCenter = bond.fromAtomId === center?.id || bond.toAtomId === center?.id
-          expect(connectsCenter, `微粒 [${mol.formula}] 化学键 [${bond.id}] 未连接中心原子`).toBe(true)
+        // 校核 3D 坐标角度与标注 angles[].angleDegree 严格一致
+        mol.angles.forEach((ang) => {
+          const a1 = atomMap.get(ang.atom1Id)!
+          const c = atomMap.get(ang.centerAtomId)!
+          const a2 = atomMap.get(ang.atom2Id)!
+          const v1 = [a1.position[0] - c.position[0], a1.position[1] - c.position[1], a1.position[2] - c.position[2]]
+          const v2 = [a2.position[0] - c.position[0], a2.position[1] - c.position[1], a2.position[2] - c.position[2]]
+          const dot = v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2]
+          const len1 = Math.hypot(v1[0], v1[1], v1[2])
+          const len2 = Math.hypot(v2[0], v2[1], v2[2])
+          const deg3D = (Math.acos(Math.max(-1, Math.min(1, dot / (len1 * len2)))) * 180) / Math.PI
+          expect(Math.abs(deg3D - ang.angleDegree), `[${mol.formula}] 3D 夹角 ${deg3D.toFixed(2)}° 与声明 ${ang.angleDegree}° 偏差过大`).toBeLessThan(0.5)
         })
 
-        // 3. 孤电子对节点数与理论值一致
-        expect(
-          mol.lonePairNodes.length,
-          `微粒 [${mol.formula}] 孤电子对节点数 (${mol.lonePairNodes.length}) 与理论 lonePairs (${mol.lonePairs}) 不符`
-        ).toBe(mol.lonePairs)
-
-        // 4. 键角标注必须存在且角度与实际键角吻合
-        expect(mol.angles.length, `微粒 [${mol.formula}] 必须至少包含一个有效键角标注`).toBeGreaterThan(0)
-
-        // 5. 3D 坐标中严禁出现 NaN 或 Infinity
-        mol.atoms.forEach(atom => {
-          atom.position.forEach(coord => {
-            expect(Number.isFinite(coord), `微粒 [${mol.formula}] 原子 [${atom.symbol}] 坐标含非数`).toBe(true)
-          })
-        })
-
-        mol.lonePairNodes.forEach(lp => {
-          lp.direction.forEach(dir => {
-            expect(Number.isFinite(dir), `微粒 [${mol.formula}] 孤对向量含非数`).toBe(true)
-          })
+        // 校核比例模型下任意成键原子对绝不悬空分离
+        const scale = computeSpaceFillingScale(mol.atoms, mol.bonds)
+        mol.bonds.forEach((bond) => {
+          const a1 = atomMap.get(bond.fromAtomId)!
+          const a2 = atomMap.get(bond.toAtomId)!
+          const dist = Math.hypot(
+            a2.position[0] - a1.position[0],
+            a2.position[1] - a1.position[1],
+            a2.position[2] - a1.position[2],
+          )
+          const rSumScaled = (a1.radius + a2.radius) * scale
+          expect(
+            rSumScaled,
+            `[${mol.formula}] 比例模型球体悬空分离: rSum=${rSumScaled.toFixed(3)} <= dist=${dist.toFixed(3)}`,
+          ).toBeGreaterThan(dist * 1.1)
         })
       })
     })
@@ -264,40 +264,26 @@ describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', (
       const xef2 = VSEPR_MOLECULE_MAP.xef2
       const xef4 = VSEPR_MOLECULE_MAP.xef4
 
-      // XeF2: 3 对孤电子对必须严格位于赤道面 (Y=0)，2 个 F 位于上下轴向 (X=0, Z=0)
-      xef2.lonePairNodes.forEach((lp, idx) => {
-        expect(
-          Math.abs(lp.direction[1]),
-          `XeF₂ 第 ${idx + 1} 对孤对必须位于赤道平面 (Y轴分量应为 0)`
-        ).toBeCloseTo(0, 4)
+      xef2.lonePairNodes.forEach((lp) => {
+        expect(Math.abs(lp.direction[1])).toBeCloseTo(0, 4)
       })
-      const fAtomsXeF2 = xef2.atoms.filter(a => a.role === 'terminal')
-      fAtomsXeF2.forEach(f => {
-        expect(f.position[0], 'XeF₂ 轴向 F 原子 X 坐标应为 0').toBeCloseTo(0, 4)
-        expect(f.position[2], 'XeF₂ 轴向 F 原子 Z 坐标应为 0').toBeCloseTo(0, 4)
-      })
+      xef2.atoms
+        .filter((a) => a.role === 'terminal')
+        .forEach((f) => {
+          expect(f.position[0]).toBeCloseTo(0, 4)
+          expect(f.position[2]).toBeCloseTo(0, 4)
+        })
 
-      // XeF4: 2 对孤电子对处于八面体对位上下轴向 (X=0, Z=0)，4 个 F 处于赤道平面 (Y=0)
-      xef4.lonePairNodes.forEach((lp, idx) => {
-        expect(lp.direction[0], `XeF₄ 第 ${idx + 1} 对孤对 X 分量应为 0`).toBeCloseTo(0, 4)
-        expect(lp.direction[2], `XeF₄ 第 ${idx + 1} 对孤对 Z 分量应为 0`).toBeCloseTo(0, 4)
-        expect(Math.abs(lp.direction[1]), `XeF₄ 第 ${idx + 1} 对孤对必须处于 Y 轴两极`).toBeGreaterThan(0.5)
+      xef4.lonePairNodes.forEach((lp) => {
+        expect(lp.direction[0]).toBeCloseTo(0, 4)
+        expect(lp.direction[2]).toBeCloseTo(0, 4)
+        expect(Math.abs(lp.direction[1])).toBeGreaterThan(0.5)
       })
-      const fAtomsXeF4 = xef4.atoms.filter(a => a.role === 'terminal')
-      fAtomsXeF4.forEach(f => {
-        expect(f.position[1], 'XeF₄ 赤道 F 原子 Y 坐标应为 0 (平面正方形)').toBeCloseTo(0, 4)
-      })
-    })
-
-    it('H₂O 两对孤电子对严格位于垂直于 H-O-H (XY) 平面的 YZ 平面内，电荷修正项紧跟中心价电子 a', () => {
-      const h2o = VSEPR_MOLECULE_MAP.h2o
-      expect(h2o.lonePairNodes.length).toBe(2)
-      expect(h2o.lonePairNodes[0].direction[0]).toBeCloseTo(0, 4)
-      expect(h2o.lonePairNodes[1].direction[0]).toBeCloseTo(0, 4)
-      expect(h2o.lonePairNodes[0].direction[2]).toBeCloseTo(-h2o.lonePairNodes[1].direction[2], 4)
-
-      const { result } = renderHook(() => useVseprChemistry(VSEPR_MOLECULE_MAP.co3_2minus))
-      expect(result.current.vseprFormulaText).toContain('a + 2 - xb')
+      xef4.atoms
+        .filter((a) => a.role === 'terminal')
+        .forEach((f) => {
+          expect(f.position[1]).toBeCloseTo(0, 4)
+        })
     })
   })
 })

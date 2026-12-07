@@ -7,6 +7,7 @@ import {
   TipCard,
 } from '@/components/UI'
 import type { VseprChemistryResult, DisplayMode } from '../types'
+import { formatHybridization } from '../types'
 
 interface VseprRightPanelProps {
   calcResult: VseprChemistryResult
@@ -15,14 +16,23 @@ interface VseprRightPanelProps {
 
 /**
  * VSEPR 3D 几何工具右屏面板组件
- * 采用 UI 组件库，并与左屏微粒选择 & 4种 3D 观察模式 100% 动态焦点高亮联动
  */
 export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, displayMode }) => {
   const { currentMolecule, vseprFormulaText, vseprCalculationSteps, lonePairRepulsionDescription } = calcResult
+  const hybridDisplay = formatHybridization(currentMolecule.hybridization)
+  const isIon = currentMolecule.category === 'Ion'
+  const isInfoMaterial = currentMolecule.syllabusTier === 'info-material'
+
+  const chargeTag =
+    currentMolecule.charge === 0
+      ? ''
+      : currentMolecule.charge < 0
+        ? `, 带 ${Math.abs(currentMolecule.charge)}⁻ 电荷`
+        : `, 带 ${currentMolecule.charge}⁺ 电荷`
 
   return (
     <div className="w-full p-4 bg-white font-sans flex flex-col gap-4">
-      {/* 1. 顶部当前微粒元数据 Card (受 displayMode === 'hybrid_orbital' 联动高亮) */}
+      {/* 1. 顶部当前微粒元数据 Card */}
       <Card
         className={`p-3.5 border transition-all duration-300 ${
           displayMode === 'hybrid_orbital'
@@ -30,27 +40,32 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
             : 'bg-gradient-to-r from-indigo-50/80 to-blue-50/80 border-indigo-100 shadow-xs'
         }`}
       >
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
               <h3 className="font-bold text-base text-slate-800">
                 {currentMolecule.formula}
               </h3>
               <span className="text-xs text-slate-500 font-medium">({currentMolecule.name})</span>
+              {isInfoMaterial && (
+                <Badge variant="extend" className="text-[10px]">
+                  【信息题素材】
+                </Badge>
+              )}
             </div>
-            <div className="text-xs text-indigo-600 font-semibold mt-1 flex items-center gap-1.5">
-              <span>杂化类型:</span>
+            <div className="text-xs text-indigo-600 font-semibold mt-1 flex items-center gap-1.5 flex-wrap">
+              <span>{currentMolecule.hybridization === 'none' ? '课标口径:' : '杂化类型:'}</span>
               <Badge variant="core" className="font-mono text-xs">
-                {currentMolecule.hybridization}
+                {hybridDisplay}
               </Badge>
-              {displayMode === 'hybrid_orbital' && (
+              {displayMode === 'hybrid_orbital' && currentMolecule.hybridization !== 'none' && (
                 <span className="text-[11px] font-bold text-indigo-700">
-                  正在观察 {currentMolecule.hybridization} 杂化 Lobes
+                  正在观察 {hybridDisplay} 杂化轨道
                 </span>
               )}
             </div>
           </div>
-          <div className="text-right">
+          <div className="text-right shrink-0">
             <Badge variant="gaokao" className="font-mono text-xs px-2.5 py-1">
               价层对数 = {currentMolecule.vseprPairs}
             </Badge>
@@ -58,17 +73,24 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
         </div>
       </Card>
 
-      {/* 2. 关键定量参数 Card 网格 (高中选必2课标: a 中心价电子, x 配位原子数, n 孤对数) */}
+      {/* 2. 关键定量参数 Card 网格 */}
       <div className="grid grid-cols-2 gap-2 text-xs">
         <Card className="p-2.5 bg-slate-50 border-slate-200 flex flex-col">
-          <span className="text-slate-500 text-[11px]">中心原子价电子 (a)</span>
+          <span className="text-slate-500 text-[11px]">
+            {currentMolecule.isMultiCenter ? '单个中心原子价电子 (a)' : '中心原子价电子 (a)'}
+          </span>
           <span className="font-bold text-slate-800 text-sm mt-0.5">
-            {currentMolecule.centerAtomSymbol} <span className="text-xs font-normal text-slate-500">({currentMolecule.centerValenceElectrons} e⁻)</span>
+            {currentMolecule.centerAtomSymbol}{' '}
+            <span className="text-xs font-normal text-slate-500">
+              ({currentMolecule.centerValenceElectrons} e⁻{chargeTag})
+            </span>
           </span>
         </Card>
 
         <Card className="p-2.5 bg-slate-50 border-slate-200 flex flex-col">
-          <span className="text-slate-500 text-[11px]">配位原子数 (x)</span>
+          <span className="text-slate-500 text-[11px]">
+            {currentMolecule.isMultiCenter ? '单中心配位原子数 (x)' : '配位原子数 (x)'}
+          </span>
           <span className="font-bold text-slate-800 text-sm mt-0.5">
             {currentMolecule.terminalAtomCount} 个
           </span>
@@ -101,9 +123,8 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
         </Card>
       </div>
 
-      {/* 3. 几何构型与实际键角对比 Card (受 displayMode 焦点联动高亮) */}
+      {/* 3. 几何构型与实际键角对比 Card */}
       <Card className="p-3 bg-slate-50 border-slate-200 space-y-2 text-xs">
-        {/* VSEPR 理想模型 - 联动 vsepr_cloud */}
         <div
           className={`flex justify-between items-center p-1.5 rounded transition-all duration-300 ${
             displayMode === 'vsepr_cloud'
@@ -111,15 +132,12 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
               : 'border-b border-slate-200'
           }`}
         >
-          <span className="text-slate-600 font-semibold">
-            VSEPR 理想模型：
-          </span>
+          <span className="text-slate-600 font-semibold">VSEPR 理想模型：</span>
           <Badge variant="basic" className="font-bold">
             {currentMolecule.vseprGeometryName}
           </Badge>
         </div>
 
-        {/* 分子实际构型 - 联动 ball_stick */}
         <div
           className={`flex justify-between items-center p-1.5 rounded transition-all duration-300 ${
             displayMode === 'ball_stick'
@@ -127,15 +145,12 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
               : 'border-b border-slate-200'
           }`}
         >
-          <span className="text-slate-600 font-semibold">
-            分子/离子空间构型：
-          </span>
+          <span className="text-slate-600 font-semibold">分子/离子空间构型：</span>
           <Badge variant="core" className="font-bold">
             {currentMolecule.molecularGeometryName}
           </Badge>
         </div>
 
-        {/* 实际键角 - 联动 repulsion_demo */}
         <div
           className={`flex justify-between items-center p-1.5 rounded transition-all duration-300 ${
             displayMode === 'repulsion_demo'
@@ -143,10 +158,8 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
               : 'border-b border-slate-200'
           }`}
         >
-          <span className="text-slate-600 font-semibold">
-            实际键角：
-          </span>
-          <span className="font-bold text-emerald-700 font-mono text-xs">
+          <span className="text-slate-600 font-semibold">实际键角：</span>
+          <span className="font-bold text-emerald-700 font-mono text-xs text-right">
             {currentMolecule.angleDisplay ? (
               currentMolecule.angleDisplay
             ) : (
@@ -155,30 +168,39 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
                 {currentMolecule.lonePairs === 0
                   ? '(无孤对挤压)'
                   : currentMolecule.actualAngle !== currentMolecule.theoreticalAngle
-                  ? `(理想:${currentMolecule.theoreticalAngle}°)`
-                  : '(孤对占位，键角保持理想值)'}
+                    ? `(理想:${currentMolecule.theoreticalAngle}°)`
+                    : '(孤对占位，键角保持理想值)'}
               </>
             )}
           </span>
         </div>
 
-        {/* 高考必考：σ 键与 π 键数目 */}
-        <div className="flex justify-between items-center p-1.5 border-b border-slate-200 text-xs">
-          <span className="text-slate-600 font-semibold">共价键类型与数目：</span>
-          <div className="flex items-center gap-1.5 font-mono text-xs">
-            <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">
-              σ 键: {currentMolecule.sigmaBonds ?? currentMolecule.bondPairs} 个
+        <div className="flex flex-col gap-1 p-1.5 border-b border-slate-200 text-xs">
+          <div className="flex justify-between items-center">
+            <span className="text-slate-600 font-semibold">
+              {currentMolecule.isMultiCenter ? '整分子共价键数目：' : '共价键类型与数目：'}
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-bold border border-amber-200">
-              π 键: {currentMolecule.piBonds ?? 0} 个
-            </span>
+            <div className="flex items-center gap-1.5 font-mono text-xs">
+              <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">
+                σ 键: {currentMolecule.sigmaBonds} 个
+              </span>
+              <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-bold border border-amber-200">
+                π 键: {currentMolecule.piBonds} 个
+              </span>
+            </div>
           </div>
+          {currentMolecule.piBondNote && (
+            <span className="text-[10px] text-amber-800 font-medium text-right">
+              {currentMolecule.piBondNote}
+            </span>
+          )}
         </div>
 
-        {/* 高考必考：分子极性判定 */}
         <div className="flex flex-col gap-1 p-1.5 text-xs">
           <div className="flex justify-between items-center">
-            <span className="text-slate-600 font-semibold">分子极性判定：</span>
+            <span className="text-slate-600 font-semibold">
+              {isIon ? '空间对称性判定：' : '分子极性判定：'}
+            </span>
             <span
               className={`px-2 py-0.5 rounded font-bold text-xs ${
                 currentMolecule.polarity === 'nonpolar'
@@ -186,24 +208,22 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
                   : 'bg-rose-50 text-rose-700 border border-rose-200'
               }`}
             >
-              {currentMolecule.category === 'Ion'
+              {isIon
                 ? currentMolecule.polarity === 'nonpolar'
                   ? '高度对称离子'
-                  : '非对称极性离子'
+                  : '非对称离子'
                 : currentMolecule.polarity === 'nonpolar'
-                ? '非极性分子'
-                : '极性分子'}
+                  ? '非极性分子'
+                  : '极性分子'}
             </span>
           </div>
-          {currentMolecule.polarityReason && (
-            <span className="text-[10px] text-slate-500 leading-tight">
-              {currentMolecule.polarityReason}
-            </span>
-          )}
+          <span className="text-[10px] text-slate-500 leading-tight">
+            {currentMolecule.polarityReason}
+          </span>
         </div>
       </Card>
 
-      {/* 4. VSEPR 推导公式 Section (受 displayMode === 'vsepr_cloud' 焦点联动) */}
+      {/* 4. VSEPR 推导公式 Section */}
       <div className="flex flex-col gap-2">
         <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
           <span>VSEPR 课标推导计算</span>
@@ -237,7 +257,6 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
           </div>
         </Card>
 
-        {/* 孤电子对排斥理论 TipCard (受 displayMode === 'repulsion_demo' 焦点高亮) */}
         <div
           className={`transition-all duration-300 ${
             displayMode === 'repulsion_demo'
@@ -247,7 +266,7 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
         >
           <TipCard variant={displayMode === 'repulsion_demo' ? 'warning' : 'primary'}>
             <div className="font-semibold mb-0.5 text-xs text-amber-900 flex items-center gap-1">
-              <span>孤电子对静电排斥解析：</span>
+              <span>排斥作用与键角解析：</span>
               {displayMode === 'repulsion_demo' && (
                 <span className="text-[10px] bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded font-bold">
                   高亮透视中
@@ -265,11 +284,11 @@ export const VseprRightPanel: React.FC<VseprRightPanelProps> = ({ calcResult, di
         points={[
           { text: currentMolecule.examNotes, importance: 'gaokao' },
           {
-            text: '键角递减律：孤电子对排斥力 > 成键电子对排斥力。孤电子对越多，成键电子对被挤压越严重，键角越小。',
+            text: '键角比较三维度：先看杂化类型 (sp > sp² > sp³)，再看孤对数（孤对越多键角越小），同构型再比中心/配位电负性。',
             importance: 'core',
           },
           {
-            text: '构型区分：VSEPR 模型包含孤电子对顶点；实际分子空间构型仅由原子核位置决定。',
+            text: '构型与极性：VSEPR 模型含孤对；空间构型仅看原子核；极性看对称性与配位原子是否完全相同。',
             importance: 'core',
           },
         ]}
