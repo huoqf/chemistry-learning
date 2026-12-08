@@ -47,8 +47,8 @@ export const ANIMATION_PAGES: AnimationPageEntry[] = [
 export const GAOKAO_TOOL_ANCHORS: Record<string, string> = {
   'model-valence-matrix': '价类二维矩阵',
   'model-ion-matrix': '血红色',
-  'model-organic-matrix': '阿司匹林母题',
-  'model-reagent-step': '灰绿色',
+  'model-organic-matrix': '乙酰水杨酸',
+  'model-reagent-step': '红褐色 Fe(OH)₃',
   'model-flash-cards': '结合型漂白',
   'model-titration-balance': '半中和点',
   'model-electrochemical-twin': '盐桥',

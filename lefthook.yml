@@ -25,6 +25,12 @@ pre-commit:
       run: node scripts/check-chemistry-symbols.mjs
     check-theme-import:
       run: node scripts/check-theme-import.mjs
+    check-apparatus-reuse:
+      run: node scripts/check-apparatus-reuse.mjs
+    check-apparatus-registry:
+      run: node scripts/check-apparatus-registry.mjs
+    check-gaokao-controls:
+      run: node scripts/check-gaokao-controls.mjs
 
 pre-push:
   commands:
@@ -34,6 +40,8 @@ pre-push:
       run: npm run build
     check-large-files:
       run: node scripts/check-large-files.mjs
+    e2e:
+      run: npm run test:e2e
 
 commit-msg:
   commands:
