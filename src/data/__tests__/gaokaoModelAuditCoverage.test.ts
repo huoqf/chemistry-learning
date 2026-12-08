@@ -69,6 +69,7 @@ const MODEL_TEST_COVERAGE_MAP: Record<string, string[]> = {
   ],
   'model-hess-law': [
     'src/features/reaction-principle/hess-law/hooks/__tests__/useHessLawChemistry.test.ts',
+    'src/features/reaction-principle/hess-law/__tests__/hessLawTruthAuditor.test.tsx',
   ],
   'model-element-periodic-property': [
     'src/features/element-periodic-property/__tests__/elementPeriodicChemistry.test.ts',
@@ -142,6 +143,7 @@ describe('高考母题科学性覆盖与数据源守卫元审计', () => {
       'ORGANIC_MECHANISM_CORE',
       'REACTION_PRINCIPLE_SYSTEMS',
       'AQUEOUS_EQUILIBRIA_PRESETS',
+      'HESS_LAW_DATA',
     ]) {
       expect(CLAIM_GUARD_TEST_SRC, `chemistryClaimGuard.test.ts 缺少数据源 ${key}`).toContain(key)
     }
@@ -150,6 +152,7 @@ describe('高考母题科学性覆盖与数据源守卫元审计', () => {
       'VALENCE_MATRIX_DATA',
       'COORDINATION_PRESETS',
       'CONDITION_CLEAVAGE_MATRIX',
+      'HESS_LAW_DATA',
       'modelQuizMap',
     ]) {
       expect(BALANCE_SCAN_TEST_SRC, `equationsBalanceScan.coverage.test.ts 缺少数据源 ${key}`).toContain(key)

@@ -112,4 +112,49 @@ describe('AnimationControls 化学分阶段播放控制测试', () => {
     )
     expect(screen.getByText('循环运行中')).toBeInTheDocument()
   })
+
+  it('进度条与滑块圆点不使用 transition-all 避免播放滞后，且越界时间能正确钳制', () => {
+    const { container, rerender } = render(
+      <AnimationControls
+        isPlaying={true}
+        speed={1}
+        time={12}
+        maxTime={8}
+        onPlayPause={vi.fn()}
+        onReset={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onTimeChange={vi.fn()}
+        controlsMode="timed"
+      />,
+    )
+
+    const slider = screen.getByLabelText('动画时间进度') as HTMLInputElement
+    expect(slider.value).toBe('8')
+    expect(screen.getAllByText('8.0s')).toHaveLength(2)
+
+    const fillBar = container.querySelector('div[style*="width: 100%"]') as HTMLElement
+    expect(fillBar).not.toBeNull()
+    expect(fillBar.className).not.toContain('transition-all')
+
+    const thumb = container.querySelector('div[style*="calc(100% - 8px)"]') as HTMLElement
+    expect(thumb).not.toBeNull()
+    expect(thumb.className).not.toContain('transition-all')
+
+    rerender(
+      <AnimationControls
+        isPlaying={false}
+        speed={1}
+        time={-1}
+        maxTime={8}
+        onPlayPause={vi.fn()}
+        onReset={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onTimeChange={vi.fn()}
+        controlsMode="timed"
+      />,
+    )
+    expect(slider.value).toBe('0')
+    expect(screen.getByText('0.0s')).toBeInTheDocument()
+    expect(container.querySelector('div[style*="width: 0%"]')).not.toBeNull()
+  })
 })

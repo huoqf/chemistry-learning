@@ -94,10 +94,12 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
   stages,
   showStepButtons = true,
 }) => {
-  const percentage = maxTime > 0 ? Math.min(100, Math.max(0, (time / maxTime) * 100)) : 0
+  const safeMaxTime = Math.max(0, maxTime)
+  const clampedTime = safeMaxTime > 0 ? Math.min(safeMaxTime, Math.max(0, time)) : 0
+  const percentage = safeMaxTime > 0 ? (clampedTime / safeMaxTime) * 100 : 0
   const hasStages = Boolean(stages && stages.length > 0)
   const activeStageIndex = hasStages
-    ? stages!.reduce((acc, st, idx) => (time >= st.time - 0.05 ? idx : acc), 0)
+    ? stages!.reduce((acc, st, idx) => (clampedTime >= st.time - 0.05 ? idx : acc), 0)
     : -1
   const activeStage = activeStageIndex >= 0 && stages ? stages[activeStageIndex] : undefined
 
@@ -270,46 +272,47 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
 
         <SpeedSelector speed={speed} onSpeedChange={onSpeedChange} labelMinWidth="44px" />
 
-        <div className="flex-1 min-w-[180px] flex items-center gap-2.5">
-          <span className="text-xs font-medium px-1.5 py-0.5 rounded" style={{
-            color: speedColor,
-            backgroundColor: `${speedColor}22`,
-          }}>
-            {speed}x
+        <div className="flex-1 min-w-[200px] flex items-center gap-2.5">
+          <span className="text-xs text-neutral-600 min-w-[36px] shrink-0 text-right font-mono tabular-nums">
+            {clampedTime.toFixed(1)}s
           </span>
-          <span className="text-xs text-neutral-600 min-w-[36px] font-mono tabular-nums">
-            {time.toFixed(1)}s
-          </span>
-          <div className="flex-1 relative h-2 bg-neutral-200 rounded-full flex items-center">
+          <div className="flex-1 mx-2 relative h-2 bg-neutral-200 rounded-full flex items-center">
             <input
               type="range"
               min={0}
-              max={maxTime}
-              step={0.1}
-              value={time}
+              max={safeMaxTime}
+              step="any"
+              value={clampedTime}
               onChange={handleSliderChange}
               aria-label="动画时间进度"
-              className="peer absolute -inset-y-2 left-0 w-full h-6 opacity-0 cursor-pointer z-20"
+              className="peer absolute -inset-y-2 left-0 w-full h-6 opacity-0 cursor-pointer z-30"
             />
-            {hasStages && stages && maxTime > 0 && stages.map((st) => {
-              const markerPct = Math.min(100, Math.max(0, (st.time / maxTime) * 100))
-              return (
-                <span
-                  key={`marker-${st.label}-${st.time}`}
-                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white border border-neutral-400 pointer-events-none z-10"
-                  style={{ left: `${markerPct}%` }}
-                />
-              )
-            })}
             <div
-              className="absolute left-0 top-0 h-full rounded-full pointer-events-none transition-all duration-150"
+              className="absolute left-0 top-0 h-full rounded-full pointer-events-none transition-colors duration-150"
               style={{
                 width: `${percentage}%`,
                 backgroundColor: speedColor,
               }}
             />
+            {hasStages && stages && safeMaxTime > 0 && stages.map((st) => {
+              const markerPct = Math.min(100, Math.max(0, (st.time / safeMaxTime) * 100))
+              if (markerPct <= 0 || markerPct >= 100) return null
+              const isPassed = clampedTime >= st.time - 0.05
+              return (
+                <span
+                  key={`marker-${st.label}-${st.time}`}
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white pointer-events-none z-10"
+                  style={{
+                    left: `${markerPct}%`,
+                    borderWidth: '1.5px',
+                    borderStyle: 'solid',
+                    borderColor: isPassed ? speedColor : colors.neutral[400],
+                  }}
+                />
+              )
+            })}
             <div
-              className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-sm pointer-events-none transition-all duration-150 z-10 peer-hover:scale-115 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-300 peer-focus-visible:ring-offset-1 peer-active:scale-95"
+              className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-sm pointer-events-none transition-[transform,border-color] duration-150 z-20 peer-hover:scale-115 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-300 peer-focus-visible:ring-offset-1 peer-active:scale-95"
               style={{
                 left: `calc(${percentage}% - 8px)`,
                 borderColor: speedColor,
@@ -318,8 +321,8 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
               }}
             />
           </div>
-          <span className="text-xs text-neutral-600 min-w-[36px] font-mono tabular-nums">
-            {maxTime.toFixed(1)}s
+          <span className="text-xs text-neutral-600 min-w-[36px] shrink-0 font-mono tabular-nums">
+            {safeMaxTime.toFixed(1)}s
           </span>
         </div>
 

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSimulationFrame } from '@/utils/animation'
 
 export interface UseGaokaoTimelineOptions {
@@ -14,6 +14,8 @@ export interface UseGaokaoTimelineOptions {
   loop?: boolean
   /** tick 归一化相位速率，默认 0.35 */
   phaseRate?: number
+  /** 契约化重播键：当值变化时自动归零并从头播放 */
+  resetKey?: string | number
 }
 
 export interface GaokaoTimelineResult {
@@ -49,49 +51,93 @@ export function useGaokaoTimeline(options: UseGaokaoTimelineOptions = {}): Gaoka
     active = true,
     loop = false,
     phaseRate = 0.35,
+    resetKey,
   } = options
 
   const [animTime, setAnimTime] = useState<number>(initialTime)
   const [isPlaying, setIsPlaying] = useState<boolean>(autoPlay)
   const [speed, setSpeed] = useState<number>(1)
 
+  const timeRef = useRef<number>(initialTime)
+  const isPlayingRef = useRef<boolean>(autoPlay)
+  const prevResetKeyRef = useRef<string | number | undefined>(resetKey)
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying
+  }, [isPlaying])
+
+  // 当 resetKey 变化时自动归零并从头播放
+  useEffect(() => {
+    if (prevResetKeyRef.current === resetKey) return
+    prevResetKeyRef.current = resetKey
+    timeRef.current = 0
+    setAnimTime(0)
+    isPlayingRef.current = autoPlay
+    setIsPlaying(autoPlay)
+  }, [resetKey, autoPlay])
+
+  // 当 maxTime 动态缩小时钳位当前时间，防止跨模式切换出现越界
+  useEffect(() => {
+    if (timeRef.current > maxTime) {
+      timeRef.current = maxTime
+      setAnimTime(maxTime)
+    }
+  }, [maxTime])
+
   useSimulationFrame(
     (dt) => {
-      setAnimTime((prev) => {
-        const next = prev + (dt / 1000) * speed
-        if (next >= maxTime) {
-          if (loop) {
-            return next % maxTime
-          }
+      if (!isPlayingRef.current) return
+      const next = timeRef.current + (dt / 1000) * speed
+      if (next >= maxTime) {
+        if (loop && maxTime > 0) {
+          const wrapped = next % maxTime
+          timeRef.current = wrapped
+          setAnimTime(wrapped)
+        } else {
+          timeRef.current = maxTime
+          setAnimTime(maxTime)
+          isPlayingRef.current = false
           setIsPlaying(false)
-          return maxTime
         }
-        return next
-      })
+      } else {
+        timeRef.current = next
+        setAnimTime(next)
+      }
     },
     { active: active && isPlaying },
   )
 
   const handlePlayPause = useCallback(() => {
-    setIsPlaying((prev) => {
-      if (!prev && animTime >= maxTime - 0.05) {
-        setAnimTime(0)
-      }
-      return !prev
-    })
-  }, [animTime, maxTime])
+    if (isPlayingRef.current) {
+      isPlayingRef.current = false
+      setIsPlaying(false)
+      return
+    }
+    if (timeRef.current >= maxTime - 0.05) {
+      timeRef.current = 0
+      setAnimTime(0)
+    }
+    isPlayingRef.current = true
+    setIsPlaying(true)
+  }, [maxTime])
 
   const handleReset = useCallback(() => {
+    isPlayingRef.current = false
+    timeRef.current = 0
     setIsPlaying(false)
     setAnimTime(0)
   }, [])
 
   const restartFromZero = useCallback(() => {
+    timeRef.current = 0
+    isPlayingRef.current = true
     setAnimTime(0)
     setIsPlaying(true)
   }, [])
 
   const resetAllPlayback = useCallback(() => {
+    timeRef.current = 0
+    isPlayingRef.current = true
     setAnimTime(0)
     setSpeed(1)
     setIsPlaying(true)
@@ -99,7 +145,9 @@ export function useGaokaoTimeline(options: UseGaokaoTimelineOptions = {}): Gaoka
 
   const handleTimeChange = useCallback(
     (nextTime: number) => {
-      setAnimTime(Math.min(maxTime, Math.max(0, nextTime)))
+      const clamped = Math.min(maxTime, Math.max(0, nextTime))
+      timeRef.current = clamped
+      setAnimTime(clamped)
     },
     [maxTime],
   )

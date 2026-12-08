@@ -271,13 +271,35 @@ export function parseSide(sideStr: string): ParsedSide {
         continue
       }
 
-      // 匹配前导化学计量数（支持整数与小数，防止 0.5O₂ 被整数正则截成 0 导致原子清零）
+      // 匹配前导化学计量数（支持分数 ½ / 3/2、整数与小数，防止 0.5O₂ 被整数正则截成 0 导致原子清零）
       let coeff = 1
       let formula = sub
-      const coeffMatch = sub.match(/^([0-9]+(?:\.[0-9]+)?)\s*(.*)$/)
-      if (coeffMatch && coeffMatch[2]) {
-        coeff = parseFloat(coeffMatch[1])
-        formula = coeffMatch[2]
+      const unicodeFracMap: Record<string, number> = {
+        '½': 0.5,
+        '⅓': 1 / 3,
+        '⅔': 2 / 3,
+        '¼': 0.25,
+        '¾': 0.75,
+      }
+      const uFrac = unicodeFracMap[sub[0]]
+      if (uFrac !== undefined && sub.length > 1) {
+        coeff = uFrac
+        formula = sub.slice(1).trim()
+      } else {
+        const slashFracMatch = sub.match(/^(\d+)\s*\/\s*(\d+)\s*(.+)$/)
+        if (slashFracMatch) {
+          const denom = parseInt(slashFracMatch[2], 10)
+          if (denom > 0) {
+            coeff = parseInt(slashFracMatch[1], 10) / denom
+            formula = slashFracMatch[3]
+          }
+        } else {
+          const coeffMatch = sub.match(/^([0-9]+(?:\.[0-9]+)?)\s*(.*)$/)
+          if (coeffMatch && coeffMatch[2]) {
+            coeff = parseFloat(coeffMatch[1])
+            formula = coeffMatch[2]
+          }
+        }
       }
 
       const { atoms, charge } = parseFormula(formula)

@@ -74,4 +74,22 @@ describe('useGaokaoTimeline', () => {
     expect(result.current.isPlaying).toBe(true)
     expect(result.current.animTime).toBe(0)
   })
+
+  it('resetKey 变化时即使此前已暂停在终点也会自动归零并从头播放', () => {
+    const { result, rerender } = renderHook(
+      ({ resetKey }) => useGaokaoTimeline({ maxTime: 10, resetKey }),
+      { initialProps: { resetKey: 'mode-a' } },
+    )
+
+    act(() => {
+      result.current.handleTimeChange(10)
+      result.current.handlePlayPause()
+    })
+    expect(result.current.animTime).toBe(10)
+    expect(result.current.isPlaying).toBe(false)
+
+    rerender({ resetKey: 'mode-b' })
+    expect(result.current.animTime).toBe(0)
+    expect(result.current.isPlaying).toBe(true)
+  })
 })

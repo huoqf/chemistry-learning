@@ -98,7 +98,7 @@ export const GaokaoVariantQuiz: React.FC<GaokaoVariantQuizProps> = ({ quizzes = 
               {/* 试题背景与题目（纯净题干区） */}
               <div className="p-2.5 bg-white rounded-lg border border-slate-200 mb-3 text-xs text-slate-700 leading-relaxed">
                 {quiz.contextDescription && (
-                  <p className="text-slate-600 mb-1.5 text-[11px] font-normal">
+                  <p className="text-slate-600 mb-1.5 text-[11px] font-normal whitespace-pre-line">
                     <KatexText text={quiz.contextDescription} />
                   </p>
                 )}
@@ -232,7 +232,7 @@ export const GaokaoVariantQuiz: React.FC<GaokaoVariantQuizProps> = ({ quizzes = 
 
                     {/* 详细解析 */}
                     {quiz.detailedExplanation && (
-                      <div className="p-2.5 bg-indigo-50/90 border border-indigo-200 rounded-lg text-[11px] text-indigo-950 leading-relaxed">
+                      <div className="p-2.5 bg-indigo-50/90 border border-indigo-200 rounded-lg text-[11px] text-indigo-950 leading-relaxed whitespace-pre-line">
                         <span className="font-bold text-indigo-900 block mb-0.5">【详细解析】</span>
                         <KatexText text={quiz.detailedExplanation} />
                       </div>

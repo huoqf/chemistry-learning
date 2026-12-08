@@ -12,6 +12,13 @@ import { FLASH_CARDS } from '@/features/flash-cards/constants'
 import { COORDINATION_PRESETS } from '@/features/structure-property-chain/data/structurePropertyData'
 import { CONDITION_CLEAVAGE_MATRIX } from '@/features/organic/mechanism/conditionMatrixData'
 import { REAGENT_SCENES } from '@/features/experiment/reagent-step/data/reagentData'
+import {
+  HESS_PRESETS,
+  BOND_PRESETS,
+  THERMO_COMPARE_PRESETS,
+  NEUTRALIZATION_CASES,
+  ENERGY_PROFILE_PRESETS,
+} from '@/features/reaction-principle/hess-law/data/hessLawData'
 import { modelQuizMap } from '@/data/quiz'
 import { collectEquations, scanEquations } from './helpers/equationBalance'
 import { isBalanceWhitelisted } from './helpers/balanceWhitelist'
@@ -59,6 +66,16 @@ const SOURCES: Array<[string, unknown]> = [
   ['COORDINATION_PRESETS', COORDINATION_PRESETS],
   ['CONDITION_CLEAVAGE_MATRIX', CONDITION_CLEAVAGE_MATRIX],
   ['REAGENT_SCENES', REAGENT_SCENES],
+  [
+    'HESS_LAW_DATA',
+    {
+      HESS_PRESETS,
+      BOND_PRESETS,
+      THERMO_COMPARE_PRESETS,
+      NEUTRALIZATION_CASES,
+      ENERGY_PROFILE_PRESETS,
+    },
+  ],
   ['modelQuizMap', modelQuizMap],
 ]
 

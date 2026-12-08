@@ -19,7 +19,6 @@ const LEGACY_NO_CONTROLS_ALLOWLIST = new Map([
   ['src/features/industrial-flow', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/inorganic-ion-matrix', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/organic-retrosynthesis', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
-  ['src/features/reaction-principle/hess-law', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
 ])
 
 const LEGACY_CIRCLED_LABEL_ALLOWLIST = new Set([
