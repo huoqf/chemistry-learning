@@ -672,9 +672,9 @@ export const BondEnergyScene: React.FC<BondEnergySceneProps> = ({
               : '正在根据 ΔH = Q吸 - Q放 移项求解...'}
           </text>
         )}
-        {!isReverse && currentBondPreset.phaseNote && (
+        {!isReverse && currentBondPreset.canvasPhaseNote && (
           <text x={14} y={108} fontSize={font(12.5)} fill={CANVAS_COLORS.textMuted}>
-            已按教材约定忽略分子晶体升华热
+            {currentBondPreset.canvasPhaseNote}
           </text>
         )}
       </g>

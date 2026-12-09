@@ -64,6 +64,7 @@ export interface MoleculeBondPreset {
   productBonds: BondItem[]
   calculatedDeltaH: number
   phaseNote?: string
+  canvasPhaseNote?: string
   trapWarning?: string
   unknownBondTarget?: UnknownBondTarget
 }

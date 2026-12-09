@@ -27,7 +27,7 @@ describe('useHessLawChemistry — 盖斯定律与键能计算测试', () => {
   // 1. 盖斯定律线性叠加
   // ──────────────────────────────────────────────
   describe('盖斯定律热化学方程式线性叠加', () => {
-    it('CO 生成热推导: ① - 0.5×② 准确得到 ΔH = -110.5 kJ/mol 并展开变换式', () => {
+    it('CO 反应热间接推导: ① - 0.5×② 准确得到 ΔH = -110.5 kJ/mol 并展开变换式', () => {
       const { result } = renderHook(() =>
         useHessLawChemistry({ ...defaultParams, hessGroupIndex: 0, k1: 1, k2: -0.5 }),
       )

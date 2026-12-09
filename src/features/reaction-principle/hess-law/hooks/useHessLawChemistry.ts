@@ -296,7 +296,6 @@ export function useHessLawChemistry(params: HessLawParams) {
       catHighestPeak,
       catBarrierFromReactant,
       catReverseBarrierFromProduct,
-      apparentCatEa: catBarrierFromReactant,
     }
   }, [currentEnergyPreset])
 

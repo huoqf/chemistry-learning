@@ -27,10 +27,10 @@ export function formatDeltaH(val: number, decimals = 1): string {
 export const HESS_PRESETS: HessGroupPreset[] = [
   {
     id: 'co-formation',
-    title: 'CO 生成热推导',
+    title: 'CO 反应热间接推导',
     targetFormula: 'C(s) + ½O₂(g) = CO(g)',
     targetDeltaH: -110.5,
-    explanation: 'C(s) 不完全燃烧极易混入 CO₂，难以直接测定。利用 C 完全燃烧与 CO 燃烧热代数消去 CO₂(g) 即可求得。',
+    explanation: 'C(s) 不完全燃烧极易混入 CO₂，难以直接测定。利用 C 完全燃烧与 CO 燃烧的热化学方程式（方程②为 2 mol CO，ΔH 为 CO 燃烧热的 2 倍）代数消去 CO₂(g) 即可求得。',
     equations: [
       {
         id: 'eq-1',
@@ -110,10 +110,10 @@ export const HESS_PRESETS: HessGroupPreset[] = [
   },
   {
     id: 'water-phase-change',
-    title: '液态水生成热推导',
+    title: '液态水生成反应热推导',
     targetFormula: 'H₂(g) + ½O₂(g) = H₂O(l)',
     targetDeltaH: -285.8,
-    explanation: '结合气态水生成热与水蒸气液化放热，推导燃烧热中生成稳定态 H₂O(l) 的焓变。',
+    explanation: '结合生成气态水的反应热与水蒸气液化放热，推导燃烧热中生成稳定态 H₂O(l) 的焓变。',
     equations: [
       {
         id: 'eq-1',
@@ -150,7 +150,7 @@ export const HESS_PRESETS: HessGroupPreset[] = [
     title: '甲烷燃烧热推导',
     targetFormula: 'CH₄(g) + 2O₂(g) = CO₂(g) + 2H₂O(l)',
     targetDeltaH: -890.3,
-    explanation: '燃烧热要求 1 mol 可燃物完全燃烧生成稳定氧化物 H₂O(l)；由气态水反应热叠加 2 倍液化放热即可求得。',
+    explanation: '燃烧热要求 1 mol 可燃物完全燃烧生成指定产物 CO₂(g) 与 H₂O(l)；由气态水反应热叠加 2 倍液化放热即可求得。',
     equations: [
       {
         id: 'eq-1',
@@ -308,14 +308,15 @@ export const BOND_PRESETS: MoleculeBondPreset[] = [
     ],
     calculatedDeltaH: -2982,
     phaseNote: '注：P₄(s) 与 P₄O₁₀(s) 为分子晶体，高中键能估算题目默认忽略分子晶体升华/凝华热。',
-    trapWarning: '1 mol P₄ 正四面体含 6 mol P-P 键；1 mol P₄O₁₀ 含 12 mol P-O 单键和 4 mol P=O 双键。',
+    canvasPhaseNote: '已按教材约定忽略分子晶体升华热',
+    trapWarning: '【信息题素材】P₄O₁₀ 构型由题图给出、不要求死记，重点掌握 1 mol P₄ 正四面体含 6 mol P-P 键与看图数键（12 mol P-O 单键 + 4 mol P=O 双键）。',
     unknownBondTarget: { side: 'product', index: 1, promptLabel: 'E(P=O)' },
   },
   {
     id: 'diamond-combustion',
     name: '金刚石完全燃烧',
-    formula: 'C(s) + O₂(g) = CO₂(g)',
-    equation: 'C(s) + O₂(g) = CO₂(g)',
+    formula: 'C(s，金刚石) + O₂(g) = CO₂(g)',
+    equation: 'C(s，金刚石) + O₂(g) = CO₂(g)',
     topologyType: 'diamond-network',
     reactantBonds: [
       { name: 'C-C 键 (1mol 金刚石)', bondEnergy: 347, count: 2 },
@@ -323,6 +324,8 @@ export const BOND_PRESETS: MoleculeBondPreset[] = [
     ],
     productBonds: [{ name: 'C=O 双键 (1mol CO₂)', bondEnergy: 799, count: 2 }],
     calculatedDeltaH: -406,
+    phaseNote: '注：键能为平均值，估算结果（-406）与实测金刚石燃烧热（-395.4 kJ/mol）略有差异，解题以题给键能为准。',
+    canvasPhaseNote: '键能为平均值，估算值与实测燃烧热略有差异',
     trapWarning: '碳单质键数陷阱：1 mol 金刚石含 2 mol C-C 键（均摊 4×½），而 1 mol 石墨层内含 1.5 mol C-C 键（均摊 3×½）。',
     unknownBondTarget: { side: 'reactant', index: 0, promptLabel: 'E(C-C)' },
   },
@@ -394,14 +397,14 @@ export const THERMO_COMPARE_PRESETS: ThermoComparePreset[] = [
     items: [
       {
         label: '石墨完全燃烧',
-        equation: 'C(s) + O₂(g) = CO₂(g)',
+        equation: 'C(s，石墨) + O₂(g) = CO₂(g)',
         deltaH: -393.5,
         stateNote: '石墨基准能级较低（更稳定）',
         energyLevel: 393.5,
       },
       {
         label: '金刚石完全燃烧',
-        equation: 'C(s) + O₂(g) = CO₂(g)',
+        equation: 'C(s，金刚石) + O₂(g) = CO₂(g)',
         deltaH: -395.4,
         stateNote: '金刚石能量比石墨高 1.9 kJ/mol',
         energyLevel: 395.4,
@@ -487,7 +490,7 @@ export const NEUTRALIZATION_CASES: NeutralizationCase[] = [
     id: 'conc-h2so4-naoh',
     title: '浓 H₂SO₄ + 稀 NaOH',
     reagents: '浓硫酸（含水稀释）+ 稀 NaOH 溶液',
-    equation: 'H⁺(aq) + OH⁻(aq) = H₂O(l)',
+    equation: '½H₂SO₄(浓) + NaOH(aq) = ½Na₂SO₄(aq) + H₂O(l)',
     deltaH: -64.0,
     tempRiseIndicative: 3.8,
     deviationReason: '浓硫酸稀释过程额外放出大量热，实际总放热大于 57.3 kJ，故 ΔH < -57.3 kJ/mol（示意量级）。',
@@ -498,7 +501,7 @@ export const NEUTRALIZATION_CASES: NeutralizationCase[] = [
     id: 'h2so4-baoh2',
     title: '稀 H₂SO₄ + 稀 Ba(OH)₂',
     reagents: '稀 H₂SO₄ + 稀 Ba(OH)₂ 溶液',
-    equation: 'Ba²⁺(aq) + 2OH⁻(aq) + 2H⁺(aq) + SO₄²⁻(aq) = BaSO₄(s) + 2H₂O(l)',
+    equation: '½Ba²⁺(aq) + OH⁻(aq) + H⁺(aq) + ½SO₄²⁻(aq) = ½BaSO₄(s) + H₂O(l)',
     deltaH: -68.0,
     tempRiseIndicative: 4.1,
     deviationReason: '生成 BaSO₄ 沉淀伴随额外放热，每生成 1 mol H₂O(l) 实际放热大于 57.3 kJ，ΔH < -57.3 kJ/mol（示意量级）。',

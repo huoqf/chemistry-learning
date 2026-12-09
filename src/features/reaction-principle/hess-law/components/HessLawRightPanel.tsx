@@ -255,8 +255,8 @@ export const HessLawRightPanel: React.FC<HessLawRightPanelProps> = ({
           },
           {
             name: '量热计反应热计算式',
-            latex: 'Q = c m \\Delta T, \\quad \\Delta H = -\\frac{c m \\Delta T}{n(\\text{H}_2\\text{O})}',
-            condition: '取稀溶液密度 1 g/cm³、比热容 4.18 J/(g·℃) 近似计算',
+            latex: 'Q = c m \\Delta T, \\quad \\Delta H = -\\frac{c m \\Delta T \\times 10^{-3}}{n(\\text{H}_2\\text{O})} \\text{ kJ/mol}',
+            condition: '取稀溶液密度 1 g/cm³、比热容 4.18 J/(g·℃) 近似计算；Q 单位为 J，换算为 kJ 需 ×10⁻³',
             level: 'important' as const,
           },
         ]
@@ -332,7 +332,7 @@ export const HessLawRightPanel: React.FC<HessLawRightPanelProps> = ({
             importance: 'gaokao' as const,
           },
           {
-            text: '测定中和热操作要点：用环形玻璃搅拌器上下匀速搅拌；温度计测完酸温后必须用蒸馏水洗净擦干再测碱温。',
+            text: '测定中和热操作要点：用玻璃搅拌器上下匀速搅拌；温度计测完酸温后必须用蒸馏水洗净擦干再测碱温。',
             importance: 'core' as const,
           },
         ]
@@ -343,7 +343,7 @@ export const HessLawRightPanel: React.FC<HessLawRightPanelProps> = ({
           importance: 'gaokao' as const,
         },
         {
-          text: '可逆反应热化学方程式（如 N₂ + 3H₂ ⇌ 2NH₃ ΔH = -92.4 kJ/mol）表示完全转化 1 mol N₂ 的理论焓变；实际投料因存在限度，放热量小于 92.4 kJ。',
+          text: '可逆反应热化学方程式（如 N₂(g) + 3H₂(g) ⇌ 2NH₃(g) ΔH = -92.4 kJ/mol）表示完全转化 1 mol N₂ 的理论焓变；实际投料因存在限度，放热量小于 92.4 kJ。',
           importance: 'hard' as const,
         },
       ]
@@ -354,7 +354,7 @@ export const HessLawRightPanel: React.FC<HessLawRightPanelProps> = ({
         importance: 'gaokao' as const,
       },
       {
-        text: '【信息题素材】若信息题比较催化后“总能垒”，通常指最高过渡态相对反应物基准的差值（又称表观活化能），与“决速步能垒（相对中间体）”参照基准不同。',
+        text: '【信息题素材】若信息题比较催化后“总能垒”，通常指最高过渡态相对反应物的能量差，与“决速步能垒（相对前一步中间体）”参照基准不同，读图时先看清起点。',
         importance: 'extend' as const,
       },
     ]

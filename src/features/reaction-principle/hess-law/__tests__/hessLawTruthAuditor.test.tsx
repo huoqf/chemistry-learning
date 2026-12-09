@@ -249,4 +249,53 @@ describe('母题七（盖斯定律与反应热）学科真理守门审计', () =
       unmount()
     }
   })
+
+  it('回归：金刚石正向键能不误标分子晶体，白磷保留忽略分子晶体升华热，吸热历程决速步为 TS1', () => {
+    // 1. 金刚石正向求 ΔH（bondMoleculeIndex: 5, bondSolveMode: 0）
+    const diamondParams: HessLawParams = {
+      ...baseParams,
+      mode: 'bond-energy',
+      bondMoleculeIndex: 5,
+      bondSolveMode: 0,
+    }
+    const { result: diamondChem } = renderHook(() => useHessLawChemistry(diamondParams))
+    const { container: diamondContainer, unmount: unmountDiamond } = render(
+      <MemoryRouter>
+        <HessLawCenterView params={diamondParams} chemistry={diamondChem.current} animTime={8} maxTime={8} />
+      </MemoryRouter>,
+    )
+    const diamondText = getVisibleText(diamondContainer)
+    expect(diamondText).toContain('键能为平均值')
+    expect(diamondText).not.toContain('分子晶体')
+    unmountDiamond()
+
+    // 2. 白磷正向求 ΔH（bondMoleculeIndex: 4, bondSolveMode: 0）
+    const p4Params: HessLawParams = {
+      ...baseParams,
+      mode: 'bond-energy',
+      bondMoleculeIndex: 4,
+      bondSolveMode: 0,
+    }
+    const { result: p4Chem } = renderHook(() => useHessLawChemistry(p4Params))
+    const { container: p4Container, unmount: unmountP4 } = render(
+      <MemoryRouter>
+        <HessLawCenterView params={p4Params} chemistry={p4Chem.current} animTime={8} maxTime={8} />
+      </MemoryRouter>,
+    )
+    expect(getVisibleText(p4Container)).toContain('忽略分子晶体升华热')
+    unmountP4()
+
+    // 3. 吸热反应历程在 HessLawCanvas 下决速步阶段应为 TS1 而非 TS2
+    const { container: canvasContainer, unmount: unmountCanvas } = render(
+      <MemoryRouter>
+        <HessLawCanvas />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByText('反应历程'))
+    fireEvent.click(screen.getByText('吸热反应历程'))
+    const canvasText = getVisibleText(canvasContainer)
+    expect(canvasText).toContain('决速步 TS1')
+    expect(canvasText).not.toContain('决速步 TS2')
+    unmountCanvas()
+  })
 })

@@ -106,13 +106,22 @@ export const HessLawCanvas: React.FC = () => {
         { label: '续放热比较', time: 6, hint: '放热越多 ΔH 越小' },
       ]
     }
+    const isStep1Rds = chemistry.energyProfile.rdsStepIndex === 1
     return [
       { label: '反应物', time: 0, hint: '始态反应物' },
-      { label: '翻越 TS1', time: 2.6, hint: '第一步过渡态与中间体' },
-      { label: '决速步 TS2', time: 5.8, hint: '对比决速步能垒' },
+      {
+        label: isStep1Rds ? '决速步 TS1' : '翻越 TS1',
+        time: 2.6,
+        hint: '第一步过渡态与中间体',
+      },
+      {
+        label: isStep1Rds ? '翻越 TS2' : '决速步 TS2',
+        time: 5.8,
+        hint: '对比决速步能垒',
+      },
       { label: '生成产物', time: 8, hint: '验证 ΔH₁ + ΔH₂ = ΔH总' },
     ]
-  }, [params.mode, params.thermoPresetIndex])
+  }, [params.mode, params.thermoPresetIndex, chemistry.energyProfile.rdsStepIndex])
 
   const handleUpdateParams = (updated: Partial<HessLawParams>) => {
     if (viewMode !== 0) {
