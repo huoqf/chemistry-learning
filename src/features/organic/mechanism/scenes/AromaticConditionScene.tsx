@@ -12,7 +12,7 @@ export function AromaticConditionScene({
 }: ConditionVariantSceneProps) {
   const titles = [
     '甲苯苯环邻对位催化取代 (液溴 / FeBr₃)',
-    '甲苯甲基侧链自由基取代 (Cl₂ / 光照 → 苯基氯甲烷/氯化苄)',
+    '甲苯甲基侧链光照取代 (Cl₂ / 光照 → 苯基氯甲烷/氯化苄)',
     '甲苯侧链被酸性 KMnO₄ 氧化断键生成苯甲酸',
     '苯的硝化反应 (浓 HNO₃ / 浓 H₂SO₄, 50~60℃ 水浴)',
   ]

@@ -3,7 +3,7 @@ import { ATOM_COLORS, BOND_COLORS, REACTION_COLORS } from '../constants'
 import type { ConditionVariantSceneProps } from '../types'
 
 /**
- * 机制 11：【教材主线】甲烷光照自由基取代 (0) 与乙炔分步加成 (1)
+ * 机制 11：【教材主线】甲烷光照取代 (0) 与乙炔分步加成 (1)
  */
 export function AlkaneAlkyneScene({
   reactionStage,
@@ -74,7 +74,7 @@ export function AlkaneAlkyneScene({
 
               {reactionStage === 1 && (
                 <text x={240} y={-20} textAnchor="middle" fill={REACTION_COLORS.cleavage} fontSize={font(FONT.annotation)} fontWeight="bold">
-                  ✂ 光照断 C—H 键与 Cl—Cl 键（自由基取代）
+                  ✂ 光照断 C—H 键与 Cl—Cl 键（光照取代）
                 </text>
               )}
             </g>

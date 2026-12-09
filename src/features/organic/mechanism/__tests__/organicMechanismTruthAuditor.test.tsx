@@ -7,6 +7,7 @@ import {
   getMechanismFormulas,
   getMechanismWarnings,
   getMechanismFormulaBadge,
+  getMechanismSyllabusTier,
 } from '../constants'
 import { CONDITION_CLEAVAGE_MATRIX } from '../conditionMatrixData'
 import { modelOrganicMechanism } from '@/data/quiz/model-organic-mechanism'
@@ -16,9 +17,9 @@ import { AlcoholDehydrationScene } from '../scenes/AlcoholDehydrationScene'
 const identityFont = (n: number) => n
 
 describe('母题六（有机反应机理与键位断裂重组）科学性真理审计', () => {
-  it('覆盖 12 大核心有机反应机制与 16 组条件控向矩阵', () => {
+  it('覆盖 12 大核心有机反应机制与 19 组条件控向矩阵', () => {
     expect(Object.keys(MECHANISM_DETAILS)).toHaveLength(12)
-    expect(CONDITION_CLEAVAGE_MATRIX.length).toBeGreaterThanOrEqual(16)
+    expect(CONDITION_CLEAVAGE_MATRIX.length).toBeGreaterThanOrEqual(19)
   })
 
   it('全部 12 大机制及全部分支的 LaTeX 方程式均可被 KaTeX 无报错渲染，且无同位素错位/违禁符号', () => {
@@ -54,11 +55,34 @@ describe('母题六（有机反应机理与键位断裂重组）科学性真理�
     // 2. 禁止违禁 -2[H] / +[O]
     expect(joined).not.toContain('-2[H]')
     expect(joined).not.toContain('+[O]')
-    // 3. 酯化必须含可逆号，肽键绝不能用可逆号
+    // 3. 酯化必须含可逆号，肽键常规缩合与酸/碱水解条件不同，方程式不用可逆号
     const esterFinal = getMechanismFormulas(3, 2, 1, 0, 0, 0)[0].latex
     expect(esterFinal).toContain('\\xrightleftharpoons')
     const peptideFinal = getMechanismFormulas(5, 2, 1, 0, 0, 0)[0].latex
     expect(peptideFinal).not.toContain('\\xrightleftharpoons')
+    // 4. 清除无依据数字与超纲机理术语
+    const allQuantitiesText = Array.from({ length: 12 }, (_, m) =>
+      [0, 1, 2].map((s) => JSON.stringify(getMechanismQuantities(m, s, 1, 0, 0, 0))).join('\n')
+    ).join('\n')
+    const allFormulaConditions = Array.from({ length: 12 }, (_, m) =>
+      [0, 1, 2].map((s) => JSON.stringify(getMechanismFormulas(m, s, 1, 0, 0, 0))).join('\n')
+    ).join('\n')
+    const combined = `${joined}\n${allQuantitiesText}\n${allFormulaConditions}`
+    expect(combined).not.toContain('> 90%')
+    expect(combined).not.toContain('约 67%')
+    expect(combined).not.toContain('仲碳正离子')
+    expect(combined).not.toContain('亲电加成')
+    expect(combined).not.toContain('亲电取代')
+  })
+
+  it('课标三层归属与顶栏徽章判定一致（0-0/8-0/8-1/9-0 为信息题素材，其余教材主线）', () => {
+    expect(getMechanismSyllabusTier(0, 0)).toBe('信息题素材')
+    expect(getMechanismSyllabusTier(0, 1)).toBe('教材主线')
+    expect(getMechanismSyllabusTier(8, 0)).toBe('信息题素材')
+    expect(getMechanismSyllabusTier(8, 1)).toBe('信息题素材')
+    expect(getMechanismSyllabusTier(9, 0)).toBe('信息题素材')
+    expect(getMechanismSyllabusTier(9, 1)).toBe('教材主线')
+    expect(getMechanismSyllabusTier(10, 0)).toBe('教材主线')
   })
 
   it('修正命名与题库化学硬伤：氯化苄不误称氯甲苯，Diels-Alder 4-甲基环己烯对应 1,3-丁二烯 + 丙烯', () => {

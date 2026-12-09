@@ -16,8 +16,8 @@ export function AlkeneOxidationScene({
     <g>
       <text x={420} y={50} textAnchor="middle" fill={colors.neutral[800]} fontSize={font(FONT.title)} fontWeight="bold">
         {isHcnAddition
-          ? '【信息题素材】乙醛与 HCN 亲核加成增长碳链 (生成 α-羟基腈)'
-          : '烯烃被酸性 KMnO₄ 彻底切断 C=C 双键机理'}
+          ? '【信息题素材】乙醛与 HCN 加成增长碳链 (生成 α-羟基腈)'
+          : '【信息题素材】烯烃被酸性 KMnO₄ 彻底切断 C=C 双键规律'}
       </text>
 
       {!isHcnAddition && (

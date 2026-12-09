@@ -15,14 +15,14 @@ export const CORE_MAINLINE_MECHANISM_DETAILS: Record<
     name: '醛基氧化与催化加氢还原',
     subtitle: '断醛基 C—H 氧化成酸 vs 断 C=O π 键加氢成醇',
     cleavageFormula: 'CH₃CHO + 2[Ag(NH₃)₂]OH → CH₃COONH₄ + 2Ag↓ + 3NH₃ + H₂O (Δ)',
-    ruleTip: '【教材主线】乙醛发生银镜反应或与新制 Cu(OH)₂ 共热时，断醛基 C—H 键并引入氧原子生成羧酸盐；催化加氢时断开 C=O 的 π 键，还原为乙醇。',
+    ruleTip: '【教材主线】乙醛发生银镜反应或与新制 Cu(OH)₂ 共热时，断醛基 C—H 键并引入氧原子生成羧酸盐；催化加氢时断开 C=O 的 π 键，还原为乙醇。酮（如丙酮 CH₃COCH₃）羰基碳上无 C—H 键，不能被银氨溶液或新制 Cu(OH)₂ 氧化，但可断 C=O π 键催化加氢还原为仲醇（2-丙醇）。',
   },
   11: {
     id: 'alkane-alkyne',
     name: '烷烃光照取代与炔烃分步加成',
     subtitle: '甲烷断 C—H 光照取代 vs 乙炔断 C≡C π 键分步加成',
     cleavageFormula: 'CH₄ + Cl₂ → CH₃Cl + HCl (光照)',
-    ruleTip: '【教材主线】甲烷与 Cl₂ 在光照下发生自由基链式取代，每取代 1 mol H 消耗 1 mol Cl₂；乙炔含 2 个 π 键，可与 HCl/Br₂/H₂ 分步加成，控制 1:1 可得氯乙烯。',
+    ruleTip: '【教材主线】甲烷与 Cl₂ 在光照下发生逐级取代，每取代 1 mol H 消耗 1 mol Cl₂；乙炔含 2 个 π 键，可与 HCl/Br₂/H₂ 分步加成，控制 1:1 可得氯乙烯。',
   },
 }
 
@@ -30,9 +30,9 @@ export const CORE_MAINLINE_CONTRAST_MATRICES = [
   {
     mechanism: 10,
     title: '【教材主线】醛基两面性：氧化断 C—H vs 还原断 C=O π 键',
-    reactionA: '氧化反应：CH₃CHO + 2[Ag(NH₃)₂]OH → CH₃COONH₄ + 2Ag↓ + 3NH₃ + H₂O（水浴加热）',
+    reactionA: '氧化反应：CH₃CHO + 2[Ag(NH₃)₂]OH → CH₃COONH₄ + 2Ag↓ + 3NH₃ + H₂O（水浴加热；酮无醛基 C—H 键，不发生该反应）',
     reactionB: '还原反应：CH₃CHO + H₂ → CH₃CH₂OH（催化剂、加热，断开 C=O 中 π 键）',
-    memoryTip: '口诀：“银镜新铜碱条件，醛基断氢变成盐；催化加氢断双键，乙醛还原变乙醇”。',
+    memoryTip: '口诀：“银镜新铜碱条件，醛基断氢变成盐；催化加氢断双键，酮无醛氢不银镜，仍可加氢变仲醇”。',
   },
   {
     mechanism: 11,
@@ -49,7 +49,7 @@ export const CORE_MAINLINE_TEACHING_GUIDES: Record<
 > = {
   10: {
     condition: '银镜反应需洁净试管、水浴加热、碱性氨水环境；新制 Cu(OH)₂ 需 NaOH 过量、直接加热煮沸；加氢需 Ni/Pt 催化加热',
-    coreQuestion: '乙醛既能被银氨溶液氧化，又能与 H₂ 发生加成还原，这两种反应分别断裂醛基中的哪根化学键？',
+    coreQuestion: '乙醛既能被银氨溶液氧化，又能与 H₂ 发生加成还原，这两种反应分别断裂醛基中的哪根化学键？为什么丙酮（酮类）不能发生银镜反应，却仍能与 H₂ 发生加成还原？',
     observationGuide: '切换【银镜/Cu(OH)₂ 氧化】与【催化加氢还原】，对比“断 C—H 键插氧成羧酸盐”与“断 C=O π 键加氢成醇”。',
   },
   11: {
@@ -70,7 +70,7 @@ export function getCoreMainlineQuantities(mechanism: number, stage: number, cond
   }
   return [
     { label: '反应历程阶段', value: stageLabels[stage], unit: '' },
-    { label: '反应类型', value: conditionMode === 1 ? '炔烃分步亲电加成' : '烷烃光照自由基取代', unit: '【教材主线】' },
+    { label: '反应类型', value: conditionMode === 1 ? '炔烃分步加成' : '烷烃光照逐级取代', unit: '【教材主线】' },
     { label: '断键位点', value: conditionMode === 1 ? '断 C≡C π 键与 H—Cl' : '断 C—H 键与 Cl—Cl', unit: conditionMode === 1 ? '可制氯乙烯' : '逐级四步取代' },
   ]
 }
@@ -113,7 +113,7 @@ export function getCoreMainlineFormulas(mechanism: number, stage: number, condit
     return [{ name: '【教材主线】甲烷与氯气始态', latex: '\\mathrm{CH_4 + Cl_2}', condition: '光照（漫射光）', note: '甲烷为正四面体结构，4 个 C—H 键完全等效。' }]
   }
   if (stage === 1) {
-    return [{ name: '【教材主线】断 C—H 键与 Cl—Cl 键过渡', latex: '\\mathrm{H_3C{-}H + Cl{-}Cl} \\xrightarrow{\\text{光照}} [\\text{断 }\\mathrm{C{-}H}\\text{ 与 }\\mathrm{Cl{-}Cl}]', condition: '自由基链式取代', note: '1 mol 氢原子被取代需消耗 1 mol Cl₂，同时生成 1 mol HCl。' }]
+    return [{ name: '【教材主线】断 C—H 键与 Cl—Cl 键过渡', latex: '\\mathrm{H_3C{-}H + Cl{-}Cl} \\xrightarrow{\\text{光照}} [\\text{断 }\\mathrm{C{-}H}\\text{ 与 }\\mathrm{Cl{-}Cl}]', condition: '光照逐级取代', note: '1 mol 氢原子被取代需消耗 1 mol Cl₂，同时生成 1 mol HCl。' }]
   }
   return [{ name: '【教材主线】甲烷一氯取代方程式', latex: '\\mathrm{CH_4 + Cl_2} \\xrightarrow{\\text{光照}} \\mathrm{CH_3Cl + HCl}', condition: '四步连续发生，产物为四种氯代甲烷与 HCl 的混合物', note: 'CH₃Cl 为气体，CH₂Cl₂、CHCl₃、CCl₄ 常温下为液体。' }]
 }
@@ -123,7 +123,7 @@ export function getCoreMainlineWarnings(mechanism: number, conditionMode: number
     if (conditionMode === 1) {
       return [{ text: '【醛基加氢易错】：1 mol —CHO 加成消耗 1 mol H₂；注意酯基、羧基中的 C=O 一般不与 H₂ 发生加成。', level: 'warning' as const }]
     }
-    return [{ text: '【银镜/Cu(OH)₂ 配平与条件】：必须在碱性条件下进行！1 mol —CHO 反应生成 2 mol Ag 或 1 mol Cu₂O；甲酸、甲酸酯、葡萄糖均含 —CHO 结构也能反应。', level: 'danger' as const }]
+    return [{ text: '【银镜/Cu(OH)₂ 配平与条件】：必须在碱性条件下进行！1 mol —CHO 反应生成 2 mol Ag 或 1 mol Cu₂O；甲酸、甲酸酯、葡萄糖均含 —CHO 结构也能反应。反例：丙酮（CH₃COCH₃）等酮类无醛基 C—H 键，不能发生银镜反应，也不与新制 Cu(OH)₂ 共热生成砖红色沉淀！', level: 'danger' as const }]
   }
   if (conditionMode === 1) {
     return [{ text: '【乙炔加成易错】：电石制得的乙炔常混有 H₂S、PH₃ 等杂质，检验乙烯/乙炔前需用 CuSO₄ 溶液洗气除杂；1 mol 乙炔完全加成需 2 mol Br₂ 或 H₂。', level: 'warning' as const }]
@@ -136,6 +136,7 @@ export function getCoreMainlineGaokaoPoints(mechanism: number) {
     return [
       { text: '【教材主线】醛基的氧化（银镜反应、新制 Cu(OH)₂）断 C—H 键，催化加氢断 C=O π 键。', importance: 'core' as const },
       { text: '定量关系：1 mol —CHO ~ 2 mol Ag（银镜）~ 1 mol Cu₂O（砖红色沉淀）；注意 HCHO 相当于含 2 个 —CHO（可还原出 4 mol Ag）。', importance: 'gaokao' as const },
+      { text: '【教材主线】反例辨析：酮羰基（>C=O）碳上无 C—H 键，不被银氨溶液或新制 Cu(OH)₂ 氧化，但能断 C=O π 键催化加氢还原为仲醇。', importance: 'gaokao' as const },
     ]
   }
   return [

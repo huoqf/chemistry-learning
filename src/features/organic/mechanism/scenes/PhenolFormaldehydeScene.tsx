@@ -135,7 +135,7 @@ export function PhenolFormaldehydeScene({
             <g transform="translate(20, 220)">
               <rect x={0} y={0} width={560} height={74} rx={12} fill={withAlpha(CHEMISTRY_COLORS.concentration, 0.08)} stroke={CHEMISTRY_COLORS.concentration} strokeWidth={1.5} />
               <text x={280} y={28} textAnchor="middle" fill={colors.neutral[900]} fontSize={font(FONT.title)} fontWeight="bold">
-                线型酚醛树脂片段：—[C₆H₃(OH)—CH₂]ₙ— + (n-1)H₂O
+                线型酚醛树脂片段：H—[C₆H₃(OH)—CH₂]ₙ—OH + (n-1)H₂O
               </text>
               <text x={280} y={54} textAnchor="middle" fill={CHEMISTRY_COLORS.concentration} fontSize={font(FONT.axis)}>
                 ✓ 酸催化苯酚过量得线型树脂；碱催化甲醛过量邻对位全反应得体型网状树脂

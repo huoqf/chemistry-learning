@@ -174,7 +174,7 @@ export function AlkeneAdditionScene({
         fontSize={font(FONT.title)}
         fontWeight="bold"
       >
-        丙烯 (CH₃-CH=CH₂) + HCl 亲电加成 (马氏规则)
+        丙烯 (CH₃-CH=CH₂) + HCl 加成 (马氏规则)
       </text>
 
       {reactionStage < 2 && (
@@ -230,7 +230,7 @@ export function AlkeneAdditionScene({
                   ✂ π 键打开
                 </text>
                 <text x={185} y={152} textAnchor="middle" fill={CHEMISTRY_COLORS.activationEnergy} fontSize={font(FONT.small)}>
-                  生成更稳定的仲碳正离子 [CH₃-C⁺H-CH₃]
+                  H 加在含 H 多的 1 号碳上
                 </text>
               </g>
             )}
@@ -279,7 +279,7 @@ export function AlkeneAdditionScene({
             CH
           </text>
           <text x={250} y={185} textAnchor="middle" fill={colors.neutral[500]} fontSize={font(FONT.annotation)}>
-            2号碳 (仲碳连 Cl)
+            2号碳 (连 Cl)
           </text>
 
           <line x1={278} y1={140} x2={394} y2={140} stroke={colors.neutral[400]} strokeWidth={4} />
@@ -316,7 +316,7 @@ export function AlkeneAdditionScene({
               主产物：2-氯丙烷 (CH₃-CHCl-CH₃)
             </text>
             <text x={240} y={56} textAnchor="middle" fill={CHEMISTRY_COLORS.concentration} fontSize={font(FONT.axis)}>
-              ✓ 马氏定向稳态：π 键完全打开，形成饱和稳定仲碳氯代烷
+              ✓ 马氏定向稳态：π 键完全打开，生成主产物 2-氯丙烷
             </text>
           </g>
         </g>

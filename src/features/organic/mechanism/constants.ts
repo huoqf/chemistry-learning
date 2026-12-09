@@ -88,7 +88,7 @@ export const MECHANISM_DETAILS: Record<
     name: '肽键生成与水解机制',
     subtitle: 'C-N 键形成与切断水解',
     cleavageFormula: 'H₂N-CH₂-COOH + H₂N-CH(CH₃)-COOH → 二肽 + H₂O',
-    ruleTip: '【教材主线】羧基脱 —OH 与氨基脱 —H 生成 —CO—NH— (肽键)；酸/碱催化水解时在 —CO—NH— 中的 C—N 单键处切断（缩合与水解条件不同，非可逆反应）。',
+    ruleTip: '【教材主线】羧基脱 —OH 与氨基脱 —H 生成 —CO—NH— (肽键)；酸/碱催化水解时在 —CO—NH— 中的 C—N 单键处切断（常规缩合与酸/碱催化水解条件不同，不互为可逆反应，高中方程式一般用 → 表示）。',
   },
   ...EXTENDED_MECHANISM_DETAILS,
 }
@@ -153,7 +153,7 @@ export const GAOKAO_ADVANCED_TIPS = [
     points: [
       '① 标骨架号：将信息反应物与生成物各碳原子标注 1,2,3... 编号，找出不变的母体碳链。',
       '② 定断键点：比对已知反应物与生成物结构，用虚线标出反应中断裂的旧键与新生成的共价键。',
-      '③ 极性对接：寻找部分正电中心 (如羰基碳 δ⁺) 与亲核位点，精准对接拼装成环或延伸碳链。',
+      '③ 极性对接：寻找极性键断键位点（如羰基碳 δ⁺ 与负电基团），精准对接拼装成环或延伸碳链。',
     ],
   },
 ]
@@ -164,7 +164,7 @@ export const MECHANISM_TEACHING_GUIDES: Record<
 > = {
   0: {
     condition: '单烯烃加成：常温无过氧化物；1,3-丁二烯加成：区分低温 (1,2-加成) 与较高温度 (1,4-加成)',
-    coreQuestion: 'HCl 中的 H⁺ 优先加在 1号碳还是 2号碳？1,3-丁二烯 1,4-加成时新双键出现在哪里？',
+    coreQuestion: 'HCl 中的 H 优先加在 1号碳还是 2号碳？1,3-丁二烯 1,4-加成时新双键出现在哪里？',
     observationGuide: '点击【断键过渡】观察 π 键打开；切换【1,3-丁二烯 1,4-加成】观察两侧 π 键打开、中间 2,3 位重组新 C=C 双键。',
   },
   1: {
@@ -188,7 +188,7 @@ export const MECHANISM_TEACHING_GUIDES: Record<
     observationGuide: '切换【浓溴水三取代】与【酚醛缩聚】，观察邻/对位 C—H 键活化断键及 —CH₂— 亚甲基桥连。',
   },
   5: {
-    condition: '缩合需一定脱水条件；水解需稀酸或 NaOH 溶液加热（正逆反应条件不同，不可用可逆号）',
+    condition: '缩合需一定脱水条件；水解需稀酸或 NaOH 溶液加热（常规缩合与酸/碱水解条件不同，不互为可逆反应，高中一般用单向箭头 →）',
     coreQuestion: '多肽或蛋白质完全水解时，切断的化学键位点在哪里？酸/碱水解产物存在形式有何不同？',
     observationGuide: '切换【脱水缩合】与【酸/碱水解断 C—N 键】，观察肽键 —CO—NH— 的拼合与切断。',
   },
@@ -222,13 +222,13 @@ export function getMechanismQuantities(
         { label: '反应历程阶段', value: stageLabels[stage], unit: stageNames[stage] },
         { label: '加成定向规律', value: 'H 加在 1号碳 (H多)', unit: '马氏规则（信息题素材）' },
         { label: '断键类型', value: '断裂 π 键', unit: '保持 σ 键骨架' },
-        { label: '主产物选择性', value: '2-氯丙烷 (>90%)', unit: '1-氯丙烷为次产物' },
+        { label: '主产物', value: '2-氯丙烷', unit: '1-氯丙烷为次产物' },
       ]
     case 1:
       return [
         { label: '反应历程阶段', value: stageLabels[stage], unit: stageNames[stage] },
         { label: '反应溶剂条件', value: solventMode === 1 ? 'NaOH 水溶液 (取代)' : 'NaOH 醇溶液 (消去)', unit: solventMode === 1 ? '水解生成 2-丁醇' : '消去生成 2-丁烯' },
-        { label: solventMode === 1 ? '取代反应特点' : '【信息题素材】消去选择性', value: solventMode === 1 ? '羟基亲核取代' : '脱 3号碳 (H较少)', unit: solventMode === 1 ? '无消去产物' : '2-丁烯为主要产物' },
+        { label: solventMode === 1 ? '取代反应特点' : '【信息题素材】消去选择性', value: solventMode === 1 ? '羟基取代 Br 原子' : '脱 3号碳 (H较少)', unit: solventMode === 1 ? '无消去产物' : '2-丁烯为主要产物' },
         { label: '切断化学键', value: solventMode === 1 ? '切断 C—Br 单键' : '切断 C—Br 与 β-C—H', unit: '醇出双键水出醇' },
       ]
     case 2:
@@ -250,7 +250,7 @@ export function getMechanismQuantities(
         { label: '反应历程阶段', value: stageLabels[stage], unit: stageNames[stage] },
         { label: '断键成键特征', value: '酸脱羟基 醇脱氢', unit: 'C—O 单键切断' },
         { label: '¹⁸O 示踪状态', value: show18O === 1 ? '示踪高亮开启' : '常规模式', unit: '进入酯分子' },
-        { label: '可逆平衡转化率', value: '约 67%', unit: '需浓硫酸吸水催化' },
+        { label: '反应可逆性', value: '可逆反应 (⇌)', unit: '浓硫酸催化并吸水' },
       ]
     case 4:
       if (conditionMode === 1) {
@@ -263,7 +263,7 @@ export function getMechanismQuantities(
       return [
         { label: '反应历程阶段', value: stageLabels[stage], unit: stageNames[stage] },
         { label: '基团活化效应', value: '羟基活化苯环邻对位', unit: '邻对位 C—H 易取代' },
-        { label: '断键位置', value: '2,4,6 位 C—H 键', unit: '亲电取代' },
+        { label: '断键位置', value: '2,4,6 位 C—H 键', unit: '取代反应' },
         { label: '特征沉淀', value: '2,4,6-三溴苯酚↓', unit: '白色不溶沉淀' },
       ]
     case 5:
@@ -278,7 +278,7 @@ export function getMechanismQuantities(
         { label: '反应历程阶段', value: stageLabels[stage], unit: stageNames[stage] },
         { label: '核心官能团', value: '肽键 / 酰胺键', unit: '—CO—NH—' },
         { label: '缩合断键', value: '羧基脱 —OH，氨基脱 —H', unit: '生成 1 mol H₂O' },
-        { label: '非可逆反应', value: '缩合与水解条件不同', unit: '不可用 ⇌' },
+        { label: '反应方向写法', value: '缩合与酸/碱水解条件不同', unit: '高中一般用 →' },
       ]
     default:
       return []
@@ -311,9 +311,9 @@ export function getMechanismFormulas(
         return [{ name: '反应物：不对称烯烃与卤化氢', latex: '\\mathrm{CH_3{-}CH{=}CH_2 + HCl}', condition: '常温, 无过氧化物', note: '丙烯 1号碳含 2个 H，2号碳仅含 1个 H。' }]
       }
       if (stage === 1) {
-        return [{ name: '【信息题素材】亲电加成过渡态与仲碳正离子', latex: '\\begin{aligned} &\\mathrm{CH_3{-}CH{=}CH_2 + H^+} \\longrightarrow \\mathrm{CH_3{-}\\overset{+}{C}H{-}CH_3} \\\\[2pt] &\\quad (\\text{中间体：更稳定的仲碳正离子}) \\end{aligned}', condition: '马氏定向：H 加在 H 多的碳上', note: '断裂 C=C 中的 π 键，仲碳正离子受两个烷基供电子效应稳定。' }]
+        return [{ name: '【信息题素材】π 键断裂与马氏定向', latex: '\\begin{aligned} &\\mathrm{CH_3{-}CH{=}CH_2 + H{-}Cl} \\longrightarrow \\\\[2pt] &\\quad [\\text{断 C=C 中 } \\pi \\text{ 键与 H—Cl 键；H 加到 1 号碳，Cl 加到 2 号碳}] \\end{aligned}', condition: '马氏定向：H 加在 H 多的碳上', note: '断裂 C=C 中较弱的 π 键，σ 键骨架保持不变。' }]
       }
-      return [{ name: '亲电加成总反应方程式', latex: '\\begin{aligned} &\\mathrm{CH_3{-}CH{=}CH_2 + HCl} \\longrightarrow \\\\[2pt] &\\quad \\mathrm{CH_3{-}CHCl{-}CH_3 \\quad (\\text{主产物 2-氯丙烷})} \\end{aligned}', condition: '主产物选择性 > 90%', note: '过氧化物效应只适用于 HBr，HCl 无此效应，产物仍为 2-氯丙烷。' }]
+      return [{ name: '加成反应总方程式', latex: '\\begin{aligned} &\\mathrm{CH_3{-}CH{=}CH_2 + HCl} \\longrightarrow \\\\[2pt] &\\quad \\mathrm{CH_3{-}CHCl{-}CH_3 \\quad (\\text{主产物 2-氯丙烷})} \\end{aligned}', condition: '马氏定向：主产物为 2-氯丙烷', note: '过氧化物效应只适用于 HBr，HCl 无此效应，产物仍为 2-氯丙烷。' }]
 
     case 1:
       if (solventMode === 1) {
@@ -394,7 +394,7 @@ export function getMechanismFormulas(
       if (stage === 1) {
         return [{ name: '【教材主线】脱水缩合与断键过渡态', latex: '\\begin{aligned} &\\mathrm{Gly{-}CO{-}OH + H{-}NH{-}Ala} \\xrightarrow{\\text{脱水缩合}} \\\\[2pt] &\\quad [\\text{切断羧基 C-O 键与氨基 N-H 键}] \\end{aligned}', condition: '羧基脱 —OH 与氨基脱 —H', note: '脱去一分子水形成连接两个氨基酸残基的 —CO—NH— 肽键。' }]
       }
-      return [{ name: '【教材主线】肽键生成反应方程式', latex: '\\begin{aligned} &\\mathrm{H_2N{-}CH_2{-}COOH + H_2N{-}CH(CH_3){-}COOH} \\\\[2pt] &\\quad \\xrightarrow{\\text{一定条件}} \\mathrm{H_2N{-}CH_2{-}CONH{-}CH(CH_3){-}COOH + H_2O} \\end{aligned}', condition: '脱水缩合与水解条件不同，非可逆反应', note: 'n 个氨基酸形成 1 条链状多肽脱去 (n−1) 分子水。' }]
+      return [{ name: '【教材主线】肽键生成反应方程式', latex: '\\begin{aligned} &\\mathrm{H_2N{-}CH_2{-}COOH + H_2N{-}CH(CH_3){-}COOH} \\\\[2pt] &\\quad \\xrightarrow{\\text{一定条件}} \\mathrm{H_2N{-}CH_2{-}CONH{-}CH(CH_3){-}COOH + H_2O} \\end{aligned}', condition: '常规缩合与酸/碱水解条件不同，高中一般用 →', note: 'n 个氨基酸形成 1 条链状多肽脱去 (n−1) 分子水。' }]
 
     default:
       return []
@@ -457,7 +457,7 @@ export function getMechanismWarnings(
   } else if (mechanism === 3) {
     if (conditionMode === 1) {
       warnings.push({
-        text: '【酚酯定量极值陷阱】：1 mol 普通醇酯水解消耗 1 mol NaOH；1 mol 酚酯（如 CH₃COOC₆H₅）因生成酚羟基需再中和，共消耗 2 mol NaOH！',
+        text: '【酚酯定量极值陷阱】：1 mol 普通醇酯水解消耗 1 mol NaOH；1 mol 酚酯（如 CH₃COOC₆H₅）因生成酚羟基需再中和，共消耗 2 mol NaOH！油脂为高级脂肪酸甘油酯（含 3 个普通酯基），1 mol 油脂皂化（碱性水解）消耗 3 mol NaOH，生成高级脂肪酸钠和甘油。',
         level: 'danger',
       })
     } else {
@@ -486,7 +486,7 @@ export function getMechanismWarnings(
     }
   } else if (mechanism === 5) {
     warnings.push({
-      text: '【非可逆性与水解断键】：缩合与水解条件不同，不能用 ⇌！水解切断肽键中的 C—N 单键；n 个氨基酸形成链状肽含 (n−1) 个肽键，完全水解耗 (n−1) 分子水。',
+      text: '【反应方向与水解断键】：常规脱水缩合与酸/碱催化水解条件不同，不互为可逆反应（高中方程式一般用 → 表示）；水解切断肽键中的 C—N 单键；n 个氨基酸形成链状肽含 (n−1) 个肽键，完全水解耗 (n−1) 分子水。',
       level: 'info',
     })
   }
@@ -502,7 +502,7 @@ export function getMechanismGaokaoPoints(mechanism: number) {
     case 0:
       return [
         { text: '【教材主线】1,3-丁二烯与 Br₂ 发生 1,2-加成与 1,4-加成，1,4-加成新双键位于 2,3 号碳之间。', importance: 'core' as const },
-        { text: '【信息题素材】马氏规则：不对称烯烃加成时 H⁺ 加在含 H 多的碳上；过氧化物反马氏加成仅适用 HBr。', importance: 'gaokao' as const },
+        { text: '【信息题素材】马氏规则：不对称烯烃加成时 H 加在含 H 多的碳上；过氧化物反马氏加成仅适用 HBr。', importance: 'gaokao' as const },
       ]
     case 1:
       return [
@@ -528,7 +528,7 @@ export function getMechanismGaokaoPoints(mechanism: number) {
       ]
     case 5:
       return [
-        { text: '肽键的结构简式为 -CO-NH-，两端分别为氨基端与羧基端。', importance: 'basic' as const },
+        { text: '【教材主线】选必三命名规范：小分子中 —CO—NH— 称酰胺基（可由胺的酰基化制得），多肽/蛋白质中称肽键；二者水解均断裂 C—N 单键。', importance: 'core' as const },
         { text: '蛋白质水解断裂 C—N 单键，加水生成氨基酸；酸性介质中氨基成盐，碱性介质中羧基成盐。', importance: 'core' as const },
       ]
     default:
@@ -605,7 +605,8 @@ export function getMechanismSyllabusTier(
   mechanism: number,
   conditionMode: number = 0
 ): '教材主线' | '信息题素材' {
-  if (mechanism === 8 && conditionMode === 1) return '信息题素材'
+  if (mechanism === 0 && conditionMode === 0) return '信息题素材'
+  if (mechanism === 8) return '信息题素材'
   if (mechanism === 9 && conditionMode === 0) return '信息题素材'
   return '教材主线'
 }

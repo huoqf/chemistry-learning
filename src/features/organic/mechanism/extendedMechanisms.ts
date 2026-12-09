@@ -38,9 +38,9 @@ export const EXTENDED_MECHANISM_DETAILS: Record<
   8: {
     id: 'alkene-ox-hcn',
     name: '烯烃氧化断键与羰基增碳',
-    subtitle: 'KMnO₄ 断双键 vs 【信息题素材】HCN 加成',
+    subtitle: '【信息题素材】KMnO₄ 断双键规律 vs HCN 增碳',
     cleavageFormula: 'CH₃-CH=C(CH₃)₂ —(酸性 KMnO₄)→ CH₃COOH + (CH₃)₂C=O',
-    ruleTip: '【教材主线】酸性 KMnO₄ 切断 C=C 双键：=CH₂ 氧化为 CO₂，=CHR 氧化为 —COOH，=CR₂ 氧化为酮；【信息题素材】醛酮与 HCN 加成断 C=O π 键实现碳链 +1。',
+    ruleTip: '【信息题素材】酸性 KMnO₄ 彻底切断 C=C 双键的取代产物规律（=CH₂→CO₂，=CHR→—COOH，=CR₂→酮）常用于有机推断反推骨架（教材主线要求烯烃能使酸性 KMnO₄ 褪色）；醛酮与 HCN 加成断 C=O π 键实现碳链 +1。',
   },
   9: {
     id: 'nitrogen-polymer',
@@ -69,9 +69,9 @@ export const EXTENDED_CONTRAST_MATRICES = [
   },
   {
     mechanism: 8,
-    title: '碳骨架重构：烯烃 KMnO₄ 切断 vs 【信息题素材】醛酮 HCN 增碳',
-    reactionA: '【教材主线】氧化断键：=CH₂→CO₂，=CHR→—COOH，=CR₂→>C=O（反推拼接去氧成双键）',
-    reactionB: '【信息题素材】亲核增碳：R-CHO + HCN → R-CH(OH)CN ➔ 水解得 R-CH(OH)COOH',
+    title: '【信息题素材】碳骨架重构：烯烃 KMnO₄ 切断规律 vs 醛酮 HCN 增碳',
+    reactionA: '【信息题素材】氧化断键：=CH₂→CO₂，=CHR→—COOH，=CR₂→>C=O（反推拼接去氧成双键）',
+    reactionB: '【信息题素材】加成增碳：R-CHO + HCN → R-CH(OH)CN ➔ 水解得 R-CH(OH)COOH',
     memoryTip: '口诀：“单氢成酸双氢二，无氢成酮记住它；氢氰加成碳加一，水解即得羟基酸”。',
   },
   {
@@ -99,7 +99,7 @@ export const EXTENDED_TEACHING_GUIDES: Record<
     observationGuide: '依次切换四种条件模式，观察断键位置从苯环 C—H 向侧链 α-C—H 的转移。',
   },
   8: {
-    condition: '酸性 KMnO₄ 加热氧化断键；或【信息题素材】碱催化与 HCN 加成',
+    condition: '【信息题素材】酸性 KMnO₄ 加热氧化断键反推双键位置；或碱催化与 HCN 加成增碳',
     coreQuestion: '已知烯烃被 KMnO₄ 氧化后只生成丙酮和乙酸，如何反推出原烯烃的精确结构简式？',
     observationGuide: '观察阶段 1 中 C=C 双键 σ 键与 π 键同时断开，并将两种氧化产物反向去氧拼回双键。',
   },
@@ -140,7 +140,7 @@ export function getExtendedMechanismQuantities(
     case 8:
       return [
         { label: '反应历程阶段', value: stageLabels[stage], unit: '' },
-        { label: '反应类型', value: conditionMode === 1 ? '【信息题素材】羰基 HCN 加成' : '【教材主线】烯烃 KMnO₄ 断键', unit: conditionMode === 1 ? '碳链 +1' : '定双键位置' },
+        { label: '反应类型', value: conditionMode === 1 ? '【信息题素材】羰基 HCN 加成' : '【信息题素材】烯烃 KMnO₄ 断键规律', unit: conditionMode === 1 ? '碳链 +1' : '定双键位置' },
         { label: '断键特征', value: conditionMode === 1 ? '断 C=O π 键与 H—CN' : '彻底切断 C=C (σ+π)', unit: '' },
       ]
     case 9:
@@ -188,7 +188,7 @@ export function getExtendedMechanismFormulas(
         return [{ name: '【教材主线】甲苯苯环邻对位催化溴代', latex: '\\mathrm{C_6H_5CH_3 + Br_2} \\xrightarrow{\\mathrm{FeBr_3}} \\mathrm{Br{-}C_6H_4{-}CH_3 + HBr}', condition: '液溴 (非溴水) + FeBr₃ 催化', note: '生成邻溴甲苯与对溴甲苯混合物。' }]
       }
       if (conditionMode === 1) {
-        if (stage === 0) return [{ name: '【教材主线】甲苯与氯气光照始态', latex: '\\mathrm{C_6H_5CH_3 + Cl_2}', condition: '光照 (hν)', note: '光照条件下发生自由基取代，进攻侧链甲基。' }]
+        if (stage === 0) return [{ name: '【教材主线】甲苯与氯气光照始态', latex: '\\mathrm{C_6H_5CH_3 + Cl_2}', condition: '光照 (hν)', note: '光照条件下侧链甲基上的 C—H 键断裂发生取代。' }]
         if (stage === 1) return [{ name: '【教材主线】侧链 α-C—H 断键过渡', latex: '\\mathrm{C_6H_5CH_2{-}H + Cl{-}Cl} \\xrightarrow{\\text{光照}} [\\text{断甲基 }\\alpha\\text{-C{-}H}\\text{ 与 }\\mathrm{Cl{-}Cl}]', condition: '苯环完全保留', note: '区别于 FeBr₃ 催化进苯环的“氯甲苯”。' }]
         return [{ name: '【教材主线】甲苯侧链光照氯代（得氯化苄）', latex: '\\mathrm{C_6H_5CH_3 + Cl_2} \\xrightarrow{\\text{光照}} \\mathrm{C_6H_5CH_2Cl + HCl}', condition: 'Cl₂ + 光照', note: '产物规范命名为苯基氯甲烷（俗称氯化苄/苄氯），注意与氯甲苯区分。' }]
       }
@@ -203,13 +203,13 @@ export function getExtendedMechanismFormulas(
 
     case 8:
       if (conditionMode === 1) {
-        if (stage === 0) return [{ name: '【信息题素材】乙醛与 HCN 反应物', latex: '\\mathrm{CH_3CHO + HCN}', condition: '碱催化', note: '羰基碳带部分正电荷，易受亲核试剂加成。' }]
+        if (stage === 0) return [{ name: '【信息题素材】乙醛与 HCN 反应物', latex: '\\mathrm{CH_3CHO + HCN}', condition: '碱催化', note: '羰基碳带部分正电荷 (δ⁺)，氧带部分负电荷 (δ⁻)，断 C=O π 键发生加成。' }]
         if (stage === 1) return [{ name: '【信息题素材】断 C=O π 键与 H—CN 过渡', latex: '\\mathrm{CH_3CH{=}O + H{-}CN} \\longrightarrow [\\text{断 }\\mathrm{C{=}O}\\;\\pi\\text{ 键与 }\\mathrm{H{-}CN}]', condition: '碳链增长 +1', note: '—CN 接在羰基碳上，—H 接在氧原子上。' }]
         return [{ name: '【信息题素材】乙醛与 HCN 加成及水解增碳链路', latex: '\\mathrm{CH_3CHO + HCN} \\longrightarrow \\mathrm{CH_3CH(OH)CN} \\xrightarrow{\\mathrm{H_3O^+}} \\mathrm{CH_3CH(OH)COOH}', condition: '碱催化 HCN 加成，随后酸性水解', note: '有机合成核心增碳途径之一，直接构建 α-羟基酸骨架。' }]
       }
-      if (stage === 0) return [{ name: '【教材主线】不对称烯烃与酸性 KMnO₄ 始态', latex: '\\mathrm{CH_3{-}CH{=}C(CH_3)_2}', condition: '酸性 KMnO₄ 溶液', note: '左侧双键碳连 1 个 H（=CHR），右侧双键碳无 H（=CR₂）。' }]
-      if (stage === 1) return [{ name: '【教材主线】C=C 双键彻底断裂过渡', latex: '\\mathrm{CH_3{-}CH{=}C(CH_3)_2} \\xrightarrow{\\mathrm{KMnO_4/H^+}} [\\text{彻底切断 }\\mathrm{C{=}C}\\text{ 双键 }(\\sigma+\\pi)]', condition: '两端双键碳分别氧化', note: '=CH₂→CO₂，=CHR→—COOH，=CR₂→>C=O。' }]
-      return [{ name: '【教材主线】不对称烯烃酸性 KMnO₄ 氧化断键', latex: '\\mathrm{CH_3{-}CH{=}C(CH_3)_2} \\xrightarrow{\\mathrm{KMnO_4/H^+}} \\mathrm{CH_3COOH + (CH_3)_2C{=}O}', condition: '酸性 KMnO₄ 强氧化切断 C=C', note: '逆推原烯烃时，删去产物中的 =O 后直接双键拼接。' }]
+      if (stage === 0) return [{ name: '【信息题素材】不对称烯烃与酸性 KMnO₄ 始态', latex: '\\mathrm{CH_3{-}CH{=}C(CH_3)_2}', condition: '酸性 KMnO₄ 溶液', note: '左侧双键碳连 1 个 H（=CHR），右侧双键碳无 H（=CR₂）。' }]
+      if (stage === 1) return [{ name: '【信息题素材】C=C 双键彻底断裂过渡', latex: '\\mathrm{CH_3{-}CH{=}C(CH_3)_2} \\xrightarrow{\\mathrm{KMnO_4/H^+}} [\\text{彻底切断 }\\mathrm{C{=}C}\\text{ 双键 }(\\sigma+\\pi)]', condition: '两端双键碳分别氧化', note: '=CH₂→CO₂，=CHR→—COOH，=CR₂→>C=O。' }]
+      return [{ name: '【信息题素材】不对称烯烃酸性 KMnO₄ 氧化断键', latex: '\\mathrm{CH_3{-}CH{=}C(CH_3)_2} \\xrightarrow{\\mathrm{KMnO_4/H^+}} \\mathrm{CH_3COOH + (CH_3)_2C{=}O}', condition: '酸性 KMnO₄ 强氧化切断 C=C', note: '逆推原烯烃时，删去产物中的 =O 后直接双键拼接。' }]
 
     case 9:
       if (conditionMode === 1) {
@@ -275,7 +275,7 @@ export function getExtendedMechanismGaokaoPoints(mechanism: number) {
       ]
     case 8:
       return [
-        { text: '由 KMnO₄ 氧化产物反推原烯烃结构：删去新增的 =O（羧基变 =CH-，酮基变 =C<，CO₂ 变 =CH₂）重新连接双键；HCN 加成增碳属【信息题素材】。', importance: 'gaokao' as const },
+        { text: '【信息题素材】由 KMnO₄ 氧化取代产物反推原烯烃结构（=CH₂→CO₂、=CHR→—COOH、=CR₂→>C=O；教材主线要求烯烃使酸性 KMnO₄ 溶液褪色）；HCN 加成增碳亦属【信息题素材】。', importance: 'gaokao' as const },
       ]
     case 9:
       return [

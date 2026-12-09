@@ -27,7 +27,9 @@ describe('OrganicMechanismCanvas Component', () => {
 
     expect(screen.getByText('母题六：有机反应机理与键位断裂重组')).toBeDefined()
     expect(screen.getByText('图谱探究')).toBeDefined()
-    // 顶部课标层级徽章
+    // 顶部课标层级徽章：默认丙烯马氏加成为信息题素材，切换至 1,3-丁二烯 1,4-加成后为教材主线
+    expect(screen.getAllByText('信息题素材').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByText('1,3-丁二烯 1,4-加成'))
     expect(screen.getAllByText('教材主线').length).toBeGreaterThan(0)
   })
 
@@ -38,7 +40,7 @@ describe('OrganicMechanismCanvas Component', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText('丙烯 (CH₃-CH=CH₂) + HCl 亲电加成 (马氏规则)')).toBeDefined()
+    expect(screen.getByText('丙烯 (CH₃-CH=CH₂) + HCl 加成 (马氏规则)')).toBeDefined()
 
     fireEvent.click(screen.getByText('卤代烃消去取代'))
     expect(screen.getByText(/2-溴丁烷消去反应/)).toBeDefined()
@@ -93,7 +95,7 @@ describe('OrganicMechanismCanvas Component', () => {
     )
 
     expect(screen.getByText('高考实验条件与设问指引')).toBeDefined()
-    expect(screen.getByText(/HCl 中的 H⁺ 优先加在/i)).toBeDefined()
+    expect(screen.getByText(/HCl 中的 H 优先加在/i)).toBeDefined()
     expect(screen.getAllByText(/马氏规则/)[0]).toBeDefined()
     expect(container.textContent).not.toContain('【【')
 
@@ -227,7 +229,7 @@ describe('OrganicMechanismCanvas Component', () => {
     fireEvent.click(screen.getByRole('switch'))
     expect(screen.getAllByText(/叔丁醇无 α-H/i)[0]).toBeDefined()
 
-    fireEvent.click(screen.getByText('条件控向总表 (16组)'))
+    fireEvent.click(screen.getByText('条件控向总表 (19组)'))
     expect(screen.getByText('限定条件同分异构体 · 基团组合与对称定位速查')).toBeDefined()
     // 找到醇催化氧化行并点击定位动画
     const jumpBtns = screen.getAllByText('定位动画')

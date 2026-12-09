@@ -139,7 +139,7 @@ export function EliminationScene({
                 strokeDasharray="4,3"
               />
               <text x={130} y={26} textAnchor="middle" fill={REACTION_COLORS.cleavage} fontSize={font(FONT.annotation)} fontWeight="bold">
-                {isSubstitution ? '✂ 切断 C-Br 键 (亲核取代)' : '✂ 脱 HBr (脱含 H 少的 β-氢)'}
+                {isSubstitution ? '✂ 切断 C-Br 键 (水解取代)' : '✂ 脱 HBr (脱含 H 少的 β-氢)'}
               </text>
               <text x={130} y={48} textAnchor="middle" fill={colors.neutral[700]} fontSize={font(FONT.small)}>
                 {isSubstitution ? 'NaOH 水溶液, Δ (水解成醇)' : 'NaOH 醇溶液, Δ (消去成烯)'}

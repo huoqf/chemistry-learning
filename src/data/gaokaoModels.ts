@@ -213,7 +213,7 @@ export const gaokaoModels: GaokaoModelNode[] = [
     category: 'master-model',
     title: '母题六：有机反应机理与键位断裂重组',
     subtitle: '有机推断大题·官能团、断键位置与反应条件矩阵',
-    description: '演示 12 大有机断键机理（烯烃与共轭二烯加成、卤代烃消去/取代、醇氧化与170℃/140℃脱水、芳香烃四向控向、酯化¹⁸O与酚酯耗2碱、酚溴代与缩聚、肽键缩合/水解、烯烃氧化断键与HCN增碳、含氮转化与高聚物反推、醛基氧化还原、烷烃取代与炔烃加成），附 16 组条件控向总表。',
+    description: '演示 12 大有机断键机理（烯烃与共轭二烯加成、卤代烃消去/取代、醇氧化与170℃/140℃脱水、芳香烃四向控向、酯化¹⁸O与酚酯耗2碱、酚溴代与缩聚、肽键缩合/水解、烯烃氧化断键与HCN增碳、含氮转化与高聚物反推、醛基氧化还原、烷烃取代与炔烃加成），附 19 组条件控向总表。',
     toolRoute: '/gaokao-tool/model-organic-mechanism',
     iconName: 'Dna',
     badgeText: '断键重组',
