@@ -98,6 +98,18 @@ export function solveEquilibriumAlpha(
   return Math.min(0.9999, Math.max(0.0001, (lo + hi) / 2))
 }
 
+/** 压强平衡常数 Kp 的单位（p 以 kPa 计）：(kPa)^Δng；Δng = 0 时无单位。 */
+export function kpUnitLabel(dng: number): string {
+  if (dng === 0) return ''
+  const sup: Record<string, string> = { '-3': 'kPa⁻³', '-2': 'kPa⁻²', '-1': 'kPa⁻¹', '1': 'kPa', '2': 'kPa²' }
+  return sup[String(dng)] ?? 'kPa^' + dng
+}
+
+/** 将标准平衡常数 K°（p° = 100 kPa）换算为以 kPa 为单位的 Kp：Kp = K° × (100 kPa)^Δng。 */
+export function formatKpInKpa(system: ReactionSystemConfig, kStandard: number): string {
+  return formatEquilibriumK(kStandard * Math.pow(100, system.gasMolesDiff))
+}
+
 export function calcLnKp(system: ReactionSystemConfig, tempK: number): number {
   return (-system.deltaH * 1000) / (R_GAS * tempK) + system.deltaS / R_GAS
 }
@@ -432,7 +444,7 @@ export function buildCompetitionData(
   system: ReactionSystemConfig,
   params: NexusParams,
   currentLnK: number,
-  currentKDisplay: string,
+  currentK: number,
 ): CompetitionData {
   const baseMainEa = 65
   const baseSideEa = 98
@@ -473,7 +485,7 @@ export function buildCompetitionData(
   let equilibriumSummary = ''
   let totalMolesEq = 1
   let kpFormulaLatex = ''
-  let kpUnit = '以 P/100 kPa 折算'
+  let kpUnit = `Kp 单位：${kpUnitLabel(system.gasMolesDiff)}（p 以 kPa 计）`
 
   if (system.id === 'no2-n2o4') {
     const nNO2 = 2 * (1 - alpha)
@@ -483,7 +495,7 @@ export function buildCompetitionData(
     deltaSummary = `Δn(NO₂)=-${(2 * alpha).toFixed(2)}, Δn(N₂O₄)=+${alpha.toFixed(2)}`
     equilibriumSummary = `n(NO₂)=${nNO2.toFixed(2)}, n(N₂O₄)=${nN2O4.toFixed(2)}, n总=${totalMolesEq.toFixed(2)}`
     kpFormulaLatex = 'K_p = \\frac{p(\\mathrm{N_2O_4})}{p^2(\\mathrm{NO_2})}'
-    kpUnit = '以 P/100 kPa 折算'
+    kpUnit = `Kp 单位：${kpUnitLabel(system.gasMolesDiff)}（p 以 kPa 计）`
   } else if (system.id === 'c-co2-reforming') {
     const nCO2 = 1 - alpha
     const nCO = 2 * alpha
@@ -492,7 +504,7 @@ export function buildCompetitionData(
     deltaSummary = `Δn(CO₂)=-${alpha.toFixed(2)}, Δn(CO)=+${(2 * alpha).toFixed(2)}`
     equilibriumSummary = `n(CO₂)=${nCO2.toFixed(2)}, n(CO)=${nCO.toFixed(2)}, n总(气)=${totalMolesEq.toFixed(2)}`
     kpFormulaLatex = 'K_p = \\frac{p^2(\\mathrm{CO})}{p(\\mathrm{CO_2})} \\; (\\text{固体 C 不计入})'
-    kpUnit = '以 P/100 kPa 折算'
+    kpUnit = `Kp 单位：${kpUnitLabel(system.gasMolesDiff)}（p 以 kPa 计）`
   } else if (system.id === 'hi-synthesis') {
     const nH2 = 1 - alpha
     const nI2 = 1 - alpha
@@ -502,7 +514,7 @@ export function buildCompetitionData(
     deltaSummary = `Δn(H₂)=-${alpha.toFixed(2)}, Δn(I₂)=-${alpha.toFixed(2)}, Δn(HI)=+${(2 * alpha).toFixed(2)}`
     equilibriumSummary = `n(H₂)=${nH2.toFixed(2)}, n(I₂)=${nI2.toFixed(2)}, n(HI)=${nHI.toFixed(2)}, n总=2.00`
     kpFormulaLatex = 'K_p = \\frac{p^2(\\mathrm{HI})}{p(\\mathrm{H_2})\\cdot p(\\mathrm{I_2})} = \\frac{4\\alpha^2}{(1-\\alpha)^2}'
-    kpUnit = '无量纲 (Δng = 0)'
+    kpUnit = 'Kp 无单位（Δng = 0）'
   } else if (system.id === 'nh3-synthesis') {
     const nN2 = 1 - alpha
     const nH2 = 3 * (1 - alpha)
@@ -512,7 +524,7 @@ export function buildCompetitionData(
     deltaSummary = `Δn(N₂)=-${alpha.toFixed(2)}, Δn(H₂)=-${(3 * alpha).toFixed(2)}, Δn(NH₃)=+${(2 * alpha).toFixed(2)}`
     equilibriumSummary = `n(N₂)=${nN2.toFixed(2)}, n(H₂)=${nH2.toFixed(2)}, n(NH₃)=${nNH3.toFixed(2)}, n总=${totalMolesEq.toFixed(2)}`
     kpFormulaLatex = 'K_p = \\frac{p^2(\\mathrm{NH_3})}{p(\\mathrm{N_2})\\cdot p^3(\\mathrm{H_2})}'
-    kpUnit = '以 P/100 kPa 折算'
+    kpUnit = `Kp 单位：${kpUnitLabel(system.gasMolesDiff)}（p 以 kPa 计）`
   } else if (system.id === 'ozone-formation') {
     const nO2 = 3 * (1 - alpha)
     const nO3 = 2 * alpha
@@ -521,7 +533,7 @@ export function buildCompetitionData(
     deltaSummary = `Δn(O₂)=-${(3 * alpha).toFixed(2)}, Δn(O₃)=+${(2 * alpha).toFixed(2)}`
     equilibriumSummary = `n(O₂)=${nO2.toFixed(2)}, n(O₃)=${nO3.toFixed(2)}, n总=${totalMolesEq.toFixed(2)}`
     kpFormulaLatex = 'K_p = \\frac{p^2(\\mathrm{O_3})}{p^3(\\mathrm{O_2})}'
-    kpUnit = '以 P/100 kPa 折算'
+    kpUnit = `Kp 单位：${kpUnitLabel(system.gasMolesDiff)}（p 以 kPa 计）`
   } else {
     const nCO = 1 - alpha
     const nH2 = 2 * (1 - alpha)
@@ -531,14 +543,12 @@ export function buildCompetitionData(
     deltaSummary = `Δn(CO)=-${alpha.toFixed(2)}, Δn(H₂)=-${(2 * alpha).toFixed(2)}, Δn(CH₃OH)=+${alpha.toFixed(2)}`
     equilibriumSummary = `n(CO)=${nCO.toFixed(2)}, n(H₂)=${nH2.toFixed(2)}, n(CH₃OH)=${nCH3OH.toFixed(2)}, n总=${totalMolesEq.toFixed(2)}`
     kpFormulaLatex = 'K_p = \\frac{p(\\mathrm{CH_3OH})}{p(\\mathrm{CO})\\cdot p^2(\\mathrm{H_2})}'
-    kpUnit = '以 P/100 kPa 折算'
+    kpUnit = `Kp 单位：${kpUnitLabel(system.gasMolesDiff)}（p 以 kPa 计）`
   }
 
   return {
     eaMain: round1(eaMain),
     eaSide: round1(eaSide),
-    deltaHMain: -45,
-    deltaHSide: -90,
     currentMainSelectivity: calcSelectivity(params.temperature),
     points,
     kpThreeLine: {
@@ -549,7 +559,7 @@ export function buildCompetitionData(
       alphaPercent: round1(alpha * 100),
       kpFormulaLatex,
       kpUnit,
-      kpValueDisplay: currentKDisplay,
+      kpValueDisplay: formatKpInKpa(system, currentK),
     },
   }
 }

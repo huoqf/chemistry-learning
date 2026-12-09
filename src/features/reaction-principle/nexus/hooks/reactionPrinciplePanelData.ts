@@ -2,6 +2,7 @@ import type { ChemistryQuantity, Formula, GaokaoPoint, WarningItem } from '@/com
 import { CHEMISTRY_COLORS, colors } from '@/theme'
 import type { NexusParams } from '../types'
 import type { ReactionPrincipleChemistryResult } from './useReactionPrincipleChemistry'
+import { formatKpInKpa, kpUnitLabel } from './equilibriumSolvers'
 
 export interface RightPanelData {
   quantities: ChemistryQuantity[]
@@ -151,7 +152,7 @@ export function buildRightPanelData(
         { label: '体系温度 T', value: String(params.temperature), unit: 'K', color: CHEMISTRY_COLORS.temperature },
         { label: '体系总压 P', value: String(params.pressure), unit: 'kPa', color: CHEMISTRY_COLORS.pressure },
         baseDeltaHQuantity,
-        { label: '压强平衡常数 Kp', value: vantHoffData.currentKDisplay, unit: '', color: colors.success[500] },
+        { label: '压强平衡常数 Kp', value: formatKpInKpa(system, vantHoffData.currentK), unit: kpUnitLabel(system.gasMolesDiff), color: colors.success[500] },
       ],
       formulas: [
         reactionFormula,
@@ -230,13 +231,13 @@ export function buildRightPanelData(
         {
           name: '范特霍夫线性关系（信息题素材）',
           latex: '\\ln K = -\\frac{\\Delta H}{R} \\cdot \\frac{1}{T} + C',
-          note: `【信息题素材】ln K 与 1/T 呈线性关系，直线斜率 k = -ΔH/R（R = 8.314 J/(mol·K)）。${system.deltaH < 0 ? '放热反应斜率为正，向右（降温）ln K 增大。' : '吸热反应斜率为负，向右（降温）ln K 减小。'}`,
+          note: `【信息题素材】ln K 与 1/T 呈线性关系，直线斜率 = -ΔH/R（R = 8.314 J/(mol·K)，仅作信息题素材，不要求记忆推导）。${system.deltaH < 0 ? '放热反应斜率为正，向右（降温）ln K 增大。' : '吸热反应斜率为负，向右（降温）ln K 减小。'}`,
           level: 'core',
         },
         {
           name: '速率常数与平衡常数关联',
           latex: 'K = \\frac{k_{\\text{正}}}{k_{\\text{逆}}} \\implies \\ln K = \\ln k_{\\text{正}} - \\ln k_{\\text{逆}}',
-          note: '【教材主线】平衡时 v正 = v逆，故平衡常数 K 等于正、逆反应速率常数之比；ΔH = Ea(正) - Ea(逆) 决定两线斜率差。',
+          note: '【教材主线】对基元反应，平衡时 v正 = v逆，故平衡常数 K 等于正、逆反应速率常数之比（题设给出 v正、v逆 表达式时适用）；ΔH = Ea(正) - Ea(逆) 决定两线斜率差。',
           level: 'important',
         },
       ],
@@ -331,7 +332,7 @@ export function buildRightPanelData(
       { label: '主路径活化能 Ea1', value: competitionData.eaMain, unit: 'kJ/mol', color: colors.success[500] },
       { label: '副路径活化能 Ea2', value: competitionData.eaSide, unit: 'kJ/mol', color: colors.danger[500] },
       { label: '主产物选择性 (示意)', value: `${competitionData.currentMainSelectivity}%`, unit: '', color: colors.primary[500] },
-      { label: '当前工况 Kp', value: competitionData.kpThreeLine.kpValueDisplay, unit: '', color: colors.secondary[500] },
+      { label: '当前工况 Kp', value: competitionData.kpThreeLine.kpValueDisplay, unit: kpUnitLabel(system.gasMolesDiff), color: colors.secondary[500] },
     ],
     formulas: [
       {

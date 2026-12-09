@@ -130,7 +130,7 @@ export const REACTION_SYSTEMS: Record<SystemReactionId, ReactionSystemConfig> = 
     shortLabel: '臭氧生成 (非自发)',
     equation: '3\\mathrm{O_2(g)} \\rightleftharpoons 2\\mathrm{O_3(g)}',
     deltaH: 285.4,
-    deltaS: -137.4, // 298 K 文献值：2×238.9 - 3×205.2
+    deltaS: -137.8, // 298 K 文献值：2×238.9 - 3×205.2
     baseEaForward: 340.0,
     baseEaReverse: 54.6,
     gasMolesDiff: -1,

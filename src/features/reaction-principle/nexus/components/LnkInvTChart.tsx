@@ -54,7 +54,7 @@ export const LnkInvTChart: React.FC<LnkInvTChartProps> = ({
         </div>
         <div className="flex-1 min-h-0 w-full relative">
           <BaseChart
-            title={`T = ${temperature} K: ln K = ${currentLnK}, Kp ≈ ${vantHoffData.currentKDisplay}`}
+            title={`T = ${temperature} K: ln K = ${currentLnK}, K（p°=100 kPa）≈ ${vantHoffData.currentKDisplay}`}
             xLabel="(1000/T) / K⁻¹"
             yLabel="ln K"
             xDomain={invTDomain}

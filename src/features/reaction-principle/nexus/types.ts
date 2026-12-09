@@ -138,8 +138,6 @@ export interface KpThreeLineData {
 export interface CompetitionData {
   eaMain: number
   eaSide: number
-  deltaHMain: number
-  deltaHSide: number
   currentMainSelectivity: number
   points: CompetitionPoint[]
   kpThreeLine: KpThreeLineData

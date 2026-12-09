@@ -81,9 +81,9 @@ export function useReactionPrincipleChemistry(params: NexusParams) {
         system,
         params,
         vantHoffData.currentLnK,
-        vantHoffData.currentKDisplay,
+        vantHoffData.currentK,
       ),
-    [system, params, vantHoffData.currentLnK, vantHoffData.currentKDisplay],
+    [system, params, vantHoffData.currentLnK, vantHoffData.currentK],
   )
 
   const history = useMemo(() => buildLeChatelierHistory(system, params), [system, params])
