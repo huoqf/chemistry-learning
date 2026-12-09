@@ -88,7 +88,7 @@ export const vseprHybridQuizData: ModelQuizData = {
         { label: 'C', text: 'NO₃⁻ 中心 N 原子含有 1 对孤电子对', isCorrect: false },
         { label: 'D', text: 'CO₃²⁻ 中 C-O 键长完全不相等', isCorrect: false },
       ],
-      modelAlignmentAnalysis: '【母题模型对齐】：考查 sp² 杂化与等电子体技巧（原子总数相同、价电子总数相同）。CO₃²⁻ 电子对数 = 3 + (4+2-6)/2 = 3，sp² 杂化，平面三角形，含有 4 中心 6 电子的大 π 键 (Π₄⁶)。',
+      modelAlignmentAnalysis: '【母题模型对齐】：考查 sp² 杂化与等电子体技巧（原子总数相同、价电子总数相同）。CO₃²⁻ 电子对数 = 3 + (4+2-6)/2 = 3，sp² 杂化，平面三角形，含有 4 中心 6 电子的大 π 键 (Π₄⁶，【信息题素材】记号)。',
       detailedExplanation: 'CO₃²⁻ 与 NO₃⁻ 原子总数均为 4 且价电子总数均为 24，中心原子均为 sp² 杂化，无孤电子对，均为平面三角形，3 个共价键完全等同。',
     },
     {

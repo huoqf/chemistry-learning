@@ -47,7 +47,7 @@ export function useVseprChemistry(molecule: VseprMoleculeData): VseprChemistryRe
       const termsPlain = ligandTerms.map((t) => `${t.count}×${t.need}`).join(' + ')
       const ligandSummary = ligandTerms.map((t) => `${t.count} 个 ${t.symbol}(b=${t.need})`).join('、')
       vseprFormulaText = `\\begin{aligned} \\text{价层对数} &= x + \\frac{a${chargeSymbolTex} - \\sum b_i}{2} \\\\[2pt] &= ${x} + \\frac{${a}${chargeNumTex} - (${termsTex})}{2} = ${vseprPairs} \\end{aligned}`
-      step2Text = `2. ${isMultiCenter ? '聚焦单个中心原子，' : ''}配位原子数 x = ${x} (${ligandSummary})；`
+      step2Text = `2. ${isMultiCenter ? '聚焦单个中心原子，' : ''}配位原子数 x = ${x} (${ligandSummary}${isMultiCenter ? '；多中心有机分子亦可直接按“σ 键数 + 孤电子对数”判定杂化' : ''})；`
       step3Text = `3. 代入公式计算中心原子孤电子对数 n = [${a}${chargeNumTex} - (${termsPlain})] / 2 = ${lonePairs}；`
     } else {
       vseprFormulaText = `\\begin{aligned} \\text{价层对数} &= x + \\frac{a${chargeSymbolTex} - xb}{2} \\\\[2pt] &= ${x} + \\frac{${a}${chargeNumTex} - ${x} \\times ${b}}{2} = ${vseprPairs} \\end{aligned}`
@@ -81,6 +81,15 @@ ${step5Header}
     } else if (id === 'nf3') {
       lonePairRepulsionDescription =
         '中心 N 含 1 对孤电子对；因配位原子电负性 F > H，N-F 成键电子对强烈偏向 F 原子、远离 N 核，成键对排斥力减小而孤对排斥占优，故键角被压至 102.5°（小于 NH₃ 的 107.3°）。'
+    } else if (id === 'of2') {
+      lonePairRepulsionDescription =
+        '中心 O 含 2 对孤电子对；因配位原子电负性 F > H，O-F 成键电子对更偏向 F 原子、远离 O 核，成键对排斥减弱而孤对排斥占优，故键角被压缩至 103.3°（小于 H₂O 的 104.5°）。'
+    } else if (id === 'pcl3') {
+      lonePairRepulsionDescription =
+        '中心 P 含 1 对孤电子对；孤电子对对成键电子对的排斥力大于成键对间排斥，将 Cl-P-Cl 键角压缩至 100.3°（小于理想正四面体角 109.5°），呈三角锥形极性分子。'
+    } else if (id === 'cocl2') {
+      lonePairRepulsionDescription =
+        '中心 C 无孤电子对，但 C=O 双键电子云密度大且配位 Cl 原子电负性大于 H，共同使单键夹角被压小至 ∠Cl-C-Cl = 111.8°（小于甲醛 HCHO 的 116.5°）。'
     } else if (id === 'hcho' || id === 'c2h4') {
       lonePairRepulsionDescription =
         '中心 C 无孤电子对，但双键（C=O 或 C=C）含有 σ+π 两对成键电子，电子云密度更大，对单键的排斥力强于单键间排斥，导致单键夹角被压小至 116.5°~117°。'

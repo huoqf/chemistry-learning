@@ -39,7 +39,9 @@ describe('VseprLeftPanel 分类切换、中屏播控与图例防回归测试', (
     expect(container.textContent).not.toContain('孤对/多重键挤压程度')
 
     fireEvent.click(getByRole('radio', { name: '有机极性' }))
-    expect(container.textContent).toContain('HCNHCHOCH₃ClC₂H₄C₂H₂')
+    for (const formula of ['HCN', 'HCHO', 'CH₃Cl', 'C₂H₄', 'C₂H₂', 'CCl₄', 'COCl₂']) {
+      expect(container.textContent).toContain(formula)
+    }
 
     fireEvent.click(getByRole('radio', { name: '高频离子' }))
     expect(container.textContent).toContain('CO₃²⁻')

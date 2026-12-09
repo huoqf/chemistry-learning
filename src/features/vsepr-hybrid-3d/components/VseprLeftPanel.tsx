@@ -64,7 +64,7 @@ export const VseprLeftPanel: React.FC<VseprLeftPanelProps> = ({
   return (
     <LeftPanel>
       {/* 1. 分类选择高考目标微粒 */}
-      <LeftPanelSection title="高考必考微粒库（32 种）">
+      <LeftPanelSection title="高考高频微粒库（33 主线 + 4 信息素材）">
         <div className="space-y-2.5">
           <SegmentedControl
             options={categoryOptions}
@@ -136,14 +136,15 @@ export const VseprLeftPanel: React.FC<VseprLeftPanelProps> = ({
           </div>
 
           <div>
-            <p className="font-semibold text-slate-700 mb-1">电负性对比 (NH₃&gt;NF₃&gt;PH₃；H₂O&gt;H₂S)：</p>
+            <p className="font-semibold text-slate-700 mb-1">电负性对比 (NH₃&gt;NF₃&gt;PH₃；H₂O&gt;OF₂&gt;H₂S)：</p>
             <div className="grid grid-cols-3 gap-1">
               <OptionButton label="NH₃" selected={selectedMoleculeId === 'nh3'} onClick={() => onSelectMoleculeId('nh3')} />
               <OptionButton label="NF₃" selected={selectedMoleculeId === 'nf3'} onClick={() => onSelectMoleculeId('nf3')} />
               <OptionButton label="PH₃" selected={selectedMoleculeId === 'ph3'} onClick={() => onSelectMoleculeId('ph3')} />
             </div>
-            <div className="grid grid-cols-2 gap-1 mt-1">
+            <div className="grid grid-cols-3 gap-1 mt-1">
               <OptionButton label="H₂O" selected={selectedMoleculeId === 'h2o'} onClick={() => onSelectMoleculeId('h2o')} />
+              <OptionButton label="OF₂" selected={selectedMoleculeId === 'of2'} onClick={() => onSelectMoleculeId('of2')} />
               <OptionButton label="H₂S" selected={selectedMoleculeId === 'h2s'} onClick={() => onSelectMoleculeId('h2s')} />
             </div>
           </div>
@@ -161,12 +162,15 @@ export const VseprLeftPanel: React.FC<VseprLeftPanelProps> = ({
           </div>
 
           <div>
-            <p className="font-semibold text-slate-700 mb-1">极性陷阱与有机共面/共线：</p>
+            <p className="font-semibold text-slate-700 mb-1">极性对照与有机共面/共线：</p>
             <div className="grid grid-cols-3 gap-1">
               <OptionButton label="O₃" selected={selectedMoleculeId === 'o3'} onClick={() => onSelectMoleculeId('o3')} />
               <OptionButton label="HCN" selected={selectedMoleculeId === 'hcn'} onClick={() => onSelectMoleculeId('hcn')} />
+              <OptionButton label="CS₂" selected={selectedMoleculeId === 'cs2'} onClick={() => onSelectMoleculeId('cs2')} />
               <OptionButton label="CH₃Cl" selected={selectedMoleculeId === 'ch3cl'} onClick={() => onSelectMoleculeId('ch3cl')} />
+              <OptionButton label="CCl₄" selected={selectedMoleculeId === 'ccl4'} onClick={() => onSelectMoleculeId('ccl4')} />
               <OptionButton label="HCHO" selected={selectedMoleculeId === 'hcho'} onClick={() => onSelectMoleculeId('hcho')} />
+              <OptionButton label="COCl₂" selected={selectedMoleculeId === 'cocl2'} onClick={() => onSelectMoleculeId('cocl2')} />
               <OptionButton label="C₂H₄" selected={selectedMoleculeId === 'c2h4'} onClick={() => onSelectMoleculeId('c2h4')} />
               <OptionButton label="C₂H₂" selected={selectedMoleculeId === 'c2h2'} onClick={() => onSelectMoleculeId('c2h2')} />
             </div>

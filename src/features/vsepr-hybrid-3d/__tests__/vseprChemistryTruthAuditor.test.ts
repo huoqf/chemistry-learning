@@ -32,8 +32,8 @@ describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', (
   }
 
   describe('防线 1：课标孤电子对公式与离子电荷修正守门', () => {
-    it('全量 32 种微粒孤电子对数与价层对数必须 100% 满足课标公式', () => {
-      expect(VSEPR_MOLECULE_LIST.length).toBe(32)
+    it('全量 37 种微粒孤电子对数与价层对数必须 100% 满足课标公式', () => {
+      expect(VSEPR_MOLECULE_LIST.length).toBe(37)
 
       VSEPR_MOLECULE_LIST.forEach((mol) => {
         const a = mol.centerValenceElectrons
@@ -174,10 +174,17 @@ describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', (
       expect(VSEPR_MOLECULE_MAP.clo4_minus.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.clo3_minus.actualAngle)
     })
 
-    it('电负性影响键角规律：NH₃ > NF₃ > PH₃ 且 H₂O > H₂S', () => {
+    it('电负性影响键角规律：NH₃ > NF₃ > PH₃ 且 H₂O > OF₂ > H₂S，以及畸变/共价键对照规律', () => {
       expect(VSEPR_MOLECULE_MAP.nh3.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.nf3.actualAngle)
       expect(VSEPR_MOLECULE_MAP.nf3.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.ph3.actualAngle)
-      expect(VSEPR_MOLECULE_MAP.h2o.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.h2s.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.h2o.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.of2.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.of2.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.h2s.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.h2o.actualAngle).toBeGreaterThan(VSEPR_MOLECULE_MAP.nh2_minus.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.cocl2.actualAngle).toBeLessThan(VSEPR_MOLECULE_MAP.hcho.actualAngle)
+      expect(VSEPR_MOLECULE_MAP.hcho.actualAngle).toBeLessThan(120)
+      expect(VSEPR_MOLECULE_MAP.pcl3.actualAngle).toBeLessThan(109.5)
+      expect(VSEPR_MOLECULE_MAP.ccl4.actualAngle).toBe(109.5)
+      expect(VSEPR_MOLECULE_MAP.cs2.actualAngle).toBe(180)
     })
 
     it('配位成键前后对比：NH₄⁺ > NH₃，而 BF₃(120°) > BF₄⁻(109.5°)', () => {
@@ -203,6 +210,7 @@ describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', (
         { molA: VSEPR_MOLECULE_MAP.so2, molB: VSEPR_MOLECULE_MAP.o3, desc: 'SO₂ 与 O₃' },
         { molA: VSEPR_MOLECULE_MAP.h2o, molB: VSEPR_MOLECULE_MAP.nh2_minus, desc: 'H₂O 与 NH₂⁻' },
         { molA: VSEPR_MOLECULE_MAP.so4_2minus, molB: VSEPR_MOLECULE_MAP.clo4_minus, desc: 'SO₄²⁻ 与 ClO₄⁻' },
+        { molA: VSEPR_MOLECULE_MAP.co2, molB: VSEPR_MOLECULE_MAP.cs2, desc: 'CO₂ 与 CS₂' },
       ]
 
       isoelectronicPairs.forEach(({ molA, molB, desc }) => {
@@ -215,7 +223,7 @@ describe('母题五：VSEPR 与杂化轨道高中化学真理性守门审计', (
   })
 
   describe('防线 6：3D 空间几何精度、比例模型防悬空与超价排布守门', () => {
-    it('全部 32 种微粒的 3D 坐标键角与声明误差 < 0.5°，且比例模型球体 100% 物理交叠', () => {
+    it('全部 37 种微粒的 3D 坐标键角与声明误差 < 0.5°，且比例模型球体 100% 物理交叠', () => {
       VSEPR_MOLECULE_LIST.forEach((mol) => {
         const atomMap = new Map(mol.atoms.map((a) => [a.id, a]))
 

@@ -5,8 +5,8 @@ import { useVseprChemistry } from '../hooks/useVseprChemistry'
 import { VSEPR_MOLECULE_LIST } from '../data/vseprData'
 
 describe('VseprRightPanel 右屏自适应公式与规范显示守门测试', () => {
-  it('全库 32 种微粒均采用 AdaptiveFormula 2 行渲染，零裸 sp2/sp3/sp3d、零英文 Lobes、零非对称极性离子', () => {
-    expect(VSEPR_MOLECULE_LIST.length).toBe(32)
+  it('全库 37 种微粒均采用 AdaptiveFormula 2 行渲染，零裸 sp2/sp3/sp3d、零英文 Lobes、零非对称极性离子', () => {
+    expect(VSEPR_MOLECULE_LIST.length).toBe(37)
 
     for (const molecule of VSEPR_MOLECULE_LIST) {
       const { result } = renderHook(() => useVseprChemistry(molecule))

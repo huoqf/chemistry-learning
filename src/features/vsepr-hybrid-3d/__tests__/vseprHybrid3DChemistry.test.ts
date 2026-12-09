@@ -4,9 +4,14 @@ import { VSEPR_MOLECULE_LIST, VSEPR_MOLECULE_MAP } from '../data/vseprData'
 import { useVseprChemistry } from '../hooks/useVseprChemistry'
 
 describe('母题五 VSEPR 与杂化轨道化学正确性测试', () => {
-  it('应当包含完整 32 种高考必考分子、离子与信息题素材', () => {
-    expect(VSEPR_MOLECULE_LIST.length).toBe(32)
+  it('应当包含完整 37 种高考高频分子、离子与信息题素材', () => {
+    expect(VSEPR_MOLECULE_LIST.length).toBe(37)
     expect(VSEPR_MOLECULE_MAP.becl2).toBeDefined()
+    expect(VSEPR_MOLECULE_MAP.cs2).toBeDefined()
+    expect(VSEPR_MOLECULE_MAP.pcl3).toBeDefined()
+    expect(VSEPR_MOLECULE_MAP.of2).toBeDefined()
+    expect(VSEPR_MOLECULE_MAP.ccl4).toBeDefined()
+    expect(VSEPR_MOLECULE_MAP.cocl2).toBeDefined()
     expect(VSEPR_MOLECULE_MAP.o3).toBeDefined()
     expect(VSEPR_MOLECULE_MAP.ph3).toBeDefined()
     expect(VSEPR_MOLECULE_MAP.h2s).toBeDefined()
@@ -78,9 +83,10 @@ describe('母题五 VSEPR 与杂化轨道化学正确性测试', () => {
     expect(rXef4.current.vseprCalculationSteps).not.toContain('sp3d2')
   })
 
-  describe('高考结构必考：32/32 全表 σ/π 键精确计数与极性判定', () => {
+  describe('高考结构必考：37/37 全表 σ/π 键精确计数与极性判定', () => {
     const SIGMA_PI_TABLE: Record<string, [number, number]> = {
       co2: [2, 2],
+      cs2: [2, 2],
       becl2: [2, 0],
       so2: [2, 1],
       o3: [2, 1],
@@ -92,9 +98,13 @@ describe('母题五 VSEPR 与杂化轨道化学正确性测试', () => {
       ph3: [3, 0],
       h2s: [2, 0],
       nf3: [3, 0],
+      pcl3: [3, 0],
+      of2: [2, 0],
       hcn: [2, 2],
       hcho: [3, 1],
       ch3cl: [4, 0],
+      ccl4: [4, 0],
+      cocl2: [3, 1],
       c2h4: [5, 1],
       c2h2: [3, 2],
       co3_2minus: [3, 1],
@@ -114,7 +124,7 @@ describe('母题五 VSEPR 与杂化轨道化学正确性测试', () => {
       xef4: [4, 0],
     }
 
-    it('32/32 全表 σ/π 键计数与平均键级自洽 (Σ bondOrder = σ + π)', () => {
+    it('37/37 全表 σ/π 键计数与平均键级自洽 (Σ bondOrder = σ + π)', () => {
       expect(Object.keys(SIGMA_PI_TABLE).sort()).toEqual(
         VSEPR_MOLECULE_LIST.map((m) => m.id).sort(),
       )
@@ -139,6 +149,11 @@ describe('母题五 VSEPR 与杂化轨道化学正确性测试', () => {
       expect(VSEPR_MOLECULE_MAP.c2h4.polarity).toBe('nonpolar')
       expect(VSEPR_MOLECULE_MAP.c2h2.polarity).toBe('nonpolar')
       expect(VSEPR_MOLECULE_MAP.becl2.polarity).toBe('nonpolar')
+      expect(VSEPR_MOLECULE_MAP.cs2.polarity).toBe('nonpolar')
+      expect(VSEPR_MOLECULE_MAP.ccl4.polarity).toBe('nonpolar')
+      expect(VSEPR_MOLECULE_MAP.pcl3.polarity).toBe('polar')
+      expect(VSEPR_MOLECULE_MAP.of2.polarity).toBe('polar')
+      expect(VSEPR_MOLECULE_MAP.cocl2.polarity).toBe('polar')
     })
 
     it('PCl₅ 三角双锥必须给出 90° 与 120° 两套键角，且不声称完全对称', () => {

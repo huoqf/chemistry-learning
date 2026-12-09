@@ -196,7 +196,7 @@ export const gaokaoModels: GaokaoModelNode[] = [
     category: 'master-model',
     title: '母题五：VSEPR 理论与杂化轨道空间构型',
     subtitle: '微观构型预测·价层互斥、电负性与键角畸变',
-    description: '3D 渲染 32 种高考高频微粒（含无机分子、有机共面/极性陷阱、阴阳离子及信息题电子域素材），动态演示 sp/sp²/sp³ 杂化轨道与未杂化 p 轨道分布、孤电子对挤压键角形变过程。',
+    description: '3D 渲染 37 种高考高频微粒（33 种教材主线微粒 + 4 种信息题电子域素材），动态演示 sp/sp²/sp³ 杂化轨道与未杂化 p 轨道分布、孤电子对挤压键角形变过程。',
     toolRoute: '/gaokao-tool/model-vsepr-hybrid-3d',
     iconName: 'Atom',
     badgeText: '立体构型',

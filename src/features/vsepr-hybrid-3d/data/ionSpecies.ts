@@ -13,7 +13,7 @@ const no3Pts = buildTrigonalPlanarPositions(1.35)
 const no2Geom = buildBentSP2Geometry(1.35, 115.0)
 const nh4Pts = buildTetrahedralPositions(1.2)
 const h3oGeom = buildTrigonalPyramidalGeometry(1.15, 107.0)
-const nh2Geom = buildBentSP3Geometry(1.14, 104.5)
+const nh2Geom = buildBentSP3Geometry(1.14, 103.0)
 const bf4Pts = buildTetrahedralPositions(1.3)
 const so4Pts = buildTetrahedralPositions(1.3)
 const so3IonGeom = buildTrigonalPyramidalGeometry(1.3, 106.0)
@@ -60,7 +60,7 @@ export const ION_SPECIES: VseprMoleculeData[] = [
     examNotes: '阴离子 VSEPR 规范：a′ = a + |q| = 4 + 2 = 6；孤对数 = (6 - 3×2)/2 = 0；价层对数 = 3，中心 C 为 sp² 杂化，平面三角形，含 Π₄⁶ 离域大 π 键。与 NO₃⁻ 原子总数相同且价电子总数相同（技巧方法：互为等电子体）。',
     sigmaBonds: 3,
     piBonds: 1,
-    piBondNote: '含 1 个离域大 π 键 Π₄⁶',
+    piBondNote: '含 1 个离域大 π 键 Π₄⁶（【信息题素材】记号）',
     polarity: 'nonpolar',
     polarityReason: '平面正三角形高度对称结构，3 个 C-O 键在空间完全等价对称。',
   },
@@ -102,7 +102,7 @@ export const ION_SPECIES: VseprMoleculeData[] = [
     examNotes: '阴离子 VSEPR 规范：a′ = 5 + 1 = 6；孤对数 = 0；价层对数 = 3，中心 N 为 sp² 杂化，平面三角形，含 Π₄⁶ 离域大 π 键。与 CO₃²⁻ 原子总数相同且价电子总数相同（互为等电子体）。',
     sigmaBonds: 3,
     piBonds: 1,
-    piBondNote: '含 1 个离域大 π 键 Π₄⁶',
+    piBondNote: '含 1 个离域大 π 键 Π₄⁶（【信息题素材】记号）',
     polarity: 'nonpolar',
     polarityReason: '平面正三角形高度对称结构，3 个 N-O 键在空间完全等价对称。',
   },
@@ -146,7 +146,7 @@ export const ION_SPECIES: VseprMoleculeData[] = [
     examNotes: '与 NO₃⁻ 构成高考经典对比：a′ = 5 + 1 = 6，孤对数 = (6 - 2×2)/2 = 1，价层对数 = 3，sp² 杂化；含 1 对孤电子对排斥呈 V形 (115° < NO₃⁻ 的 120°)，且含 Π₃⁴ 离域大 π 键。',
     sigmaBonds: 2,
     piBonds: 1,
-    piBondNote: '含 1 个离域大 π 键 Π₃⁴',
+    piBondNote: '含 1 个离域大 π 键 Π₃⁴（【信息题素材】记号）',
     polarity: 'polar',
     polarityReason: 'V形折线结构，中心含 1 对孤电子对，空间对称性低于平面正三角形 NO₃⁻。',
   },
@@ -258,7 +258,7 @@ export const ION_SPECIES: VseprMoleculeData[] = [
     molecularGeometry: 'bent',
     molecularGeometryName: 'V形 (折线形)',
     theoreticalAngle: 109.5,
-    actualAngle: 104.5,
+    actualAngle: 103.0,
     atoms: [
       { id: 'n', symbol: 'N', elementName: '氮原子', role: 'center', position: nh2Geom.centerPos, color: ATOM_COLORS.N, radius: 0.45 },
       { id: 'h1', symbol: 'H', elementName: '氢原子', role: 'terminal', position: nh2Geom.terminalPositions[0], color: ATOM_COLORS.H, radius: 0.3 },
@@ -272,16 +272,17 @@ export const ION_SPECIES: VseprMoleculeData[] = [
       { id: 'lp1', direction: nh2Geom.lonePairDirs[0], label: '孤对 1' },
       { id: 'lp2', direction: nh2Geom.lonePairDirs[1], label: '孤对 2' },
     ],
-    angles: [{ id: 'a1', atom1Id: 'h1', centerAtomId: 'n', atom2Id: 'h2', angleDegree: 104.5, displayLabel: '104.5°' }],
+    angles: [{ id: 'a1', atom1Id: 'h1', centerAtomId: 'n', atom2Id: 'h2', angleDegree: 103.0, displayLabel: '≈103°' }],
     idealAtomPositions: {
       h1: nh2Geom.idealTerminalPositions[0],
       h2: nh2Geom.idealTerminalPositions[1],
     },
-    examNotes: '氮系三连高频考题 (NH₄⁺ / NH₃ / NH₂⁻)：三者中心 N 均为 sp³ 杂化，孤电子对数依次为 0 → 1 → 2，构型依次为正四面体 → 三角锥 → V形，键角依次减小：NH₄⁺ (109.5°) > NH₃ (107.3°) > NH₂⁻ (104.5°)。',
+    examNotes: '氮系三连高频考题 (NH₄⁺ / NH₃ / NH₂⁻)：三者中心 N 均为 sp³ 杂化，孤电子对数依次为 0 → 1 → 2，构型依次为正四面体 → 三角锥 → V形，键角依次减小：NH₄⁺ (109.5°) > NH₃ (107.3°) > NH₂⁻ (≈103°，且因 N 电负性小于 O 而略小于等电子体 H₂O 的 104.5°)。',
     sigmaBonds: 2,
     piBonds: 0,
     polarity: 'polar',
     polarityReason: 'V形非对称空间构型，中心 N 含 2 对孤电子对。',
+    angleDisplay: '≈103° (实测参考值，小于 NH₃ 的 107.3°)',
   },
   {
     id: 'bf4_minus',

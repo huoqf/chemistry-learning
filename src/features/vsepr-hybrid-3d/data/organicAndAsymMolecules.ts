@@ -1,7 +1,16 @@
 import type { VseprMoleculeData } from '../types'
 import { ATOM_COLORS } from '@/theme'
+import { buildTetrahedralPositions } from './geometryHelpers'
 
 const DEG_TO_RAD = Math.PI / 180
+
+// CCl4 (Td 正四面体形，Cl-C-Cl = 109.5°)
+const ccl4Pts = buildTetrahedralPositions(1.42)
+
+// COCl2 (C2v 平面三角形，Cl-C-Cl = 111.8°, Cl-C=O = 124.1°)
+const COCL2_HALF = (111.8 / 2) * DEG_TO_RAD
+const COCL2_IDEAL_HALF = 60 * DEG_TO_RAD
+const COCL2_CCL_LEN = 1.48
 
 // HCHO (C2v 平面三角形，H-C-H = 116.5°, H-C=O = 121.75°)
 const HCHO_HALF = (116.5 / 2) * DEG_TO_RAD
@@ -22,7 +31,7 @@ const C2H4_IDEAL_HALF = 60 * DEG_TO_RAD
 const C2H4_CH_LEN = 1.12
 const C2H4_CC_HALF = 0.72
 
-/** 5 种【教材主线】有机多中心分子与非对称极性陷阱分子 */
+/** 7 种【教材主线】有机多中心分子与非对称极性陷阱分子 */
 export const ORGANIC_AND_ASYM_MOLECULES: VseprMoleculeData[] = [
   {
     id: 'hcn',
@@ -248,7 +257,7 @@ export const ORGANIC_AND_ASYM_MOLECULES: VseprMoleculeData[] = [
     terminalAtomElectronNeed: 1,
     ligandTerms: [
       { symbol: 'H', count: 2, need: 1 },
-      { symbol: 'C', count: 1, need: 2 },
+      { symbol: '=CH₂基团', count: 1, need: 2 },
     ],
     charge: 0,
     isMultiCenter: true,
@@ -345,7 +354,7 @@ export const ORGANIC_AND_ASYM_MOLECULES: VseprMoleculeData[] = [
     terminalAtomElectronNeed: 1,
     ligandTerms: [
       { symbol: 'H', count: 1, need: 1 },
-      { symbol: 'C', count: 1, need: 3 },
+      { symbol: '≡CH基团', count: 1, need: 3 },
     ],
     charge: 0,
     isMultiCenter: true,
@@ -385,5 +394,117 @@ export const ORGANIC_AND_ASYM_MOLECULES: VseprMoleculeData[] = [
     piBondNote: '含 2 个正交定域 C≡C π 键',
     polarity: 'nonpolar',
     polarityReason: '中心对称直线形分子，键偶极矢量和为零，是非极性分子。',
+  },
+  {
+    id: 'ccl4',
+    formula: 'CCl₄',
+    name: '四氯化碳',
+    syllabusTier: 'curriculum',
+    category: 'Organic_Asym',
+    centerAtomSymbol: 'C',
+    centerValenceElectrons: 4,
+    terminalAtomCount: 4,
+    terminalAtomElectronNeed: 1,
+    charge: 0,
+    vseprPairs: 4,
+    lonePairs: 0,
+    bondPairs: 4,
+    hybridization: 'sp3',
+    vseprGeometry: 'tetrahedral',
+    vseprGeometryName: '正四面体形',
+    molecularGeometry: 'tetrahedral',
+    molecularGeometryName: '正四面体形',
+    theoreticalAngle: 109.5,
+    actualAngle: 109.5,
+    atoms: [
+      { id: 'c', symbol: 'C', elementName: '碳原子', role: 'center', position: [0, 0, 0], color: ATOM_COLORS.C, radius: 0.45 },
+      { id: 'cl1', symbol: 'Cl', elementName: '氯原子', role: 'terminal', position: ccl4Pts[0], color: ATOM_COLORS.Cl, radius: 0.4 },
+      { id: 'cl2', symbol: 'Cl', elementName: '氯原子', role: 'terminal', position: ccl4Pts[1], color: ATOM_COLORS.Cl, radius: 0.4 },
+      { id: 'cl3', symbol: 'Cl', elementName: '氯原子', role: 'terminal', position: ccl4Pts[2], color: ATOM_COLORS.Cl, radius: 0.4 },
+      { id: 'cl4', symbol: 'Cl', elementName: '氯原子', role: 'terminal', position: ccl4Pts[3], color: ATOM_COLORS.Cl, radius: 0.4 },
+    ],
+    bonds: [
+      { id: 'b1', fromAtomId: 'c', toAtomId: 'cl1', bondOrder: 1 },
+      { id: 'b2', fromAtomId: 'c', toAtomId: 'cl2', bondOrder: 1 },
+      { id: 'b3', fromAtomId: 'c', toAtomId: 'cl3', bondOrder: 1 },
+      { id: 'b4', fromAtomId: 'c', toAtomId: 'cl4', bondOrder: 1 },
+    ],
+    lonePairNodes: [],
+    angles: [{ id: 'a1', atom1Id: 'cl1', centerAtomId: 'c', atom2Id: 'cl2', angleDegree: 109.5, displayLabel: '109.5°' }],
+    examNotes: '含极性键的非极性分子经典代表！中心 C 为 sp³ 杂化，4 个 C-Cl 极性键空间正四面体对称分布、偶极矩完全抵消；与极性分子 CH₃Cl 形成高频对比（也是实验室常用非极性有机萃取剂）。',
+    sigmaBonds: 4,
+    piBonds: 0,
+    polarity: 'nonpolar',
+    polarityReason: '正四面体高度对称结构，4 个极性 C-Cl 键偶极矩矢量和为零，是非极性分子。',
+  },
+  {
+    id: 'cocl2',
+    formula: 'COCl₂',
+    name: '光气（碳酰氯）',
+    syllabusTier: 'curriculum',
+    category: 'Organic_Asym',
+    centerAtomSymbol: 'C',
+    centerValenceElectrons: 4,
+    terminalAtomCount: 3,
+    terminalAtomElectronNeed: 1,
+    ligandTerms: [
+      { symbol: 'Cl', count: 2, need: 1 },
+      { symbol: 'O', count: 1, need: 2 },
+    ],
+    charge: 0,
+    vseprPairs: 3,
+    lonePairs: 0,
+    bondPairs: 3,
+    hybridization: 'sp2',
+    vseprGeometry: 'trigonal_planar',
+    vseprGeometryName: '平面三角形',
+    molecularGeometry: 'trigonal_planar',
+    molecularGeometryName: '平面三角形',
+    theoreticalAngle: 120,
+    actualAngle: 111.8,
+    atoms: [
+      { id: 'c', symbol: 'C', elementName: '碳原子', role: 'center', position: [0, 0, 0], color: ATOM_COLORS.C, radius: 0.45 },
+      { id: 'o1', symbol: 'O', elementName: '氧原子', role: 'terminal', position: [0, 1.32, 0], color: ATOM_COLORS.O, radius: 0.38 },
+      {
+        id: 'cl1',
+        symbol: 'Cl',
+        elementName: '氯原子',
+        role: 'terminal',
+        position: [-COCL2_CCL_LEN * Math.sin(COCL2_HALF), -COCL2_CCL_LEN * Math.cos(COCL2_HALF), 0],
+        color: ATOM_COLORS.Cl,
+        radius: 0.4,
+      },
+      {
+        id: 'cl2',
+        symbol: 'Cl',
+        elementName: '氯原子',
+        role: 'terminal',
+        position: [COCL2_CCL_LEN * Math.sin(COCL2_HALF), -COCL2_CCL_LEN * Math.cos(COCL2_HALF), 0],
+        color: ATOM_COLORS.Cl,
+        radius: 0.4,
+      },
+    ],
+    bonds: [
+      { id: 'b1', fromAtomId: 'c', toAtomId: 'o1', bondOrder: 2 },
+      { id: 'b2', fromAtomId: 'c', toAtomId: 'cl1', bondOrder: 1 },
+      { id: 'b3', fromAtomId: 'c', toAtomId: 'cl2', bondOrder: 1 },
+    ],
+    lonePairNodes: [],
+    angles: [
+      { id: 'a1', atom1Id: 'cl1', centerAtomId: 'c', atom2Id: 'cl2', angleDegree: 111.8, displayLabel: '111.8° (Cl-C-Cl)' },
+      { id: 'a2', atom1Id: 'o1', centerAtomId: 'c', atom2Id: 'cl2', angleDegree: 124.1, displayLabel: '124.1° (Cl-C=O)' },
+    ],
+    unhybridizedPOrbitals: [{ atomId: 'c', direction: [0, 0, 1] }],
+    idealAtomPositions: {
+      cl1: [-COCL2_CCL_LEN * Math.sin(COCL2_IDEAL_HALF), -COCL2_CCL_LEN * Math.cos(COCL2_IDEAL_HALF), 0],
+      cl2: [COCL2_CCL_LEN * Math.sin(COCL2_IDEAL_HALF), -COCL2_CCL_LEN * Math.cos(COCL2_IDEAL_HALF), 0],
+    },
+    examNotes: '新高考键角畸变高频例证：中心 C 为 sp² 杂化，4 原子共面；C=O 双键强排斥叠加 Cl 电负性大于 H（C-Cl 成键电子偏离 C），使 ∠Cl-C-Cl (111.8°) < HCHO 的 ∠H-C-H (116.5°) < 120°。',
+    sigmaBonds: 3,
+    piBonds: 1,
+    piBondNote: '含 1 个定域 C=O π 键',
+    polarity: 'polar',
+    polarityReason: '平面三角形不对称（O 与 Cl 电负性及键长不同），分子偶极矩不为零，属于极性分子。',
+    angleDisplay: '111.8° (Cl-C-Cl) / 124.1° (Cl-C=O)',
   },
 ]
