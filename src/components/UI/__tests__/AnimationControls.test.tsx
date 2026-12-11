@@ -157,4 +157,44 @@ describe('AnimationControls 化学分阶段播放控制测试', () => {
     expect(screen.getByText('0.0s')).toBeInTheDocument()
     expect(container.querySelector('div[style*="width: 0%"]')).not.toBeNull()
   })
+
+  it('可选 onReplay 与 progressText 生效且不影响未传时的默认展示', () => {
+    const onReplay = vi.fn()
+    const { rerender } = render(
+      <AnimationControls
+        isPlaying={false}
+        speed={1}
+        time={3}
+        maxTime={6}
+        onPlayPause={vi.fn()}
+        onReset={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onTimeChange={vi.fn()}
+        controlsMode="timed"
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: '从头重播' })).toBeNull()
+    expect(screen.getByText('6.0s')).toBeInTheDocument()
+
+    rerender(
+      <AnimationControls
+        isPlaying={false}
+        speed={1}
+        time={3}
+        maxTime={6}
+        onPlayPause={vi.fn()}
+        onReset={vi.fn()}
+        onSpeedChange={vi.fn()}
+        onTimeChange={vi.fn()}
+        controlsMode="timed"
+        onReplay={onReplay}
+        progressText="已填充 12 / 24 e⁻"
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '从头重播' }))
+    expect(onReplay).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('已填充 12 / 24 e⁻')).toBeInTheDocument()
+  })
 })

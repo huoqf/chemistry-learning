@@ -14,7 +14,6 @@ const FEATURES_DIR = join(ROOT, 'src', 'features')
 
 const LEGACY_NO_CONTROLS_ALLOWLIST = new Map([
   ['src/features/avogadro-constant', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
-  ['src/features/element-periodic-property', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/gas-chain', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/industrial-flow', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/inorganic-ion-matrix', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],

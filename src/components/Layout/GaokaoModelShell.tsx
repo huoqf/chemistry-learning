@@ -18,6 +18,8 @@ export interface GaokaoPlaybackConfig {
   stages?: AnimationStage[]
   equilibriumReached?: boolean
   showStepButtons?: boolean
+  onReplay?: () => void
+  progressText?: string
   onPlayPause: () => void
   onReset: () => void
   onSpeedChange: (speed: number) => void
@@ -81,6 +83,8 @@ export const GaokaoModelShell: React.FC<GaokaoModelShellProps> = ({
                         stages={playback.stages}
                         equilibriumReached={playback.equilibriumReached}
                         showStepButtons={playback.showStepButtons}
+                        onReplay={playback.onReplay}
+                        progressText={playback.progressText}
                         onPlayPause={playback.onPlayPause}
                         onReset={playback.onReset}
                         onSpeedChange={playback.onSpeedChange}

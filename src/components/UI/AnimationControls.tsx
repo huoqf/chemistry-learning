@@ -22,6 +22,10 @@ interface AnimationControlsProps {
   equilibriumReached?: boolean
   stages?: AnimationStage[]
   showStepButtons?: boolean
+  /** 可选：从头重播回调（不传则不显示独立重播按钮） */
+  onReplay?: () => void
+  /** 可选：进度条右侧语义化化学进度文本（替代纯秒数总时长） */
+  progressText?: string
 }
 
 // 速度选择器：互斥单选，已接入 useRadioGroup（radiogroup + roving tabindex + 方向键导航）
@@ -93,6 +97,8 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
   equilibriumReached = false,
   stages,
   showStepButtons = true,
+  onReplay,
+  progressText,
 }) => {
   const safeMaxTime = Math.max(0, maxTime)
   const clampedTime = safeMaxTime > 0 ? Math.min(safeMaxTime, Math.max(0, time)) : 0
@@ -236,6 +242,19 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
             <RotateCcw className="w-4 h-4" />
           </button>
 
+          {onReplay && (
+            <button
+              type="button"
+              onClick={onReplay}
+              className="px-2.5 h-8 rounded-lg bg-primary-50 text-primary-700 border border-primary-200 hover:bg-primary-100 active:scale-[0.97] text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer"
+              aria-label="从头重播"
+              title="从头重播"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              重播
+            </button>
+          )}
+
           {hasStages && stages && showStepButtons && (
             <>
               <button
@@ -322,7 +341,7 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
             />
           </div>
           <span className="text-xs text-neutral-600 min-w-[36px] shrink-0 font-mono tabular-nums">
-            {safeMaxTime.toFixed(1)}s
+            {progressText ?? `${safeMaxTime.toFixed(1)}s`}
           </span>
         </div>
 

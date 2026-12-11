@@ -43,6 +43,11 @@ import {
   ENERGY_PROFILE_PRESETS,
   HESS_TEACHING_GUIDES,
 } from '@/features/reaction-principle/hess-law/data/hessLawData'
+import {
+  PERIODIC_ELEMENTS,
+  RADIUS_COMPARE_GROUPS,
+  GAOKAO_INFERENCE_CASES,
+} from '@/features/element-periodic-property/data/periodicData'
 import { collectStrings, findClaimViolations } from './helpers/chemistryClaimGuard'
 
 /**
@@ -112,6 +117,14 @@ const SOURCES: Array<[string, unknown]> = [
       NEUTRALIZATION_CASES,
       ENERGY_PROFILE_PRESETS,
       HESS_TEACHING_GUIDES,
+    },
+  ],
+  [
+    'ELEMENT_PERIODIC_DATA',
+    {
+      PERIODIC_ELEMENTS,
+      RADIUS_COMPARE_GROUPS,
+      GAOKAO_INFERENCE_CASES,
     },
   ],
 ]
