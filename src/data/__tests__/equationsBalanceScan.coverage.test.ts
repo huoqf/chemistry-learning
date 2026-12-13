@@ -20,6 +20,7 @@ import {
   ENERGY_PROFILE_PRESETS,
 } from '@/features/reaction-principle/hess-law/data/hessLawData'
 import { modelQuizMap } from '@/data/quiz'
+import { AVOGADRO_AUDIT_SAMPLES } from '@/features/avogadro-constant/hooks/avogadroAuditSamples'
 import { collectEquations, scanEquations } from './helpers/equationBalance'
 import { isBalanceWhitelisted } from './helpers/balanceWhitelist'
 
@@ -77,6 +78,7 @@ const SOURCES: Array<[string, unknown]> = [
     },
   ],
   ['modelQuizMap', modelQuizMap],
+  ['AVOGADRO_AUDIT_SAMPLES', AVOGADRO_AUDIT_SAMPLES],
 ]
 
 describe('方程式守恒扫描：全数据源覆盖', () => {

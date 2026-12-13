@@ -13,16 +13,13 @@ const ROOT = process.cwd()
 const FEATURES_DIR = join(ROOT, 'src', 'features')
 
 const LEGACY_NO_CONTROLS_ALLOWLIST = new Map([
-  ['src/features/avogadro-constant', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/gas-chain', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/industrial-flow', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/inorganic-ion-matrix', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/organic-retrosynthesis', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
 ])
 
-const LEGACY_CIRCLED_LABEL_ALLOWLIST = new Set([
-  'src/features/avogadro-constant/components/AvogadroLeftPanel.tsx',
-])
+const LEGACY_CIRCLED_LABEL_ALLOWLIST = new Set([])
 
 const FRAME_HOOK_RE = /\b(useAnimationFrame|useSimulationFrame|useGaokaoTimeline)\b/
 const CONTROLS_RE = /\bAnimationControls\b/

@@ -48,6 +48,7 @@ import {
   RADIUS_COMPARE_GROUPS,
   GAOKAO_INFERENCE_CASES,
 } from '@/features/element-periodic-property/data/periodicData'
+import { AVOGADRO_AUDIT_SAMPLES } from '@/features/avogadro-constant/hooks/avogadroAuditSamples'
 import { collectStrings, findClaimViolations } from './helpers/chemistryClaimGuard'
 
 /**
@@ -127,6 +128,7 @@ const SOURCES: Array<[string, unknown]> = [
       GAOKAO_INFERENCE_CASES,
     },
   ],
+  ['AVOGADRO_AUDIT_SAMPLES', AVOGADRO_AUDIT_SAMPLES],
 ]
 
 describe('现象/术语错误表述守卫（全数据源）', () => {

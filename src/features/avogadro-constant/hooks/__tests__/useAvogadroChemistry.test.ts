@@ -137,8 +137,8 @@ describe('useAvogadroChemistry — 阿伏加德罗常数全维度陷阱测试', 
         ...baseParams,
         trapCategory: 'electrolyte-hydrolysis',
         electrolyteItem: 'NaHSO4-molten',
-        solutionVolume: 1,
-        solutionConcentration: 1,
+        amountValue: 1,
+        amountUnit: 'mol',
       }
       const { result } = renderHook(() => useAvogadroChemistry(params))
       const moltenStat = result.current.particleStats.find((s) => s.label.includes('熔融态'))
@@ -197,28 +197,24 @@ describe('useAvogadroChemistry — 阿伏加德罗常数全维度陷阱测试', 
 
   // 4. 胶体/水解类数值必须标注为"教学示意量"，不得伪装成精确计算结果
   describe('数值可信度标注（isIndicative）', () => {
-    it('FeCl₃ 水解制胶体卡的两项数值均标记为示意量（胶粒聚集度、水解程度本质不可定值）', () => {
+    it('FeCl₃ 沸水制胶体卡的胶粒数标记为示意量，且小于 Fe 元素守恒总量', () => {
       const params: AvogadroParams = {
         ...baseParams,
         trapCategory: 'electrolyte-hydrolysis',
         electrolyteItem: 'FeCl3',
-        amountValue: 1,
-        amountUnit: 'mol',
+        solutionVolume: 1,
+        solutionConcentration: 1,
       }
       const { result } = renderHook(() => useAvogadroChemistry(params))
 
       const colloid = result.current.particleStats.find((s) => s.label.includes('胶体粒子数'))
-      const ferric = result.current.particleStats.find((s) => s.label.includes('Fe³⁺'))
+      const feTotal = result.current.particleStats.find((s) => s.label.includes('Fe 元素守恒'))
       expect(colloid).toBeDefined()
-      expect(ferric).toBeDefined()
+      expect(feTotal).toBeDefined()
 
-      // 两项都必须是示意量（防止再次出现 ×0.001 / ×0.95 被当作精确答案）
       expect(colloid?.isIndicative).toBe(true)
-      expect(ferric?.isIndicative).toBe(true)
-
-      // 数量级关系仍须成立：胶粒数 ≪ Fe³⁺ 数 ≤ 投料
-      expect(colloid!.actualMoles).toBeLessThan(ferric!.actualMoles)
-      expect(ferric!.actualMoles).toBeLessThanOrEqual(1)
+      expect(colloid!.actualMoles).toBeLessThan(feTotal!.actualMoles)
+      expect(feTotal!.actualMoles).toBeCloseTo(1, 4)
     })
   })
 

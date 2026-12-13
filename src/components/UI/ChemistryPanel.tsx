@@ -9,10 +9,10 @@ import { useTimedPulse } from '@/hooks/useTimedPulse'
 // ─── 类型定义 ──────────────────────────────────────────────
 
 export interface ChemistryQuantity {
-  label: string
+  label: React.ReactNode
   symbol?: string
   value: number | string
-  unit: string
+  unit: React.ReactNode
   color?: string
   highlight?: 'positive' | 'negative' | 'zero' | 'extreme' | 'equilibrium'
 }
@@ -43,7 +43,7 @@ export interface ChemistryPanelProps {
   mnemonic?: string
   isEquilibrium?: boolean
   equilibriumInfo?: string
-  title?: string
+  title?: React.ReactNode
   scrollable?: boolean // 默认为 true。若外层容器已有独立滚动条，设为 false 避免双层嵌套滚动条
   className?: string
 }

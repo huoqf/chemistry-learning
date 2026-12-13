@@ -36,16 +36,6 @@ const JSX_ALLOWLIST = [
     targetDate: '2027-03-31',
   },
   {
-    file: 'src/features/avogadro-constant/components/AvogadroScene.tsx',
-    reason: '存量场景字号待统一迁移至 font()',
-    targetDate: '2027-03-31',
-  },
-  {
-    file: 'src/features/avogadro-constant/components/AvogadroStructureScene.tsx',
-    reason: '存量场景字号待统一迁移至 font()',
-    targetDate: '2027-03-31',
-  },
-  {
     file: 'src/features/industrial-flow/components/IndustrialFlowCenterView.tsx',
     reason: '存量流程图字号待统一迁移至 font()',
     targetDate: '2027-03-31',

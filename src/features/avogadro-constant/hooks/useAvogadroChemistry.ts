@@ -1,14 +1,12 @@
 import { useMemo } from 'react'
 import type { AvogadroParams, AvogadroResult } from '../types'
+import { calculateStateVolumeTrap } from './avogadroStateCalculations'
+import { calculateStructureBondsTrap } from './avogadroStructureCalculations'
+import { calculateElectrolyteHydrolysisTrap } from './avogadroSolutionCalculations'
 import {
-  calculateStateVolumeTrap,
-  calculateStructureBondsTrap,
-} from './avogadroStateStructureCalculations'
-import {
-  calculateElectrolyteHydrolysisTrap,
   calculateRedoxElectronTrap,
   calculate5StepMatrix,
-} from './avogadroReactionCalculations'
+} from './avogadroRedoxCalculations'
 
 export {
   calculateStateVolumeTrap,
@@ -57,13 +55,19 @@ export function useAvogadroChemistry(params: AvogadroParams): AvogadroResult {
         solutionVolume,
         solutionConcentration,
         amountValue,
-        amountUnit
+        amountUnit,
       )
     }
 
-    // 4. 氧化还原反应电子转移数 (n_e) 陷阱
+    // 4. 氧化还原反应电子转移数 (nₑ) 陷阱
     if (trapCategory === 'redox-electron') {
-      return calculateRedoxElectronTrap(redoxItem, amountValue, amountUnit)
+      return calculateRedoxElectronTrap(
+        redoxItem,
+        amountValue,
+        amountUnit,
+        temperatureCondition,
+        vm,
+      )
     }
 
     // 5. 五步秒杀盲盒矩阵模式

@@ -76,6 +76,7 @@ const MODEL_TEST_COVERAGE_MAP: Record<string, string[]> = {
   ],
   'model-avogadro-constant': [
     'src/features/avogadro-constant/hooks/__tests__/useAvogadroChemistry.test.ts',
+    'src/features/avogadro-constant/__tests__/avogadroTruthAuditor.test.ts',
   ],
   'model-organic-retrosynthesis': [
     'src/features/organic-retrosynthesis/__tests__/organicRetrosynthesisChemistry.test.ts',
