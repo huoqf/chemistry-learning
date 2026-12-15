@@ -46,7 +46,7 @@ export interface AvogadroPlaybackMeta {
   currentStageLabel: string
 }
 
-const EQUILIBRIUM_ELECTROLYTES = new Set(['CH3COOH', 'Na2CO3', 'pureH2O'])
+const EQUILIBRIUM_ELECTROLYTES = new Set(['CH3COOH', 'Na2CO3', 'NH4Cl', 'pureH2O'])
 const EQUILIBRIUM_REDOX = new Set(['NO2-N2O4-reversible', 'SO2-O2-reversible', 'Cl2-H2O'])
 
 function buildStagesForParams(params: AvogadroParams, chemistry: AvogadroResult): AnimationStage[] {
@@ -79,6 +79,13 @@ function buildStagesForParams(params: AvogadroParams, chemistry: AvogadroResult)
         { label: '定量投料', time: 0, hint: '25℃ 高于 HF 沸点 (19.5℃)，给定 HF 质量或摩尔数' },
         { label: '氢键缔合', time: 3, hint: 'HF 分子间形成氢键缔合为 (HF)ₙ' },
         { label: '独立分子偏少', time: 6, hint: '定量 HF 因 (HF)ₙ 氢键缔合，独立分子数小于投料摩尔数' },
+      ]
+    }
+    if (params.stateItem === 'He') {
+      return [
+        { label: '气体充盈', time: 0, hint: '稀有气体 He 均匀分布充满容器' },
+        { label: '单原子甄别', time: 3, hint: 'He 为单原子分子，分子内不含共价键' },
+        { label: '原子数破译', time: 6, hint: '1 mol He 仅含 1 mol 原子，切勿乘 2' },
       ]
     }
     return [
@@ -129,6 +136,12 @@ function buildStagesForParams(params: AvogadroParams, chemistry: AvogadroResult)
           { label: '完全电离', time: 0, hint: 'Na₂CO₃ 完全电离出 2 Na⁺ 和 1 CO₃²⁻' },
           { label: 'CO₃²⁻ 步步水解', time: 3, hint: '1 个 CO₃²⁻ 结合水生成 HCO₃⁻ 与 OH⁻' },
           { label: '阴离子增多平衡', time: 6, hint: '阴离子数由 1 变 2，总阴离子数 > c·V' },
+        ]
+      case 'NH4Cl':
+        return [
+          { label: '完全电离', time: 0, hint: 'NH₄Cl 完全电离出 1 NH₄⁺ 和 1 Cl⁻' },
+          { label: 'NH₄⁺ 微弱水解', time: 3, hint: '部分 NH₄⁺ 结合水生成 NH₃·H₂O 与 H⁺' },
+          { label: '水解平衡守恒', time: 6, hint: 'NH₄⁺ 数目 < c·V，物料守恒恒成立' },
         ]
       case 'NaHSO4-molten':
         return [
@@ -184,6 +197,12 @@ function buildStagesForParams(params: AvogadroParams, chemistry: AvogadroResult)
         { label: '光照引发', time: 0, hint: 'CH₄ 与 Cl₂ 在光照条件下启动自由基取代' },
         { label: '四步连续取代', time: 3, hint: 'CH₃Cl、CH₂Cl₂、CHCl₃、CCl₄ 四种产物同时生成' },
         { label: '产率分散破译', time: 6, hint: '单一氯代甲烷 < 1 mol，但副产物 HCl = 1 mol' },
+      ]
+    case 'electrolysis-Cu':
+      return [
+        { label: '通电精炼', time: 0, hint: '粗铜作阳极、纯铜作阴极，CuSO₄ 作电解液' },
+        { label: '杂质先放电', time: 3, hint: '阳极 Zn/Fe 先失电子且 Ag/Au 沉降为阳极泥' },
+        { label: '两极定论对比', time: 6, hint: '阴极增重 64 g 恒转移 2e⁻，粗铜阳极减重不定' },
       ]
     default:
       return [

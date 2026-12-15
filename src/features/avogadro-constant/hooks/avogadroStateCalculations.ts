@@ -502,6 +502,75 @@ export function calculateStateVolumeTrap(
       }
     }
 
+    case 'He': {
+      // 稀有气体 He 为单原子分子，M = 4 g/mol，含 0 个共价键，1 mol He 含 1 mol 原子和 2 mol 电子
+      const moles = unit === 'L' ? val / vm : unit === 'mol' ? val : val / 4
+      const formulaLatex = '\\text{He (单原子分子)} \\implies N(\\text{原子}) = N(\\text{分子}) = n \\cdot N_{\\text{A}} \\quad (\\text{不含共价键})'
+
+      return {
+        title: `He (稀有气体) 单原子分子${isStd ? '标况' : '常温'}陷阱`,
+        subtitle: `He、Ne、Ar 等稀有气体均为单原子分子，1 mol 仅含 1 $N_{\\text{A}}$ 原子、0 个共价键`,
+        isStateGas: true,
+        physicalState: '气态',
+        vmValue: vm,
+        particleStats: [
+          {
+            label: 'He 原子总数',
+            theoreticalMoles: moles * 2,
+            actualMoles: moles,
+            unit: '$N_{\\text{A}}$',
+            isTrap: true,
+            trapExplanation: '错把稀有气体当作双原子分子（如 O₂、Cl₂）乘以 2！He、Ne、Ar 等稀有气体均为单原子分子，1 mol 仅含 1 mol 原子，且不含共价键。',
+          },
+          {
+            label: 'He 分子数 (= 原子数)',
+            theoreticalMoles: moles,
+            actualMoles: moles,
+            unit: '$N_{\\text{A}}$',
+            isTrap: false,
+          },
+        ],
+        trapType: '单原子分子原子数与键数陷阱',
+        trapBadge: '单原子 · 0 共价键',
+        trapLevel: 'high',
+        keyPointAnalysis: [
+          '稀有气体（He、Ne、Ar 等）均为单原子分子，分子中不含任何共价键（共价键数为 0）。',
+          `标况下 22.4 L He（或 4 g He）为 1 mol，含 1 $N_{\\text{A}}$ 个 He 分子、1 $N_{\\text{A}}$ 个 He 原子（非 2 $N_{\\text{A}}$！）、2 $N_{\\text{A}}$ 个电子。`,
+          !isStd
+            ? '当前为常温 (25℃)，气体摩尔体积 Vₘ ≈ 24.5 L/mol，不可误用标况 22.4 L/mol！'
+            : '注意与常见双原子气体（O₂、N₂、Cl₂、H₂）区分：双原子气体 1 mol 含 2 $N_{\\text{A}}$ 原子，稀有气体仅含 1 $N_{\\text{A}}$ 原子。',
+        ],
+        substanceWarnings: [
+          {
+            text: '【稀有气体单原子陷阱】He、Ne、Ar 为单原子分子：1 mol 含 1 $N_{\\text{A}}$ 个原子（不是 2 $N_{\\text{A}}$），且分子内不含共价键！',
+            level: 'danger',
+          },
+          ...(!isStd
+            ? [
+                {
+                  text: '【非标况温度陷阱】当前为常温 (25℃)，Vₘ ≈ 24.5 L/mol，不可直接套用 22.4 L/mol！',
+                  level: 'warning' as const,
+                },
+              ]
+            : []),
+        ],
+        formulaLatex,
+        correctAnswerSummary: `${val} ${unit} He (${moles.toFixed(2)} mol) 含 ${moles.toFixed(2)} $N_{\\text{A}}$ 个原子（0 个共价键，${(moles * 2).toFixed(2)} $N_{\\text{A}}$ 个电子）`,
+        teachingPrompt: {
+          condition: `${envLabel}，单原子稀有气体 He (M = 4 g/mol)。`,
+          question: '为什么标况下 22.4 L He 与 22.4 L Cl₂ 所含分子数相同，但原子数和共价键数却不同？',
+          observation: '观察左侧容器内单个球体独立运动（无成对共价键），对比双原子气体的成键结构。',
+        },
+        stepByStepMatrix: [
+          { stepName: '一审环境', checkTarget: '温度压强', pass: isStd, finding: `${envLabel} (Vₘ=${vm})` },
+          { stepName: '二审状态', checkTarget: '气体判定', pass: true, finding: 'He 为气体（沸点 -268.9℃）' },
+          { stepName: '三审结构', checkTarget: '单原子分子', pass: false, finding: '单原子分子！1 分子 = 1 原子，0 共价键！' },
+          { stepName: '四审过程', checkTarget: '物理变动', pass: true, finding: '纯净物' },
+          { stepName: '五审电子', checkTarget: '核外电子', pass: true, finding: '1 mol He 含 2 mol 电子' },
+        ],
+      }
+    }
+
     default: {
       const molarMass = item === 'O2' ? 32 : 71
       const moles = unit === 'L' ? val / vm : unit === 'mol' ? val : val / molarMass

@@ -32,6 +32,7 @@ const NON_GAS_REDOX_ITEMS: ReadonlySet<RedoxTrapItem> = new Set([
   'NO2-N2O4-reversible',
   'MnO2-concHCl',
   'Fe-passivation',
+  'electrolysis-Cu',
 ])
 
 export const AvogadroLeftPanel: React.FC<AvogadroLeftPanelProps> = ({
@@ -145,6 +146,7 @@ export const AvogadroLeftPanel: React.FC<AvogadroLeftPanelProps> = ({
               { label: '新戊烷', value: 'neopentane' },
               { label: 'Cl₂', value: 'Cl2' },
               { label: 'O₂', value: 'O2' },
+              { label: 'He 稀有气体', value: 'He' },
               { label: 'O₂/O₃ 混合', value: 'O2-O3-mix' },
               { label: 'CO/N₂ 混合', value: 'CO-N2-mix' },
             ]}
@@ -272,6 +274,7 @@ export const AvogadroLeftPanel: React.FC<AvogadroLeftPanelProps> = ({
               { label: 'Fe(OH)₃ 胶体', value: 'FeCl3' },
               { label: 'NaHSO₄ 熔融', value: 'NaHSO4-molten' },
               { label: 'Na₂CO₃ 水解', value: 'Na2CO3' },
+              { label: 'NH₄Cl 水解', value: 'NH4Cl' },
               { label: '纯水电离', value: 'pureH2O' },
               { label: '缺体积 V', value: 'missing-volume' },
               { label: '乙醇水含氧', value: 'solvent-oxygen' },
@@ -372,6 +375,7 @@ export const AvogadroLeftPanel: React.FC<AvogadroLeftPanelProps> = ({
               { label: 'MnO₂ + 浓 HCl', value: 'MnO2-concHCl' },
               { label: 'Fe 冷浓酸钝化', value: 'Fe-passivation' },
               { label: 'CH₄ + Cl₂ 取代', value: 'CH4-Cl2-sub' },
+              { label: '粗铜电解精炼', value: 'electrolysis-Cu' },
             ]}
           />
 

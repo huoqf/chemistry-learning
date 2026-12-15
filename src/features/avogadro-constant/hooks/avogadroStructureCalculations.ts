@@ -149,7 +149,7 @@ export function calculateStructureBondsTrap(
         vmValue: 22.4,
         particleStats: [
           {
-            label: 'T₂O 摩尔数',
+            label: 'T₂O 分子数',
             theoreticalMoles: effectiveUnit === 'g' ? val / 18 : molesT2O,
             actualMoles: molesT2O,
             unit: '$N_{\\text{A}}$',
@@ -198,7 +198,7 @@ export function calculateStructureBondsTrap(
         vmValue: 22.4,
         particleStats: [
           {
-            label: 'D₂O 摩尔数',
+            label: 'D₂O 分子数',
             theoreticalMoles: effectiveUnit === 'g' ? val / 18 : molesD2O,
             actualMoles: molesD2O,
             unit: '$N_{\\text{A}}$',
@@ -246,7 +246,7 @@ export function calculateStructureBondsTrap(
         physicalState: '固态',
         vmValue: 22.4,
         particleStats: [
-          { label: 'SiO₂ 摩尔数', theoreticalMoles: molesSiO2, actualMoles: molesSiO2, unit: '$N_{\\text{A}}$', isTrap: false },
+          { label: 'SiO₂ 化学式单元数', theoreticalMoles: molesSiO2, actualMoles: molesSiO2, unit: '$N_{\\text{A}}$', isTrap: false },
           {
             label: 'Si-O 共价键数',
             theoreticalMoles: molesSiO2 * 2,
@@ -304,6 +304,7 @@ export function calculateStructureBondsTrap(
         keyPointAnalysis: [
           'Na₂O₂ 是离子晶体，由 Na⁺ 和 O₂²⁻ 构成，阳离子与阴离子个数比为 2:1（阴:阳 = 1:2）。',
           'O₂²⁻ 过氧根离子内部存在 1 mol O-O 非极性共价键。',
+          '离子晶体（如 NaCl、Na₂O₂、NH₄Cl）中不存在独立分子：58.5 g NaCl 固体不含 NaCl 分子，仅含 1 $N_{\\text{A}}$ 个 Na⁺ 和 1 $N_{\\text{A}}$ 个 Cl⁻。',
         ],
         substanceWarnings: [
           { text: '【离子晶体陷阱】Na₂O₂ 由 Na⁺ 和 O₂²⁻ 构成，阳离子与阴离子个数比为 2:1（阴:阳 = 1:2，非 2:2！）。', level: 'danger' },
@@ -338,7 +339,7 @@ export function calculateStructureBondsTrap(
         trapBadge: '含 1 mol 配位键',
         trapLevel: 'medium',
         keyPointAnalysis: [
-          'NH₄Cl 是离子晶体，由 NH₄⁺ 和 Cl⁻ 通过离子键结合（共含 2 mol 阴阳离子），既有离子键又有共价键。',
+          'NH₄Cl 是离子晶体，由 NH₄⁺ 和 Cl⁻ 通过离子键结合（共含 2 mol 阴阳离子），既有离子键又有共价键（离子晶体中不存在独立分子，如 NaCl 也不含分子）。',
           'NH₄⁺ 内部含有 3 个 N-H 普通极性共价键和 1 个 N→H 配位键（4 个 N-H 键键长与性质完全等效，共价键总数为 4 $N_{\\text{A}}$）。',
         ],
         substanceWarnings: [
@@ -397,11 +398,11 @@ export function calculateStructureBondsTrap(
     }
 
     case 'benzene': {
-      // 苯 C6H6，M = 78 g/mol：无独立碳碳双键，1 mol 含 12 mol σ 键 (6 C-C + 6 C-H) 与 1 mol 离域大 π 键 Π₆⁶
+      // 苯 C6H6，M = 78 g/mol：无独立碳碳双键，1 mol 含 12 mol σ 键 (6 C-C + 6 C-H)，6 个 C 的 p 电子形成离域大 π 键
       const moles = effectiveUnit === 'g' ? val / 78 : val
       return {
-        title: '苯 (C₆H₆) σ 键与大 π 键统计陷阱',
-        subtitle: '苯环不含独立 C=C 双键！1 mol 苯 (78 g) 含 12 mol σ 键和 1 mol 大 π 键 (Π₆⁶)',
+        title: '苯 (C₆H₆) σ 键与离域大 π 键统计陷阱',
+        subtitle: '苯环不含独立 C=C 双键！1 mol 苯 (78 g) 含 12 mol σ 键，6 个 C 的 p 电子形成离域大 π 键',
         isStateGas: false,
         physicalState: '液态',
         vmValue: 22.4,
@@ -421,20 +422,20 @@ export function calculateStructureBondsTrap(
         trapLevel: 'high',
         keyPointAnalysis: [
           '苯分子呈平面正六边形，碳原子采取 sp² 杂化，不含碳碳双键（0 个 C=C）。',
-          '1 mol 苯含 6 mol C-C σ 键 + 6 mol C-H σ 键 = 12 mol σ 键，以及 1 mol 离域大 π 键 Π₆⁶。',
+          '苯环含 6 mol C-C σ 键 + 6 mol C-H σ 键 = 12 mol σ 键，6 个 C 原子的未杂化 p 电子形成离域大 π 键（新教材选必二只作定性介绍，不要求大 π 键符号与定量计数）。',
         ],
         substanceWarnings: [
           { text: '【有机结构高频坑】“1 mol 苯中含有 3 $N_{\\text{A}}$ 个碳碳双键”必错！苯环碳碳键完全等同，含 0 个独立双键。', level: 'danger' },
-          { text: '1 mol 苯含有 12 $N_{\\text{A}}$ 个 σ 键和 1 $N_{\\text{A}}$ 个大 π 键 Π₆⁶。', level: 'warning' },
+          { text: '1 mol 苯含有 12 $N_{\\text{A}}$ 个 σ 键，6 个 C 的 p 电子形成离域大 π 键。', level: 'warning' },
         ],
-        formulaLatex: '1 \\text{ mol C}_6\\text{H}_6 \\implies 12 \\text{ mol } \\sigma \\text{ 键} + 1 \\text{ mol } \\Pi_6^6 \\text{ (含 0 个 C=C)}',
+        formulaLatex: '1 \\text{ mol C}_6\\text{H}_6 \\implies 12 \\text{ mol } \\sigma \\text{ 键 (含 0 个独立 C=C，存在离域大 } \\pi \\text{ 键)}',
         correctAnswerSummary: `${val} ${effectiveUnit} 苯含有 0 个独立碳碳双键、${(moles * 12).toFixed(2)} $N_{\\text{A}}$ 个 σ 键`,
         stepByStepMatrix: [
           { stepName: '一审环境', checkTarget: '标况状态', pass: false, finding: '常温/标况下苯均为液态（沸点 80.1℃）' },
           { stepName: '二审状态', checkTarget: '分子晶体', pass: true, finding: '无独立双键' },
-          { stepName: '三审结构', checkTarget: 'σ 键与 Π₆⁶', pass: false, finding: '12 mol σ 键，0 个 C=C 双键！' },
+          { stepName: '三审结构', checkTarget: 'σ 键与离域大 π 键', pass: false, finding: '12 mol σ 键，0 个 C=C 双键！' },
           { stepName: '四审过程', checkTarget: '加成反应', pass: true, finding: '1 mol 苯最多与 3 mol H₂ 加成' },
-          { stepName: '五审电子', checkTarget: '大 π 键电子', pass: true, finding: '6 个碳提供 6 个 p 电子形成 Π₆⁶' },
+          { stepName: '五审电子', checkTarget: '离域大 π 键电子', pass: true, finding: '6 个 C 的 p 电子形成离域大 π 键' },
         ],
       }
     }
@@ -465,6 +466,7 @@ export function calculateStructureBondsTrap(
         keyPointAnalysis: [
           '共价单键全为 σ 键；共价双键含 1 个 σ 键和 1 个 π 键；三键含 1 个 σ 键和 2 个 π 键。',
           '1 mol C₂H₄ 含 4 mol C-H σ 键 + 1 mol C-C σ 键 = 5 mol σ 键，以及 1 mol π 键（共 6 mol 共价键）。',
+          '对比烷烃 CₙH₂ₙ₊₂：全为 σ 键，1 mol 烷烃含 (n-1) mol C-C 键、(2n+2) mol C-H 键，共价键总数为 (3n+1) mol（如 1 mol C₂H₆ 含 7 mol 共价键）。',
         ],
         substanceWarnings: [
           { text: '【选必二高频考点】区分“共价键总数 (6 $N_{\\text{A}}$)”与“σ 键总数 (5 $N_{\\text{A}}$)”，切勿漏掉或重复计入 π 键！', level: 'danger' },

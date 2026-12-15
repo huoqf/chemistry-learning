@@ -12,6 +12,7 @@ const REDOX_MOLAR_MASS: Record<RedoxTrapItem, number> = {
   'MnO2-concHCl': 36.5, // 按 HCl 投料计
   'Fe-passivation': 56,
   'CH4-Cl2-sub': 16,
+  'electrolysis-Cu': 64,
 }
 
 /**
@@ -56,7 +57,7 @@ export function calculateRedoxElectronTrap(
         keyPointAnalysis: [
           '单质 S 属于弱氧化剂，与变价金属反应只能生成低价态化合物：',
           '2Cu + S =Δ= Cu₂S（Cu 为 +1 价，1 mol Cu 转移 1 $N_{\\text{A}}$ 电子）；',
-          'Fe + S =Δ= FeS（Fe 为 +2 价，1 mol Fe 转移 2 $N_{\\text{A}}$ 电子）。对比：2Fe + 3Cl₂ =Δ= 2FeCl₃（1 mol Fe 转移 3 $N_{\\text{A}}$ 电子）！',
+          'Fe + S =Δ= FeS（Fe 为 +2 价，1 mol Fe 转移 2 $N_{\\text{A}}$ 电子）。对比：2Fe + 3Cl₂ =Δ= 2FeCl₃（1 mol Fe 转移 3 $N_{\\text{A}}$ 电子）；1 mol Na 与 O₂ 反应无论生成 Na₂O 还是 Na₂O₂ 均转移 1 $N_{\\text{A}}$ 电子。',
         ],
         substanceWarnings: [
           {
@@ -111,6 +112,7 @@ export function calculateRedoxElectronTrap(
         trapLevel: 'high',
         keyPointAnalysis: [
           '密闭容器中 NO₂ 发生二聚平衡：2NO₂ ⇌ N₂O₄，故 46 g (或 1 mol) NO₂ 体系中分子总数小于 1 $N_{\\text{A}}$。',
+          '迁移：2NO + O₂ = 2NO₂ 虽能完全反应，但生成的 NO₂ 会继续二聚为 N₂O₄，故 2 mol NO 与 1 mol O₂ 充分混合后分子总数仍小于 2 $N_{\\text{A}}$！',
           '根据原子守恒：46 g NO₂/N₂O₄ 混合气中 N 原子恒为 1 $N_{\\text{A}}$，总原子数恒为 3 $N_{\\text{A}}$（最简式守恒）。',
           '特别注意：N₂O₄ 沸点 21.15℃，标况 (0℃) 下已液化，故标况 22.4 L NO₂ 不是气体摩尔体积标准情境！',
         ],
@@ -319,6 +321,7 @@ export function calculateRedoxElectronTrap(
         keyPointAnalysis: [
           '2SO₂ + O₂ ⇌ 2SO₃ (催化剂、加热) 为工业制硫酸接触氧化反应，属于典型可逆反应。',
           '无论反应时间多长，反应物都不能 100% 转化为产物，故转移电子数小于理论上限。',
+          '同类可逆反应陷阱：N₂ + 3H₂ ⇌ 2NH₃（生成 NH₃ < 2n(N₂)、转移电子 < 6n(N₂)）、H₂ + I₂ ⇌ 2HI、乙酸与乙醇的酯化反应均不能进行到底。',
         ],
         substanceWarnings: [
           {
@@ -494,6 +497,67 @@ export function calculateRedoxElectronTrap(
       }
     }
 
+    case 'electrolysis-Cu': {
+      // 粗铜电解精炼：阳极含 Zn/Fe/Ni 优先放电及 Ag/Au 阳极泥沉降，减重 64 g 转移电子不定；阴极只析出纯 Cu，增重 64 g 恒转移 2 NA
+      const effectiveUnit = unit === 'L' ? 'mol' : unit
+      const molesCu = effectiveUnit === 'g' ? val / 64 : val
+      const cathodeNe = molesCu * 2
+      return {
+        title: '粗铜电解精炼：阳极减重 vs 阴极增重电子转移陷阱',
+        subtitle: '阴极增重 64 g (纯 Cu) 恒转移 2 $N_{\\text{A}}$ 电子；粗铜阳极减重 64 g 转移电子数不定',
+        isStateGas: false,
+        physicalState: '固态',
+        vmValue: vm,
+        particleStats: [
+          {
+            label: '阳极减重转移电子数 nₑ',
+            theoreticalMoles: cathodeNe,
+            actualMoles: 0,
+            unit: '$N_{\\text{A}}$',
+            isTrap: true,
+            isIndeterminate: true,
+            trapExplanation: '粗铜阳极含比 Cu 活泼的 Zn/Fe 杂质优先放电，且 Ag/Au 不放电沉降为阳极泥导致减重却不转移电子，故阳极减重 64 g 时电路转移电子数不一定为 2 $N_{\\text{A}}$！',
+          },
+          {
+            label: '阴极增重纯 Cu 转移电子数 nₑ',
+            theoreticalMoles: cathodeNe,
+            actualMoles: cathodeNe,
+            unit: '$N_{\\text{A}}$',
+            isTrap: false,
+            trapExplanation: '阴极只发生 Cu²⁺ + 2e⁻ = Cu，析出纯 Cu 增重 64 g (1 mol) 时电路转移电子数恒为 2 $N_{\\text{A}}$！',
+          },
+        ],
+        trapType: '电解精炼阴阳极质量-电子非对称陷阱',
+        trapBadge: '阴极恒定 · 阳极不定',
+        trapLevel: 'high',
+        keyPointAnalysis: [
+          '电解精炼铜时，粗铜作阳极：比 Cu 活泼的 Zn、Fe 等先失电子溶解，不活泼的 Ag、Au 等沉降形成阳极泥（减重但不贡献电子），故阳极减重 64 g 转移电子数无法确定。',
+          '纯铜作阴极：溶液中只有 Cu²⁺ 放电（Cu²⁺ + 2e⁻ = Cu），故阴极增重 64 g (1 mol Cu) 恒转移 2 $N_{\\text{A}}$ 电子。',
+          '原电池/电解池通用：需根据电极反应式严格配比电子数，如精炼铜或电镀铜阴极每析出 1 mol Cu 恒得 2 mol 电子。',
+        ],
+        substanceWarnings: [
+          {
+            text: '【电解精炼必考陷阱】“阳极减少 64 g 转移 2 $N_{\\text{A}}$ 电子”错误！只有阴极纯 Cu 增重 64 g 才恒转移 2 $N_{\\text{A}}$ 电子。',
+            level: 'danger',
+          },
+        ],
+        formulaLatex: '\\text{Cu}^{2+} + 2e^- = \\text{Cu} \\implies \\text{阴极增重 64 g 恒转移 } 2 N_{\\text{A}}\\text{，粗铜阳极减重 64 g 转移电子数不定}',
+        correctAnswerSummary: `电解精炼铜阴极析出 ${molesCu.toFixed(2)} mol 纯 Cu 恒转移 ${cathodeNe.toFixed(2)} $N_{\\text{A}}$ 电子；粗铜阳极等质量减重转移电子数无法确定`,
+        teachingPrompt: {
+          condition: '以粗铜（含 Zn、Fe、Ag、Au）为阳极、纯铜为阴极、CuSO₄ 溶液为电解液进行电解精炼。',
+          question: '为什么同样是“质量变化 64 g”，阴极增重能锁定 2 $N_{\\text{A}}$ 电子，阳极减重却不能？',
+          observation: '观察左侧粗铜阳极 Zn/Fe 优先溶解与 Ag/Au 阳极泥脱落，对比右侧阴极纯 Cu 均匀析出。',
+        },
+        stepByStepMatrix: [
+          { stepName: '一审环境', checkTarget: '电解精炼池', pass: true, finding: '粗铜阳极 / 纯铜阴极 / CuSO₄' },
+          { stepName: '二审状态', checkTarget: '固液电极界面', pass: true, finding: '固态金属电极反应' },
+          { stepName: '三审结构', checkTarget: '粗铜杂质组成', pass: false, finding: '阳极含 Zn/Fe 杂质及 Ag/Au 阳极泥！' },
+          { stepName: '四审过程', checkTarget: '电极放电顺序', pass: false, finding: '阳极混杂放电，阴极仅 Cu²⁺ 还原' },
+          { stepName: '五审电子', checkTarget: '电子转移定量', pass: true, finding: '阴极 64 g Cu 恒为 2e⁻，阳极不定' },
+        ],
+      }
+    }
+
     case 'CH4-Cl2-sub': {
       // 1 mol CH4 与 1 mol Cl2 光照取代：产物为 CH3Cl、CH2Cl2、CHCl3、CCl4 混合物，故 CH3Cl < 1 mol！
       // 但若 Cl2 完全反应，每取代 1 个 H 消耗 1 mol Cl2 生成 1 mol HCl ➔ HCl 恒为 1 NA，转移电子恒为 1 NA！
@@ -610,10 +674,10 @@ export function calculateRedoxElectronTrap(
 export function calculate5StepMatrix(params: AvogadroParams, vm: number): AvogadroResult {
   const stepDetails = [
     { name: '审环境条件', target: '标况 0℃ / 常温 25℃ / 缺体积 V', finding: '环境与体积条件是公式适用的前提' },
-    { name: '审聚集状态', target: 'SO₃ / CCl₄ / H₂O / CH₃OH / HF / 新戊烷', finding: '标况非气体直接排除 22.4 L/mol' },
-    { name: '审结构键数', target: 'P₄(6) / SiO₂(4) / 苯(12σ) / [Cu(NH₃)₄]²⁺(16σ)', finding: '晶体均摊与 σ/π 键数、基团电子不可混用' },
-    { name: '审反应限度', target: '弱电解质 / 水解 / 胶体 / 钝化 / 浓酸变稀 / 取代', finding: '可逆反应与钝化/变稀均无法 100% 转化' },
-    { name: '审电子转移', target: 'Cl₂/Na₂O₂/NO₂ 歧化 / Cu+S / Fe+HNO₃', finding: '歧化不重复累加，弱氧化剂生成低价产物' },
+    { name: '审聚集状态', target: 'SO₃ / CCl₄ / H₂O / HF / 新戊烷 / He', finding: '标况非气体禁用 22.4；He 为单原子分子 (0 键)' },
+    { name: '审结构键数', target: 'SiO₂(4) / P₄(6) / NaCl(无分子) / 苯(12σ) / 烷烃(3n+1)', finding: '晶体均摊与 σ/π 键数、离子晶体无分子不可混用' },
+    { name: '审反应限度', target: '弱酸 / NH₄⁺·ClO⁻ 水解 / 合成氨·酯化可逆 / 钝化 / 变稀', finding: '弱离子水解、可逆反应与钝化/变稀均无法 100% 转化' },
+    { name: '审电子转移', target: 'Cl₂/Na₂O₂ 歧化 / Cu+S / Na+O₂ / 粗铜电解精炼', finding: '歧化不重复累加；粗铜阳极减重电子不定，阴极纯 Cu 恒定' },
   ]
   const cur = stepDetails[params.matrixStepIndex] ?? stepDetails[0]
 
@@ -632,10 +696,10 @@ export function calculate5StepMatrix(params: AvogadroParams, vm: number): Avogad
     trapLevel: 'high',
     keyPointAnalysis: [
       '【步骤一 · 审环境条件】：看是否为标况 (0℃, 101 kPa) 以及溶液是否给定体积 V 与溶剂水。',
-      '【步骤二 · 审聚集状态】：防 SO₃/CCl₄/H₂O/CH₃OH/HF/新戊烷非气态陷阱；识别 O₂/O₃、CO/N₂ 最简式守恒。',
-      '【步骤三 · 审结构键数】：区分晶体均摊 (SiO₂/金刚石/石墨/冰)、σ/π 键 (苯/乙烯/配合物)、基团电荷 (-OH vs OH⁻)。',
-      '【步骤四 · 审反应限度】：防弱电解质电离、盐类水解、胶体聚集、熔融 NaHSO₄、浓酸变稀、常温钝化与多步取代。',
-      '【步骤五 · 审电子转移】：Cl₂/Na₂O₂/NO₂ 歧化只算单边得失电子；Cu+S 生成 Cu₂S 转移 1e⁻。',
+      '【步骤二 · 审聚集状态】：防 SO₃/CCl₄/H₂O/CH₃OH/HF/新戊烷非气态陷阱；识别 He 单原子分子及 O₂/O₃、CO/N₂ 最简式守恒。',
+      '【步骤三 · 审结构键数】：区分晶体均摊 (SiO₂/金刚石/石墨/冰)、离子晶体无分子 (NaCl)、σ/π 键 (苯 12σ/乙烯/烷烃 3n+1/配合物)、基团 (-OH)。',
+      '【步骤四 · 审反应限度】：防弱电解质电离、盐类水解 (NH₄⁺/ClO⁻/CO₃²⁻)、胶体聚集、可逆反应 (SO₂/NH₃/酯化)、浓酸变稀、常温钝化与取代。',
+      '【步骤五 · 审电子转移】：Cl₂/Na₂O₂/NO₂ 歧化只算单边；Cu+S 转移 1e⁻；Na+O₂ 恒失 1e⁻；粗铜电解精炼看阴极纯 Cu 增重。',
     ],
     substanceWarnings: [
       { text: `【当前排查：${cur.name}】重点核查：${cur.target}。`, level: 'info' },

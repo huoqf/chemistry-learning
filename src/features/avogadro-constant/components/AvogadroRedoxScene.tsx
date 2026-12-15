@@ -332,6 +332,100 @@ export const AvogadroRedoxScene: React.FC<AvogadroRedoxSceneProps> = ({
     )
   }
 
+  if (redoxItem === 'electrolysis-Cu') {
+    // 粗铜电解精炼：左阳极粗铜 (含 Zn/Fe 溶解 + Ag/Au 阳极泥)，右阴极纯铜 (仅 Cu2+ 析出)
+    const mudDrop = easeOutCubic(stageProgress(animTime, 3.2, 6.2))
+    const anodeW = Math.max(20, 28 - 8 * p1)
+    const plateGrow = 18 + 8 * p1
+
+    return (
+      <g transform="translate(100, 74)">
+        {/* 直流电源与外电路导线 */}
+        <line x1="46" y1="60" x2="46" y2="12" stroke={CANVAS_COLORS.strokeDark} strokeWidth={2} />
+        <line x1="172" y1="60" x2="172" y2="12" stroke={CANVAS_COLORS.strokeDark} strokeWidth={2} />
+        <line x1="46" y1="12" x2="172" y2="12" stroke={CANVAS_COLORS.strokeDark} strokeWidth={2} />
+        <rect x="86" y="0" width="48" height="24" rx="6" fill={CANVAS_COLORS.objectFillWarm} stroke={CHEMISTRY_COLORS.equilibrium} strokeWidth={1.6} />
+        <text x="110" y="16" fill={CANVAS_COLORS.labelText} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">
+          直流电源
+        </text>
+        <text x="76" y="8" fill={CANVAS_COLORS.dangerDark} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">+</text>
+        <text x="140" y="8" fill={CHEMISTRY_COLORS.concentration} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">−</text>
+
+        {/* 外电路电子流（分左右两段避开电源盒） */}
+        {p1 > 0.04 && (
+          <>
+            <g transform={`translate(${46 + p1 * 32}, 12)`}>
+              <circle cx="0" cy="0" r="7" fill={CHEMISTRY_COLORS.equilibrium} />
+              <text x="0" y="3" fill={CANVAS_COLORS.white} fontSize={font(8)} textAnchor="middle" fontWeight="bold">e⁻</text>
+            </g>
+            <g transform={`translate(${140 + p1 * 32}, 12)`}>
+              <circle cx="0" cy="0" r="7" fill={CHEMISTRY_COLORS.equilibrium} />
+              <text x="0" y="3" fill={CANVAS_COLORS.white} fontSize={font(8)} textAnchor="middle" fontWeight="bold">e⁻</text>
+            </g>
+          </>
+        )}
+
+        <BeakerApparatus
+          x={0}
+          y={28}
+          width={220}
+          height={232}
+          fillLevel={0.68}
+          fillColor={withAlpha(PHENOMENON_COLORS.cu2Plus, 0.25)}
+          label="CuSO₄ 精炼槽"
+          font={font}
+        />
+
+        {/* 极板上方干区标注 */}
+        <text x="46" y="52" fill={CANVAS_COLORS.dangerDark} fontSize={font(9)} textAnchor="middle" fontWeight="bold">
+          阳极·粗铜
+        </text>
+        <text x="172" y="52" fill={CHEMISTRY_COLORS.concentration} fontSize={font(9)} textAnchor="middle" fontWeight="bold">
+          阴极·纯铜
+        </text>
+
+        {/* 左阳极：粗铜 */}
+        <rect x={46 - anodeW / 2} y="60" width={anodeW} height="126" rx="3" fill={SCENE_COLORS.materials.iron} stroke={CANVAS_COLORS.strokeDark} strokeWidth={1.2} />
+        <text x="46" y="126" fill={CANVAS_COLORS.white} fontSize={font(9.5)} textAnchor="middle" fontWeight="bold">
+          粗铜
+        </text>
+
+        {/* 两极之间溶液空区分层标注 */}
+        {p1 > 0.2 && (
+          <text x="110" y="116" fill={CANVAS_COLORS.dangerDark} fontSize={font(8.5)} textAnchor="middle" fontWeight="bold" opacity={p1}>
+            Zn²⁺/Fe²⁺/Cu²⁺
+          </text>
+        )}
+        <text x="110" y="152" fill={CHEMISTRY_COLORS.concentration} fontSize={font(8.5)} textAnchor="middle" fontWeight="bold" opacity={0.4 + 0.6 * p1}>
+          仅 Cu²⁺ 析出
+        </text>
+
+        {/* 阳极泥沉降 (Ag/Au 不放电) */}
+        <g transform={`translate(46, ${196 + 26 * mudDrop})`} opacity={0.3 + 0.7 * mudDrop}>
+          <circle cx="-8" cy="0" r="4" fill={CANVAS_COLORS.strokeDark} />
+          <circle cx="2" cy="4" r="4.5" fill={CHEMISTRY_COLORS.heatRelease} />
+          <circle cx="10" cy="-1" r="3.5" fill={CANVAS_COLORS.strokeDark} />
+          <text x="24" y="4" fill={CANVAS_COLORS.dangerDark} fontSize={font(8.5)} fontWeight="bold">
+            阳极泥 (Ag/Au)
+          </text>
+        </g>
+
+        {/* 右阴极：纯铜（随 p1 增厚） */}
+        <rect x={172 - plateGrow / 2} y="60" width={plateGrow} height="126" rx="3" fill={ATOM_COLORS.Cu} stroke={CANVAS_COLORS.strokeDark} strokeWidth={1.2} />
+        <text x="172" y="126" fill={CANVAS_COLORS.white} fontSize={font(9.5)} textAnchor="middle" fontWeight="bold">
+          纯铜
+        </text>
+
+        <text x="110" y="294" fill={CHEMISTRY_COLORS.concentration} fontSize={font(FONT.label)} textAnchor="middle" fontWeight="bold">
+          阴极增重 64 g 恒转移 2 mol e⁻
+        </text>
+        <text x="110" y="318" fill={CANVAS_COLORS.dangerDark} fontSize={font(FONT.small)} textAnchor="middle" opacity={0.4 + 0.6 * p2}>
+          粗铜阳极含杂质与阳极泥，减重 64 g 转移电子数不定
+        </text>
+      </g>
+    )
+  }
+
   if (redoxItem === 'CH4-Cl2-sub') {
     const products = [
       { y: -78, label: 'CH₃Cl (气)', highlight: true },

@@ -72,7 +72,7 @@ export const AvogadroMoleculeIonScene: React.FC<AvogadroMoleculeIonSceneProps> =
                 )
               })}
 
-              {/* 中心离域大 π 键 Π₆⁶ */}
+              {/* 中心离域大 π 键 */}
               <g opacity={0.25 + 0.75 * piReveal}>
                 <circle
                   cx="0"
@@ -83,8 +83,8 @@ export const AvogadroMoleculeIonScene: React.FC<AvogadroMoleculeIonSceneProps> =
                   strokeWidth={2.8}
                   strokeDasharray="6 3"
                 />
-                <text x="0" y="5" fill={CHEMISTRY_COLORS.activation} fontSize={font(FONT.label)} textAnchor="middle" fontWeight="bold">
-                  Π₆⁶
+                <text x="0" y="4" fill={CHEMISTRY_COLORS.activation} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">
+                  大 π 键
                 </text>
               </g>
 
@@ -122,7 +122,7 @@ export const AvogadroMoleculeIonScene: React.FC<AvogadroMoleculeIonSceneProps> =
               苯 (C₆H₆)：{ccLit} C-C σ + {chLit} C-H σ = {ccLit + chLit} mol σ 键
             </text>
             <text x="0" y="128" fill={CANVAS_COLORS.textMuted} fontSize={font(FONT.small)} textAnchor="middle">
-              含 1 mol 离域大 π 键 Π₆⁶ · 键长完全均等
+              6 个 C 的 p 电子形成离域大 π 键 · 键长完全均等
             </text>
           </g>
         )

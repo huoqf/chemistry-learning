@@ -193,6 +193,32 @@ describe('useAvogadroChemistry — 阿伏加德罗常数全维度陷阱测试', 
       expect(moleculeStat?.actualMoles).toBeLessThan(1.0)
       expect(moleculeStat?.isTrap).toBe(true)
     })
+
+    it('4 g 稀有气体 He 为单原子分子，含 1 N_A 原子（非 2 N_A）', () => {
+      const params: AvogadroParams = {
+        ...baseParams,
+        trapCategory: 'state-volume',
+        stateItem: 'He',
+        amountValue: 4,
+        amountUnit: 'g',
+      }
+      const { result } = renderHook(() => useAvogadroChemistry(params))
+      expect(result.current.particleStats[0].actualMoles).toBeCloseTo(1.0, 4)
+      expect(result.current.particleStats[0].theoreticalMoles).toBeCloseTo(2.0, 4)
+    })
+
+    it('粗铜电解精炼：64 g 阳极减重转移电子不定，阴极纯 Cu 增重 64 g 恒转移 2 N_A 电子', () => {
+      const params: AvogadroParams = {
+        ...baseParams,
+        trapCategory: 'redox-electron',
+        redoxItem: 'electrolysis-Cu',
+        amountValue: 64,
+        amountUnit: 'g',
+      }
+      const { result } = renderHook(() => useAvogadroChemistry(params))
+      expect(result.current.particleStats[0].isIndeterminate).toBe(true)
+      expect(result.current.particleStats[1].actualMoles).toBeCloseTo(2.0, 4)
+    })
   })
 
   // 4. 胶体/水解类数值必须标注为"教学示意量"，不得伪装成精确计算结果

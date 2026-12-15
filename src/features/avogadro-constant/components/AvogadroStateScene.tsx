@@ -40,6 +40,7 @@ const CONDENSED_SPEC: Record<string, { mvMl: number; mvText: string; ratioText: 
 const GAS_THRESHOLD_TEXT: Record<string, string> = {
   Cl2: 'Cl₂ 沸点 -34.0℃ (气态)',
   O2: 'O₂ 沸点 -183℃ (气态)',
+  He: 'He 沸点 -268.9℃ (单原子稀有气体)',
   HF: 'HF 沸点 19.5℃ (25℃ 气态缔合)',
   neopentane: '新戊烷 沸点 9.5℃ (25℃ 气态)',
 }
@@ -257,6 +258,8 @@ export const AvogadroStateScene: React.FC<AvogadroStateSceneProps> = ({
       ? PHENOMENON_COLORS.cl2Gas
       : params.stateItem === 'HF'
       ? ATOM_COLORS.F
+      : params.stateItem === 'He'
+      ? ATOM_COLORS.Xe
       : CHEMISTRY_COLORS.concentration
 
   return (
@@ -359,7 +362,14 @@ export const AvogadroStateScene: React.FC<AvogadroStateSceneProps> = ({
                   const mx = startX + (targetX - startX) * p0 + Math.sin(p1 * Math.PI * 2 + m.seed) * 4
                   const my = startY + (targetY - startY) * p0 + Math.cos(p1 * Math.PI * 2 + m.seed) * 4
                   const rot = m.rot0 + p1 * 50
-                  return (
+                  return params.stateItem === 'He' ? (
+                    <g key={i} transform={`translate(${mx}, ${my})`}>
+                      <circle cx="0" cy="0" r="8" fill={gasColor} stroke={CANVAS_COLORS.strokeDark} strokeWidth={0.9} />
+                      <text x="0" y="3" fill={CANVAS_COLORS.white} fontSize={font(7.5)} textAnchor="middle" fontWeight="bold">
+                        He
+                      </text>
+                    </g>
+                  ) : (
                     <g key={i} transform={`translate(${mx}, ${my}) rotate(${rot})`}>
                       <circle cx="-5.5" cy="0" r="6" fill={gasColor} stroke={CANVAS_COLORS.strokeDark} strokeWidth={0.8} />
                       <circle cx="5.5" cy="0" r="6" fill={gasColor} stroke={CANVAS_COLORS.strokeDark} strokeWidth={0.8} />
@@ -371,12 +381,14 @@ export const AvogadroStateScene: React.FC<AvogadroStateSceneProps> = ({
                   <g opacity={p1}>
                     <line x1="56" y1="158" x2="132" y2="158" stroke={CHEMISTRY_COLORS.concentration} strokeWidth={1.2} strokeDasharray="3 2" />
                     <text x="94" y="152" fill={CHEMISTRY_COLORS.concentration} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">
-                      间距 ≫ 分子直径
+                      {params.stateItem === 'He' ? '单原子分子 (0 共价键)' : '间距 ≫ 分子直径'}
                     </text>
                   </g>
                 )}
                 <text x="97" y="328" fill={CHEMISTRY_COLORS.concentration} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">
-                  1 mol 气体充满 {chemistry.vmValue.toFixed(1)} L
+                  {params.stateItem === 'He'
+                    ? '1 分子 = 1 原子 (0 共价键)'
+                    : `1 mol 气体充满 ${chemistry.vmValue.toFixed(1)} L`}
                 </text>
               </>
             )}

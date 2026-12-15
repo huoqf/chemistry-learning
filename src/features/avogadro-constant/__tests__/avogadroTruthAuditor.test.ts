@@ -10,6 +10,8 @@ import { useAvogadroChemistry } from '../hooks/useAvogadroChemistry'
 import { AvogadroConstantCanvas } from '../AvogadroConstantCanvas'
 import { AvogadroCenterView } from '../components/AvogadroCenterView'
 import { AvogadroLeftPanel } from '../components/AvogadroLeftPanel'
+import { AvogadroMoleculeIonScene } from '../components/AvogadroMoleculeIonScene'
+import { AvogadroRightPanel } from '../components/AvogadroRightPanel'
 import { AvogadroStateScene } from '../components/AvogadroStateScene'
 import { AvogadroSolutionScene } from '../components/AvogadroSolutionScene'
 import { AvogadroRedoxScene } from '../components/AvogadroRedoxScene'
@@ -513,5 +515,122 @@ describe('母题九（阿伏加德罗常数 N_A）全维度学科真理与渲染
     expect(canvasContainer.textContent).toContain('重播')
     fireEvent.click(getByText('五步秒杀'))
     expect(canvasContainer.textContent).not.toContain('重播')
+  })
+
+  it('方案 B 新增陷阱与合规守卫：苯去 Π₆⁶、He 单原子、NH₄Cl 水解、粗铜电解精炼及标签口径修正', () => {
+    // 1. 苯（benzene）不出现 Π₆⁶ 或 "1 mol" 大 π 键计数
+    const { result: ben } = renderHook(() =>
+      useAvogadroChemistry({
+        ...BASE_PARAMS,
+        trapCategory: 'structure-bonds',
+        structureItem: 'benzene',
+        amountValue: 1,
+        amountUnit: 'mol',
+      }),
+    )
+    const benAllText = [
+      ben.current.title,
+      ben.current.subtitle,
+      ben.current.formulaLatex,
+      ben.current.correctAnswerSummary,
+      ...ben.current.keyPointAnalysis,
+      ...ben.current.substanceWarnings.map((w) => w.text),
+      ...ben.current.stepByStepMatrix.map((s) => `${s.checkTarget} ${s.finding}`),
+    ].join('\n')
+    expect(benAllText).not.toContain('Π₆⁶')
+    expect(benAllText).not.toContain('\\Pi_6^6')
+    expect(benAllText).not.toContain('1 mol 大 π 键')
+    expect(benAllText).not.toContain('1 mol 离域大 π 键')
+    expect(benAllText).toContain('离域大')
+
+    const { container: benSvg } = render(
+      createElement(
+        'svg',
+        null,
+        createElement(AvogadroMoleculeIonScene, {
+          structureItem: 'benzene',
+          animTime: 7,
+          font: (n) => n,
+        }),
+      ),
+    )
+    expect(benSvg.textContent).not.toContain('Π₆⁶')
+    expect(benSvg.textContent).toContain('大 π 键')
+
+    // 2. T2O / D2O / SiO2 标签不再出现 "摩尔数"
+    for (const structureItem of ['T2O', 'D2O', 'SiO2'] as const) {
+      const { result } = renderHook(() =>
+        useAvogadroChemistry({
+          ...BASE_PARAMS,
+          trapCategory: 'structure-bonds',
+          structureItem,
+        }),
+      )
+      expect(result.current.particleStats.every((s) => !s.label.includes('摩尔数'))).toBe(true)
+    }
+
+    // 3. He 单原子分子：22.4 L 标况 & 4 g 均为 1 NA 原子，错预估 2 NA，场景不画共价键
+    const heParams: AvogadroParams = {
+      ...BASE_PARAMS,
+      trapCategory: 'state-volume',
+      stateItem: 'He',
+      amountValue: 22.4,
+      amountUnit: 'L',
+      temperatureCondition: 'standard',
+    }
+    const { result: heRes } = renderHook(() => useAvogadroChemistry(heParams))
+    expect(heRes.current.isStateGas).toBe(true)
+    expect(heRes.current.particleStats[0].actualMoles).toBeCloseTo(1.0, 4)
+    expect(heRes.current.particleStats[0].theoreticalMoles).toBeCloseTo(2.0, 4)
+
+    const { container: heSvg } = render(
+      createElement(
+        'svg',
+        null,
+        createElement(AvogadroStateScene, {
+          params: heParams,
+          chemistry: heRes.current,
+          animTime: 8,
+          font: (n) => n,
+          sceneScale: { scaleX: 1, scaleY: 1, originX: 0, originY: 0 } as never,
+          gasMolecules: [{ base: [50, 70], seed: 1.1, rot0: 15 }],
+        }),
+      ),
+    )
+    expect(heSvg.textContent).toContain('单原子分子')
+
+    // 4. NH4Cl 水解：平衡标志为 true，NH4+ 标为 isIndicative 且 < 1
+    const nh4Params: AvogadroParams = {
+      ...BASE_PARAMS,
+      trapCategory: 'electrolyte-hydrolysis',
+      electrolyteItem: 'NH4Cl',
+      solutionVolume: 1,
+      solutionConcentration: 1,
+    }
+    const { result: nh4Res } = renderHook(() => useAvogadroChemistry(nh4Params))
+    expect(nh4Res.current.particleStats[0].isIndicative).toBe(true)
+    expect(nh4Res.current.particleStats[0].actualMoles).toBeLessThan(1.0)
+    expect(nh4Res.current.particleStats[1].actualMoles).toBeCloseTo(1.0, 4)
+    expect(getAvogadroPlaybackMeta(nh4Params, nh4Res.current, AVOGADRO_MAX_TIME).equilibriumReached).toBe(true)
+
+    // 5. 粗铜电解精炼：阳极减重不定，阴极纯 Cu 增重 64 g 恒转移 2 NA，右屏单位括号明确提示
+    const cuParams: AvogadroParams = {
+      ...BASE_PARAMS,
+      trapCategory: 'redox-electron',
+      redoxItem: 'electrolysis-Cu',
+      amountValue: 64,
+      amountUnit: 'g',
+    }
+    const { result: cuRes } = renderHook(() => useAvogadroChemistry(cuParams))
+    expect(cuRes.current.particleStats[0].isIndeterminate).toBe(true)
+    expect(cuRes.current.particleStats[1].actualMoles).toBeCloseTo(2.0, 4)
+
+    const { container: rightContainer } = render(
+      createElement(AvogadroRightPanel, {
+        params: cuParams,
+        chemistry: cuRes.current,
+      }),
+    )
+    expect(rightContainer.textContent).toContain('(粗铜含杂质/阳极泥)')
   })
 })

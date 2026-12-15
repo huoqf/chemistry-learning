@@ -31,10 +31,10 @@ interface AvogadroSceneProps {
 
 const MATRIX_FLOW_STEPS = [
   { name: '审环境条件', sub: '0℃/25℃ · 缺体积 V · 溶剂水' },
-  { name: '审聚集状态', sub: 'SO₃/HF/CCl₄/新戊烷 · 混合气' },
-  { name: '审结构键数', sub: 'SiO₂/P₄/苯 σ-π/配合物/-OH' },
-  { name: '审反应限度', sub: '弱酸/水解/胶体/钝化/变稀' },
-  { name: '审电子转移', sub: '歧化 1e⁻/Cu+S/Fe+HNO₃' },
+  { name: '审聚集状态', sub: 'SO₃/HF/CCl₄/新戊烷 · He 单原子 · 混合气' },
+  { name: '审结构键数', sub: 'SiO₂/P₄/NaCl(无分子)/苯 12σ/烷烃 3n+1' },
+  { name: '审反应限度', sub: '弱酸/NH₄⁺·ClO⁻水解/合成氨·酯化/钝化/变稀' },
+  { name: '审电子转移', sub: '歧化 1e⁻/Cu+S/Na+O₂/粗铜电解精炼' },
 ]
 
 export const AvogadroScene: React.FC<AvogadroSceneProps> = ({
@@ -138,7 +138,7 @@ export const AvogadroScene: React.FC<AvogadroSceneProps> = ({
         )}
       </g>
 
-      {/* ──────────────── 中层舞台：五大化学领域微粒与过程动画 (y: 56..486) ──────────────── */}
+      {/* ──────────────── 中层舞台：四大核心考域与五步排查舞台 (y: 56..486) ──────────────── */}
       {params.trapCategory === 'state-volume' && (
         <AvogadroStateScene
           params={params}

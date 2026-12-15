@@ -16,6 +16,7 @@ export const AvogadroRightPanel: React.FC<AvogadroRightPanelProps> = ({
   const {
     trapCategory,
     electrolyteItem,
+    redoxItem,
     amountValue,
     amountUnit,
     temperatureCondition,
@@ -138,6 +139,8 @@ export const AvogadroRightPanel: React.FC<AvogadroRightPanelProps> = ({
           <span className="text-[11px] font-normal text-rose-600 ml-1">
             {trapCategory === 'electrolyte-hydrolysis' && electrolyteItem === 'missing-volume'
               ? '(缺体积 V)'
+              : trapCategory === 'redox-electron' && redoxItem === 'electrolysis-Cu'
+              ? '(粗铜含杂质/阳极泥)'
               : '(缺比例/质量)'}
           </span>
         ) : (
@@ -162,6 +165,7 @@ export const AvogadroRightPanel: React.FC<AvogadroRightPanelProps> = ({
   }, [
     trapCategory,
     electrolyteItem,
+    redoxItem,
     solutionVolume,
     solutionConcentration,
     amountValue,

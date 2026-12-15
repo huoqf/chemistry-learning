@@ -19,6 +19,7 @@ export const STATE_ITEMS: StateTrapItem[] = [
   'HF',
   'Cl2',
   'O2',
+  'He',
   'neopentane',
   'O2-O3-mix',
   'CO-N2-mix',
@@ -45,6 +46,7 @@ export const ELECTROLYTE_ITEMS: ElectrolyteTrapItem[] = [
   'CH3COOH',
   'FeCl3',
   'Na2CO3',
+  'NH4Cl',
   'NaHSO4-molten',
   'pureH2O',
   'missing-volume',
@@ -63,6 +65,7 @@ export const REDOX_ITEMS: RedoxTrapItem[] = [
   'MnO2-concHCl',
   'Fe-passivation',
   'CH4-Cl2-sub',
+  'electrolysis-Cu',
 ]
 
 export interface AvogadroRawAuditSample {

@@ -367,6 +367,74 @@ export const AvogadroSolutionScene: React.FC<AvogadroSolutionSceneProps> = ({
             阴离子总数 &gt; c·V · 单纯 N(CO₃²⁻) &lt; c·V
           </text>
         </g>
+      ) : electrolyteItem === 'NH4Cl' ? (
+        <g>
+          <BeakerApparatus
+            x={0}
+            y={0}
+            width={220}
+            height={250}
+            fillLevel={0.72}
+            fillColor={SCENE_COLORS.reagent.solution}
+            label="NH₄Cl 水解体系"
+            font={font}
+          />
+          {/* 未水解的 Cl-（数目恒定） */}
+          {[
+            [44, 96],
+            [176, 96],
+            [46, 198],
+            [174, 198],
+          ].map(([cx, cy], i) => (
+            <g key={i} transform={`translate(${cx}, ${cy}) scale(${0.92 + 0.08 * p0})`}>
+              <circle cx="0" cy="0" r="13" fill={ATOM_COLORS.Cl} opacity={0.85} />
+              <text x="0" y="4" fill={CANVAS_COLORS.white} fontSize={font(9.5)} textAnchor="middle" fontWeight="bold">
+                Cl⁻
+              </text>
+            </g>
+          ))}
+
+          {/* 尚未水解的 NH4+ */}
+          <g transform="translate(110, 194)" opacity={0.95}>
+            <circle cx="0" cy="0" r="17" fill={ATOM_COLORS.N} />
+            <text x="0" y="4" fill={CANVAS_COLORS.white} fontSize={font(9.5)} textAnchor="middle" fontWeight="bold">
+              NH₄⁺
+            </text>
+          </g>
+
+          {/* Stage 1: 部分 NH4+ 水解为 NH3·H2O + H+ */}
+          <g transform="translate(110, 128)">
+            {p1 < 0.2 ? (
+              <g>
+                <circle cx="0" cy="0" r="19" fill={ATOM_COLORS.N} />
+                <text x="0" y="4" fill={CANVAS_COLORS.white} fontSize={font(10)} textAnchor="middle" fontWeight="bold">
+                  NH₄⁺
+                </text>
+              </g>
+            ) : (
+              <g>
+                <rect x={-32 - 36 * p1} y="-13" width="64" height="26" rx="13" fill={CHEMISTRY_COLORS.concentration} />
+                <text x={-36 * p1} y="4" fill={CANVAS_COLORS.white} fontSize={font(9.5)} textAnchor="middle" fontWeight="bold">
+                  NH₃·H₂O
+                </text>
+                <text x="14" y="4" fill={CHEMISTRY_COLORS.concentration} fontSize={font(13)} textAnchor="middle" fontWeight="bold">
+                  ⇌
+                </text>
+                <circle cx={30 + 18 * p1} cy="0" r="11" fill={CHEMISTRY_COLORS.acid} />
+                <text x={30 + 18 * p1} y="4" fill={CANVAS_COLORS.white} fontSize={font(10)} textAnchor="middle" fontWeight="bold">
+                  H⁺
+                </text>
+              </g>
+            )}
+          </g>
+
+          <text x="110" y="294" fill={CHEMISTRY_COLORS.concentration} fontSize={font(FONT.label)} textAnchor="middle" fontWeight="bold">
+            NH₄⁺ + H₂O ⇌ NH₃·H₂O + H⁺
+          </text>
+          <text x="110" y="318" fill={CANVAS_COLORS.textMuted} fontSize={font(FONT.small)} textAnchor="middle" opacity={0.4 + 0.6 * p2}>
+            NH₄⁺ &lt; c·V（同理 ClO⁻ &lt; c·V）· 物料守恒成立
+          </text>
+        </g>
       ) : (
         /* CH3COOH 弱酸微弱电离：6 个分子中仅 1 个拆分 */
         <g>

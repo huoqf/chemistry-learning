@@ -27,27 +27,27 @@ const MATRIX_DECISION_CARDS = [
   },
   {
     step: '审聚集状态',
-    check: '标况下该物质是否为气态？是否属于最简式/等摩尔质量混合气？',
-    examples: 'SO₃(固)、H₂O(固/液)、HF(液)、CCl₄(液)、CH₃OH(液)、新戊烷(液)',
-    rule: '标况非气体禁用 22.4；最简式相同定质量原子数恒定',
+    check: '标况下该物质是否为气态？是否属于单原子稀有气体或最简式/等摩尔质量混合气？',
+    examples: 'SO₃(固)、H₂O(固/液)、HF(液)、CCl₄(液)、新戊烷(液)、He(单原子)',
+    rule: '标况非气体禁用 22.4；He 单原子 0 键；最简式相同定质量原子数恒定',
   },
   {
     step: '审结构键数',
-    check: '是否存在晶体均摊、共轭大 π 键、σ/π 拆分、配位 σ 键或基团电性？',
-    examples: 'SiO₂(4)、P₄(6)、金刚石(2)、苯(12σ/0双键)、[Cu(NH₃)₄]²⁺(16σ)、-OH(9e⁻)',
-    rule: '画结构、算均摊、配位键计入 σ 键、区分基团与离子',
+    check: '是否存在晶体均摊、离子晶体无分子、σ/π 拆分、烷烃通式或基团电性？',
+    examples: 'SiO₂(4)、P₄(6)、NaCl(无分子)、苯(12σ/0双键)、烷烃(3n+1)、-OH(9e⁻)',
+    rule: '画结构、算均摊、离子晶体无分子、配位键计入 σ 键、区分基团与离子',
   },
   {
     step: '审反应限度',
-    check: '是否存在弱电解质部分电离、盐水解、胶体聚集、可逆反应、钝化或变稀？',
-    examples: 'CH₃COOH、Fe(OH)₃ 胶粒、2NO₂⇌N₂O₄、Cl₂+H₂O、MnO₂+浓HCl、Fe 钝化',
-    rule: '可逆/聚集/变稀/钝化均无法 100% 转化为目标微粒',
+    check: '是否存在弱电解质电离、盐水解、胶体聚集、可逆反应、钝化或变稀？',
+    examples: 'CH₃COOH、NH₄⁺/ClO⁻ 水解、2NO₂⇌N₂O₄、N₂+3H₂/酯化、MnO₂+浓HCl、Fe 钝化',
+    rule: '水解/可逆/聚集/变稀/钝化均无法 100% 转化为目标微粒',
   },
   {
     step: '审电子转移',
-    check: '是否为歧化反应？是否存在弱氧化剂低价态或连续取代竞争？',
-    examples: 'Cl₂+NaOH(1e⁻)、Na₂O₂+H₂O(1e⁻)、3NO₂+H₂O(2e⁻)、Cu+S(Cu₂S, 1e⁻)',
-    rule: '歧化只算单边升降，弱氧化剂(S/I₂)生成低价产物',
+    check: '是否为歧化反应？是否存在弱氧化剂、电解精炼粗铜杂质或连续取代？',
+    examples: 'Cl₂+NaOH(1e⁻)、Na₂O₂+H₂O(1e⁻)、Cu+S(1e⁻)、Na+O₂(1e⁻)、粗铜精炼(阴极恒定)',
+    rule: '歧化只算单边升降；粗铜电解看阴极纯 Cu 增重，阳极减重电子不定',
   },
 ]
 
@@ -202,6 +202,10 @@ export const AvogadroCenterView: React.FC<AvogadroCenterViewProps> = ({
           } else if (params.electrolyteItem === 'FeCl3') {
             yReal = x * params.solutionVolume * 0.001
             yTrap = x * params.solutionVolume * 1.0
+          } else if (params.electrolyteItem === 'NH4Cl') {
+            // NH4Cl 水解：NH4+ 数目 (< cV)
+            yReal = x * params.solutionVolume * 0.92
+            yTrap = x * params.solutionVolume * 1.0
           } else {
             // Na2CO3 阴离子总数 (> cV)
             yReal = x * params.solutionVolume * 1.1
@@ -223,20 +227,40 @@ export const AvogadroCenterView: React.FC<AvogadroCenterViewProps> = ({
         ? Math.max(100, Math.ceil(params.amountValue / 20) * 20)
         : Math.max(5, Math.ceil(params.amountValue / 5) * 5)
 
-      const curStat = primaryStat
-      const xCur = Math.max(0.01, params.amountValue)
-      const actualSlope = curStat ? curStat.actualMoles / xCur : 1
-      const trapSlope = curStat ? curStat.theoreticalMoles / xCur : 2
+      if (params.redoxItem === 'electrolysis-Cu') {
+        // 粗铜阳极减重受杂质 (Zn/Fe 偏大) 与阳极泥 (Ag/Au 偏小) 发散；阴极纯 Cu 恒为 2n
+        const slopes = [
+          { factor: 2 * (64 / 56), color: CHART_COLORS.compareA }, // 含 Fe 杂质偏大
+          { factor: 2, color: CHART_COLORS.primary },             // 阴极纯 Cu 恒定 2n
+          { factor: 1.6, color: CHART_COLORS.compareD },          // 含阳极泥偏小
+        ]
+        slopes.forEach(({ factor, color }) => {
+          const pts: { x: number; y: number }[] = []
+          for (let i = 0; i <= count; i++) {
+            const x = (i / count) * maxX
+            const n = params.amountUnit === 'g' ? x / 64 : x
+            pts.push({ x, y: n * factor })
+          }
+          extras.push({ points: pts, color })
+        })
+        const peakY = Math.max(...extras.flatMap((l) => l.points.map((p) => p.y)), 4)
+        maxY = Math.ceil(peakY * 1.1)
+      } else {
+        const curStat = primaryStat
+        const xCur = Math.max(0.01, params.amountValue)
+        const actualSlope = curStat ? curStat.actualMoles / xCur : 1
+        const trapSlope = curStat ? curStat.theoreticalMoles / xCur : 2
 
-      for (let i = 0; i <= count; i++) {
-        const x = (i / count) * maxX
-        act.push({ x, y: x * actualSlope })
-        if (curStat?.isTrap) {
-          fal.push({ x, y: x * trapSlope })
+        for (let i = 0; i <= count; i++) {
+          const x = (i / count) * maxX
+          act.push({ x, y: x * actualSlope })
+          if (curStat?.isTrap) {
+            fal.push({ x, y: x * trapSlope })
+          }
         }
+        const peakY = Math.max(...act.map((p) => p.y), ...fal.map((p) => p.y), 4)
+        maxY = Math.ceil(peakY * 1.1)
       }
-      const peakY = Math.max(...act.map((p) => p.y), ...fal.map((p) => p.y), 4)
-      maxY = Math.ceil(peakY * 1.1)
     }
 
     return {
@@ -300,6 +324,7 @@ export const AvogadroCenterView: React.FC<AvogadroCenterViewProps> = ({
   ], [])
 
   const isMissingVol = params.trapCategory === 'electrolyte-hydrolysis' && params.electrolyteItem === 'missing-volume'
+  const isElectrolysisCu = params.trapCategory === 'redox-electron' && params.redoxItem === 'electrolysis-Cu'
 
   const formatStatDisplay = (val: number, indicative?: boolean) => {
     const prefix = indicative ? '≈' : ''
@@ -388,10 +413,14 @@ export const AvogadroCenterView: React.FC<AvogadroCenterViewProps> = ({
             <div className="flex items-center justify-between mb-2 shrink-0 gap-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-800">
-                  {isMissingVol ? '缺少体积 V 时粒子数随浓度发散关系' : '微粒数量 / 电子数对比演变'}
+                  {isMissingVol
+                    ? '缺少体积 V 时粒子数随浓度发散关系'
+                    : isElectrolysisCu
+                    ? '粗铜阳极减重发散 vs 阴极纯 Cu 恒定'
+                    : '微粒数量 / 电子数对比演变'}
                 </span>
                 <div className="flex items-center gap-2 text-[10px]">
-                  {!isMissingVol && (
+                  {!isMissingVol && !isElectrolysisCu && (
                     <span className="flex items-center gap-1 text-sky-600 font-bold">
                       <span className="inline-block w-2.5 h-0.5 bg-sky-600 rounded-sm"></span> 真实值
                     </span>
@@ -406,10 +435,23 @@ export const AvogadroCenterView: React.FC<AvogadroCenterViewProps> = ({
                       不同 V (0.5 / 1.0 / 2.0 L) 对应不同曲线
                     </span>
                   )}
+                  {isElectrolysisCu && (
+                    <div className="flex items-center gap-2 flex-wrap font-semibold">
+                      <span className="flex items-center gap-1" style={{ color: CHART_COLORS.compareA }}>
+                        <span className="inline-block w-2.5 h-0.5 rounded-sm" style={{ backgroundColor: CHART_COLORS.compareA }}></span> 阳极含 Fe (&gt;2n)
+                      </span>
+                      <span className="flex items-center gap-1" style={{ color: CHART_COLORS.primary }}>
+                        <span className="inline-block w-2.5 h-0.5 rounded-sm" style={{ backgroundColor: CHART_COLORS.primary }}></span> 阴极纯 Cu (=2n)
+                      </span>
+                      <span className="flex items-center gap-1" style={{ color: CHART_COLORS.compareD }}>
+                        <span className="inline-block w-2.5 h-0.5 rounded-sm" style={{ backgroundColor: CHART_COLORS.compareD }}></span> 含阳极泥 (&lt;2n)
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-bold shrink-0">
-                {!isCursorInDomain && !isMissingVol
+                {!isCursorInDomain && !isMissingVol && !isElectrolysisCu
                   ? `当前: ${cursorY.toFixed(2)} (超出视图)`
                   : params.trapCategory === 'state-volume' || (params.trapCategory === 'redox-electron' && params.amountUnit === 'L')
                   ? params.temperatureCondition === 'standard'

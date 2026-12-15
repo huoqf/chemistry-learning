@@ -13,6 +13,7 @@ export type StateTrapItem =
   | 'HF'
   | 'Cl2'
   | 'O2'
+  | 'He'
   | 'neopentane'
   | 'O2-O3-mix'
   | 'CO-N2-mix'
@@ -37,6 +38,7 @@ export type ElectrolyteTrapItem =
   | 'CH3COOH'
   | 'FeCl3'
   | 'Na2CO3'
+  | 'NH4Cl'
   | 'NaHSO4-molten'
   | 'pureH2O'
   | 'missing-volume'
@@ -54,6 +56,7 @@ export type RedoxTrapItem =
   | 'MnO2-concHCl'
   | 'Fe-passivation'
   | 'CH4-Cl2-sub'
+  | 'electrolysis-Cu'
 
 export interface AvogadroParams {
   trapCategory: TrapCategory

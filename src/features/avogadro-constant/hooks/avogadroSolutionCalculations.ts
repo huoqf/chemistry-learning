@@ -338,6 +338,65 @@ export function calculateElectrolyteHydrolysisTrap(
       }
     }
 
+    case 'NH4Cl': {
+      // 弱碱强酸盐 NH4Cl 水解：NH4+ + H2O ⇌ NH3·H2O + H+，故 NH4+ 数目 < c·V·NA（按约 8% 水解作示意）
+      const nh4Actual = totalMoles * 0.92
+      return {
+        title: 'NH₄Cl (弱碱盐水解) 阳离子数目减少与守恒陷阱',
+        subtitle: `${vol} L ${conc} mol/L NH₄Cl 溶液中 NH₄⁺ 部分水解，NH₄⁺ 数目小于 ${totalMoles.toFixed(2)} $N_{\\text{A}}$`,
+        isStateGas: false,
+        physicalState: '溶液',
+        vmValue: 22.4,
+        particleStats: [
+          {
+            label: 'NH₄⁺ 离子数',
+            theoreticalMoles: totalMoles,
+            actualMoles: nh4Actual,
+            unit: '$N_{\\text{A}}$',
+            isTrap: true,
+            isIndicative: true,
+            trapExplanation: `NH₄⁺ 发生水解 NH₄⁺ + H₂O ⇌ NH₃·H₂O + H⁺，消耗部分 NH₄⁺，因此溶液中 NH₄⁺ 数目小于 ${totalMoles.toFixed(2)} $N_{\\text{A}}$（图中按示意比例放大微弱水解差异）！`,
+          },
+          {
+            label: 'n(NH₄⁺) + n(NH₃·H₂O)',
+            theoreticalMoles: totalMoles,
+            actualMoles: totalMoles,
+            unit: '$N_{\\text{A}}$',
+            isTrap: false,
+            trapExplanation: `根据氮元素物料守恒（及不水解的 Cl⁻ 数目），总量为 ${totalMoles.toFixed(2)} $N_{\\text{A}}$ 恒成立！`,
+          },
+        ],
+        trapType: '盐类水解目标离子数减少陷阱',
+        trapBadge: 'NH₄⁺ / ClO⁻ < c·V',
+        trapLevel: 'high',
+        keyPointAnalysis: [
+          `当前设定：${vol} L ${conc} mol/L NH₄Cl 溶液（溶质 ${totalMoles.toFixed(2)} mol）。`,
+          'NH₄⁺ 发生微弱水解：NH₄⁺ + H₂O ⇌ NH₃·H₂O + H⁺，故 NH₄⁺ 数目小于 c·V·$N_{\\text{A}}$；Cl⁻ 不水解，数目恒等于 c·V·$N_{\\text{A}}$。',
+          '同类高频考点：NaClO 溶液中 ClO⁻ + H₂O ⇌ HClO + OH⁻，故 ClO⁻ 数目小于 c·V·$N_{\\text{A}}$，但物料守恒 n(ClO⁻) + n(HClO) = c·V 恒成立。',
+        ],
+        substanceWarnings: [
+          {
+            text: '【弱离子水解减量陷阱】凡含可水解弱离子（NH₄⁺、ClO⁻、CH₃COO⁻、Fe³⁺ 等）的溶液，该离子实际数目必小于 c·V·$N_{\\text{A}}$！',
+            level: 'danger',
+          },
+        ],
+        formulaLatex: `\\text{NH}_4^+ + \\text{H}_2\\text{O} \\rightleftharpoons \\text{NH}_3\\cdot\\text{H}_2\\text{O} + \\text{H}^+ \\implies N(\\text{NH}_4^+) < c \\cdot V \\cdot N_{\\text{A}}`,
+        correctAnswerSummary: `${vol} L ${conc} mol/L NH₄Cl 溶液中 NH₄⁺ 数目小于 ${totalMoles.toFixed(2)} $N_{\\text{A}}$；n(NH₄⁺) + n(NH₃·H₂O) = ${totalMoles.toFixed(2)} $N_{\\text{A}}$`,
+        teachingPrompt: {
+          condition: `${vol} L ${conc} mol/L NH₄Cl 水溶液，NH₄⁺ 发生可逆水解。`,
+          question: '为什么同一杯 NH₄Cl 溶液中 Cl⁻ 刚好等于 c·V·$N_{\\text{A}}$，而 NH₄⁺ 却小于 c·V·$N_{\\text{A}}$？',
+          observation: '观察左侧烧杯中 Cl⁻ 保持完整，而部分 NH₄⁺ 结合水转化为 NH₃·H₂O 与 H⁺。',
+        },
+        stepByStepMatrix: [
+          { stepName: '一审环境', checkTarget: '溶液体积/浓度', pass: true, finding: `V = ${vol} L, c = ${conc} mol/L` },
+          { stepName: '二审状态', checkTarget: '水溶液', pass: true, finding: '强酸弱碱盐溶液' },
+          { stepName: '三审结构', checkTarget: '离子组成', pass: true, finding: 'NH₄⁺ 与 Cl⁻' },
+          { stepName: '四审过程', checkTarget: '盐类水解', pass: false, finding: 'NH₄⁺ 水解消耗（同理 ClO⁻ 水解），离子数减少！' },
+          { stepName: '五审守恒', checkTarget: '物料守恒', pass: true, finding: 'n(NH₄⁺) + n(NH₃·H₂O) = c·V 恒成立' },
+        ],
+      }
+    }
+
     default: {
       // Na2CO3 水解：阴离子总数 > c·V·NA 放第一项作主对比项
       return {

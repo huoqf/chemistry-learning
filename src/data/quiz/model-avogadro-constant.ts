@@ -130,5 +130,21 @@ export const modelAvogadroConstant: ModelQuizData = {
       modelAlignmentAnalysis: '【母题模型对齐】：\nA项：随着反应进行浓盐酸变稀，MnO₂ 与稀盐酸不再反应，生成 Cl₂ < 1 mol，转移电子数小于 2 $N_{\\text{A}}$；\nB项：Cl₂ + H₂O ⇌ HCl + HClO 为可逆反应，仅有少部分 Cl₂ 歧化，转移电子数远小于 $N_{\\text{A}}$；\nC项：配位键属于 σ 键，1 mol [Cu(NH₃)₄]²⁺ 含 4 mol 配位 σ 键与 12 mol N-H σ 键，共 16 $N_{\\text{A}}$（正确）；\nD项：羟基 -OH 为电中性基团，17 g (1 mol) -OH 含 9 $N_{\\text{A}}$ 电子（OH⁻ 才含 10 $N_{\\text{A}}$ 电子）。',
       detailedExplanation: '正确答案 C。计算配合物 σ 键总数时，务必将配位键计入 σ 键（4 + 4×3 = 16 $N_{\\text{A}}$）。',
     },
+    {
+      id: 'var-na-6',
+      yearProvince: '核心考点 · 情境变式',
+      modelId: 'model-avogadro-constant',
+      title: '设 $N_{\\text{A}}$ 为阿伏加德罗常数的值，下列说法正确的是？',
+      contextDescription: '考查稀有气体单原子分子、离子晶体构成、粗铜电解精炼电子转移及盐类水解离子数。',
+      questionText: '设 $N_{\\text{A}}$ 为阿伏加德罗常数的值，下列说法正确的是？',
+      options: [
+        { label: 'A', text: '标准状况下，22.4 L 氦气中含有的原子数为 2 $N_{\\text{A}}$', isCorrect: false },
+        { label: 'B', text: '58.5 g NaCl 固体中含有的 NaCl 分子数为 $N_{\\text{A}}$', isCorrect: false },
+        { label: 'C', text: '电解精炼铜时，若阴极增重 64 g，则电路中转移的电子数为 2 $N_{\\text{A}}$', isCorrect: true },
+        { label: 'D', text: '1 L 0.1 mol/L NH₄Cl 溶液中含有的 NH₄⁺ 数目为 0.1 $N_{\\text{A}}$', isCorrect: false },
+      ],
+      modelAlignmentAnalysis: '【母题模型对齐】：\nA项：He、Ne、Ar 等稀有气体均为单原子分子，标况 22.4 L (1 mol) He 仅含 1 $N_{\\text{A}}$ 个原子（0 个共价键）；\nB项：NaCl 为离子晶体，由 Na⁺ 和 Cl⁻ 构成，不存在 NaCl 分子；\nC项：电解精炼铜阴极只发生 Cu²⁺ + 2e⁻ = Cu，增重 64 g (1 mol Cu) 恒转移 2 $N_{\\text{A}}$ 电子（粗铜阳极因含 Zn/Fe 杂质及阳极泥，减重 64 g 转移电子数不定）（正确）；\nD项：NH₄⁺ 发生水解 NH₄⁺ + H₂O ⇌ NH₃·H₂O + H⁺（同理 NaClO 中 ClO⁻ 水解），故实际数目小于 0.1 $N_{\\text{A}}$。补充：N₂+3H₂⇌2NH₃、酯化反应均为可逆反应；1 mol 烷烃 CₙH₂ₙ₊₂ 含 (3n+1) mol 共价键。',
+      detailedExplanation: '正确答案 C。电解精炼铜时，阴极反应单一（Cu²⁺ + 2e⁻ = Cu），增重 64 g 恒对应转移 2 $N_{\\text{A}}$ 电子；阳极粗铜含杂质与阳极泥，减重无法直接折算转移电子数。',
+    },
   ],
 }
