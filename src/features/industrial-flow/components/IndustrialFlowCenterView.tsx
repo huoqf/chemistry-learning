@@ -14,6 +14,12 @@ import {
   OxidationWindowRenderer,
   SolubilityCrystallizeRenderer,
 } from './IndustrialFlowStepRenderers'
+import {
+  ThermalDecompositionRenderer,
+  ChromateEquilibriumRenderer,
+  HydrolysisDehydrationView,
+  MicroTankReactionStrip,
+} from './IndustrialFlowExtraRenderers'
 import type { IndustrialFlowParams, IndustrialFlowChemistry } from '../types'
 
 interface IndustrialFlowCenterViewProps {
@@ -77,9 +83,33 @@ export const IndustrialFlowCenterView: React.FC<IndustrialFlowCenterViewProps> =
           </span>
         </div>
 
+        {/* 槽内溶液显色与沉淀物相实时演示带 */}
+        <MicroTankReactionStrip
+          systemId={systemId}
+          activeStep={activeStep}
+          pH={pH}
+          isOxidized={isOxidized}
+          flowPhase={flowPhase}
+          dehydrationAtmosphere={params.dehydrationAtmosphere ?? 'hcl'}
+        />
+
         {/* 核心微观可视化区域：根据 activeStep 动态呈现 */}
         <div className="flex-1 w-full min-h-0 relative">
-          {activeStep === 3 ? (
+          {activeStep === 3 && systemId === 'cr-fe' && chemistry.chromateCurveData ? (
+            <BaseChart
+              xDomain={[0, 14]}
+              yDomain={[0, 100]}
+              xLabel="溶液 pH"
+              yLabel="Cr(VI) 分布占比 (%)"
+              showGrid={true}
+            >
+              <ChromateEquilibriumRenderer
+                chromateCurveData={chemistry.chromateCurveData}
+                pH={pH}
+                safePhRange={safePhRange}
+              />
+            </BaseChart>
+          ) : activeStep === 3 ? (
             <BaseChart
               xDomain={[0, 14]}
               yDomain={[-12, 0]}
@@ -92,6 +122,24 @@ export const IndustrialFlowCenterView: React.FC<IndustrialFlowCenterViewProps> =
                 ions={ions}
                 pH={pH}
                 safePhRange={safePhRange}
+              />
+            </BaseChart>
+          ) : activeStep === 1 && systemId === 'cr-fe' && chemistry.roastCurveData ? (
+            <BaseChart
+              xDomain={[500, 1000]}
+              yDomain={[0, 100]}
+              xLabel="碱熔焙烧温度 (℃)"
+              yLabel="Cr(III) 氧化转化率 (%)"
+              showGrid={true}
+            >
+              <LeachKineticRenderer
+                leachCurveData={chemistry.roastCurveData.map((pt) => ({
+                  temp: pt.temp,
+                  leachRate: pt.conversionRate,
+                }))}
+                currentTemp={params.roastTemp ?? 800}
+                currentLeachRate={leachRate}
+                crushSize={crushSize}
               />
             </BaseChart>
           ) : activeStep === 1 ? (
@@ -118,10 +166,25 @@ export const IndustrialFlowCenterView: React.FC<IndustrialFlowCenterViewProps> =
               safeRangeWidth={Math.max(0, safePhRange[1] - safePhRange[0])}
               targetPrecipPh={ions.find((i) => chemistry.targetIon.includes(i.symbol))?.pHStart ?? safePhRange[1]}
             />
+          ) : activeStep === 4 && systemId === 'cu-ni-ext' ? (
+            <HydrolysisDehydrationView atmosphere={params.dehydrationAtmosphere ?? 'hcl'} />
+          ) : (systemId === 'al-fe-si' || systemId === 'mg-ca') && chemistry.tgCurveData && chemistry.tgSummary ? (
+            <BaseChart
+              xDomain={[100, 1200]}
+              yDomain={[50, 105]}
+              xLabel="煅烧温度 (℃)"
+              yLabel="固体残留质量分数 (%)"
+              showGrid={true}
+            >
+              <ThermalDecompositionRenderer
+                tgCurveData={chemistry.tgCurveData}
+                tgSummary={chemistry.tgSummary}
+              />
+            </BaseChart>
           ) : (
             <BaseChart
               xDomain={[0, 100]}
-              yDomain={systemId === 'li-fe-p' ? [0, 50] : [0, 120]}
+              yDomain={systemId === 'li-fe-p' ? [0, 2.5] : [0, 120]}
               xLabel="溶液温度 (℃)"
               yLabel="溶解度 (g / 100g 水)"
               showGrid={true}
@@ -129,6 +192,7 @@ export const IndustrialFlowCenterView: React.FC<IndustrialFlowCenterViewProps> =
               <SolubilityCrystallizeRenderer
                 solubilityCurveData={solubilityCurveData}
                 systemId={systemId}
+                crystallizeMethod={params.crystallizeMethod}
               />
             </BaseChart>
           )}
@@ -175,7 +239,9 @@ export const IndustrialFlowCenterView: React.FC<IndustrialFlowCenterViewProps> =
           {activeStep === 1 && (
             <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-200">
               <Thermometer className="w-3 h-3 text-indigo-600" />
-              当前温度: {leachTemp}℃ · 浸出率: {leachRate.toFixed(1)}%
+              {systemId === 'cr-fe'
+                ? `焙烧温度: ${params.roastTemp ?? 800}℃ · 转化率: ${leachRate.toFixed(1)}%`
+                : `当前温度: ${leachTemp}℃ · 浸出率: ${leachRate.toFixed(1)}%`}
             </div>
           )}
 
@@ -183,11 +249,17 @@ export const IndustrialFlowCenterView: React.FC<IndustrialFlowCenterViewProps> =
             <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200">
               <Filter className="w-3 h-3 text-amber-600" />
               {systemId === 'li-fe-p'
-                ? '推荐操作：90℃ 高温沉淀 Li₂CO₃ ➔ 趁热过滤收集晶体并用热水洗涤'
+                ? '推荐操作：90℃ 高温沉淀 Li₂CO₃ ➔ 趁热过滤并用热水洗涤'
                 : systemId === 'fe-al-mn'
                 ? '推荐操作：蒸发浓缩 (>80℃) 结晶 MnSO₄·H₂O ➔ 趁热过滤并用无水乙醇洗涤'
                 : systemId === 'al-fe-si'
-                ? '推荐操作：过滤洗涤 Al(OH)₃ ➔ 高温煅烧脱除结晶水制 Al₂O₃'
+                ? '推荐操作：过滤洗涤 Al(OH)₃ ➔ 高温煅烧脱水得 Al₂O₃ (TG残留 65.4%)'
+                : systemId === 'mg-ca'
+                ? '推荐操作：加碱沉镁过滤洗涤 ➔ 高温煅烧得 MgO (TG残留 69.1%)'
+                : systemId === 'cr-fe'
+                ? '推荐操作：加 KCl 蒸发趁热过滤除 NaCl ➔ 冷却结晶析出 K₂Cr₂O₇'
+                : systemId === 'cu-ni-ext'
+                ? '推荐操作：干燥 HCl 气流中加热 NiCl₂·6H₂O 抑制水解制无水盐'
                 : '推荐操作：趁热过滤除去高溶解度/不溶杂质 ➔ 冷却结晶析出主产品'}
             </div>
           )}

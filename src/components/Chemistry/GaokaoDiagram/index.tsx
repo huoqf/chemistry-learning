@@ -398,20 +398,22 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
       : isTi
         ? '先水解 TiO²⁺，调控防 Fe²⁺ 析出'
         : isBattery
-          ? '[4.7 ~ 7.2)'
+          ? '[4.7 ~ 7.1)'
           : isMgCa
             ? '[5.0 ~ 8.5)'
             : '[4.7 ~ 8.1)'
     const showIonLabels = !isOrderQuiz || isAnalysisMode
+    const px = (ph: number) => 45 + 20 * ph
+    const py = (lgC: number) => 25 - 10 * lgC
     const highlightBounds = isZn
-      ? { x1: 140, x2: 215 }
+      ? { x1: px(4.7), x2: px(6.2) }
       : isTi
-        ? { x1: 45, x2: 110 }
+        ? { x1: px(1.0), x2: px(2.5) }
         : isBattery
-          ? { x1: 140, x2: 235 }
+          ? { x1: px(4.7), x2: px(7.11) }
           : isMgCa
-            ? { x1: 145, x2: 260 }
-            : { x1: 140, x2: 260 }
+            ? { x1: px(5.0), x2: px(8.5) }
+            : { x1: px(4.7), x2: px(8.1) }
 
     if (isFeAlMgOnly) {
       // 严格按斜率 -3 (Fe³⁺/Al³⁺) 与 -2 (Mg²⁺) 绘制直线: x(pH) = 45 + 20*pH, y(lg c) = 25 - 10*lg c
@@ -513,6 +515,12 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
           <line x1="45" y1="115" x2="330" y2="115" stroke="#F1F5F9" strokeWidth="1" />
           <line x1="45" y1="145" x2="330" y2="145" stroke="#F1F5F9" strokeWidth="1" />
 
+          {/* 沉淀完全参考线 lg c = -5 */}
+          <line x1="45" y1="75" x2="330" y2="75" stroke="#94A3B8" strokeWidth="1" strokeDasharray="3 3" opacity="0.7" />
+          <text x="328" y="71" fontSize="6.5" fill="#64748B" textAnchor="end">
+            lg c = -5
+          </text>
+
           {/* 拆解模式：高亮沉淀完全安全控制区间 (仅在 isAnalysisMode 为 true 时展现) */}
           {isAnalysisMode && (
             <g>
@@ -532,165 +540,163 @@ export const GaokaoDiagram: React.FC<GaokaoDiagramProps> = ({
             </g>
           )}
 
-          {/* 曲线依据各真题动态绘制 */}
-          {/* 1. Fe³⁺ (各题公共杂质) */}
-          <path
-            d="M 45 25 Q 75 35 110 75 Q 125 105 135 145"
+          {/* 曲线严格按 lg c = lg Ksp + 14n - n·pH 绘制为水平段 + 斜率 -n 折线 */}
+          {/* 1. Fe³⁺ (Ksp=4.0e-38, c0=0.05 => 起沉 pH=1.97, 完全 pH=3.20, 斜率 -3) */}
+          <polyline
+            points={`45,${py(-1.3)} ${px(1.97)},${py(-1.3)} ${px(3.2)},${py(-5)} ${px(5.53)},${py(-12)}`}
             fill="none"
             stroke="#EF4444"
             strokeWidth="2"
           />
-          <text x="80" y="38" fontSize="8.5" fill="#EF4444" fontWeight="bold">
+          <text x={px(2.15)} y="36" fontSize="8.5" fill="#EF4444" fontWeight="bold">
             {showIonLabels ? 'Fe³⁺' : '曲线 ①'}
           </text>
-          {/* Fe³⁺ 完全沉淀点 pH=3.2 (x=110, y=75) */}
-          <circle cx="110" cy="75" r="2.5" fill="#EF4444" />
-          <line x1="110" y1="75" x2="110" y2="145" stroke="#EF4444" strokeDasharray="2 2" opacity="0.4" />
-          <text x="110" y="155" fontSize="7.5" fill="#EF4444" textAnchor="middle">
+          <circle cx={px(3.2)} cy={py(-5)} r="2.5" fill="#EF4444" />
+          <line x1={px(3.2)} y1={py(-5)} x2={px(3.2)} y2="145" stroke="#EF4444" strokeDasharray="2 2" opacity="0.4" />
+          <text x={px(3.2)} y="155" fontSize="7.5" fill="#EF4444" textAnchor="middle">
             {showIonLabels ? '3.2' : 'pH₁'}
           </text>
 
-          {/* 2. Al³⁺ (公共杂质) */}
-          <path
-            d="M 45 25 Q 100 30 140 75 Q 160 110 170 145"
+          {/* 2. Al³⁺ (Ksp=1.0e-33, c0=0.04 => 起沉 pH=3.47, 完全 pH=4.67, 斜率 -3) */}
+          <polyline
+            points={`45,${py(-1.4)} ${px(3.47)},${py(-1.4)} ${px(4.67)},${py(-5)} ${px(7.0)},${py(-12)}`}
             fill="none"
             stroke="#8B5CF6"
             strokeWidth="2"
           />
-          <text x="120" y="42" fontSize="8.5" fill="#8B5CF6" fontWeight="bold">
+          <text x={px(3.65)} y="36" fontSize="8.5" fill="#8B5CF6" fontWeight="bold">
             {showIonLabels ? 'Al³⁺' : '曲线 ②'}
           </text>
-          {/* Al³⁺ 完全沉淀点 pH=4.7 (x=140, y=75) */}
-          <circle cx="140" cy="75" r="2.5" fill="#8B5CF6" />
-          <line x1="140" y1="75" x2="140" y2="145" stroke="#8B5CF6" strokeDasharray="2 2" opacity="0.4" />
-          <text x="140" y="155" fontSize="7.5" fill="#8B5CF6" textAnchor="middle">
+          <circle cx={px(4.67)} cy={py(-5)} r="2.5" fill="#8B5CF6" />
+          <line x1={px(4.67)} y1={py(-5)} x2={px(4.67)} y2="145" stroke="#8B5CF6" strokeDasharray="2 2" opacity="0.4" />
+          <text x={px(4.67)} y="155" fontSize="7.5" fill="#8B5CF6" textAnchor="middle">
             {showIonLabels ? '4.7' : 'pH₂'}
           </text>
 
-          {/* 3. 目标离子曲线 (依照题目复现) */}
+          {/* 3. 目标离子曲线 (依照题目精确坐标绘制) */}
           {isZn ? (
-            /* 铜锌渣：Cu²⁺ (pH 4.4~6.4) & Zn²⁺ (pH 6.2~8.7) */
+            /* 铜锌渣：Cu²⁺ (c0=0.05, 起沉 4.82, 完全 6.67) & Zn²⁺ (Ksp=1.2e-17, c0=0.05, 起沉 6.19, 完全 8.04, 严格斜率 -2) */
             <g>
-              <path
-                d="M 110 25 Q 145 40 175 75 Q 190 110 200 145"
+              <polyline
+                points={`45,${py(-1.3)} ${px(4.82)},${py(-1.3)} ${px(6.67)},${py(-5)} ${px(10.17)},${py(-12)}`}
                 fill="none"
                 stroke="#10B981"
                 strokeWidth="2"
               />
-              <text x="160" y="52" fontSize="8.5" fill="#10B981" fontWeight="bold">
+              <text x={px(5.1)} y="46" fontSize="8.5" fill="#10B981" fontWeight="bold">
                 {showIonLabels ? 'Cu²⁺' : '曲线 ③'}
               </text>
 
-              <path
-                d="M 150 25 Q 185 40 215 75 Q 240 115 255 145"
+              <polyline
+                points={`45,${py(-1.3)} ${px(6.19)},${py(-1.3)} ${px(8.04)},${py(-5)} ${px(11.54)},${py(-12)}`}
                 fill="none"
                 stroke="#2563EB"
                 strokeWidth="2.5"
               />
-              <text x="200" y="55" fontSize="9" fill="#2563EB" fontWeight="bold">
+              <text x={px(6.7)} y="46" fontSize="9" fill="#2563EB" fontWeight="bold">
                 {showIonLabels ? 'Zn²⁺' : '曲线 ④'}
               </text>
-              <circle cx="215" cy="75" r="3" fill="#2563EB" />
-              <line x1="215" y1="75" x2="215" y2="145" stroke="#2563EB" strokeDasharray="2 2" opacity="0.5" />
-              <text x="215" y="155" fontSize="7.5" fill="#2563EB" textAnchor="middle">
+              <circle cx={px(6.19)} cy={py(-1.3)} r="3" fill="#2563EB" />
+              <line x1={px(6.19)} y1={py(-1.3)} x2={px(6.19)} y2="145" stroke="#2563EB" strokeDasharray="2 2" opacity="0.5" />
+              <text x={px(6.19)} y="155" fontSize="7.5" fill="#2563EB" textAnchor="middle">
                 {showIonLabels ? '6.2' : 'pH₃'}
               </text>
             </g>
           ) : isTi ? (
-            /* 钛铁矿：TiO²⁺ (极高极强水解) & Fe²⁺ (完全沉淀 pH ≈ 8.95) */
+            /* 钛铁矿：TiO²⁺ (示意水解线) & Fe²⁺ (c0=0.08, 起沉 7.00, 完全 8.95) */
             <g>
-              <path
-                d="M 45 25 L 65 75 L 75 145"
+              <polyline
+                points={`45,${py(-1.0)} ${px(0.5)},${py(-1.0)} ${px(2.5)},${py(-5)} ${px(6.0)},${py(-12)}`}
                 fill="none"
                 stroke="#0284C7"
                 strokeWidth="2.5"
               />
-              <text x="55" y="45" fontSize="8.5" fill="#0284C7" fontWeight="bold">
+              <text x={px(0.7)} y="48" fontSize="8.5" fill="#0284C7" fontWeight="bold">
                 {showIonLabels ? 'TiO²⁺' : '曲线 ③'}
               </text>
 
-              <path
-                d="M 190 25 Q 235 35 264 75 Q 282 110 292 145"
+              <polyline
+                points={`45,${py(-1.1)} ${px(7.0)},${py(-1.1)} ${px(8.95)},${py(-5)} ${px(12.45)},${py(-12)}`}
                 fill="none"
                 stroke="#D97706"
                 strokeWidth="2"
               />
-              <text x="242" y="50" fontSize="8.5" fill="#D97706" fontWeight="bold">
+              <text x={px(7.6)} y="48" fontSize="8.5" fill="#D97706" fontWeight="bold">
                 {showIonLabels ? 'Fe²⁺' : '曲线 ④'}
               </text>
-              <circle cx="264" cy="75" r="2.5" fill="#D97706" />
-              <line x1="264" y1="75" x2="264" y2="145" stroke="#D97706" strokeDasharray="2 2" opacity="0.5" />
-              <text x="264" y="155" fontSize="7.5" fill="#D97706" textAnchor="middle">
+              <circle cx={px(8.95)} cy={py(-5)} r="2.5" fill="#D97706" />
+              <line x1={px(8.95)} y1={py(-5)} x2={px(8.95)} y2="145" stroke="#D97706" strokeDasharray="2 2" opacity="0.5" />
+              <text x={px(8.95)} y="155" fontSize="7.5" fill="#D97706" textAnchor="middle">
                 {showIonLabels ? '8.95' : 'pH₃'}
               </text>
             </g>
           ) : isBattery ? (
-            /* 三元锂电池：Co²⁺ (pH 7.2) & Ni²⁺ (pH 7.7) */
+            /* 三元锂电池：Co²⁺ (起沉 7.11, 完全 9.00) & Ni²⁺ (起沉 7.26, 完全 9.15) */
             <g>
-              <path
-                d="M 170 25 Q 210 35 235 75 Q 255 110 265 145"
+              <polyline
+                points={`45,${py(-1.22)} ${px(7.11)},${py(-1.22)} ${px(9.0)},${py(-5)} ${px(12.5)},${py(-12)}`}
                 fill="none"
                 stroke="#4338CA"
                 strokeWidth="2"
               />
-              <text x="215" y="50" fontSize="8.5" fill="#4338CA" fontWeight="bold">
+              <text x={px(7.0)} y="48" fontSize="8.5" fill="#4338CA" fontWeight="bold">
                 {showIonLabels ? 'Co²⁺' : '曲线 ③'}
               </text>
 
-              <path
-                d="M 185 25 Q 225 35 250 75 Q 270 110 280 145"
+              <polyline
+                points={`45,${py(-1.22)} ${px(7.26)},${py(-1.22)} ${px(9.15)},${py(-5)} ${px(12.65)},${py(-12)}`}
                 fill="none"
                 stroke="#059669"
                 strokeWidth="2"
               />
-              <text x="245" y="55" fontSize="8.5" fill="#059669" fontWeight="bold">
+              <text x={px(8.5)} y="58" fontSize="8.5" fill="#059669" fontWeight="bold">
                 {showIonLabels ? 'Ni²⁺' : '曲线 ④'}
               </text>
             </g>
           ) : isMgCa ? (
-            /* 盐湖卤水：Mg²⁺ (0.1 mol/L 开始沉淀 pH ≈ 8.9) & Ca²⁺ (pH ≈ 12.0) */
+            /* 盐湖卤水：Mg²⁺ (0.1 mol/L 起沉 8.87, 完全 10.87) & Ca²⁺ (0.05 mol/L 起沉 12.02) */
             <g>
-              <path
-                d="M 210 25 Q 248 35 270 75 Q 288 110 298 145"
+              <polyline
+                points={`45,${py(-1.0)} ${px(8.87)},${py(-1.0)} ${px(10.87)},${py(-5)} ${px(14.0)},${py(-11.26)}`}
                 fill="none"
                 stroke="#2563EB"
                 strokeWidth="2.5"
               />
-              <text x="252" y="50" fontSize="9" fill="#2563EB" fontWeight="bold">
+              <text x={px(9.1)} y="48" fontSize="9" fill="#2563EB" fontWeight="bold">
                 {showIonLabels ? 'Mg²⁺' : '曲线 ③'}
               </text>
-              <circle cx="270" cy="75" r="3" fill="#2563EB" />
-              <line x1="270" y1="75" x2="270" y2="145" stroke="#2563EB" strokeDasharray="2 2" opacity="0.5" />
-              <text x="270" y="155" fontSize="7.5" fill="#2563EB" textAnchor="middle">
+              <circle cx={px(8.87)} cy={py(-1.0)} r="3" fill="#2563EB" />
+              <line x1={px(8.87)} y1={py(-1.0)} x2={px(8.87)} y2="145" stroke="#2563EB" strokeDasharray="2 2" opacity="0.5" />
+              <text x={px(8.87)} y="155" fontSize="7.5" fill="#2563EB" textAnchor="middle">
                 {showIonLabels ? '8.9' : 'pH₃'}
               </text>
 
-              <path
-                d="M 270 25 Q 305 35 320 75 L 325 145"
+              <polyline
+                points={`45,${py(-1.3)} ${px(12.02)},${py(-1.3)} ${px(13.87)},${py(-5)}`}
                 fill="none"
                 stroke="#D97706"
                 strokeWidth="1.5"
                 strokeDasharray="4 2"
               />
-              <text x="310" y="45" fontSize="8" fill="#D97706" fontWeight="bold">
+              <text x={px(12.1)} y="48" fontSize="8" fill="#D97706" fontWeight="bold">
                 {showIonLabels ? 'Ca²⁺' : '曲线 ④'}
               </text>
             </g>
           ) : (
-            /* 软锰矿通用：Mn²⁺ (pH 8.1 开始沉淀) */
+            /* 软锰矿通用：Mn²⁺ (0.10 mol/L 起沉 8.14, 完全 10.14) */
             <g>
-              <path
-                d="M 195 25 Q 235 35 260 75 Q 280 110 290 145"
+              <polyline
+                points={`45,${py(-1.0)} ${px(8.14)},${py(-1.0)} ${px(10.14)},${py(-5)} ${px(13.64)},${py(-12)}`}
                 fill="none"
                 stroke="#2563EB"
                 strokeWidth="2.5"
               />
-              <text x="240" y="50" fontSize="9" fill="#2563EB" fontWeight="bold">
+              <text x={px(8.4)} y="48" fontSize="9" fill="#2563EB" fontWeight="bold">
                 {showIonLabels ? 'Mn²⁺' : '曲线 ③'}
               </text>
-              <circle cx="260" cy="75" r="3" fill="#2563EB" />
-              <line x1="260" y1="75" x2="260" y2="145" stroke="#2563EB" strokeDasharray="2 2" opacity="0.5" />
-              <text x="260" y="155" fontSize="7.5" fill="#2563EB" textAnchor="middle">
+              <circle cx={px(8.14)} cy={py(-1.0)} r="3" fill="#2563EB" />
+              <line x1={px(8.14)} y1={py(-1.0)} x2={px(8.14)} y2="145" stroke="#2563EB" strokeDasharray="2 2" opacity="0.5" />
+              <text x={px(8.14)} y="155" fontSize="7.5" fill="#2563EB" textAnchor="middle">
                 {showIonLabels ? '8.1' : 'pH₃'}
               </text>
             </g>

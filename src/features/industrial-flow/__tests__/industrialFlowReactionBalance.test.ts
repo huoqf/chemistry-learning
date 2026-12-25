@@ -23,6 +23,8 @@ const SYSTEM_IDS: IndustrialFlowSystemId[] = [
   'al-fe-si',
   'li-fe-p',
   'cu-fe',
+  'cr-fe',
+  'cu-ni-ext',
 ]
 
 const STEPS = [1, 2, 3, 4]

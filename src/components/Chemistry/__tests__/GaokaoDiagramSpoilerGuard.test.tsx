@@ -150,4 +150,66 @@ describe('GaokaoDiagram 默认看图防剧透守卫测试', () => {
       }
     }
   })
+
+  it('precipitation-curve 软锰矿/铜锌渣/卤水图严格使用折线 <polyline> 且标注横坐标落在正确 pH 区间', () => {
+    for (const [title, labelText, maxX] of [
+      ['软锰矿 Mn²⁺ 沉淀 lg c - pH 分布曲线图', '8.1', 245],
+      ['黄铜废渣 Zn²⁺ 沉淀 lg c - pH 分布曲线图', '6.2', 205],
+      ['盐湖卤水 Mg²⁺ 沉淀 lg c - pH 分布曲线图', '8.9', 245],
+    ] as const) {
+      const { container } = render(
+        <GaokaoDiagram diagramType="precipitation-curve" config={{ title }} isAnalysisMode={true} />
+      )
+      const svg = container.querySelector('svg')
+      expect(svg).not.toBeNull()
+      // 严禁二次贝塞尔曲线 Q 绘制 lg c - pH 直线段
+      const paths = [...(svg?.querySelectorAll('path') ?? [])]
+      for (const p of paths) {
+        expect(p.getAttribute('d') ?? '').not.toContain('Q')
+      }
+      expect(svg?.querySelectorAll('polyline').length ?? 0).toBeGreaterThanOrEqual(3)
+
+      const textNode = [...(svg?.querySelectorAll('text') ?? [])].find((t) => t.textContent?.trim() === labelText)
+      expect(textNode, `未找到标注 ${labelText}`).toBeDefined()
+      const x = Number(textNode?.getAttribute('x'))
+      expect(x, `${labelText} 的 x=${x} 必须小于 ${maxX}`).toBeLessThan(maxX)
+    }
+
+    // 校验 Zn²⁺ 折线斜率严格为 -2.0（c0=0.05 => lg c=-1.3 在 pH=6.19 起沉，pH=8.04 到 -5，pH=11.54 到 -12）
+    const { container: znContainer } = render(
+      <GaokaoDiagram
+        diagramType="precipitation-curve"
+        config={{ title: '黄铜废渣中 Cu²⁺/Zn²⁺ 调 pH 除杂 lg c - pH 分布图' }}
+        isAnalysisMode={true}
+      />
+    )
+    const polylines = [...(znContainer.querySelectorAll('svg polyline') ?? [])]
+    const znPoly = polylines.find((p) => (p.getAttribute('points') ?? '').includes('168.8'))
+    expect(znPoly, '应存在 Zn²⁺ 折线').toBeDefined()
+    const pts = (znPoly!.getAttribute('points') ?? '')
+      .trim()
+      .split(/\s+/)
+      .map((pair) => pair.split(',').map(Number))
+    const toPh = (sx: number) => (sx - 45) / 20
+    const toLgC = (sy: number) => (25 - sy) / 10
+    const slope1 = (toLgC(pts[2][1]) - toLgC(pts[1][1])) / (toPh(pts[2][0]) - toPh(pts[1][0]))
+    const slope2 = (toLgC(pts[3][1]) - toLgC(pts[2][1])) / (toPh(pts[3][0]) - toPh(pts[2][0]))
+    expect(slope1).toBeCloseTo(-2.0, 2)
+    expect(slope2).toBeCloseTo(-2.0, 2)
+
+    // 校验三元锂电池解析窗口文案与高亮边界一致为 [4.7 ~ 7.1)
+    const { container: batContainer } = render(
+      <GaokaoDiagram
+        diagramType="precipitation-curve"
+        config={{ title: '三元锂电池 Co²⁺、Ni²⁺ 沉淀先后顺序图' }}
+        isAnalysisMode={true}
+      />
+    )
+    expect(batContainer.textContent).toContain('[4.7 ~ 7.1)')
+    expect(batContainer.textContent).not.toContain('[4.7 ~ 7.2)')
+    const highlightRect = batContainer.querySelector('svg rect')
+    expect(highlightRect).not.toBeNull()
+    const rightX = Number(highlightRect!.getAttribute('x')) + Number(highlightRect!.getAttribute('width'))
+    expect(toPh(rightX)).toBeCloseTo(7.11, 2)
+  })
 })

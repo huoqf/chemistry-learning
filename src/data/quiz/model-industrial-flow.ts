@@ -67,6 +67,23 @@ export const modelIndustrialFlow: ModelQuizData = {
       correctAnswer: ['防止目标产物析出', '防止杂质结晶', '提高纯度与产率'],
       explanation: '趁热过滤能防止目标溶质随着温度降低而结晶析出造成损失；或防止某些溶解度随温度降低显著减小的杂质随之析出影响产物纯度。',
     },
+    {
+      id: 'step-7',
+      title: '踩分点八：铬铁矿碱熔氧化与重铬酸盐酸化禁选盐酸',
+      type: 'fill-in',
+      questionText: '铬铁矿 (FeCr₂O₄) 与 Na₂CO₃、O₂ 高温碱熔得到 Na₂CrO₄，水浸除杂后需加酸转化为 Cr₂O₇²⁻。为什么必须用稀硫酸而严禁使用盐酸？',
+      formulaLatex: '2CrO_4^{2-} + 2H^+ \\rightleftharpoons Cr_2O_7^{2-} + H_2O',
+      correctAnswer: '酸性条件下 Cr₂O₇²⁻ 具有强氧化性，会将 Cl⁻ 氧化生成有毒 Cl₂ 并使主产物损失为 Cr³⁺',
+      explanation: '稀硫酸具有非还原性，只提供 H⁺ 使转化平衡正移；盐酸会引发副反应 Cr₂O₇²⁻ + 6Cl⁻ + 14H⁺ = 2Cr³⁺ + 3Cl₂↑ + 7H₂O。',
+    },
+    {
+      id: 'step-8',
+      title: '踩分点九：萃取-反萃取酸度平衡与易水解盐 HCl 气流脱水',
+      type: 'keywords',
+      questionText: '【信息题素材】用有机萃取剂 HR 分离 Cu²⁺/Ni²⁺（Cu²⁺ + 2HR ⇌ CuR₂ + 2H⁺）如何实现反萃取？由 NiCl₂·6H₂O 制无水 NiCl₂ 为什么要通入干燥 HCl 气流？',
+      correctAnswer: ['加入强酸', '平衡逆移', '抑制水解', '带走水蒸气'],
+      explanation: '反萃取时加入一定浓度的稀硫酸或盐酸（如 1~2 mol/L H₂SO₄），增大 c(H⁺) 使平衡逆移，Cu²⁺ 回到水相且有机相循环；干燥 HCl 气流可抑制 Ni²⁺ 水解并带走生成的水蒸气。',
+    },
   ],
   variantQuizzes: [
     {
@@ -113,7 +130,7 @@ export const modelIndustrialFlow: ModelQuizData = {
         { label: 'D', text: 'pH ≥ 6.2；Zn + Fe³⁺ = Zn²⁺ + Fe', isCorrect: false },
       ],
       modelAlignmentAnalysis:
-        '【盲盒剖析：沉淀 pH 区间与置换反应】\n1. 杂质 Al³⁺ 完全沉淀 pH 为 4.7；主离子 Zn²⁺ 开始沉淀 pH 为 6.2，因此调 pH 最佳区间为 4.7 ≤ pH < 6.2。\n2. 调 pH 无法除去同为二价的 Cu²⁺ 杂质，加入过量锌粉利用还原性强弱进行深度置换：Zn + Cu²⁺ = Zn²⁺ + Cu↓。',
+        '【盲盒剖析：沉淀 pH 区间与置换反应】\n1. 杂质 Al³⁺ 完全沉淀 pH 为 4.7；主离子 Zn²⁺ 开始沉淀 pH 为 6.2，因此调 pH 最佳区间为 4.7 ≤ pH < 6.2。\n2. 调 pH≈4.8 除尽 Fe³⁺/Al³⁺ 时 Cu²⁺ 虽刚开始起沉，但完全沉淀需 pH≈6.7（高于 Zn²⁺ 析出点），滤液仍残留 Cu²⁺，故必须加入过量锌粉利用还原性强弱进行深度置换：Zn + Cu²⁺ = Zn²⁺ + Cu↓。',
       detailedExplanation:
         '选 B。Al³⁺ 完全沉淀需 pH ≥ 4.7，而 Zn²⁺ 在 pH=6.2 时开始沉淀损失，故调 pH 最佳区间为 [4.7, 6.2)。后续利用金属性 Zn > Cu，加入锌粉发生置换反应 Zn + Cu²⁺ = Zn²⁺ + Cu↓ 除去铜。',
     },
@@ -133,27 +150,27 @@ export const modelIndustrialFlow: ModelQuizData = {
       options: [
         {
           label: 'A',
-          text: '防止 Fe³⁺ 水解混入 H₂TiO₃ 沉淀；TiOSO₄ + 2H₂O =Δ= H₂TiO₃↓ + H₂SO₄',
+          text: '防止 Fe³⁺ 水解混入 H₂TiO₃ 沉淀；$TiOSO_4 + 2H_2O \\xlongequal{\\Delta} H_2TiO_3\\downarrow + H_2SO_4$',
           isCorrect: true,
         },
         {
           label: 'B',
-          text: '促进 TiO²⁺ 水解；TiOSO₄ + H₂O = TiO₂↓ + H₂SO₄',
+          text: '促进 TiO²⁺ 水解；$TiOSO_4 + H_2O = TiO_2\\downarrow + H_2SO_4$',
           isCorrect: false,
         },
         {
           label: 'C',
-          text: '提高铁的浸出率；Fe + H₂SO₄ = FeSO₄ + H₂↑',
+          text: '提高铁的浸出率；$Fe + H_2SO_4 = FeSO_4 + H_2\\uparrow$',
           isCorrect: false,
         },
         {
           label: 'D',
-          text: '防止 Ti⁴⁺ 被氧化；Ti⁴⁺ + Fe = Ti³⁺ + Fe²⁺',
+          text: '防止 Ti⁴⁺ 被氧化；$Ti^{4+} + Fe = Ti^{3+} + Fe^{2+}$',
           isCorrect: false,
         },
       ],
       modelAlignmentAnalysis:
-        '【盲盒剖析：逆向思维还原考点】\n1. Fe³⁺ 的 Ksp 极小 (4×10⁻³⁸)，在 pH<2 时即强烈水解生成 Fe(OH)₃，若不还原为 Fe²⁺，在加热水解制钛酸时 Fe(OH)₃ 会混入沉淀降低钛白粉纯度。\n2. Fe²⁺ 完全沉淀需 pH ≥ 8.95（远高于 Fe³⁺ 的 3.2），在酸性条件下不水解，留在滤液中通过冷却结晶以 FeSO₄·7H₂O (绿矾) 析出。\n3. 加热水解方程式：TiOSO₄ + 2H₂O =Δ= H₂TiO₃↓ + H₂SO₄。',
+        '【盲盒剖析：逆向思维还原考点】\n1. Fe³⁺ 的 Ksp 极小 (4×10⁻³⁸)，在 pH<2 时即强烈水解生成 Fe(OH)₃，若不还原为 Fe²⁺，在加热水解制钛酸时 Fe(OH)₃ 会混入沉淀降低钛白粉纯度。\n2. Fe²⁺ 完全沉淀需 pH ≥ 8.95（远高于 Fe³⁺ 的 3.2），在酸性条件下不水解，留在滤液中通过冷却结晶以 FeSO₄·7H₂O (绿矾) 析出。\n3. 加热水解方程式：$TiOSO_4 + 2H_2O \\xlongequal{\\Delta} H_2TiO_3\\downarrow + H_2SO_4$。',
       detailedExplanation:
         '选 A。加入铁屑将 Fe³⁺ 还原为 Fe²⁺ 属于极具代表性的“逆向思维考点”，能防止 Fe³⁺ 水解产生的 Fe(OH)₃ 污染钛酸沉淀。TiOSO₄ 遇热强烈水解生成 H₂TiO₃ 沉淀。',
     },
@@ -244,6 +261,66 @@ export const modelIndustrialFlow: ModelQuizData = {
         '【盲盒剖析：反常溶解度与趁热过滤/热水洗涤满分采分点】\n1. 反常溶解度特性：Li₂CO₃ 具有特殊的负温度溶解度效应，温度越高溶解度越小；因此 80~90℃ 高温下析出率最高。\n2. 趁热过滤与热水洗涤目的：若降温过滤或用冷水洗涤，由于低温下 Li₂CO₃ 溶解度变大，会造成大量产品溶解损失！\n3. 纯化分离本质：副产物 Na₂SO₄ 在高温下溶解度极高，留在热母液中，热水洗涤能迅速洗去表面残留硫酸钠且不损耗碳酸锂。',
       detailedExplanation:
         '选 B。Li₂CO₃ 的溶解度随温度升高而减小（反常溶解度），90℃ 高温析晶产率最大；趁热过滤能避免降温导致产品重新溶解；热水洗涤既能充分洗去附着在晶体表面的 Na₂SO₄，又能大幅度减少 Li₂CO₃ 的溶解损失（低温下溶解度反而变大），故 B 项分析最准确。',
+    },
+    {
+      id: 'var-industrial-8',
+      yearProvince: '核心考点 · 火法焙烧与铬体系',
+      modelId: 'model-industrial-flow',
+      title: '铬铁矿 (主要含 FeCr₂O₄，含 Al₂O₃、SiO₂ 杂质) 碱熔氧化制备重铬酸钾工艺',
+      contextDescription:
+        '铬铁矿与 Na₂CO₃、O₂ 高温焙烧后水浸过滤除去 Fe₂O₃，调节 pH 7~8 除去 Al、Si；再用稀硫酸酸化使 CrO₄²⁻ 转化为 Cr₂O₇²⁻；最后加入 KCl 复分解结晶得到橙红色 K₂Cr₂O₇ 晶体（K₂Cr₂O₇ 溶解度随温陡增，NaCl 平缓）。',
+      questionText:
+        '关于该工艺的说法正确的是：',
+      options: [
+        { label: 'A', text: '酸化时可用浓盐酸代替稀硫酸，效果完全相同', isCorrect: false },
+        { label: 'B', text: '焙烧温度越高越好，不会产生任何负面影响', isCorrect: false },
+        { label: 'C', text: '加入 KCl 后，应蒸发浓缩、趁热过滤除去 NaCl，再冷却结晶析出 K₂Cr₂O₇', isCorrect: true },
+        { label: 'D', text: '向 Na₂Cr₂O₇ 溶液中加入 NaOH 可提高 Cr₂O₇²⁻ 的浓度', isCorrect: false },
+      ],
+      modelAlignmentAnalysis:
+        '【盲盒剖析：火法碱熔氧化与复分解结晶】\n1. 浓盐酸具有还原性，酸性条件下 Cr₂O₇²⁻ 会将其氧化为有毒 Cl₂（A 错）。\n2. 焙烧温度过高会导致物料烧结、能耗增大并加剧炉体腐蚀（B 错）。\n3. K₂Cr₂O₇ 溶解度随温度陡增而 NaCl 平缓，蒸发浓缩后趁热过滤除去 NaCl，再降温析出 K₂Cr₂O₇（C 正确）。\n4. 加 NaOH 会使 $2CrO_4^{2-} + 2H^+ \\rightleftharpoons Cr_2O_7^{2-} + H_2O$ 逆向移动（D 错）。',
+      detailedExplanation:
+        '选 C。稀硫酸酸化可避免氧化 Cl⁻；加入 KCl 后利用溶解度随温度变化差异，蒸发浓缩趁热过滤除 NaCl，再冷却结晶得到重铬酸钾。',
+    },
+    {
+      id: 'var-industrial-9',
+      yearProvince: '核心考点 · 沉淀转化与萃取',
+      modelId: 'model-industrial-flow',
+      title: '含铜镍废液沉淀转化与【信息题素材】有机萃取剂 HR 分离工艺',
+      contextDescription:
+        '已知 25℃ 时 Ksp(MnS) = 2.5×10⁻¹³，Ksp(CuS) = 6.3×10⁻³⁶。工业上可加入 MnS 发生沉淀转化 Cu²⁺ + MnS(s) ⇌ CuS(s) + Mn²⁺，也可使用【信息题素材】有机萃取剂 HR（Cu²⁺ + 2HR ⇌ CuR₂ + 2H⁺）进行萃取与反萃取分离。',
+      questionText:
+        '下列有关计算与操作判断正确的是：',
+      options: [
+        { label: 'A', text: '沉淀转化平衡常数 K = Ksp(MnS)/Ksp(CuS) ≈ 4.0×10²²，转化极彻底；反萃取应加入强酸', isCorrect: true },
+        { label: 'B', text: '沉淀转化平衡常数 K = Ksp(CuS)/Ksp(MnS) ≈ 2.5×10⁻²³，转化难以进行', isCorrect: false },
+        { label: 'C', text: '反萃取时应加入 NaOH 溶液，提高 pH 使 Cu²⁺ 回到水相', isCorrect: false },
+        { label: 'D', text: '改用过量 Na₂S 代替 MnS 沉淀除铜更环保且不会引起 Ni²⁺ 共沉淀', isCorrect: false },
+      ],
+      modelAlignmentAnalysis:
+        '【盲盒剖析：沉淀转化 K 计算与萃取平衡】\n1. $K = c(Mn^{2+})/c(Cu^{2+}) = K_{sp}(MnS)/K_{sp}(CuS) = 2.5\\times 10^{-13}/(6.3\\times 10^{-36}) \\approx 4.0\\times 10^{22} \\gg 10^5$，反应极彻底。\n2. 萃取平衡 $Cu^{2+} + 2HR \\rightleftharpoons CuR_2 + 2H^+$，加入强酸增大 c(H⁺) 可使平衡逆移实现反萃取（A 正确，C 错）。\n3. 过量 Na₂S 会导致 Ni²⁺ 共沉淀并在酸性下释放有毒 H₂S（D 错）。',
+      detailedExplanation:
+        '选 A。沉淀转化常数为溶度积之比（反应物难溶物 Ksp 在分子），数值高达 4.0×10²²；反萃取加酸使萃取平衡逆向移动。',
+    },
+    {
+      id: 'var-industrial-10',
+      yearProvince: '核心考点 · 热重分析与控水解',
+      modelId: 'model-industrial-flow',
+      title: '氢氧化物热重 (TG) 失重计算与易水解氯化物气流脱水',
+      contextDescription:
+        '在化工流程最终提取阶段，常需通过煅烧 Al(OH)₃、Mg(OH)₂ 制备高纯氧化物，或由 MgCl₂·6H₂O / NiCl₂·6H₂O 加热脱水制备无水氯化物。',
+      questionText:
+        '下列说法正确的是：',
+      options: [
+        { label: 'A', text: 'Al(OH)₃ 完全煅烧为 Al₂O₃ 后，理论固体残留质量分数约为 34.6%', isCorrect: false },
+        { label: 'B', text: '直接将 NiCl₂·6H₂O 在空气中灼烧即可得到纯净的无水 NiCl₂', isCorrect: false },
+        { label: 'C', text: 'Mg(OH)₂ 完全煅烧为 MgO 的理论固体残留质量分数约为 69.1%；制备无水 NiCl₂ 需在干燥 HCl 气流中加热', isCorrect: true },
+        { label: 'D', text: '在 HCl 气流中加热脱水的主要目的是加快结晶水蒸发，与水解平衡无关', isCorrect: false },
+      ],
+      modelAlignmentAnalysis:
+        '【盲盒剖析：TG 失重比与抑制水解】\n1. $2Al(OH)_3 \\xlongequal{\\text{高温}} Al_2O_3 + 3H_2O$，残留率 = 102/156 ≈ 65.4%，失重 34.6%（A 错）。\n2. $Mg(OH)_2 \\xlongequal{\\text{高温}} MgO + H_2O$，残留率 = 40.3/58.3 ≈ 69.1%（C 正确）。\n3. 直接加热 NiCl₂·6H₂O 会发生水解生成 Ni(OH)₂ 甚至 NiO（B 错），干燥 HCl 气流可抑制水解并带走水蒸气（D 错）。',
+      detailedExplanation:
+        '选 C。热重分析中固体残留率等于产物与反应物的总摩尔质量之比；易水解氯化物结晶水合物须在干燥 HCl 气流中加热以抑制水解平衡。',
     },
   ],
 }

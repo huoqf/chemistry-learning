@@ -107,7 +107,7 @@ export const IndustrialFlowGuideModal: React.FC<IndustrialFlowGuideModalProps> =
             <div className="space-y-4">
               <div className="p-3.5 bg-indigo-50/60 rounded-xl border border-indigo-100 text-xs text-indigo-900 leading-relaxed">
                 <span className="font-bold">【高考命题背景】：</span>
-                工业流程题通常以<strong>矿石冶炼、工业废渣资源化利用（如软锰矿、铜锌渣）、退役锂电池回收、高盐卤水提取</strong>等为情境，
+                工业流程题通常以<strong>矿石冶炼、工业废渣资源化利用（如软锰矿、铜锌渣、铬铁矿）、退役锂电池回收、高盐卤水提取</strong>等为情境，
                 考查将复杂多组分混合物中的目标金属离子提纯分离。全题看似繁杂，但核心命题落脚点全部高度固定在以下 4 大工序设问中：
               </div>
 
@@ -159,7 +159,7 @@ export const IndustrialFlowGuideModal: React.FC<IndustrialFlowGuideModalProps> =
                     </li>
                     <li>
                       <strong className="text-slate-800">绿色评价：</strong>
-                      H₂O₂ 作氧化剂的优点：氧化产物是水，绿色环保且<strong>不引入新杂质</strong>。
+                      H₂O₂ 作氧化剂的优点：还原产物是水，绿色环保且<strong>不引入新杂质</strong>。
                     </li>
                   </ul>
                 </div>
@@ -319,7 +319,7 @@ export const IndustrialFlowGuideModal: React.FC<IndustrialFlowGuideModalProps> =
                       左屏顶部【选考题体系】
                     </h4>
                     <p className="text-xs text-slate-600 mt-0.5">
-                      在左侧面板选择 5 套高考高频真实工业背景（如 <strong>Fe-Al-Mn 软锰矿</strong>、<strong>Fe-Cu-Zn 铜锌渣</strong>、<strong>Ni-Co-Li 退役锂电池</strong>等）。
+                      在左侧面板选择 10 套高考高频真实工业背景（如 <strong>Fe-Al-Mn 软锰矿</strong>、<strong>Fe-Cu-Zn 铜锌渣</strong>、<strong>Ni-Co-Li 退役锂电池</strong>、<strong>Cr-Fe 铬铁矿碱熔焙烧</strong>、<strong>Cu-Ni 沉淀转化与萃取</strong>等）。
                     </p>
                   </div>
                 </div>

@@ -12,13 +12,17 @@ export type IndustrialFlowSystemId =
   | 'al-fe-si' // 铝土矿拜耳法碱浸制高纯 Al2O3
   | 'li-fe-p' // 废旧磷酸铁锂电池回收电池级 Li2CO3 与 FePO4
   | 'cu-fe' // 孔雀石/废铜制备高纯胆矾 CuSO4·5H2O
+  | 'cr-fe' // 铬铁矿碱熔氧化制重铬酸钾 K2Cr2O7
+  | 'cu-ni-ext' // 铜镍废液沉淀转化与萃取反萃取
 
 export interface IndustrialFlowParams {
   viewMode: 0 | 1 | 2 // 0: 动画流程与沉淀曲线, 1: 规范踩分, 2: 高考真题
   systemId: IndustrialFlowSystemId
-  activeStep: number // 1: 浸出槽, 2: 氧化/还原槽, 3: 沉淀槽, 4: 分离结晶/置换槽
+  activeStep: number // 1: 浸出/焙烧槽, 2: 氧化/还原/除杂槽, 3: 沉淀/转化/萃取槽, 4: 分离结晶/煅烧/置换槽
   pH: number // 目标调 pH 值 (0 ~ 14)
   leachTemp: number // 浸出温度 (20 ~ 90 ℃)
+  roastTemp?: number // 高温碱熔焙烧温度 (500 ~ 1000 ℃，用于 cr-fe 工序一)
+  dehydrationAtmosphere?: 'hcl' | 'air' // 控水解脱水气氛（用于 cu-ni-ext 工序四）
   crushSize: 'coarse' | 'medium' | 'fine' // 矿石粒度
   oxidantAmount: 'sufficient' | 'insufficient' // 氧化剂/还原剂加入量
   reagent:
@@ -35,6 +39,11 @@ export interface IndustrialFlowParams {
     | 'NaOH'
     | 'CO2' // 通入过量 CO2 酸化沉淀
     | 'NH3·H2O'
+    | 'H2SO4'
+    | 'HCl'
+    | 'MnS'
+    | 'HR'
+    | 'Na2S'
   crystallizeMethod: 'cooling' | 'evaporation' | 'heating' // 结晶方式 (降温结晶 vs 蒸发浓缩 vs 加热析晶)
   washSolvent: 'water' | 'ethanol' | 'hot-water' // 洗涤试剂 (水洗 vs 乙醇洗 vs 热水洗涤)
 }
@@ -51,6 +60,8 @@ export interface IonConcentrationPoint {
   precipitateRatio: number // 沉淀百分比 (0 ~ 100%)
   color: string // 对应的图表/溶液颜色
   precipitateFormula: string // 沉淀物化学式，如 'Fe(OH)3'
+  isTarget: boolean // 是否为目标保留/主产物离子
+  isSchematic?: boolean // 是否为教学示意模型（非严格教材 Ksp 定量解）
 }
 
 export interface ElementFate {
@@ -70,6 +81,7 @@ export interface ReagentRecommendation {
   tag: string
   category: 'target-compound' | 'external' // 试剂分类：主产物难溶物 (氧化物/碳酸盐) vs 外来中和试剂
   reaction?: string // 消耗 H+ 反应机理方程式
+  recommendReason?: string // 推荐理由（非 target-compound 时替代硬编码文案）
   warning?: string
 }
 
@@ -82,6 +94,13 @@ export interface MassBalanceFlow {
   purifiedSolutionRatio: number // 净化液保留率 (%)
   crystallizeYieldRatio: number // 最终高纯产品综合收率 (%)
   motherLiquorRatio: number // 结晶母液循环率 (%)
+}
+
+export interface TgSummary {
+  reactant: string
+  product: string
+  theoreticalResidual: number
+  lossDesc: string
 }
 
 export interface IndustrialFlowChemistry {
@@ -101,7 +120,14 @@ export interface IndustrialFlowChemistry {
   elementFates: ElementFate[] // 元素走向追踪矩阵数据
   reagentEvaluations: ReagentRecommendation[] // 调 pH 试剂不增杂评估
   leachCurveData: Array<{ temp: number; leachRate: number }> // 浸出动力学数据
+  roastCurveData?: Array<{ temp: number; conversionRate: number }> // 高温碱熔焙烧转化率数据 (500~1000℃)
+  chromateCurveData?: Array<{ pH: number; chromatePct: number; dichromatePct: number }> // Cr(VI) 酸碱平衡物种占比 (%)
+  chromateCurrent?: { chromatePct: number; dichromatePct: number } // 当前 pH 下 Cr(VI) 物种占比 (%)
   solubilityCurveData: Array<{ temp: number; main: number; impurity: number }> // 溶解度-结晶分离数据
+  tgCurveData?: Array<{ temp: number; massRatio: number }> // 热重失重曲线数据
+  tgSummary?: TgSummary // 热重失重摘要
+  recyclableMaterials: string[] // 可循环利用的绿色化学物质
+  step3Mode?: 'hydroxide-ph' | 'chromate-ph' | 'conversion-extraction' // 工序三微视图模式
   massBalance: MassBalanceFlow // 全流程元素质量守恒流数据
   activeStepInfo: {
     title: string

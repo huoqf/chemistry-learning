@@ -4,8 +4,11 @@
  */
 
 import React from 'react'
-import { withAlpha } from '@/theme'
+import { CANVAS_COLORS, colors, identityFontScaler, withAlpha } from '@/theme'
 import type { IndustrialFlowSystemId, IndustrialFlowChemistry } from '../types'
+import { getFlowTopology } from '../hooks/industrialFlowNodes'
+
+const font = identityFontScaler
 
 interface IndustrialFlowSvgFlowchartProps {
   systemId: IndustrialFlowSystemId
@@ -16,17 +19,6 @@ interface IndustrialFlowSvgFlowchartProps {
   flowPhase?: number
 }
 
-interface StepNodeConfig {
-  step: number
-  title: string
-  subTitle: string
-  reagentIn?: string
-  wasteOut?: string
-  filtrateOut?: string
-  statusTag?: string
-  statusColor?: string
-}
-
 export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProps> = ({
   systemId,
   activeStep,
@@ -35,357 +27,8 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
   pH,
   flowPhase = 0,
 }) => {
-  const { isPhInSafeRange, isOxidized, leachRate } = chemistry
-
-  // 根据 5 大系统定义节点流向元数据
-  const getNodeConfigs = (): StepNodeConfig[] => {
-    if (systemId === 'fe-al-mn') {
-      return [
-        {
-          step: 1,
-          title: '还原酸浸槽',
-          subTitle: '破矿浸出',
-          reagentIn: '稀H₂SO₄ + FeSO₄',
-          wasteOut: '滤渣I: SiO₂等',
-          filtrateOut: '含 Mn²⁺,Fe²⁺,Al³⁺',
-          statusTag: `浸出率 ${leachRate}%`,
-          statusColor: '#d97706',
-        },
-        {
-          step: 2,
-          title: '氧化反应槽',
-          subTitle: 'Fe²⁺➔Fe³⁺',
-          reagentIn: 'H₂O₂ 溶液',
-          filtrateOut: '含 Mn²⁺,Fe³⁺,Al³⁺',
-          statusTag: isOxidized ? '已氧化 Fe³⁺' : '未氧化 (含Fe²⁺)',
-          statusColor: isOxidized ? '#059669' : '#e11d48',
-        },
-        {
-          step: 3,
-          title: '调 pH 沉淀槽',
-          subTitle: '除 Fe³⁺ / Al³⁺',
-          reagentIn: 'MnO / MnCO₃',
-          wasteOut: '滤渣II: Fe(OH)₃, Al(OH)₃',
-          filtrateOut: '高纯 MnSO₄ 滤液',
-          statusTag: isPhInSafeRange ? `pH=${pH.toFixed(1)} 最佳` : `pH=${pH.toFixed(1)} 偏离`,
-          statusColor: isPhInSafeRange ? '#059669' : '#d97706',
-        },
-        {
-          step: 4,
-          title: '蒸发浓缩结晶',
-          subTitle: '产物提取',
-          reagentIn: '无水乙醇洗涤',
-          wasteOut: '母液循环',
-          filtrateOut: 'MnSO₄·H₂O 晶体',
-          statusTag: '趁热过滤防析出',
-          statusColor: '#7c3aed',
-        },
-      ]
-    } else if (systemId === 'fe-cu-zn') {
-      return [
-        {
-          step: 1,
-          title: '矿渣酸浸槽',
-          subTitle: '酸溶固液接触',
-          reagentIn: '稀 H₂SO₄',
-          wasteOut: '浸出渣 (不溶脉石)',
-          filtrateOut: '含 Zn²⁺,Cu²⁺,Fe²⁺',
-          statusTag: `浸出率 ${leachRate}%`,
-          statusColor: '#d97706',
-        },
-        {
-          step: 2,
-          title: '氧化反应池',
-          subTitle: 'Fe²⁺➔Fe³⁺',
-          reagentIn: 'H₂O₂',
-          filtrateOut: '含 Zn²⁺,Cu²⁺,Fe³⁺',
-          statusTag: isOxidized ? 'Fe³⁺ 充分氧化' : '氧化不足 (含Fe²⁺)',
-          statusColor: isOxidized ? '#059669' : '#e11d48',
-        },
-        {
-          step: 3,
-          title: '中和除铁铝',
-          subTitle: '调 pH 沉淀',
-          reagentIn: 'ZnO 矿粉',
-          wasteOut: '中和渣: Fe(OH)₃,Al(OH)₃',
-          filtrateOut: '含 Zn²⁺,Cu²⁺ 滤液',
-          statusTag: isPhInSafeRange ? `pH=${pH.toFixed(1)} 安全` : `pH=${pH.toFixed(1)} 需调控`,
-          statusColor: isPhInSafeRange ? '#059669' : '#d97706',
-        },
-        {
-          step: 4,
-          title: '锌粉置换除铜',
-          subTitle: '深度除杂与结晶',
-          reagentIn: '过量 Zn 粉',
-          wasteOut: '铜置换渣 (Cu)',
-          filtrateOut: 'ZnSO₄·7H₂O 晶体',
-          statusTag: '置换深度除重金属',
-          statusColor: '#7c3aed',
-        },
-      ]
-    } else if (systemId === 'ti-fe') {
-      return [
-        {
-          step: 1,
-          title: '钛铁矿酸浸',
-          subTitle: '浓 H₂SO₄ 浸取',
-          reagentIn: '浓硫酸 + 破矿',
-          wasteOut: '滤渣: 不溶脉石',
-          filtrateOut: '含 TiOSO₄,Fe²⁺,Fe³⁺',
-          statusTag: `浸出率 ${leachRate}%`,
-          statusColor: '#d97706',
-        },
-        {
-          step: 2,
-          title: '加铁屑还原',
-          subTitle: 'Fe³⁺➔Fe²⁺防水解',
-          reagentIn: '铁屑 (Fe)',
-          filtrateOut: '全 Fe²⁺ 钛液',
-          statusTag: '逆向思维：防止Fe³⁺混杂',
-          statusColor: '#2563eb',
-        },
-        {
-          step: 3,
-          title: '冷冻结晶副产',
-          subTitle: '分离铁副产物',
-          reagentIn: '冷却降温',
-          wasteOut: '绿矾: FeSO₄·7H₂O 晶体',
-          filtrateOut: '净化富钛液',
-          statusTag: '结晶析出绿矾',
-          statusColor: '#059669',
-        },
-        {
-          step: 4,
-          title: '加热水解煅烧',
-          subTitle: '制钛酸与白粉',
-          reagentIn: '加热稀释水解',
-          wasteOut: '稀硫酸回收',
-          filtrateOut: '煅烧得高纯 TiO₂',
-          statusTag: '水解产 H₂TiO₃',
-          statusColor: '#7c3aed',
-        },
-      ]
-    } else if (systemId === 'ni-co-li') {
-      return [
-        {
-          step: 1,
-          title: '正极还原酸浸',
-          subTitle: '酸浸与高价还原',
-          reagentIn: 'H₂SO₄ + H₂O₂ (还原剂)',
-          wasteOut: '炭黑/PVDF 滤渣',
-          filtrateOut: '含 Co²⁺,Ni²⁺,Li⁺,Fe³⁺,Al³⁺',
-          statusTag: 'H₂O₂ 作还原剂',
-          statusColor: '#d97706',
-        },
-        {
-          step: 2,
-          title: 'H₂O₂ 还原调价',
-          subTitle: '钴价态调控',
-          reagentIn: 'H₂O₂ 还原剂',
-          wasteOut: '少量气体 O₂↑ 逸出',
-          filtrateOut: '全 Co²⁺,Ni²⁺,Li⁺,Fe³⁺,Al³⁺',
-          statusTag: 'H₂O₂ 作还原剂调价',
-          statusColor: '#059669',
-        },
-        {
-          step: 3,
-          title: '调 pH 与氟化除杂',
-          subTitle: '沉铁铝与除钙镁',
-          reagentIn: 'Li₂CO₃ / NaF 沉淀',
-          wasteOut: '渣: Fe(OH)₃,Al(OH)₃,CaF₂',
-          filtrateOut: '除杂后锂电池主液',
-          statusTag: isPhInSafeRange ? '杂质沉降彻底' : '注意 pH 控制',
-          statusColor: isPhInSafeRange ? '#059669' : '#d97706',
-        },
-        {
-          step: 4,
-          title: '萃取分离结晶',
-          subTitle: '高纯盐提取',
-          reagentIn: 'P507 / 碳酸钠',
-          wasteOut: '萃取有机相循环',
-          filtrateOut: 'CoSO₄ / Li₂CO₃ 晶体',
-          statusTag: '分步回收主价值金属',
-          statusColor: '#7c3aed',
-        },
-      ]
-    } else if (systemId === 'mg-ca') {
-      // mg-ca
-      return [
-        {
-          step: 1,
-          title: '白云石酸溶',
-          subTitle: '矿粉浸出',
-          reagentIn: '稀盐酸 / 硫酸',
-          wasteOut: '滤渣: SiO₂ 泥沙',
-          filtrateOut: '含 Mg²⁺,Ca²⁺,Fe²⁺/Fe³⁺,Al³⁺',
-          statusTag: `浸出率 ${leachRate}%`,
-          statusColor: '#d97706',
-        },
-        {
-          step: 2,
-          title: '杂质价态调控',
-          subTitle: '氧化预处理',
-          reagentIn: 'H₂O₂ 氧化剂',
-          wasteOut: '无有害副渣',
-          filtrateOut: '全 Fe³⁺,Al³⁺ 混合滤液',
-          statusTag: isOxidized ? 'Fe²⁺ 氧化充分' : '未充分氧化',
-          statusColor: isOxidized ? '#059669' : '#e11d48',
-        },
-        {
-          step: 3,
-          title: '调 pH 除铁铝与除钙',
-          subTitle: '中和除杂沉淀',
-          reagentIn: 'MgO + 草酸铵',
-          wasteOut: 'Fe(OH)₃,Al(OH)₃,CaC₂O₄',
-          filtrateOut: '纯净 Mg²⁺ 滤液',
-          statusTag: isPhInSafeRange ? 'MgO 不增杂除杂' : '注意 pH 控制',
-          statusColor: isPhInSafeRange ? '#059669' : '#d97706',
-        },
-        {
-          step: 4,
-          title: '加碱沉镁煅烧',
-          subTitle: '制高纯氧化镁',
-          reagentIn: 'NaOH 沉淀 + 煅烧',
-          wasteOut: '母液中和外排',
-          filtrateOut: '高纯 MgO 产物',
-          statusTag: 'Mg(OH)₂ 煅烧得 MgO',
-          statusColor: '#7c3aed',
-        },
-      ]
-    } else if (systemId === 'al-fe-si') {
-      return [
-        {
-          step: 1,
-          title: '铝土矿强碱浸',
-          subTitle: '两性溶解破矿',
-          reagentIn: '过量 NaOH 溶液',
-          wasteOut: '赤泥主要成分',
-          filtrateOut: '含 [Al(OH)₄]⁻ 强碱液',
-          statusTag: `浸出率 ${leachRate}%`,
-          statusColor: '#d97706',
-        },
-        {
-          step: 2,
-          title: '赤泥脱硅分离',
-          subTitle: '固液重力分离',
-          reagentIn: '精细脱硅澄清',
-          wasteOut: '赤泥渣: Fe₂O₃,硅酸盐',
-          filtrateOut: '净化偏铝酸钠滤液',
-          statusTag: '铁不溶形成赤泥',
-          statusColor: '#059669',
-        },
-        {
-          step: 3,
-          title: '通 CO₂ 酸化槽',
-          subTitle: '酸化水解析出',
-          reagentIn: '过量 CO₂ 气流',
-          wasteOut: '副产母液: NaHCO₃',
-          filtrateOut: 'Al(OH)₃ 沉淀滤饼',
-          statusTag: isPhInSafeRange ? 'Al(OH)₃ 析出完全' : '注意 CO₂ 通入量',
-          statusColor: isPhInSafeRange ? '#059669' : '#d97706',
-        },
-        {
-          step: 4,
-          title: '高温回转窑煅烧',
-          subTitle: '热分解脱水',
-          reagentIn: '高温 1200℃ 煅烧',
-          wasteOut: '高温水蒸气外排',
-          filtrateOut: '高纯 α-Al₂O₃',
-          statusTag: '煅烧制耐火氧化铝',
-          statusColor: '#7c3aed',
-        },
-      ]
-    } else if (systemId === 'li-fe-p') {
-      return [
-        {
-          step: 1,
-          title: '正极氧化酸浸',
-          subTitle: '氧化溶解破晶格',
-          reagentIn: 'H₂SO₄ + H₂O₂',
-          wasteOut: '炭黑不溶渣 I',
-          filtrateOut: '含 Li⁺,Fe³⁺,PO₄³⁻ 浸出液',
-          statusTag: `浸出率 ${leachRate}%`,
-          statusColor: '#d97706',
-        },
-        {
-          step: 2,
-          title: '铁磷沉淀分离',
-          subTitle: '调节 pH 析出',
-          reagentIn: '调 pH 至 2.0~2.5',
-          wasteOut: '高纯 FePO₄ 滤渣 II',
-          filtrateOut: '富锂纯净清液',
-          statusTag: 'FePO₄ 沉淀回收',
-          statusColor: '#059669',
-        },
-        {
-          step: 3,
-          title: '沉淀槽深度除杂',
-          subTitle: '除微量金属离子',
-          reagentIn: '精密沉淀剂',
-          wasteOut: '微量杂质沉淀渣',
-          filtrateOut: '电池级高纯硫酸锂',
-          statusTag: '高纯锂纯化',
-          statusColor: '#059669',
-        },
-        {
-          step: 4,
-          title: '加热沉锂趁热滤',
-          subTitle: '90℃ 反常析晶',
-          reagentIn: '饱和 Na₂CO₃ + 90℃',
-          wasteOut: '高温母液循环回流',
-          filtrateOut: '电池级 Li₂CO₃ 晶体',
-          statusTag: '趁热过滤热水洗涤',
-          statusColor: '#7c3aed',
-        },
-      ]
-    } else {
-      // cu-fe
-      return [
-        {
-          step: 1,
-          title: '孔雀石酸浸槽',
-          subTitle: '稀硫酸破矿浸取',
-          reagentIn: '稀 H₂SO₄',
-          wasteOut: '滤渣I: SiO₂ 脉石',
-          filtrateOut: '含 Cu²⁺,Fe²⁺,Fe³⁺ 滤液',
-          statusTag: `浸出率 ${leachRate}%`,
-          statusColor: '#d97706',
-        },
-        {
-          step: 2,
-          title: '双氧水氧化池',
-          subTitle: 'Fe²⁺➔Fe³⁺ 调价',
-          reagentIn: 'H₂O₂ 溶液',
-          filtrateOut: '全 Fe³⁺ 硫酸铜滤液',
-          statusTag: isOxidized ? 'Fe³⁺ 氧化充分' : '未充分氧化',
-          statusColor: isOxidized ? '#059669' : '#e11d48',
-        },
-        {
-          step: 3,
-          title: '加 CuO 调 pH 槽',
-          subTitle: '不增杂水解沉铁',
-          reagentIn: 'CuO / 碱式碳酸铜',
-          wasteOut: '中和渣: Fe(OH)₃ 沉淀',
-          filtrateOut: '纯净 CuSO₄ 滤液',
-          statusTag: isPhInSafeRange ? `pH=${pH.toFixed(1)} 最佳` : `pH=${pH.toFixed(1)} 偏离`,
-          statusColor: isPhInSafeRange ? '#059669' : '#d97706',
-        },
-        {
-          step: 4,
-          title: '蒸发浓缩冷却结晶',
-          subTitle: '制胆矾晶体',
-          reagentIn: '蒸发浓缩 + 冷却',
-          wasteOut: '结晶母液回流',
-          filtrateOut: 'CuSO₄·5H₂O 胆矾晶体',
-          statusTag: '冰水洗涤防溶解',
-          statusColor: '#7c3aed',
-        },
-      ]
-    }
-  }
-
-  const nodes = getNodeConfigs()
-  const { massBalance } = chemistry
+  const { nodes, linkLabels } = getFlowTopology(systemId, chemistry, pH)
+  const { massBalance, recyclableMaterials } = chemistry
   const {
     targetElement,
     leachLossRatio,
@@ -404,79 +47,80 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
     motherLiquorRatio: 6.9,
   }
 
-  // SVG 布局拓扑常数 (全新 780 x 185 网格，彻底释放各元素呼吸空间)
-  const nodeWidth = 138
-  const nodeHeight = 84
-  const startX = 44
-  const gapX = 42
-  const nodeY = 46
+  // SVG 布局拓扑常数 (980 x 232 网格，设计字号 13~15，合并双标题栏后在 1366 宽中屏清晰可读)
+  const nodeWidth = 160
+  const nodeHeight = 100
+  const startX = 64
+  const gapX = 56
+  const nodeY = 54
 
   return (
     <div className="w-full h-full flex flex-col select-none relative">
       {/* 顶部标题栏与当前状态 HUD */}
-      <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-slate-100 bg-slate-50/70 shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+      <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-slate-100 bg-slate-50/70 shrink-0 gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-bold text-xs text-slate-800 flex items-center gap-1.5 shrink-0">
             <span className="w-2 h-2 rounded-full bg-indigo-600 inline-block animate-pulse" />
-            高考工艺流程图与元素质量守恒流 (基准 100% {targetElement})
+            高考工艺流程图与质量守恒 (基准 100% {targetElement})
           </span>
-          <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
-            原料 ➔ 反应槽 ➔ 固液分离 (滤渣/滤液) ➔ 产物
-          </span>
+          {recyclableMaterials.length > 0 && (
+            <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded truncate hidden md:inline">
+              循环利用：{recyclableMaterials.join(' / ')}
+            </span>
+          )}
         </div>
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-slate-500">当前聚焦:</span>
+        <div className="flex items-center gap-2 text-xs shrink-0">
           <span className="font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded text-[11px]">
             工序 {activeStep}：{nodes[activeStep - 1]?.title}
           </span>
           <span className="font-mono text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-bold">
-            综合收率: {crystallizeYieldRatio}%
+            收率: {crystallizeYieldRatio}%
           </span>
         </div>
       </div>
 
-      {/* SVG 画布主体 (保持与外层 225px 容器完美吻合) */}
+      {/* SVG 画布主体 */}
       <div className="flex-1 w-full relative overflow-hidden flex items-center justify-center px-2 py-1">
         <svg
-          viewBox="0 0 835 185"
+          viewBox="0 0 980 232"
           className="w-full h-full"
           preserveAspectRatio="xMidYMid meet"
         >
           <defs>
             {/* 选中高亮呼吸阴影 Filter */}
             <filter id="node-glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="2" stdDeviation="3.5" floodColor="#4f46e5" floodOpacity="0.28" />
+              <feDropShadow dx="0" dy="2" stdDeviation="3.5" floodColor={colors.primary[600]} floodOpacity="0.28" />
             </filter>
           </defs>
 
           {/* 1. 原料进料箭头 */}
           <line
-            x1="2"
+            x1="4"
             y1={nodeY + nodeHeight / 2}
-            x2={startX - 6}
+            x2={startX - 8}
             y2={nodeY + nodeHeight / 2}
-            stroke="#64748b"
-            strokeWidth="2.2"
+            stroke={CANVAS_COLORS.axis}
+            strokeWidth="2.4"
           />
           <polygon
-            points={`${startX - 8},${nodeY + nodeHeight / 2 - 4} ${startX - 1},${nodeY + nodeHeight / 2} ${startX - 8},${nodeY + nodeHeight / 2 + 4}`}
-            fill="#64748b"
+            points={`${startX - 10},${nodeY + nodeHeight / 2 - 5} ${startX - 2},${nodeY + nodeHeight / 2} ${startX - 10},${nodeY + nodeHeight / 2 + 5}`}
+            fill={CANVAS_COLORS.axis}
           />
           <text
-            x={20}
-            y={nodeY + nodeHeight / 2 - 13}
-            fontSize="10"
-            fill="#334155"
+            x={30}
+            y={nodeY + nodeHeight / 2 - 21}
+            fontSize={font(13)}
+            fill={colors.neutral[700]}
             fontWeight="bold"
             textAnchor="middle"
           >
             原料矿粉
           </text>
           <text
-            x={20}
-            y={nodeY + nodeHeight / 2 - 3}
-            fontSize="8.5"
-            fill="#4f46e5"
+            x={30}
+            y={nodeY + nodeHeight / 2 - 6}
+            fontSize={font(13)}
+            fill={colors.primary[600]}
             fontWeight="bold"
             textAnchor="middle"
           >
@@ -498,20 +142,20 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
                 {node.reagentIn && (
                   <g>
                     <rect
-                      x={x + nodeWidth / 2 - 50}
-                      y={nodeY - 34}
-                      width="100"
-                      height="18"
-                      rx="4"
-                      fill="#f0f9ff"
-                      stroke="#7dd3fc"
+                      x={x + nodeWidth / 2 - 78}
+                      y={nodeY - 40}
+                      width="156"
+                      height="24"
+                      rx="5"
+                      fill={colors.primary[50]}
+                      stroke={colors.primary[300]}
                       strokeWidth="1.2"
                     />
                     <text
                       x={x + nodeWidth / 2}
-                      y={nodeY - 22}
-                      fontSize="10"
-                      fill="#0369a1"
+                      y={nodeY - 23}
+                      fontSize={font(13)}
+                      fill={colors.primary[700]}
                       fontWeight="bold"
                       textAnchor="middle"
                     >
@@ -521,13 +165,13 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
                       x1={x + nodeWidth / 2}
                       y1={nodeY - 16}
                       x2={x + nodeWidth / 2}
-                      y2={nodeY - 4}
-                      stroke="#0284c7"
-                      strokeWidth="2"
+                      y2={nodeY - 5}
+                      stroke={colors.primary[600]}
+                      strokeWidth="2.2"
                     />
                     <polygon
-                      points={`${x + nodeWidth / 2 - 3.5},${nodeY - 5} ${x + nodeWidth / 2 + 3.5},${nodeY - 5} ${x + nodeWidth / 2},${nodeY - 1}`}
-                      fill="#0284c7"
+                      points={`${x + nodeWidth / 2 - 4},${nodeY - 6} ${x + nodeWidth / 2 + 4},${nodeY - 6} ${x + nodeWidth / 2},${nodeY - 1}`}
+                      fill={colors.primary[600]}
                     />
                   </g>
                 )}
@@ -539,24 +183,24 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
                   width={nodeWidth}
                   height={nodeHeight}
                   rx="8"
-                  fill={isActive ? '#ffffff' : '#f8fafc'}
-                  stroke={isActive ? '#4f46e5' : '#cbd5e1'}
-                  strokeWidth={isActive ? (2.2 + 0.8 * Math.sin(flowPhase * Math.PI * 2)).toFixed(2) : '1.2'}
+                  fill={isActive ? CANVAS_COLORS.white : colors.neutral[50]}
+                  stroke={isActive ? colors.primary[600] : colors.neutral[300]}
+                  strokeWidth={isActive ? (2.2 + 0.8 * Math.sin(flowPhase * Math.PI * 2)).toFixed(2) : '1.4'}
                   filter={isActive ? 'url(#node-glow)' : undefined}
                 />
 
                 {/* 槽体序号圆标 */}
                 <circle
-                  cx={x + 18}
-                  cy={nodeY + 18}
-                  r="9"
-                  fill={isActive ? '#4f46e5' : '#e2e8f0'}
+                  cx={x + 19}
+                  cy={nodeY + 21}
+                  r="10.5"
+                  fill={isActive ? colors.primary[600] : colors.neutral[200]}
                 />
                 <text
-                  x={x + 18}
-                  y={nodeY + 21.5}
-                  fontSize="10.5"
-                  fill={isActive ? '#ffffff' : '#475569'}
+                  x={x + 19}
+                  y={nodeY + 25.5}
+                  fontSize={font(13)}
+                  fill={isActive ? CANVAS_COLORS.white : colors.neutral[700]}
                   fontWeight="bold"
                   textAnchor="middle"
                 >
@@ -565,10 +209,10 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
 
                 {/* 槽体核心大标题 (清晰醒目) */}
                 <text
-                  x={x + 33}
-                  y={nodeY + 22}
-                  fontSize="12.5"
-                  fill={isActive ? '#1e1b4b' : '#0f172a'}
+                  x={x + 35}
+                  y={nodeY + 26}
+                  fontSize={font(15)}
+                  fill={isActive ? colors.neutral[900] : colors.neutral[800]}
                   fontWeight="bold"
                 >
                   {node.title}
@@ -577,9 +221,9 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
                 {/* 槽体副标题 (任务定位) */}
                 <text
                   x={x + 12}
-                  y={nodeY + 41}
-                  fontSize="10.5"
-                  fill="#64748b"
+                  y={nodeY + 50}
+                  fontSize={font(13.5)}
+                  fill={colors.neutral[500]}
                 >
                   {node.subTitle}
                 </text>
@@ -588,20 +232,20 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
                 {node.statusTag && (
                   <g>
                     <rect
-                      x={x + 10}
-                      y={nodeY + 52}
-                      width={nodeWidth - 20}
-                      height="21"
-                      rx="4"
-                      fill={withAlpha(node.statusColor || '#4f46e5', 0.12)}
-                      stroke={withAlpha(node.statusColor || '#4f46e5', 0.35)}
+                      x={x + 8}
+                      y={nodeY + 62}
+                      width={nodeWidth - 16}
+                      height="27"
+                      rx="5"
+                      fill={withAlpha(node.statusColor || colors.primary[600], 0.12)}
+                      stroke={withAlpha(node.statusColor || colors.primary[600], 0.35)}
                       strokeWidth="1"
                     />
                     <text
                       x={x + nodeWidth / 2}
-                      y={nodeY + 66.5}
-                      fontSize="10.5"
-                      fill={node.statusColor || '#4f46e5'}
+                      y={nodeY + 80}
+                      fontSize={font(13.5)}
+                      fill={node.statusColor || colors.primary[600]}
                       fontWeight="bold"
                       textAnchor="middle"
                     >
@@ -617,29 +261,29 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
                       x1={x + nodeWidth / 2}
                       y1={nodeY + nodeHeight}
                       x2={x + nodeWidth / 2}
-                      y2={nodeY + nodeHeight + 14}
-                      stroke="#d97706"
-                      strokeWidth="2"
+                      y2={nodeY + nodeHeight + 16}
+                      stroke={colors.warning[600]}
+                      strokeWidth="2.2"
                     />
                     <polygon
-                      points={`${x + nodeWidth / 2 - 3.5},${nodeY + nodeHeight + 13} ${x + nodeWidth / 2 + 3.5},${nodeY + nodeHeight + 13} ${x + nodeWidth / 2},${nodeY + nodeHeight + 17}`}
-                      fill="#d97706"
+                      points={`${x + nodeWidth / 2 - 4},${nodeY + nodeHeight + 15} ${x + nodeWidth / 2 + 4},${nodeY + nodeHeight + 15} ${x + nodeWidth / 2},${nodeY + nodeHeight + 20}`}
+                      fill={colors.warning[600]}
                     />
                     <rect
-                      x={x + nodeWidth / 2 - 58}
-                      y={nodeY + nodeHeight + 18}
-                      width="116"
-                      height="20"
-                      rx="4"
-                      fill="#fef3c7"
-                      stroke="#fcd34d"
+                      x={x + nodeWidth / 2 - 88}
+                      y={nodeY + nodeHeight + 22}
+                      width="176"
+                      height="26"
+                      rx="5"
+                      fill={colors.warning[50]}
+                      stroke={colors.warning[300]}
                       strokeWidth="1.2"
                     />
                     <text
                       x={x + nodeWidth / 2}
-                      y={nodeY + nodeHeight + 32}
-                      fontSize="9.5"
-                      fill="#92400e"
+                      y={nodeY + nodeHeight + 40}
+                      fontSize={font(13)}
+                      fill={colors.warning[800]}
                       fontWeight="bold"
                       textAnchor="middle"
                     >
@@ -659,44 +303,44 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
                 {idx < nodes.length - 1 && (
                   <g>
                     <line
-                      x1={x + nodeWidth + 3}
+                      x1={x + nodeWidth + 4}
                       y1={nodeY + nodeHeight / 2}
-                      x2={x + nodeWidth + gapX - 6}
+                      x2={x + nodeWidth + gapX - 8}
                       y2={nodeY + nodeHeight / 2}
-                      stroke="#64748b"
-                      strokeWidth="2.2"
+                      stroke={CANVAS_COLORS.axis}
+                      strokeWidth="2.4"
                     />
                     <line
-                      x1={x + nodeWidth + 3}
+                      x1={x + nodeWidth + 4}
                       y1={nodeY + nodeHeight / 2}
-                      x2={x + nodeWidth + gapX - 6}
+                      x2={x + nodeWidth + gapX - 8}
                       y2={nodeY + nodeHeight / 2}
-                      stroke="#4f46e5"
-                      strokeWidth="2.2"
-                      strokeDasharray="5 7"
-                      strokeDashoffset={-(flowPhase * 24)}
+                      stroke={colors.primary[600]}
+                      strokeWidth="2.4"
+                      strokeDasharray="6 7"
+                      strokeDashoffset={-(flowPhase * 26)}
                       opacity={0.75}
                     />
                     <polygon
-                      points={`${x + nodeWidth + gapX - 8},${nodeY + nodeHeight / 2 - 4} ${x + nodeWidth + gapX - 1},${nodeY + nodeHeight / 2} ${x + nodeWidth + gapX - 8},${nodeY + nodeHeight / 2 + 4}`}
-                      fill="#64748b"
+                      points={`${x + nodeWidth + gapX - 10},${nodeY + nodeHeight / 2 - 5} ${x + nodeWidth + gapX - 2},${nodeY + nodeHeight / 2} ${x + nodeWidth + gapX - 10},${nodeY + nodeHeight / 2 + 5}`}
+                      fill={CANVAS_COLORS.axis}
                     />
                     {/* 流向中间文本标注 (滤液流与元素保留百分比) */}
                     <text
                       x={x + nodeWidth + gapX / 2}
-                      y={nodeY + nodeHeight / 2 - 13}
-                      fontSize="9.5"
-                      fill="#475569"
+                      y={nodeY + nodeHeight / 2 - 21}
+                      fontSize={font(13)}
+                      fill={colors.neutral[600]}
                       fontWeight="bold"
                       textAnchor="middle"
                     >
-                      {idx === 0 ? '滤液流' : idx === 1 ? '氧化液' : '净化液'}
+                      {linkLabels[idx] ?? '流向'}
                     </text>
                     <text
                       x={x + nodeWidth + gapX / 2}
-                      y={nodeY + nodeHeight / 2 - 3}
-                      fontSize="8.5"
-                      fill="#0284c7"
+                      y={nodeY + nodeHeight / 2 - 6}
+                      fontSize={font(13)}
+                      fill={colors.primary[600]}
                       fontWeight="bold"
                       fontFamily="monospace"
                       textAnchor="middle"
@@ -714,47 +358,47 @@ export const IndustrialFlowSvgFlowchart: React.FC<IndustrialFlowSvgFlowchartProp
                 {idx === nodes.length - 1 && (
                   <g>
                     <line
-                      x1={x + nodeWidth + 3}
+                      x1={x + nodeWidth + 4}
                       y1={nodeY + nodeHeight / 2}
-                      x2={x + nodeWidth + 20}
+                      x2={x + nodeWidth + 18}
                       y2={nodeY + nodeHeight / 2}
-                      stroke="#4f46e5"
-                      strokeWidth="2.4"
+                      stroke={colors.primary[600]}
+                      strokeWidth="2.6"
                     />
                     <polygon
-                      points={`${x + nodeWidth + 19},${nodeY + nodeHeight / 2 - 4} ${x + nodeWidth + 25},${nodeY + nodeHeight / 2} ${x + nodeWidth + 19},${nodeY + nodeHeight / 2 + 4}`}
-                      fill="#4f46e5"
+                      points={`${x + nodeWidth + 16},${nodeY + nodeHeight / 2 - 5} ${x + nodeWidth + 23},${nodeY + nodeHeight / 2} ${x + nodeWidth + 16},${nodeY + nodeHeight / 2 + 5}`}
+                      fill={colors.primary[600]}
                     />
                     <rect
-                      x={x + nodeWidth + 26}
-                      y={nodeY + nodeHeight / 2 - 16}
-                      width="72"
-                      height="32"
+                      x={x + nodeWidth + 24}
+                      y={nodeY + nodeHeight / 2 - 24}
+                      width="82"
+                      height="48"
                       rx="6"
-                      fill="#eef2ff"
-                      stroke="#6366f1"
+                      fill={colors.primary[50]}
+                      stroke={colors.primary[400]}
                       strokeWidth="1.5"
                     />
                     <text
-                      x={x + nodeWidth + 62}
-                      y={nodeY + nodeHeight / 2 - 1}
-                      fontSize="10.5"
-                      fill="#3730a3"
+                      x={x + nodeWidth + 65}
+                      y={nodeY + nodeHeight / 2 - 4}
+                      fontSize={font(13.5)}
+                      fill={colors.primary[800]}
                       fontWeight="bold"
                       textAnchor="middle"
                     >
                       高纯产物
                     </text>
                     <text
-                      x={x + nodeWidth + 62}
-                      y={nodeY + nodeHeight / 2 + 11}
-                      fontSize="9"
-                      fill="#059669"
+                      x={x + nodeWidth + 65}
+                      y={nodeY + nodeHeight / 2 + 15}
+                      fontSize={font(13)}
+                      fill={colors.success[600]}
                       fontWeight="bold"
                       fontFamily="monospace"
                       textAnchor="middle"
                     >
-                      收率 {crystallizeYieldRatio}%
+                      {crystallizeYieldRatio}%
                     </text>
                   </g>
                 )}

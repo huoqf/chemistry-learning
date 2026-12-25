@@ -3,6 +3,8 @@ import { renderHook } from '@testing-library/react'
 import { useIndustrialFlowChemistry } from '../hooks/useIndustrialFlowChemistry'
 import { getElementFates, getReagentEvaluations } from '../hooks/industrialFlowData'
 import type { IndustrialFlowParams, IndustrialFlowSystemId } from '../types'
+import rightPanelSource from '../components/IndustrialFlowRightPanel.tsx?raw'
+import guideModalSource from '../components/IndustrialFlowGuideModal.tsx?raw'
 
 /**
  * industrialChemistryTruthAuditor.test.ts
@@ -27,6 +29,8 @@ describe('实验二：无机工艺流程与沉淀调 pH 高考化学学科真理
     'al-fe-si',
     'li-fe-p',
     'cu-fe',
+    'cr-fe',
+    'cu-ni-ext',
   ]
 
   describe('1. 化学反应方程式配平、电荷与物相守恒铁律守门', () => {
@@ -377,6 +381,175 @@ describe('实验二：无机工艺流程与沉淀调 pH 高考化学学科真理
           `体系 [${sys}] 工序四不得回退为 CuSO₄`
         ).not.toContain('CuSO₄')
       }
+    })
+
+    it('新增 P0-P2 守门：拜耳法过量 CO₂ 区间 [7.0, 8.5]、TG 失重残留、Cr-Fe 与 Cu-Ni 体系完整性', () => {
+      const { result: alRes } = renderHook(() =>
+        useIndustrialFlowChemistry({
+          viewMode: 0,
+          systemId: 'al-fe-si',
+          activeStep: 4,
+          pH: 8.0,
+          leachTemp: 60,
+          crushSize: 'fine',
+          oxidantAmount: 'sufficient',
+          reagent: 'CO2',
+          crystallizeMethod: 'cooling',
+          washSolvent: 'water',
+        })
+      )
+      expect(alRes.current.safePhRange).toEqual([7.0, 8.5])
+      expect(alRes.current.tgSummary?.theoreticalResidual).toBeCloseTo(65.4, 1)
+
+      const { result: mgRes } = renderHook(() =>
+        useIndustrialFlowChemistry({
+          viewMode: 0,
+          systemId: 'mg-ca',
+          activeStep: 4,
+          pH: 5.0,
+          leachTemp: 60,
+          crushSize: 'fine',
+          oxidantAmount: 'sufficient',
+          reagent: 'MgO',
+          crystallizeMethod: 'cooling',
+          washSolvent: 'water',
+        })
+      )
+      expect(mgRes.current.tgSummary?.theoreticalResidual).toBeCloseTo(69.1, 1)
+
+      const { result: crRes } = renderHook(() =>
+        useIndustrialFlowChemistry({
+          viewMode: 0,
+          systemId: 'cr-fe',
+          activeStep: 1,
+          pH: 3.0,
+          leachTemp: 60,
+          crushSize: 'fine',
+          oxidantAmount: 'sufficient',
+          reagent: 'H2SO4',
+          crystallizeMethod: 'cooling',
+          washSolvent: 'water',
+        })
+      )
+      expect(crRes.current.safePhRange).toEqual([1.5, 4.5])
+      expect(crRes.current.activeStepInfo.coreReaction).toContain('4FeCr₂O₄')
+      const crHcl = getReagentEvaluations('cr-fe').find((e) => e.reagent === 'HCl')
+      expect(crHcl?.isRecommended).toBe(false)
+      expect(crHcl?.warning).toContain('Cl₂')
+
+      const { result: cuNiRes } = renderHook(() =>
+        useIndustrialFlowChemistry({
+          viewMode: 0,
+          systemId: 'cu-ni-ext',
+          activeStep: 3,
+          pH: 3.8,
+          leachTemp: 60,
+          crushSize: 'fine',
+          oxidantAmount: 'sufficient',
+          reagent: 'MnS',
+          crystallizeMethod: 'evaporation',
+          washSolvent: 'ethanol',
+        })
+      )
+      expect(cuNiRes.current.activeStepInfo.coreReaction).toContain('Cu²⁺ + MnS = CuS↓ + Mn²⁺')
+
+      // 所有 10 体系均须标注 recyclableMaterials 且 ions 包含布尔型 isTarget
+      for (const sys of ALL_SYSTEM_IDS) {
+        const { result } = renderHook(() =>
+          useIndustrialFlowChemistry({
+            viewMode: 0,
+            systemId: sys,
+            activeStep: 3,
+            pH: 5.0,
+            leachTemp: 60,
+            crushSize: 'fine',
+            oxidantAmount: 'sufficient',
+            reagent: 'MnO',
+            crystallizeMethod: 'cooling',
+            washSolvent: 'water',
+          })
+        )
+        expect(result.current.recyclableMaterials.length, `[${sys}] 需声明可循环物质`).toBeGreaterThan(0)
+        expect(result.current.ions.every((i) => typeof i.isTarget === 'boolean')).toBe(true)
+      }
+    })
+
+    it('回归：H₂O₂ 作氧化剂时严禁将 H₂O 误称为“氧化产物”', () => {
+      expect(rightPanelSource).not.toContain('氧化产物为 H₂O')
+      expect(guideModalSource).not.toContain('氧化产物是水')
+      expect(rightPanelSource).toContain('还原产物为 H₂O')
+      expect(guideModalSource).toContain('还原产物是水')
+    })
+
+    it('回归：cr-fe 不得将 CrO₄²⁻/Cr₂O₇²⁻ 计入沉淀、焙烧高温烧结回落、cu-ni-ext 未氧化区间不倒置', () => {
+      const { result: crAcid } = renderHook(() =>
+        useIndustrialFlowChemistry({
+          viewMode: 0,
+          systemId: 'cr-fe',
+          activeStep: 3,
+          pH: 3.0,
+          leachTemp: 60,
+          roastTemp: 800,
+          crushSize: 'fine',
+          oxidantAmount: 'sufficient',
+          reagent: 'H2SO4',
+          crystallizeMethod: 'cooling',
+          washSolvent: 'water',
+        })
+      )
+      expect(crAcid.current.ions.some((i) => i.symbol === 'CrO₄²⁻' || i.symbol === 'Cr₂O₇²⁻')).toBe(false)
+      expect(crAcid.current.chromateCurrent).toBeDefined()
+      const sum = (crAcid.current.chromateCurrent!.chromatePct ?? 0) + (crAcid.current.chromateCurrent!.dichromatePct ?? 0)
+      expect(sum).toBeCloseTo(100, 1)
+
+      const { result: crOpt } = renderHook(() =>
+        useIndustrialFlowChemistry({
+          viewMode: 0,
+          systemId: 'cr-fe',
+          activeStep: 1,
+          pH: 3.0,
+          leachTemp: 60,
+          roastTemp: 860,
+          crushSize: 'fine',
+          oxidantAmount: 'sufficient',
+          reagent: 'H2SO4',
+          crystallizeMethod: 'cooling',
+          washSolvent: 'water',
+        })
+      )
+      const { result: crHot } = renderHook(() =>
+        useIndustrialFlowChemistry({
+          viewMode: 0,
+          systemId: 'cr-fe',
+          activeStep: 1,
+          pH: 3.0,
+          leachTemp: 60,
+          roastTemp: 1000,
+          crushSize: 'fine',
+          oxidantAmount: 'sufficient',
+          reagent: 'H2SO4',
+          crystallizeMethod: 'cooling',
+          washSolvent: 'water',
+        })
+      )
+      expect(crHot.current.leachRate).toBeLessThan(crOpt.current.leachRate)
+
+      const { result: cuNiUnox } = renderHook(() =>
+        useIndustrialFlowChemistry({
+          viewMode: 0,
+          systemId: 'cu-ni-ext',
+          activeStep: 3,
+          pH: 3.8,
+          leachTemp: 60,
+          crushSize: 'fine',
+          oxidantAmount: 'insufficient',
+          reagent: 'MnS',
+          crystallizeMethod: 'evaporation',
+          washSolvent: 'ethanol',
+        })
+      )
+      expect(cuNiUnox.current.hasSafeRange).toBe(false)
+      expect(cuNiUnox.current.safePhRange[0]).toBeLessThanOrEqual(cuNiUnox.current.safePhRange[1])
     })
   })
 })

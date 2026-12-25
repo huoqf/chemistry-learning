@@ -87,7 +87,20 @@ export function SvgCurveRenderer({
         沉淀完全线 (c = 10⁻⁵ mol/L)
       </text>
 
-      {ions.map((ion) => {
+      {ions.some((i) => i.isSchematic) && (
+        <text
+          x={plotOrigin.x + plotSize.width - 4}
+          y={plotOrigin.y + 14}
+          fontSize={font(11)}
+          fill={CHART_COLORS.compareA}
+          textAnchor="end"
+          fontWeight="bold"
+        >
+          教学示意模型（非严格 Ksp 读数）
+        </text>
+      )}
+
+      {ions.map((ion, idx) => {
         let dStr = ''
         let hasStarted = false
 
@@ -105,10 +118,23 @@ export function SvgCurveRenderer({
           }
         })
 
-        const labelPh = Math.max(0.5, Math.min(13.2, ion.pHStart + 0.3))
-        const labelLgc = Math.max(-11, Math.min(-0.8, Math.log10(ion.c0) - 0.8))
+        // 若相邻离子起始沉淀 pH 过近 (<1.2)，错开 Y 偏移避免标签重叠
+        const isCrowded = ions.some(
+          (other, oIdx) => oIdx < idx && Math.abs(other.pHStart - ion.pHStart) < 1.2
+        )
+        const isNonPrecipLi = ion.symbol === 'Li⁺' && ion.pHStart >= 13.5
+        const labelPh = isNonPrecipLi
+          ? 10.6
+          : Math.max(0.5, Math.min(11.4, ion.pHStart + 0.3))
+        const labelLgc = Math.max(
+          -10.5,
+          Math.min(-0.8, Math.log10(ion.c0) - (isCrowded ? 2.2 : 0.8))
+        )
         const labelX = toSvgX(labelPh)
         const labelY = toSvgY(labelLgc)
+        const labelText = isNonPrecipLi
+          ? 'Li⁺ (调pH不沉淀)'
+          : `${ion.precipitateFormula} (${ion.symbol})`
 
         return (
           <g key={ion.symbol}>
@@ -124,11 +150,11 @@ export function SvgCurveRenderer({
               <rect
                 x={-3}
                 y={-13}
-                width={ion.precipitateFormula.length * 8 + 46}
+                width={labelText.length * 7.5 + 14}
                 height={17}
                 rx={3}
                 fill={CANVAS_COLORS.white}
-                fillOpacity={0.9}
+                fillOpacity={0.92}
                 stroke={ion.color}
                 strokeWidth={0.8}
               />
@@ -140,7 +166,7 @@ export function SvgCurveRenderer({
                 fontWeight="bold"
                 fontFamily="sans-serif"
               >
-                {ion.precipitateFormula} ({ion.symbol})
+                {labelText}
               </text>
             </g>
           </g>
@@ -148,7 +174,8 @@ export function SvgCurveRenderer({
       })}
 
       {ions.map((ion) => {
-        const isImpurity = ion.pHEnd < 7.5
+        if (ion.isSchematic || (ion.symbol === 'Li⁺' && ion.pHStart >= 13.5)) return null
+        const isImpurity = !ion.isTarget
         const endX = toSvgX(ion.pHEnd)
         const startX = toSvgX(ion.pHStart)
         const startY = toSvgY(Math.log10(ion.c0))
@@ -204,12 +231,12 @@ export function SvgCurveRenderer({
 
       {ions.some((i) => i.symbol === 'Al³⁺') && (
         <text
-          x={toSvgX(12.3)}
+          x={toSvgX(13.6)}
           y={toSvgY(-2)}
           fontSize={font(11)}
           fill={CHART_COLORS.compareB}
           fontWeight="bold"
-          textAnchor="middle"
+          textAnchor="end"
         >
           Al(OH)₃ 溶解为 [Al(OH)₄]⁻ (示意) ➔
         </text>
@@ -330,25 +357,49 @@ export function OxidationWindowRenderer({
   const isNiCoLi = systemId === 'ni-co-li'
   const isAlFeSi = systemId === 'al-fe-si'
   const isLiFeP = systemId === 'li-fe-p'
+  const isCrFe = systemId === 'cr-fe'
+  const isCuNiExt = systemId === 'cu-ni-ext'
 
-  if (isAlFeSi || isLiFeP) {
+  if (isAlFeSi || isLiFeP || isCrFe) {
     return (
       <div className="w-full h-full flex flex-col justify-center items-center p-4 bg-slate-50/70 rounded-lg">
         <div className="w-full max-w-xl bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2.5 text-xs">
           <div className="font-bold text-slate-800 flex items-center justify-between">
             <span>
               {isAlFeSi
-                ? '工序二核心机理：拜耳法赤泥分离与水合铝硅酸钠粗脱硅'
+                ? '工序二核心机理：拜耳法赤泥分离与水合铝硅酸钠粗脱硅【信息题素材】'
+                : isCrFe
+                ? '工序二核心机理：水浸除 Fe₂O₃ 与微调 pH 7~8 除铝硅'
                 : '工序二核心机理：pH 2.0~2.5 下磷酸铁 (FePO₄) 沉淀分离'}
             </span>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-              {isAlFeSi ? '硅渣协同去除' : '铁磷沉淀回收'}
+              {isAlFeSi ? '硅渣协同去除' : isCrFe ? '铁铝硅除净' : '铁磷沉淀回收'}
             </span>
           </div>
           <div className="p-2.5 rounded-lg border border-blue-200 bg-blue-50/60 text-slate-700 leading-relaxed">
             {isAlFeSi
-              ? 'Na⁺ + [Al(OH)₄]⁻ + SiO₃²⁻ + H₂O = NaAlSiO₄·2H₂O↓ + 2OH⁻。溶出的硅酸根与部分偏铝酸钠反应生成难溶水合铝硅酸钠随赤泥过滤除去。'
-              : 'Fe³⁺ + PO₄³⁻ = FePO₄↓。在 pH 2.0~2.5 的微酸性区间，Fe³⁺ 与 PO₄³⁻ 生成溶度积极小 (Ksp=1.3×10⁻²²) 的 FePO₄ 沉淀，实现铁磷与 Li⁺ 彻底分离。'}
+              ? '【信息题素材】Na⁺ + [Al(OH)₄]⁻ + SiO₃²⁻ + H₂O = NaAlSiO₄·2H₂O↓ + 2OH⁻。溶出的硅酸根与部分四羟基合铝酸钠反应生成难溶水合铝硅酸钠随赤泥过滤除去。'
+              : isCrFe
+              ? '[Al(OH)₄]⁻ + H⁺ = Al(OH)₃↓ + H₂O；SiO₃²⁻ + 2H⁺ = H₂SiO₃↓。Fe₂O₃ 在水浸第一步过滤除去，微调 pH 至 7~8 沉除铝硅而 CrO₄²⁻ 留在滤液中。'
+              : 'Fe³⁺ + H₃PO₄ = FePO₄↓ + 3H⁺。在 pH 2.0~2.5 的微酸性区间（磷酸主要以 H₃PO₄/H₂PO₄⁻ 存在），Fe³⁺ 与含磷微粒生成难溶 FePO₄ 沉淀，实现铁磷与 Li⁺ 彻底分离。'}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (isCuNiExt && oxidantAmount === 'sufficient') {
+    return (
+      <div className="w-full h-full flex flex-col justify-center items-center p-4 bg-slate-50/70 rounded-lg">
+        <div className="w-full max-w-xl bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-2.5 text-xs">
+          <div className="font-bold text-slate-800 flex items-center justify-between">
+            <span>工序二与三衔接：氧化除铁 → 沉淀转化 / 萃取分离铜镍</span>
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+              Fe³⁺ 氧化完成
+            </span>
+          </div>
+          <div className="p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/60 text-slate-700 leading-relaxed">
+            先以 H₂O₂ 将 Fe²⁺ 氧化为 Fe³⁺ 并在 pH 3.2~4.4 沉除；后续工序三利用沉淀转化 <strong>Cu²⁺ + MnS = CuS↓ + Mn²⁺</strong>（平衡常数 K = Ksp(MnS)/Ksp(CuS) ≈ 4.0×10²²）或【信息题素材】有机萃取剂 HR（Cu²⁺ + 2HR ⇌ CuR₂ + 2H⁺）高效分离 Cu²⁺ 与 Ni²⁺。
           </div>
         </div>
       </div>
@@ -458,9 +509,11 @@ export function OxidationWindowRenderer({
 export function SolubilityCrystallizeRenderer({
   solubilityCurveData,
   systemId,
+  crystallizeMethod,
 }: {
   solubilityCurveData: Array<{ temp: number; main: number; impurity: number }>
   systemId: string
+  crystallizeMethod?: string
 }) {
   const ctx = React.useContext(ChartContext)
   if (!ctx) return null
@@ -468,13 +521,21 @@ export function SolubilityCrystallizeRenderer({
   const { toSvgX, toSvgY, plotOrigin, plotSize, font } = ctx
   const isLiFeP = systemId === 'li-fe-p'
   const isFeAlMn = systemId === 'fe-al-mn'
+  const isCrFe = systemId === 'cr-fe'
+
+  // li-fe-p 使用左主轴 0~2.5 g（展示 Li₂CO₃ 逆溶解），杂质 Na₂SO₄ 按副轴 0~50 g 映射到相同高度
+  const toImpY = (val: number) => {
+    if (!isLiFeP) return toSvgY(val)
+    const ratio = Math.max(0, Math.min(1, val / 50))
+    return plotOrigin.y + plotSize.height * (1 - ratio)
+  }
 
   let dMain = ''
   let dImp = ''
   solubilityCurveData.forEach((pt, idx) => {
     const sx = toSvgX(pt.temp)
     const syMain = toSvgY(pt.main)
-    const syImp = toSvgY(pt.impurity)
+    const syImp = toImpY(pt.impurity)
     if (idx === 0) {
       dMain += `M ${sx} ${syMain}`
       dImp += `M ${sx} ${syImp}`
@@ -484,26 +545,59 @@ export function SolubilityCrystallizeRenderer({
     }
   })
 
+  const hotSelected = crystallizeMethod === 'heating' || crystallizeMethod === 'evaporation'
+  const coolSelected = crystallizeMethod === 'cooling'
+
   return (
     <g>
       <path d={dMain} fill="none" stroke={CHEMISTRY_COLORS.amount} strokeWidth={3} strokeLinecap="round" />
       <path d={dImp} fill="none" stroke={CANVAS_COLORS.trackHistory} strokeWidth={2} strokeDasharray="4 4" strokeLinecap="round" />
+
+      {isLiFeP && (
+        <g>
+          {[0, 25, 50].map((v) => {
+            const y = toImpY(v)
+            return (
+              <text
+                key={v}
+                x={plotOrigin.x + plotSize.width + 6}
+                y={y + 4}
+                fontSize={font(11)}
+                fill={CANVAS_COLORS.textMuted}
+              >
+                {v}
+              </text>
+            )
+          })}
+          <text
+            x={plotOrigin.x + plotSize.width - 4}
+            y={plotOrigin.y - 6}
+            fontSize={font(11)}
+            fill={CANVAS_COLORS.textMuted}
+            textAnchor="end"
+          >
+            副轴：Na₂SO₄ (g/100g水)
+          </text>
+        </g>
+      )}
 
       <rect
         x={toSvgX(80)}
         y={plotOrigin.y}
         width={toSvgX(100) - toSvgX(80)}
         height={plotSize.height}
-        fill={withAlpha(CHEMISTRY_COLORS.equilibrium, 0.12)}
+        fill={withAlpha(CHEMISTRY_COLORS.equilibrium, hotSelected ? 0.2 : 0.08)}
         stroke={CHEMISTRY_COLORS.equilibrium}
-        strokeWidth={1}
+        strokeWidth={hotSelected ? 1.8 : 1}
         strokeDasharray="2 2"
       />
       <text x={toSvgX(90)} y={plotOrigin.y + 20} fontSize={font(11)} fill={colors.warning[700]} fontWeight="bold" textAnchor="middle">
         {isLiFeP
           ? '高温沉锂·趁热过滤 (80~100℃)'
           : isFeAlMn
-          ? '蒸发浓缩结晶·趁热过滤 (>80℃)'
+          ? '蒸发浓缩·趁热过滤 (>80℃)'
+          : isCrFe
+          ? '趁热过滤除 NaCl'
           : '趁热过滤区 (80~100℃)'}
       </text>
 
@@ -512,9 +606,9 @@ export function SolubilityCrystallizeRenderer({
         y={plotOrigin.y}
         width={toSvgX(25) - toSvgX(0)}
         height={plotSize.height}
-        fill={withAlpha(colors.primary[500], 0.12)}
+        fill={withAlpha(colors.primary[500], coolSelected ? 0.2 : 0.08)}
         stroke={colors.primary[500]}
-        strokeWidth={1}
+        strokeWidth={coolSelected ? 1.8 : 1}
         strokeDasharray="2 2"
       />
       <text x={toSvgX(12.5)} y={plotOrigin.y + 20} fontSize={font(11)} fill={colors.primary[700]} fontWeight="bold" textAnchor="middle">
@@ -522,19 +616,25 @@ export function SolubilityCrystallizeRenderer({
           ? '低温易回溶区 (0~25℃)'
           : isFeAlMn
           ? '低温多水合物区 (0~25℃)'
+          : isCrFe
+          ? '冷却结晶 K₂Cr₂O₇'
           : '冷却结晶区 (0~25℃)'}
       </text>
 
-      <text x={plotOrigin.x + 30} y={plotOrigin.y + plotSize.height - 28} fontSize={font(11)} fill={CHEMISTRY_COLORS.amount} fontWeight="bold">
+      <text x={plotOrigin.x + 24} y={plotOrigin.y + plotSize.height - 28} fontSize={font(11)} fill={CHEMISTRY_COLORS.amount} fontWeight="bold">
         {isLiFeP
-          ? '── Li₂CO₃ 主产物溶解度 (反常：随温升高降低，高温析出)'
+          ? '── Li₂CO₃ 主产物溶解度 (主轴 0~2.5g，随温升高降低)'
           : isFeAlMn
-          ? '── MnSO₄·H₂O 主产物溶解度 (>40℃ 随温下降，80℃+ 蒸发趁热过滤)'
+          ? '── MnSO₄·H₂O (>40℃ 随温下降，80℃+ 蒸发趁热过滤)'
+          : isCrFe
+          ? '── K₂Cr₂O₇ 主产物溶解度 (随温陡增，冷却析出)'
           : '── 主产品溶解度 (随温陡增，降温大量析出)'}
       </text>
-      <text x={plotOrigin.x + 30} y={plotOrigin.y + plotSize.height - 10} fontSize={font(11)} fill={CANVAS_COLORS.textMuted} fontWeight="bold">
+      <text x={plotOrigin.x + 24} y={plotOrigin.y + plotSize.height - 10} fontSize={font(11)} fill={CANVAS_COLORS.textMuted} fontWeight="bold">
         {isLiFeP
-          ? '┄┄ Na₂SO₄ 杂质溶解度 (随温升高骤增，趁热过滤留母液)'
+          ? '┄┄ Na₂SO₄ 杂质溶解度 (副轴 0~50g，高温留母液)'
+          : isCrFe
+          ? '┄┄ NaCl 杂质溶解度 (平缓，趁热过滤除去)'
           : '┄┄ 残留杂质溶解度 (平缓，降温仍留在母液中)'}
       </text>
     </g>

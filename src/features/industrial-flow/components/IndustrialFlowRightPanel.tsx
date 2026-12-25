@@ -32,7 +32,12 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
     ...(currentStep === 1
       ? [
           {
-            label: '主金属酸浸出率',
+            label:
+              params.systemId === 'al-fe-si'
+                ? '主金属碱浸出率'
+                : params.systemId === 'cr-fe'
+                ? '高温碱熔转化率'
+                : '主金属酸浸出率',
             value: `${chemistry.leachRate.toFixed(1)}`,
             unit: '%',
             color: chemistry.leachRate > 80 ? 'emerald' : 'amber',
@@ -41,11 +46,14 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
             }`,
           },
           {
-            label: '反应釜浸出温度',
-            value: `${params.leachTemp}`,
+            label: params.systemId === 'cr-fe' ? '高温焙烧温度' : '反应釜温度',
+            value: `${params.systemId === 'cr-fe' ? params.roastTemp ?? 800 : params.leachTemp}`,
             unit: '℃',
             color: 'blue',
-            description: '浸出温度每升高 10℃，固液非均相反应速率显著加快',
+            description:
+              params.systemId === 'cr-fe'
+                ? '铬铁矿碱熔焙烧通常控制在 800~860℃，过高 (>900℃) 会引起物料烧结'
+                : '升高温度可加快非均相反应速率，但过高可能导致酸挥发或氧化剂分解',
           },
         ]
       : currentStep === 2
@@ -68,6 +76,32 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
             description: 'Fe²⁺ 氧化为 Fe³⁺，或 Fe³⁺ 还原为 Fe²⁺',
           },
         ]
+      : currentStep === 3 && params.systemId === 'cr-fe' && chemistry.chromateCurrent
+      ? [
+          {
+            label: '当前酸化 pH',
+            value: `${pH.toFixed(1)}`,
+            unit: '',
+            color: isPhInSafeRange ? 'emerald' : 'amber',
+            description: isPhInSafeRange
+              ? `处于重铬酸根转化区间 [${safePhRange[0]} ~ ${safePhRange[1]}]`
+              : `建议酸化至 [${safePhRange[0]} ~ ${safePhRange[1]}]`,
+          },
+          {
+            label: 'Cr₂O₇²⁻ 平衡占比 (橙红)',
+            value: `${chemistry.chromateCurrent.dichromatePct.toFixed(1)}`,
+            unit: '%',
+            color: 'amber',
+            description: '教学示意分布（酸碱平衡转化，非沉淀反应）',
+          },
+          {
+            label: 'CrO₄²⁻ 平衡占比 (黄)',
+            value: `${chemistry.chromateCurrent.chromatePct.toFixed(1)}`,
+            unit: '%',
+            color: 'blue',
+            description: '教学示意分布（与 Cr₂O₇²⁻ 占比之和恒为 100%）',
+          },
+        ]
       : currentStep === 3
       ? [
           {
@@ -87,6 +121,29 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
             color: ion.precipitateRatio > 95 ? 'amber' : 'blue',
             description: `沉淀率: ${ion.precipitateRatio}% (完全沉淀 pH=${ion.pHEnd})`,
           })),
+        ]
+      : params.systemId === 'cu-ni-ext'
+      ? [
+          {
+            label: '目标金属全流程综合收率 η',
+            value: `${chemistry.massBalance?.crystallizeYieldRatio ?? 82.5}%`,
+            unit: '',
+            color: 'emerald',
+            description: '投入基准 100% Ni，扣除焙烧/浸出渣、除杂夹带与母液后的净收率',
+          },
+          {
+            label: '脱水气氛与产物',
+            value:
+              (params.dehydrationAtmosphere ?? 'hcl') === 'hcl'
+                ? '干燥 HCl 气流 → 无水 NiCl₂'
+                : '空气直接加热 → 水解变质',
+            unit: '',
+            color: (params.dehydrationAtmosphere ?? 'hcl') === 'hcl' ? 'emerald' : 'rose',
+            description:
+              (params.dehydrationAtmosphere ?? 'hcl') === 'hcl'
+                ? 'HCl 气流抑制 Ni²⁺ 水解并带走水蒸气'
+                : 'HCl 逸出导致 NiCl₂ + 2H₂O ⇌ Ni(OH)₂ + 2HCl 右移',
+          },
         ]
       : [
           {
@@ -169,6 +226,30 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
                 latex: '2LiCoO_2 + H_2O_2 + 3H_2SO_4 = 2CoSO_4 + Li_2SO_4 + O_2\\uparrow + 4H_2O',
                 note: '高价 Co(III) 强氧化性，H₂O₂ 在此反应中作还原剂，生成易溶的 Co²⁺ 离子。',
               }
+            : params.systemId === 'cr-fe'
+            ? {
+                name: '铬铁矿高温碱熔氧化反应式',
+                latex: '4FeCr_2O_4 + 8Na_2CO_3 + 7O_2 \\xlongequal{\\text{高温}} 8Na_2CrO_4 + 2Fe_2O_3 + 8CO_2\\uparrow',
+                note: '高温下 O₂ 将 Fe(II) 氧化为 Fe₂O₃，将 Cr(III) 氧化为可溶的 CrO₄²⁻。',
+              }
+            : params.systemId === 'cu-ni-ext'
+            ? {
+                name: '硫化铜矿氧化焙烧脱硫反应式',
+                latex: '2CuS + 3O_2 \\xlongequal{\\text{高温}} 2CuO + 2SO_2\\uparrow',
+                note: '氧化焙烧将难溶硫化物转为可酸溶氧化物，SO₂ 尾气可吸收制酸。',
+              }
+            : params.systemId === 'ti-fe'
+            ? {
+                name: '钛铁矿浓硫酸酸解反应式',
+                latex: 'FeTiO_3 + 2H_2SO_4 = TiOSO_4 + FeSO_4 + 2H_2O',
+                note: '利用浓硫酸与钛铁矿反应，钛元素以 TiOSO₄ 形式进入溶液。',
+              }
+            : params.systemId === 'mg-ca'
+            ? {
+                name: '白云石稀盐酸酸溶反应式',
+                latex: 'CaCO_3\\cdot MgCO_3 + 4H^+ = Ca^{2+} + Mg^{2+} + 2CO_2\\uparrow + 2H_2O',
+                note: '必须使用稀盐酸而非硫酸，避免生成微溶 CaSO₄ 包裹矿粉。',
+              }
             : {
                 name: '矿石金属氧化物酸溶反应通式',
                 latex: 'MO + 2H^+ = M^{2+} + H_2O',
@@ -181,25 +262,31 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
             ? {
                 name: '钛铁矿加铁屑还原反应式',
                 latex: '2Fe^{3+} + Fe = 3Fe^{2+}',
-                note: '逆向还原防止易水解的 Fe³⁺ 水解污染钛酸，Fe²⁺ 留在溶液中通过冷冻结晶析出绿矾。',
+                note: '逆向还原防止易水解的 Fe³⁺ 水解污染钛酸，Fe²⁺ 留在溶液中后续冷却结晶析出绿矾。',
               }
             : params.systemId === 'al-fe-si'
             ? {
-                name: '赤泥粗脱硅反应式',
+                name: '【信息题素材】赤泥粗脱硅反应式',
                 latex: 'Na^+ + [Al(OH)_4]^- + SiO_3^{2-} + H_2O = NaAlSiO_4\\cdot 2H_2O\\downarrow + 2OH^-',
-                note: '硅酸钠与铝酸钠反应生成难溶的水合铝硅酸钠沉淀，固液分离随赤泥去除。',
+                note: '【信息题素材】硅酸钠与四羟基合铝酸钠反应生成难溶水合铝硅酸钠沉淀，固液分离随赤泥去除。',
               }
             : params.systemId === 'li-fe-p'
             ? {
-                name: '铁磷结合沉淀反应方程式',
-                latex: 'Fe^{3+} + PO_4^{3-} = FePO_4\\downarrow',
-                note: '在微酸性环境 (pH 2.0~2.5) 形成高纯 FePO₄ 沉淀，实现铁磷与锂的彻底固液分离。',
+                name: '酸性介质下铁磷结合沉淀反应式',
+                latex: 'Fe^{3+} + H_3PO_4 = FePO_4\\downarrow + 3H^+',
+                note: '在 pH 2.0~2.5 下磷酸主要以 H₃PO₄/H₂PO₄⁻ 存在，形成高纯 FePO₄ 沉淀与 Li⁺ 彻底分离。',
               }
             : params.systemId === 'ni-co-li'
             ? {
                 name: 'H₂O₂ 还原高价钴 (Co³⁺ → Co²⁺) 反应式',
                 latex: '2LiCoO_2 + H_2O_2 + 3H_2SO_4 = 2CoSO_4 + Li_2SO_4 + O_2\\uparrow + 4H_2O',
                 note: '此处 H₂O₂ 充当还原剂将难溶 Co(III) 还原为可溶 Co²⁺ 提高浸出率（O 元素被氧化为 O₂ 逸出）。',
+              }
+            : params.systemId === 'cr-fe'
+            ? {
+                name: '水浸液微调 pH 7~8 除铝硅反应式',
+                latex: '[Al(OH)_4]^- + H^+ = Al(OH)_3\\downarrow + H_2O',
+                note: 'Fe₂O₃ 在水浸第一步已过滤除去；微调 pH 7~8 同步沉除 [Al(OH)₄]⁻ 与 SiO₃²⁻。',
               }
             : {
                 name: 'H₂O₂ 氧化 Fe²⁺ 离子方程式',
@@ -211,26 +298,38 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
       ? [
           params.systemId === 'al-fe-si'
             ? {
-                name: '通过量 CO₂ 酸化沉淀偏铝酸钠反应式',
+                name: '通过量 CO₂ 酸化沉淀四羟基合铝酸钠',
                 latex: '[Al(OH)_4]^- + CO_2 = Al(OH)_3\\downarrow + HCO_3^-',
-                note: '高考题眼：CO₂ 过量产物必然是 HCO₃⁻ 而非 CO₃²⁻；弱酸不会导致两性 Al(OH)₃ 重新溶解。',
+                note: '高考题眼：CO₂ 过量产物必然是 HCO₃⁻ 而非 CO₃²⁻；弱酸不会导致两性 Al(OH)₃ 重新溶解（终点 pH 约 7.0~8.5）。',
+              }
+            : params.systemId === 'cr-fe'
+            ? {
+                name: '重铬酸根酸化平衡转化反应式',
+                latex: '2CrO_4^{2-} + 2H^+ \\rightleftharpoons Cr_2O_7^{2-} + H_2O',
+                note: '加稀硫酸使平衡正移（黄→橙红）；严禁改用盐酸，防止 Cr₂O₇²⁻ 氧化 Cl⁻ 生成有毒 Cl₂。',
+              }
+            : params.systemId === 'cu-ni-ext'
+            ? {
+                name: '沉淀转化常数定量计算',
+                latex: 'K = \\frac{K_{sp}(MnS)}{K_{sp}(CuS)} = \\frac{2.5 \\times 10^{-13}}{6.3 \\times 10^{-36}} \\approx 4.0 \\times 10^{22}',
+                note: 'K ≫ 10⁵，转化极彻底；也可配合【信息题素材】HR 萃取平衡 Cu²⁺ + 2HR ⇌ CuR₂ + 2H⁺ 分离。',
               }
             : {
                 name: '沉淀完全 pH 理论推导公式',
                 latex: 'c(OH^-) = \\sqrt[n]{\\frac{K_{sp}}{10^{-5}}}, \\quad pH = 14 - pOH',
                 note: '高考规定离子残余浓度 c ≤ 10⁻⁵ mol/L 即认为沉淀完全，由 Ksp 算出所需最小 pH。',
               },
-          ...(params.systemId !== 'al-fe-si' && params.systemId !== 'li-fe-p'
+          ...(!['al-fe-si', 'li-fe-p', 'ti-fe', 'cr-fe'].includes(params.systemId)
             ? [
                 {
                   name: '高考答题规范：Fe³⁺ 完全沉淀 pH 演算步骤',
-                  latex: 'c(OH^-) = \\sqrt[3]{\\frac{4.0 \\times 10^{-38}}{10^{-5}}} \\approx 1.59 \\times 10^{-11} \\implies pH = 14 - 10.80 = 3.20',
-                  note: '标准采分规范：必须先写 c(OH⁻) 开方表达式，再求负对数 pOH，最后由 14 - pOH 得出 pH=3.20。',
+                  latex: 'c(OH^-) = \\sqrt[3]{\\frac{4.0 \\times 10^{-38}}{10^{-5}}} \\approx 1.59 \\times 10^{-11}\\text{ mol}\\cdot\\text{L}^{-1} \\implies pH = 14 - 10.80 = 3.20',
+                  note: '标准采分规范：必须先写 c(OH⁻) 开方表达式与单位，再求 pOH，最后由 14 - pOH 得 pH=3.20。',
                 },
               ]
             : []),
           {
-            name: reagent === 'CO2' ? 'CO₂ 通入酸化沉淀反应' : `调 pH 试剂反应 (${reagent} 消耗 H⁺)`,
+            name: reagent === 'CO2' ? 'CO₂ 通入酸化沉淀反应' : `调控试剂反应 (${reagent})`,
             latex:
               reagent === 'MnO'
                 ? 'MnO + 2H^+ = Mn^{2+} + H_2O'
@@ -241,7 +340,9 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
                 : reagent === 'MgO'
                 ? 'MgO + 2H^+ = Mg^{2+} + H_2O'
                 : reagent === 'CaCO3'
-                ? 'CaCO_3 + 2H^+ = Ca^{2+} + CO_2\\uparrow + H_2O'
+                ? ['mg-ca', 'ni-co-li'].includes(params.systemId)
+                  ? 'CaCO_3 + 2H^+ = Ca^{2+} + CO_2\\uparrow + H_2O'
+                  : 'CaCO_3 + 2H^+ + SO_4^{2-} = CaSO_4\\downarrow + CO_2\\uparrow + H_2O'
                 : reagent === 'MnCO3'
                 ? 'MnCO_3 + 2H^+ = Mn^{2+} + CO_2\\uparrow + H_2O'
                 : reagent === 'ZnCO3'
@@ -258,11 +359,23 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
                 ? 'OH^- + H^+ = H_2O'
                 : reagent === 'CO2'
                 ? '[Al(OH)_4]^- + CO_2 = Al(OH)_3\\downarrow + HCO_3^-'
+                : reagent === 'H2SO4'
+                ? '2CrO_4^{2-} + 2H^+ \\rightleftharpoons Cr_2O_7^{2-} + H_2O'
+                : reagent === 'HCl'
+                ? 'Cr_2O_7^{2-} + 6Cl^- + 14H^+ = 2Cr^{3+} + 3Cl_2\\uparrow + 7H_2O'
+                : reagent === 'MnS'
+                ? 'Cu^{2+} + MnS = CuS\\downarrow + Mn^{2+}'
+                : reagent === 'HR'
+                ? 'Cu^{2+} + 2HR \\rightleftharpoons CuR_2 + 2H^+'
+                : reagent === 'Na2S'
+                ? 'Cu^{2+} + S^{2-} = CuS\\downarrow'
                 : `${reagent} + 2H^+ = \\text{阳离子} + H_2O`,
             note:
               reagent === 'CO2'
                 ? '拜耳法碱液通入过量 CO₂ 酸化，生成高纯 Al(OH)₃ 沉淀而不会回溶。'
-                : '选用与主产品匹配的试剂消耗 H⁺ 促使杂质离子水解沉淀，严控不引入难除新杂质。',
+                : reagent === 'HR'
+                ? '【信息题素材】有机萃取剂 HR：调高 pH 萃取 Cu²⁺，加酸反萃取回收，有机相循环。'
+                : '选用与主产品匹配的试剂实现分离转化，严控不引入难除新杂质。',
           },
         ]
       : [
@@ -274,32 +387,50 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
               }
             : params.systemId === 'al-fe-si'
             ? {
-                name: '氢氧化铝高温煅烧脱水方程式',
+                name: '氢氧化铝高温煅烧脱水 (TG 残留 65.4%)',
                 latex: '2Al(OH)_3 \\xlongequal{\\text{高温}} Al_2O_3 + 3H_2O',
-                note: '高温热分解脱水，得到耐高温陶瓷与电解铝级 α-Al₂O₃ 原料。',
+                note: '高温热分解脱水，理论残留质量分数 102/156 ≈ 65.4%，失重 34.6%。',
+              }
+            : params.systemId === 'mg-ca'
+            ? {
+                name: '氢氧化镁高温煅烧脱水 (TG 残留 69.1%)',
+                latex: 'Mg(OH)_2 \\xlongequal{\\text{高温}} MgO + H_2O',
+                note: '高温热分解脱水，理论残留质量分数 40.3/58.3 ≈ 69.1%，失重 30.9%。',
               }
             : params.systemId === 'fe-cu-zn'
             ? {
                 name: '过量锌粉置换深度除铜反应式',
                 latex: 'Zn + Cu^{2+} = Zn^{2+} + Cu\\downarrow',
-                note: '铜锌沉淀 pH 过于接近无法通过调 pH 分离，故利用金属活动性加入 Zn 置换除去 Cu。',
+                note: 'Cu²⁺ 完全沉淀 pH(≈6.7) 高于 Zn²⁺ 起沉点(≈6.1)，无法靠调 pH 分离，故加 Zn 置换除去 Cu。',
               }
             : params.systemId === 'ti-fe'
             ? {
-                name: '加热稀释水解制备偏钛酸反应式',
-                latex: 'TiOSO_4 + 2H_2O \\xlongequal{\\Delta} H_2TiO_3\\downarrow + H_2SO_4',
-                note: '水解吸热，加热与稀释均促进水解平衡正向移动，生成偏钛酸沉淀经煅烧得钛白粉。',
+                name: '偏钛酸煅烧制备钛白粉反应式',
+                latex: 'H_2TiO_3 \\xlongequal{\\text{高温}} TiO_2 + H_2O',
+                note: '工序三析出的偏钛酸沉淀洗涤后高温煅烧得高纯 TiO₂；母液冷却结晶副产绿矾 FeSO₄·7H₂O。',
               }
             : params.systemId === 'fe-al-mn'
             ? {
-                name: '一水硫酸锰高温蒸发结晶方程式',
-                latex: 'Mn^{2+} + SO_4^{2-} + H_2O \\xlongequal{>80^\\circ C} MnSO_4\\cdot H_2O\\downarrow',
-                note: 'MnSO₄·H₂O 在高温 (>40℃) 溶解度随温升高减小，蒸发浓缩结晶并趁热过滤防止析出多水合物或回溶。',
+                name: '一水硫酸锰高温蒸发结晶 (物理相变)',
+                latex: 'MnSO_4\\text{(aq)} + H_2O \\xrightarrow{>80^\\circ C\\text{ 蒸发浓缩}} MnSO_4\\cdot H_2O\\text{(s)}',
+                note: 'MnSO₄·H₂O 在 >40℃ 溶解度随温升高降低，趁热过滤防止降温回溶或转晶为多水合物。',
+              }
+            : params.systemId === 'cr-fe'
+            ? {
+                name: '复分解结晶制备重铬酸钾反应式',
+                latex: 'Na_2Cr_2O_7 + 2KCl = K_2Cr_2O_7\\downarrow + 2NaCl',
+                note: 'K₂Cr₂O₇ 溶解度随温度陡增而 NaCl 平缓：蒸发浓缩、趁热过滤除 NaCl，再冷却结晶得 K₂Cr₂O₇。',
+              }
+            : params.systemId === 'cu-ni-ext'
+            ? {
+                name: 'HCl 气流中加热脱水抑制 Ni²⁺ 水解',
+                latex: 'NiCl_2\\cdot 6H_2O \\xlongequal{\\text{HCl 气流·}\\Delta} NiCl_2 + 6H_2O',
+                note: '干燥 HCl 气流可抑制 NiCl₂ + 2H₂O ⇌ Ni(OH)₂ + 2HCl 水解平衡正移并带走水蒸气。',
               }
             : {
-                name: '硫酸盐晶体结晶析出通式',
-                latex: 'MSO_4 + nH_2O = MSO_4\\cdot nH_2O\\downarrow',
-                note: '降温结晶或蒸发浓缩结晶，通过控制结晶温度防止发生水解或晶型转化。',
+                name: '硫酸盐晶体冷却结晶析出 (物理相变)',
+                latex: 'CuSO_4\\text{(aq)} + 5H_2O \\xrightarrow{\\text{冷却结晶}} CuSO_4\\cdot 5H_2O\\text{(s)}',
+                note: '易溶盐结晶析出属物理相变，不标注沉淀符号 ↓，通过控制降温速率获得大颗粒晶体。',
               },
         ]),
   ]
@@ -324,7 +455,7 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
             importance: 'gaokao' as const,
           },
           {
-            text: '【绿色氧化剂 H₂O₂ 的高考满分评价】：氧化产物为 H₂O，绿色环保且不引入任何难除的新杂质离子。',
+            text: '【绿色氧化剂 H₂O₂ 的高考满分评价】：还原产物为 H₂O，绿色环保且不引入任何难除的新杂质离子。',
             importance: 'basic' as const,
           },
         ]
@@ -368,12 +499,22 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
   // 4. 易错警示 (全面联动试剂选择、氧化状态与 pH 偏离)
   const currentReagentEval = chemistry.reagentEvaluations.find((r) => r.reagent === reagent)
 
+  const hasFeOxidationStep = ['fe-al-mn', 'fe-cu-zn', 'mg-ca', 'cu-fe', 'cu-ni-ext'].includes(params.systemId)
+
   const warnings = [
-    ...(!isOxidized && params.systemId !== 'ti-fe'
+    ...(!isOxidized && hasFeOxidationStep
       ? [
           {
             text: '【严重共沉淀隐患】：未加充分 H₂O₂，Fe²⁺ 沉淀完全需 pH≥8.95，已高于目标离子开始沉淀点，两者严重共沉淀！必须先氧化为 Fe³⁺。',
             level: 'danger' as const,
+          },
+        ]
+      : []),
+    ...(!isOxidized && params.systemId === 'ni-co-li'
+      ? [
+          {
+            text: '【还原浸出不足】：H₂O₂ 投料不足，难溶 Co(III) 无法充分还原为可溶 Co²⁺，正极浸出率显著降低！',
+            level: 'warning' as const,
           },
         ]
       : []),
@@ -426,7 +567,7 @@ export const IndustrialFlowRightPanel: React.FC<IndustrialFlowRightPanelProps> =
               <tr className="border-b border-slate-200 text-slate-500 font-medium">
                 <th className="py-1 pl-1 font-normal">元素角色</th>
                 <th className="py-1 font-normal">初始物相</th>
-                <th className="py-1 font-normal">酸浸形态</th>
+                <th className="py-1 font-normal">浸出形态</th>
                 <th className="py-1 font-normal">分离工序</th>
                 <th className="py-1 pr-1 font-normal">最终去向</th>
               </tr>

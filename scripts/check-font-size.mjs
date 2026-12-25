@@ -36,16 +36,6 @@ const JSX_ALLOWLIST = [
     reason: '存量器材标签字号待接入 identityFontScaler',
     targetDate: LEGACY_TARGET_DATE,
   },
-  {
-    file: 'src/features/industrial-flow/components/IndustrialFlowCenterView.tsx',
-    reason: '存量流程图字号待统一迁移至 font()',
-    targetDate: LEGACY_TARGET_DATE,
-  },
-  {
-    file: 'src/features/industrial-flow/components/IndustrialFlowSvgFlowchart.tsx',
-    reason: '存量流程图字号待统一迁移至 font()',
-    targetDate: LEGACY_TARGET_DATE,
-  },
 ]
 
 /**

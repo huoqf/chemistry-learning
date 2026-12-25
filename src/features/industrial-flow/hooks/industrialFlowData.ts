@@ -59,7 +59,7 @@ export function getElementFates(systemId: IndustrialFlowSystemId, isOxidized: bo
         element: 'Cu (重金属杂质)',
         rawState: 'CuO 铜杂质',
         leachState: 'Cu²⁺ 铜离子',
-        separationStep: '后续加过量锌粉置换深度除铜',
+        separationStep: '调 pH≈4.8 除尽 Fe³⁺/Al³⁺ 时 Cu²⁺ 开始起沉但完全沉淀需 pH≈6.7（高于 Zn²⁺ 析出点 6.1），滤液仍残留 Cu²⁺，故工序四加过量锌粉置换深度除铜',
         finalState: 'Cu 单质沉淀渣 (回收铜)',
         isTarget: false,
       },
@@ -86,15 +86,15 @@ export function getElementFates(systemId: IndustrialFlowSystemId, isOxidized: bo
         element: 'Ti (主产物)',
         rawState: 'FeTiO₃ (钛铁矿)',
         leachState: 'TiOSO₄ (钛酰硫酸盐)',
-        separationStep: '加热稀释水解析出 H₂TiO₃',
-        finalState: '煅烧生成高纯 TiO₂ (钛白粉)',
+        separationStep: '工序三：加热稀释水解制偏钛酸（pH 1.0~2.5）',
+        finalState: '工序四煅烧生成高纯 TiO₂ (钛白粉)',
         isTarget: true,
       },
       {
         element: 'Fe (伴生回收)',
         rawState: 'Fe²⁺ / Fe³⁺ 氧化物',
         leachState: '加铁屑还原为 Fe²⁺ (防水解)',
-        separationStep: '降温结晶析出绿矾',
+        separationStep: '工序四：冷冻结晶副产绿矾',
         finalState: 'FeSO₄·7H₂O 副产晶体',
         isTarget: false,
       },
@@ -166,9 +166,9 @@ export function getElementFates(systemId: IndustrialFlowSystemId, isOxidized: bo
       {
         element: 'Al (主产物)',
         rawState: 'Al₂O₃ (一水硬铝石/三水铝石)',
-        leachState: '[Al(OH)₄]⁻ 强碱浸出液',
-        separationStep: '通入过量 CO₂ 酸化水解完全沉淀',
-        finalState: '高纯 α-Al₂O₃ (煅烧产物)',
+        leachState: '[Al(OH)₄]⁻ 四羟基合铝酸根(旧称偏铝酸根)',
+        separationStep: '通入过量 CO₂ 酸化至 pH 7.0~8.5 完全沉淀',
+        finalState: '高纯 Al₂O₃ (高温煅烧产物)',
         isTarget: true,
       },
       {
@@ -183,8 +183,8 @@ export function getElementFates(systemId: IndustrialFlowSystemId, isOxidized: bo
         element: 'Si (泥质脉石杂质)',
         rawState: 'SiO₂ / 高岭石脉石',
         leachState: '与碱反应溶为硅酸根',
-        separationStep: '加热与铝酸钠反应生成水合铝硅酸钠沉淀',
-        finalState: '脱硅渣 (进入赤泥固相)',
+        separationStep: '【信息题素材】加热与四羟基合铝酸钠反应生成水合铝硅酸钠沉淀',
+        finalState: '脱硅渣 NaAlSiO₄·2H₂O (进入赤泥固相)',
         isTarget: false,
       },
     ]
@@ -193,7 +193,7 @@ export function getElementFates(systemId: IndustrialFlowSystemId, isOxidized: bo
       {
         element: 'Li (核心主产品)',
         rawState: 'LiFePO₄ 废旧电池黑粉',
-        leachState: 'Li⁺ 硫酸锂溶液',
+        leachState: '选择性氧化酸浸得 Li⁺ 溶液',
         separationStep: '加饱和纯碱加热至90℃趁热过滤',
         finalState: '电池级 Li₂CO₃ 晶体',
         isTarget: true,
@@ -202,15 +202,15 @@ export function getElementFates(systemId: IndustrialFlowSystemId, isOxidized: bo
         element: 'Fe (高附加值副产)',
         rawState: 'LiFePO₄ (+2 价铁)',
         leachState: 'H₂O₂ 氧化为 Fe³⁺',
-        separationStep: '调 pH=2.0~2.5 与磷酸根结合沉淀',
+        separationStep: '选择性氧化酸浸 + pH 2.0~2.5 控沉分离 FePO₄',
         finalState: '高纯电池级 FePO₄ 前驱体',
         isTarget: false,
       },
       {
         element: 'P (磷酸根成分)',
         rawState: 'LiFePO₄ 晶格骨架',
-        leachState: 'PO₄³⁻ 磷酸根离子',
-        separationStep: '沉淀结合进入固相',
+        leachState: '酸性下主要以 H₃PO₄/H₂PO₄⁻ 存在',
+        separationStep: 'pH 2.0~2.5 控沉结合进入固相',
         finalState: 'FePO₄ 沉淀产品',
         isTarget: false,
       },
@@ -220,6 +220,60 @@ export function getElementFates(systemId: IndustrialFlowSystemId, isOxidized: bo
         leachState: '不溶于酸性氧化液',
         separationStep: '酸浸后第一道精密过滤',
         finalState: '炭黑滤渣 (外排或焚烧回收)',
+        isTarget: false,
+      },
+    ]
+  } else if (systemId === 'cr-fe') {
+    return [
+      {
+        element: 'Cr (主产物)',
+        rawState: 'FeCr₂O₄ (铬铁矿，+3 价)',
+        leachState: 'Na₂CO₃+O₂ 高温碱熔氧化为 CrO₄²⁻',
+        separationStep: '加稀硫酸酸化转化为 Cr₂O₇²⁻，再加 KCl 复分解结晶',
+        finalState: 'K₂Cr₂O₇ 橙红色晶体',
+        isTarget: true,
+      },
+      {
+        element: 'Fe (主要杂质)',
+        rawState: 'FeCr₂O₄ (+2 价铁)',
+        leachState: '高温焙烧氧化为不溶 Fe₂O₃',
+        separationStep: '水浸后直接过滤分离',
+        finalState: '滤渣 I (Fe₂O₃，可作炼铁原料)',
+        isTarget: false,
+      },
+      {
+        element: 'Al/Si (伴生脉石)',
+        rawState: 'Al₂O₃ / SiO₂',
+        leachState: '碱熔溶为 [Al(OH)₄]⁻ / SiO₃²⁻',
+        separationStep: '微调 pH 7~8 水解沉淀除去',
+        finalState: '滤渣 II (Al(OH)₃、H₂SiO₃)',
+        isTarget: false,
+      },
+    ]
+  } else if (systemId === 'cu-ni-ext') {
+    return [
+      {
+        element: 'Cu (分离回收)',
+        rawState: 'CuS / 含铜镍矿渣',
+        leachState: '氧化焙烧脱硫后酸浸得 Cu²⁺',
+        separationStep: '加 MnS 沉淀转化或【信息题素材】HR 有机萃取分离',
+        finalState: 'CuS 沉淀 / 硫酸铜反萃液',
+        isTarget: false,
+      },
+      {
+        element: 'Ni (主产物)',
+        rawState: 'NiO / 含镍废渣',
+        leachState: '酸浸得 Ni²⁺ 溶液',
+        separationStep: '保留在水相，HCl 气流加热脱水防 Ni²⁺ 水解',
+        finalState: '无水 NiCl₂ 晶体',
+        isTarget: true,
+      },
+      {
+        element: 'Fe (伴生杂质)',
+        rawState: 'Fe₂O₃ / FeO',
+        leachState: isOxidized ? 'Fe³⁺ (已氧化)' : 'Fe²⁺ (未充分氧化)',
+        separationStep: '调 pH 3.2~4.4 完全沉淀除铁',
+        finalState: 'Fe(OH)₃ 沉淀渣',
         isTarget: false,
       },
     ]
@@ -341,6 +395,7 @@ export function getReagentEvaluations(systemId: IndustrialFlowSystemId): Reagent
         tag: '防局部过碱',
         category: 'external',
         reaction: 'H⁺ + NH₃·H₂O = NH₄⁺ + H₂O',
+        recommendReason: '弱碱温和微调酸度，可防止局部过碱引起 TiO²⁺ 提前无序水解或 Fe²⁺ 局部沉淀（引入 NH₄⁺，不污染最终煅烧 TiO₂）。',
       },
       {
         reagent: 'NaOH',
@@ -370,6 +425,7 @@ export function getReagentEvaluations(systemId: IndustrialFlowSystemId): Reagent
         tag: '温和沉淀剂',
         category: 'external',
         reaction: 'CO₃²⁻ + 2H⁺ = CO₂↑ + H₂O',
+        recommendReason: '纯碱碱性温和，可平稳除尽 Fe³⁺/Al³⁺ 并避免局部过碱导致 Al(OH)₃ 反溶与 Co²⁺/Ni²⁺ 共沉淀（少量 Na⁺ 可在后续萃取分离阶段脱除）。',
       },
       {
         reagent: 'NaOH',
@@ -436,6 +492,7 @@ export function getReagentEvaluations(systemId: IndustrialFlowSystemId): Reagent
         tag: '拜耳法首选',
         category: 'external',
         reaction: '[Al(OH)₄]⁻ + CO₂ = Al(OH)₃↓ + HCO₃⁻',
+        recommendReason: '弱酸酸化温和降 pH 至 7.0~8.5，使四羟基合铝酸根彻底转化为 Al(OH)₃ 沉淀且过量不反溶，副产 NaHCO₃ 溶液。',
       },
       {
         reagent: 'NaOH',
@@ -444,7 +501,7 @@ export function getReagentEvaluations(systemId: IndustrialFlowSystemId): Reagent
         tag: '抑制水解析出',
         category: 'external',
         reaction: '无水解反应',
-        warning: '强碱抑制偏铝酸根分解水解，无法析出 Al(OH)₃ 沉淀',
+        warning: '强碱抑制四羟基合铝酸根分解水解，无法析出 Al(OH)₃ 沉淀',
       },
       {
         reagent: 'CaCO3',
@@ -452,7 +509,7 @@ export function getReagentEvaluations(systemId: IndustrialFlowSystemId): Reagent
         label: 'CaCO₃ 石灰石',
         tag: '无法酸解中和',
         category: 'external',
-        warning: '难溶弱碱性盐无法分解铝酸根，且引入微溶钙盐杂质',
+        warning: '难溶弱碱性盐无法分解四羟基合铝酸根，且引入微溶钙盐杂质',
       },
     ]
   } else if (systemId === 'li-fe-p') {
@@ -464,6 +521,7 @@ export function getReagentEvaluations(systemId: IndustrialFlowSystemId): Reagent
         tag: '沉锂标准试剂',
         category: 'external',
         reaction: '2Li⁺ + CO₃²⁻ = Li₂CO₃↓',
+        recommendReason: '提供高浓度 CO₃²⁻ 与 Li⁺ 在 90℃ 高温下反常析出难溶 Li₂CO₃，副产物 Na₂SO₄ 溶解度随温陡增便于趁热过滤分离。',
       },
       {
         reagent: 'NaOH',
@@ -482,6 +540,75 @@ export function getReagentEvaluations(systemId: IndustrialFlowSystemId): Reagent
         category: 'external',
         reaction: '无有效沉锂反应',
         warning: '电池级化学品严防 Ca²⁺ 杂质，难溶碳酸盐无法沉锂',
+      },
+    ]
+  } else if (systemId === 'cr-fe') {
+    return [
+      {
+        reagent: 'H2SO4',
+        isRecommended: true,
+        label: '稀 H₂SO₄ (酸化)',
+        tag: '首选酸化剂',
+        category: 'external',
+        reaction: '2CrO₄²⁻ + 2H⁺ ⇌ Cr₂O₇²⁻ + H₂O',
+        recommendReason: '稀硫酸具有非还原性，可安全酸化促使 CrO₄²⁻ 向 Cr₂O₇²⁻ 平衡正移，不会与重铬酸根发生氧化还原副反应。',
+      },
+      {
+        reagent: 'HCl',
+        isRecommended: false,
+        label: '盐酸 HCl',
+        tag: '产生有毒 Cl₂',
+        category: 'external',
+        reaction: 'Cr₂O₇²⁻ + 6Cl⁻ + 14H⁺ = 2Cr³⁺ + 3Cl₂↑ + 7H₂O',
+        warning: '酸性条件下 Cr₂O₇²⁻ 具有强氧化性，会将 Cl⁻ 氧化生成有毒 Cl₂ 并使主产物损失为 Cr³⁺！',
+      },
+      {
+        reagent: 'NaOH',
+        isRecommended: false,
+        label: 'NaOH (强碱)',
+        tag: '平衡逆向移动',
+        category: 'external',
+        reaction: 'Cr₂O₇²⁻ + 2OH⁻ ⇌ 2CrO₄²⁻ + H₂O',
+        warning: '强碱消耗 H⁺ 使转化平衡逆移，无法制得 Cr₂O₇²⁻。',
+      },
+    ]
+  } else if (systemId === 'cu-ni-ext') {
+    return [
+      {
+        reagent: 'MnS',
+        isRecommended: true,
+        label: 'MnS (沉淀转化)',
+        tag: '首选硫化转化',
+        category: 'external',
+        reaction: 'Cu²⁺ + MnS = CuS↓ + Mn²⁺',
+        recommendReason: '利用 Ksp(CuS) ≪ Ksp(MnS)，发生极彻底的沉淀转化 (K≈4.0×10²²)，避免过量 S²⁻ 产生有毒 H₂S 并防止 Ni²⁺ 共沉淀。',
+      },
+      {
+        reagent: 'HR',
+        isRecommended: true,
+        label: 'HR 有机萃取剂',
+        tag: '【信息题素材】',
+        category: 'external',
+        reaction: 'Cu²⁺ + 2HR ⇌ CuR₂ + 2H⁺',
+        recommendReason: '【信息题素材】有机萃取剂 HR：调高 pH 萃取 Cu²⁺、加酸反萃取，有机相可循环使用，实现铜镍高效分离。',
+      },
+      {
+        reagent: 'Na2S',
+        isRecommended: false,
+        label: 'Na₂S (易溶硫化物)',
+        tag: '易共沉且产毒气',
+        category: 'external',
+        reaction: 'Cu²⁺ + S²⁻ = CuS↓',
+        warning: '引入 Na⁺ 杂质，局部过量 S²⁻ 会使 Ni²⁺ 共沉淀为 NiS 且在酸性下释放有毒 H₂S 气体！',
+      },
+      {
+        reagent: 'NaOH',
+        isRecommended: false,
+        label: 'NaOH (烧碱)',
+        tag: '铜镍共沉淀',
+        category: 'external',
+        reaction: 'OH⁻ + H⁺ = H₂O',
+        warning: 'Cu²⁺ 与 Ni²⁺ 氢氧化物沉淀区间接近，强碱易导致两者共沉淀损失。',
       },
     ]
   } else {

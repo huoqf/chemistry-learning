@@ -5,25 +5,19 @@
 
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import { GaokaoModelShell } from '@/components/Layout/GaokaoModelShell'
-import type { AnimationStage } from '@/components/UI'
 import { buildGaokaoPlayback, useGaokaoTimeline } from '@/hooks'
 import { getGaokaoModel } from '@/data/gaokaoModels'
 import { getModelQuizData } from '@/data/quiz'
 import { BookOpen } from 'lucide-react'
 import type { IndustrialFlowParams } from './types'
 import { useIndustrialFlowChemistry } from './hooks/useIndustrialFlowChemistry'
+import { getFlowStages } from './hooks/industrialFlowNodes'
 import { IndustrialFlowLeftPanel } from './components/IndustrialFlowLeftPanel'
 import { IndustrialFlowCenterView } from './components/IndustrialFlowCenterView'
 import { IndustrialFlowRightPanel } from './components/IndustrialFlowRightPanel'
 import { IndustrialFlowGuideModal } from './components/IndustrialFlowGuideModal'
 
 const FLOW_MAX_TIME = 16
-const FLOW_STAGES: AnimationStage[] = [
-  { time: 0, label: '工序① 浸出', hint: '破矿酸浸/碱浸，温度与粒度决定浸出率' },
-  { time: 4, label: '工序② 氧化预处理', hint: '将难沉淀的 Fe²⁺ 氧化为低 pH 即可沉淀的 Fe³⁺' },
-  { time: 8, label: '工序③ 调pH除杂', hint: '按 Ksp 与不增杂原则控制安全 pH 窗口分离杂质' },
-  { time: 12, label: '工序④ 结晶提取', hint: '依据溶解度曲线选择冷却结晶或趁热过滤' },
-]
 
 export function IndustrialFlowCanvas() {
   const [isGuideOpen, setIsGuideOpen] = useState(false)
@@ -103,10 +97,12 @@ export function IndustrialFlowCanvas() {
     timeline.handleTimeChange(8)
   }, [timeline])
 
+  const flowStages = useMemo(() => getFlowStages(params.systemId), [params.systemId])
+
   const progressText = useMemo(() => {
     const idx = Math.min(3, Math.max(0, Math.floor(timeline.animTime / 4)))
-    return `阶段 ${idx + 1}/4 · ${FLOW_STAGES[idx].label}`
-  }, [timeline.animTime])
+    return `阶段 ${idx + 1}/4 · ${flowStages[idx].label}`
+  }, [timeline.animTime, flowStages])
 
   const chemistry = useIndustrialFlowChemistry(params)
   const model = getGaokaoModel('model-industrial-flow')
@@ -132,7 +128,7 @@ export function IndustrialFlowCanvas() {
         playback={{
           ...buildGaokaoPlayback(timeline, {
             controlsMode: 'timed',
-            stages: FLOW_STAGES,
+            stages: flowStages,
             showStepButtons: true,
             progressText,
             onReset: handleReset,
