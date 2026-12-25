@@ -3,9 +3,10 @@
  * 实验一：气体制备/净化/尾气处理装置链工具 - 核心组装入口
  */
 
-import { useState, useCallback } from 'react'
-import { ThreePanel } from '@/components/Layout'
-import { GaokaoToolHeader } from '@/components/UI'
+import { useState, useCallback, useMemo } from 'react'
+import { GaokaoModelShell } from '@/components/Layout/GaokaoModelShell'
+import type { AnimationStage } from '@/components/UI'
+import { buildGaokaoPlayback, useGaokaoTimeline } from '@/hooks'
 import { getGaokaoModel } from '@/data/gaokaoModels'
 import { getModelQuizData } from '@/data/quiz'
 import type { GasChainParams, GasChainSystemId } from './types'
@@ -15,6 +16,15 @@ import { useGasChainChemistry } from './hooks/useGasChainChemistry'
 import { GasChainLeftPanel } from './components/GasChainLeftPanel'
 import { GasChainCenterView } from './components/GasChainCenterView'
 import { GasChainRightPanel } from './components/GasChainRightPanel'
+
+const GAS_CHAIN_MAX_TIME = 12
+
+const GAS_CHAIN_STAGES: AnimationStage[] = [
+  { time: 0, label: '发生制气', hint: '反应物在发生装置中生成气体与杂质' },
+  { time: 3, label: '净化干燥', hint: '气体依次通过洗气瓶（长进短出）与干燥管（大进小出）' },
+  { time: 6, label: '气体收集', hint: '按气体密度与水溶性进入对应收集装置' },
+  { time: 9, label: '尾气处理', hint: '多余有毒/易溶气体进入尾气吸收或防倒吸装置' },
+]
 
 // 5 大经典体系默认预设表
 const SYSTEM_PRESETS: Record<GasChainSystemId, Partial<GasChainParams>> = {
@@ -63,8 +73,37 @@ export function GasChainCanvas() {
 
   const [categoryFilter, setCategoryFilter] = useState<GasCategory | 'all'>('all')
 
+  const isMatrixMode = params.panelMode === 'matrix'
+  const resetKey = [
+    params.systemId,
+    params.targetGas,
+    params.generator,
+    params.collection,
+    params.tailGas,
+    params.washingSteps.length,
+  ].join('|')
+
+  const timeline = useGaokaoTimeline({
+    maxTime: GAS_CHAIN_MAX_TIME,
+    active: params.viewMode === 0 && !isMatrixMode,
+    loop: false,
+    resetKey,
+  })
+
+  const progressText = useMemo(() => {
+    const p = GAS_CHAIN_MAX_TIME > 0 ? timeline.animTime / GAS_CHAIN_MAX_TIME : 0
+    if (p < 0.25) return '阶段 1/4 · 发生制气'
+    if (p < 0.5) return '阶段 2/4 · 净化干燥'
+    if (p < 0.75) return '阶段 3/4 · 气体收集'
+    return '阶段 4/4 · 尾气处理'
+  }, [timeline.animTime])
+
   const updateParam = useCallback((key: keyof GasChainParams, value: any) => {
-    setParams((prev) => ({ ...prev, [key]: value }))
+    setParams((prev) => ({
+      ...prev,
+      viewMode: key === 'viewMode' ? value : 0,
+      [key]: value,
+    }))
   }, [])
 
   // 预设体系一键切换
@@ -74,6 +113,7 @@ export function GasChainCanvas() {
       setParams((prev) => ({
         ...prev,
         ...preset,
+        viewMode: 0,
         funnelDepth: 'tangent',
         collectTubeMode: 'correct-short-in',
       }))
@@ -87,6 +127,7 @@ export function GasChainCanvas() {
       setParams((prev) => ({
         ...prev,
         ...config,
+        viewMode: 0,
         targetGas,
         panelMode: 'chain',
         funnelDepth: 'tangent',
@@ -95,6 +136,7 @@ export function GasChainCanvas() {
     } else {
       setParams((prev) => ({
         ...prev,
+        viewMode: 0,
         targetGas,
         panelMode: 'chain',
         funnelDepth: 'tangent',
@@ -105,52 +147,56 @@ export function GasChainCanvas() {
 
   const handleReset = useCallback(() => {
     handleSelectSystem('cl2-prep')
-  }, [handleSelectSystem])
+    timeline.resetAllPlayback()
+  }, [handleSelectSystem, timeline])
 
   const chemistry = useGasChainChemistry(params)
 
   return (
-    <div className="w-full h-full flex flex-col font-sans text-slate-900 bg-slate-100 overflow-hidden select-none">
-      {/* 统一 Header */}
-      <GaokaoToolHeader
-        modelId={modelId}
-        viewMode={params.viewMode}
-        onViewModeChange={(m) => updateParam('viewMode', m)}
-      />
-
-      {/* 主体 ThreePanel 三栏区域 */}
-      <div className="flex-1 overflow-hidden">
-        <ThreePanel
-          left={
-            <GasChainLeftPanel
-              params={params}
-              updateParam={updateParam}
-              onReset={handleReset}
-              onSelectSystem={handleSelectSystem}
-              onSelectGas={handleSelectGas}
-              categoryFilter={categoryFilter}
-              onCategoryFilterChange={setCategoryFilter}
-            />
-          }
-          center={
-            <GasChainCenterView
-              params={params}
-              chemistry={chemistry}
-              quizData={quizData}
-              onApplySystemPreset={handleSelectGas}
-              categoryFilter={categoryFilter}
-              onCategoryFilterChange={setCategoryFilter}
-            />
-          }
-          right={
-            <GasChainRightPanel
-              params={params}
-              chemistry={chemistry}
-              model={model}
-            />
-          }
+    <GaokaoModelShell
+      modelId={modelId}
+      viewMode={params.viewMode}
+      onViewModeChange={(m) => updateParam('viewMode', m)}
+      quizData={quizData}
+      playback={
+        isMatrixMode
+          ? 'none'
+          : buildGaokaoPlayback(timeline, {
+              controlsMode: 'timed',
+              stages: GAS_CHAIN_STAGES,
+              showStepButtons: true,
+              progressText,
+            })
+      }
+      left={
+        <GasChainLeftPanel
+          params={params}
+          updateParam={updateParam}
+          onReset={handleReset}
+          onSelectSystem={handleSelectSystem}
+          onSelectGas={handleSelectGas}
+          categoryFilter={categoryFilter}
+          onCategoryFilterChange={setCategoryFilter}
         />
-      </div>
-    </div>
+      }
+      center={
+        <GasChainCenterView
+          params={params}
+          chemistry={chemistry}
+          onApplySystemPreset={handleSelectGas}
+          categoryFilter={categoryFilter}
+          onCategoryFilterChange={setCategoryFilter}
+          animTime={timeline.animTime}
+          maxTime={timeline.maxTime}
+        />
+      }
+      right={
+        <GasChainRightPanel
+          params={params}
+          chemistry={chemistry}
+          model={model}
+        />
+      }
+    />
   )
 }

@@ -1,29 +1,26 @@
 import React from 'react'
 import { IndustrialFlowSvgFlowchart } from './IndustrialFlowSvgFlowchart'
-import { useFlowAnimationPhase } from '../hooks/useFlowAnimationPhase'
 import type { IndustrialFlowChemistry, IndustrialFlowSystemId } from '../types'
 
 interface AnimatedFlowchartCardProps {
-  active: boolean
   systemId: IndustrialFlowSystemId
   activeStep: number
   focusTitle: string
   onSelectStep: (step: number) => void
   chemistry: IndustrialFlowChemistry
   pH: number
+  flowPhase?: number
 }
 
 export const AnimatedFlowchartCard: React.FC<AnimatedFlowchartCardProps> = ({
-  active,
   systemId,
   activeStep,
   focusTitle,
   onSelectStep,
   chemistry,
   pH,
+  flowPhase = 0,
 }) => {
-  const flowPhase = useFlowAnimationPhase(active)
-
   return (
     <div className="w-full h-[225px] bg-white rounded-xl border border-slate-200 shrink-0 shadow-xs overflow-hidden flex flex-col">
       <div className="px-3 py-1 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500 shrink-0">

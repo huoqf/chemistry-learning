@@ -20,24 +20,24 @@ const TEACHING_GUIDES: Record<
   { condition: string; coreQuestion: string; observationGuide: string }
 > = {
   'crystal-mp': {
-    condition: '同温常压下晶体熔化或汽化过程（相变克服微粒间作用力）',
-    coreQuestion: '为什么同属 VA 族氢化物，NH₃ 沸点低于 SbH₃ 却高于 AsH₃ 与 PH₃？',
-    observationGuide: '观察中屏熔沸点阶梯：先定晶体类型，再比共价键能/晶格能/氢键与范德华力。',
+    condition: '同温常压下晶体熔化、沸腾或升华（相变克服微粒间作用力）',
+    coreQuestion: '为何 AlCl₃ 易升华属分子晶体，而同属 VA 族的 SbH₃ 沸点高于 NH₃？',
+    observationGuide: '观察中屏升温相变动画：先定晶体类型，再比共价键能、离子键强弱、氢键与范德华力。',
   },
   'hydrogen-bond': {
-    condition: '含 N—H、O—H 或 F—H 键的极性分子聚集态或水溶液',
-    coreQuestion: '同样都有氢键，为何邻羟基苯甲醛熔点远低于对羟基苯甲醛？',
-    observationGuide: '对比中屏分子内六元环氢键与分子间网络氢键，体会氢键位置对聚集力的截然相反影响。',
+    condition: '含 N—H、O—H 或 F—H 键的极性分子聚集态、热分解或超分子体系',
+    coreQuestion: '为何沸点 H₂O > HF，而热稳定性却恰恰相反 (HF > H₂O)？',
+    observationGuide: '对比中屏分子间/分子内氢键与共价键图示，分清物理性质（氢键）与化学性质（共价键）。',
   },
   coordination: {
     condition: '水溶液中过渡金属空轨道接受配体孤电子对形成配合物',
-    coreQuestion: '向同浓度的 [Co(NH₃)₅Cl]Cl₂ 与 [Co(NH₃)₄Cl₂]Cl 滴加 AgNO₃ 为何沉淀量不同？',
-    observationGuide: '观察中屏内界括号 [ ] 内的配位锁定作用与外界离子的自由电离区别。',
+    coreQuestion: '为何双齿配体乙二胺 [Cu(en)₂]²⁺ 的配位数为 4，且胆矾中 5 个水环境不同？',
+    observationGuide: '观察中屏配体→中心离子的配位键箭头、内界括号锁定及外界离子检验响应。',
   },
   'pi-acidity': {
-    condition: '共平面 sp² 杂化体系未杂化 p 轨道肩并肩重叠，及诱导效应传递',
-    coreQuestion: '吡咯中 N 原子孤电子对参与大 π 键后，对其碱性与电子云分布有何影响？',
-    observationGuide: '核对总价电子减去 σ 键与定域孤对的算式，并在下方对比卤代乙酸 pKa 阶梯。',
+    condition: '共平面 sp²/sp 杂化体系未杂化 p 轨道肩并肩重叠，及诱导效应传递',
+    coreQuestion: '吡咯与吡啶均含环内 N 原子，为何二者在水溶液中的碱性截然不同？',
+    observationGuide: '核对大 π 键电子计数与 N 孤电子对去向，并在下方对比取代羧酸与含氧酸酸性阶梯。',
   },
 }
 
@@ -67,7 +67,7 @@ export const StructurePropertyLeftPanel: React.FC<StructurePropertyLeftPanelProp
       {params.exploreMode === 'crystal-mp' && (
         <LeftPanelSection title="晶体比较组">
           <SegmentedControl
-            cols={1}
+            cols={2}
             options={CRYSTAL_MELTING_GROUPS.map((g) => ({ label: g.shortLabel, value: g.id }))}
             value={params.crystalGroupId}
             onChange={(val) => onUpdateParams({ crystalGroupId: val as string })}
@@ -78,7 +78,7 @@ export const StructurePropertyLeftPanel: React.FC<StructurePropertyLeftPanelProp
       {params.exploreMode === 'hydrogen-bond' && (
         <LeftPanelSection title="氢键对照情景">
           <SegmentedControl
-            cols={1}
+            cols={2}
             options={HYDROGEN_BOND_CASES.map((c) => ({ label: c.shortLabel, value: c.id }))}
             value={params.hbondCaseId}
             onChange={(val) => onUpdateParams({ hbondCaseId: val as string })}
@@ -89,7 +89,7 @@ export const StructurePropertyLeftPanel: React.FC<StructurePropertyLeftPanelProp
       {params.exploreMode === 'coordination' && (
         <LeftPanelSection title="典型配合物">
           <SegmentedControl
-            cols={1}
+            cols={2}
             options={COORDINATION_PRESETS.map((c) => ({ label: c.shortLabel, value: c.id }))}
             value={params.coordComplexId}
             onChange={(val) => onUpdateParams({ coordComplexId: val as string })}
@@ -99,7 +99,7 @@ export const StructurePropertyLeftPanel: React.FC<StructurePropertyLeftPanelProp
 
       {params.exploreMode === 'pi-acidity' && (
         <>
-          <LeftPanelSection title="离域大 π 键微粒">
+          <LeftPanelSection title="离域大 π 键【信息题素材】">
             <SegmentedControl
               cols={3}
               options={DELOCALIZED_PI_PRESETS.map((p) => ({ label: p.formula, value: p.id }))}
@@ -109,7 +109,7 @@ export const StructurePropertyLeftPanel: React.FC<StructurePropertyLeftPanelProp
           </LeftPanelSection>
           <LeftPanelSection title="酸性阶梯对照">
             <SegmentedControl
-              cols={1}
+              cols={2}
               options={ACIDITY_LADDER_GROUPS.map((a) => ({ label: a.shortLabel, value: a.id }))}
               value={params.acidityGroupId}
               onChange={(val) => onUpdateParams({ acidityGroupId: val as string })}

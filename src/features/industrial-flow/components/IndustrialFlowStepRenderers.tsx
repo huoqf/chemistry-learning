@@ -1,9 +1,7 @@
 import React from 'react'
 import { ChartContext } from '@/components/Chart'
-import { CHART_COLORS, CHEMISTRY_COLORS, withAlpha } from '@/theme'
+import { CANVAS_COLORS, CHART_COLORS, CHEMISTRY_COLORS, colors, withAlpha } from '@/theme'
 import type { IndustrialFlowChemistry } from '../types'
-
-const svgFont = (size: number) => size
 
 /**
  * 工序三渲染器：高考规范 lg c - pH 曲线与节点
@@ -22,7 +20,7 @@ export function SvgCurveRenderer({
   const ctx = React.useContext(ChartContext)
   if (!ctx) return null
 
-  const { toSvgX, toSvgY, plotOrigin, plotSize } = ctx
+  const { toSvgX, toSvgY, plotOrigin, plotSize, font } = ctx
 
   const lineY5 = toSvgY(-5)
   const hasSafe = safePhRange[0] <= safePhRange[1]
@@ -36,7 +34,7 @@ export function SvgCurveRenderer({
       <text
         x={plotOrigin.x - 12}
         y={plotOrigin.y - 10}
-        fontSize={svgFont(10)}
+        fontSize={font(12)}
         fill={CHART_COLORS.labelText}
         fontWeight="bold"
         fontFamily="sans-serif"
@@ -59,7 +57,7 @@ export function SvgCurveRenderer({
           <text
             x={safeX1 + safeWidth / 2}
             y={plotOrigin.y + plotSize.height - 8}
-            fontSize={svgFont(9)}
+            fontSize={font(11)}
             fill={CHEMISTRY_COLORS.equilibrium}
             textAnchor="middle"
             fontWeight="bold"
@@ -81,7 +79,7 @@ export function SvgCurveRenderer({
       <text
         x={plotOrigin.x + plotSize.width - 5}
         y={lineY5 - 4}
-        fontSize={svgFont(9)}
+        fontSize={font(11)}
         fill={CHART_COLORS.criticalPt}
         textAnchor="end"
         fontWeight="bold"
@@ -124,20 +122,20 @@ export function SvgCurveRenderer({
             />
             <g transform={`translate(${labelX}, ${labelY})`}>
               <rect
-                x={-2}
-                y={-12}
-                width={ion.precipitateFormula.length * 8 + 36}
-                height={15}
+                x={-3}
+                y={-13}
+                width={ion.precipitateFormula.length * 8 + 46}
+                height={17}
                 rx={3}
-                fill="#ffffff"
-                fillOpacity={0.88}
+                fill={CANVAS_COLORS.white}
+                fillOpacity={0.9}
                 stroke={ion.color}
                 strokeWidth={0.8}
               />
               <text
                 x={2}
                 y={-1}
-                fontSize={svgFont(9.5)}
+                fontSize={font(11)}
                 fill={ion.color}
                 fontWeight="bold"
                 fontFamily="sans-serif"
@@ -169,10 +167,10 @@ export function SvgCurveRenderer({
                   strokeDasharray="2 2"
                   strokeOpacity={0.8}
                 />
-                <circle cx={endX} cy={lineY5} r={3.5} fill={ion.color} stroke="#ffffff" strokeWidth={1.5} />
+                <circle cx={endX} cy={lineY5} r={3.5} fill={ion.color} stroke={CANVAS_COLORS.white} strokeWidth={1.5} />
                 <g transform={`translate(${endX}, ${lineY5 - 6})`}>
-                  <rect x={-20} y={-11} width={40} height={12} rx={2} fill={ion.color} />
-                  <text x={0} y={-2} fontSize={svgFont(8.5)} fill="#ffffff" fontWeight="bold" textAnchor="middle">
+                  <rect x={-24} y={-13} width={48} height={15} rx={3} fill={ion.color} />
+                  <text x={0} y={-2} fontSize={font(11)} fill={CANVAS_COLORS.white} fontWeight="bold" textAnchor="middle">
                     pH {ion.pHEnd.toFixed(1)}
                   </text>
                 </g>
@@ -191,10 +189,10 @@ export function SvgCurveRenderer({
                   strokeDasharray="2 2"
                   strokeOpacity={0.8}
                 />
-                <circle cx={startX} cy={startY} r={3.5} fill={ion.color} stroke="#ffffff" strokeWidth={1.5} />
+                <circle cx={startX} cy={startY} r={3.5} fill={ion.color} stroke={CANVAS_COLORS.white} strokeWidth={1.5} />
                 <g transform={`translate(${startX}, ${startY - 6})`}>
-                  <rect x={-24} y={-11} width={48} height={12} rx={2} fill={ion.color} />
-                  <text x={0} y={-2} fontSize={svgFont(8.5)} fill="#ffffff" fontWeight="bold" textAnchor="middle">
+                  <rect x={-32} y={-13} width={64} height={15} rx={3} fill={ion.color} />
+                  <text x={0} y={-2} fontSize={font(11)} fill={CANVAS_COLORS.white} fontWeight="bold" textAnchor="middle">
                     析出 pH {ion.pHStart.toFixed(1)}
                   </text>
                 </g>
@@ -208,7 +206,7 @@ export function SvgCurveRenderer({
         <text
           x={toSvgX(12.3)}
           y={toSvgY(-2)}
-          fontSize={svgFont(9)}
+          fontSize={font(11)}
           fill={CHART_COLORS.compareB}
           fontWeight="bold"
           textAnchor="middle"
@@ -222,14 +220,14 @@ export function SvgCurveRenderer({
         y1={plotOrigin.y}
         x2={curPhX}
         y2={plotOrigin.y + plotSize.height}
-        stroke="#4f46e5"
+        stroke={CHART_COLORS.primary}
         strokeWidth={1.5}
         strokeDasharray="3 3"
       />
 
       <g transform={`translate(${curPhX}, ${plotOrigin.y - 4})`}>
-        <rect x={-24} y={-14} width={48} height={14} rx={3} fill="#4f46e5" />
-        <text x={0} y={-4} fontSize={svgFont(9)} fill="#ffffff" fontWeight="bold" textAnchor="middle">
+        <rect x={-26} y={-15} width={52} height={16} rx={3} fill={CHART_COLORS.primary} />
+        <text x={0} y={-4} fontSize={font(11)} fill={CANVAS_COLORS.white} fontWeight="bold" textAnchor="middle">
           pH {pH.toFixed(1)}
         </text>
       </g>
@@ -241,8 +239,8 @@ export function SvgCurveRenderer({
 
         return (
           <g key={`marker-${ion.symbol}`}>
-            <circle cx={cx} cy={cy} r={5} fill={ion.color} stroke="#ffffff" strokeWidth={2} />
-            <circle cx={cx} cy={cy} r={2} fill="#ffffff" />
+            <circle cx={cx} cy={cy} r={5} fill={ion.color} stroke={CANVAS_COLORS.white} strokeWidth={2} />
+            <circle cx={cx} cy={cy} r={2} fill={CANVAS_COLORS.white} />
           </g>
         )
       })}
@@ -267,7 +265,7 @@ export function LeachKineticRenderer({
   const ctx = React.useContext(ChartContext)
   if (!ctx) return null
 
-  const { toSvgX, toSvgY, plotOrigin, plotSize } = ctx
+  const { toSvgX, toSvgY, plotOrigin, plotSize, font } = ctx
 
   let dStr = ''
   leachCurveData.forEach((pt, idx) => {
@@ -282,28 +280,28 @@ export function LeachKineticRenderer({
 
   return (
     <g>
-      <path d={dStr} fill="none" stroke="#4f46e5" strokeWidth={3} strokeLinecap="round" />
+      <path d={dStr} fill="none" stroke={CHART_COLORS.primary} strokeWidth={3} strokeLinecap="round" />
       <line
         x1={curX}
         y1={plotOrigin.y}
         x2={curX}
         y2={plotOrigin.y + plotSize.height}
-        stroke="#4f46e5"
+        stroke={CHART_COLORS.primary}
         strokeWidth={1.5}
         strokeDasharray="3 3"
       />
-      <circle cx={curX} cy={curY} r={6} fill="#4f46e5" stroke="#ffffff" strokeWidth={2} />
-      <circle cx={curX} cy={curY} r={2.5} fill="#ffffff" />
+      <circle cx={curX} cy={curY} r={6} fill={CHART_COLORS.primary} stroke={CANVAS_COLORS.white} strokeWidth={2} />
+      <circle cx={curX} cy={curY} r={2.5} fill={CANVAS_COLORS.white} />
       <g transform={`translate(${curX}, ${curY - 14})`}>
-        <rect x={-36} y={-14} width={72} height={15} rx={3} fill="#1e1b4b" />
-        <text x={0} y={-3} fontSize={svgFont(9)} fill="#ffffff" fontWeight="bold" textAnchor="middle">
+        <rect x={-44} y={-15} width={88} height={17} rx={3} fill={CANVAS_COLORS.strokeDark} />
+        <text x={0} y={-3} fontSize={font(11)} fill={CANVAS_COLORS.white} fontWeight="bold" textAnchor="middle">
           {currentTemp}℃ · {currentLeachRate.toFixed(1)}%
         </text>
       </g>
-      <text x={plotOrigin.x + 15} y={plotOrigin.y + 25} fontSize={svgFont(10)} fill="#4338ca" fontWeight="bold">
+      <text x={plotOrigin.x + 15} y={plotOrigin.y + 25} fontSize={font(11.5)} fill={CHART_COLORS.primary} fontWeight="bold">
         当前粉碎粒度: {crushSize === 'fine' ? '细粉 (+15% 接触比)' : crushSize === 'medium' ? '中等 (+8%)' : '粗粒'}
       </text>
-      <text x={plotOrigin.x + 15} y={plotOrigin.y + 42} fontSize={svgFont(9)} fill="#64748b">
+      <text x={plotOrigin.x + 15} y={plotOrigin.y + 44} fontSize={font(11)} fill={CANVAS_COLORS.textMuted}>
         动力学规律：升温与细磨可显著降低扩散活化阻力，提高矿石反应浸出率
       </text>
     </g>
@@ -467,7 +465,7 @@ export function SolubilityCrystallizeRenderer({
   const ctx = React.useContext(ChartContext)
   if (!ctx) return null
 
-  const { toSvgX, toSvgY, plotOrigin, plotSize } = ctx
+  const { toSvgX, toSvgY, plotOrigin, plotSize, font } = ctx
   const isLiFeP = systemId === 'li-fe-p'
   const isFeAlMn = systemId === 'fe-al-mn'
 
@@ -488,20 +486,20 @@ export function SolubilityCrystallizeRenderer({
 
   return (
     <g>
-      <path d={dMain} fill="none" stroke="#059669" strokeWidth={3} strokeLinecap="round" />
-      <path d={dImp} fill="none" stroke="#94a3b8" strokeWidth={2} strokeDasharray="4 4" strokeLinecap="round" />
+      <path d={dMain} fill="none" stroke={CHEMISTRY_COLORS.amount} strokeWidth={3} strokeLinecap="round" />
+      <path d={dImp} fill="none" stroke={CANVAS_COLORS.trackHistory} strokeWidth={2} strokeDasharray="4 4" strokeLinecap="round" />
 
       <rect
         x={toSvgX(80)}
         y={plotOrigin.y}
         width={toSvgX(100) - toSvgX(80)}
         height={plotSize.height}
-        fill={withAlpha('#f59e0b', 0.12)}
-        stroke="#f59e0b"
+        fill={withAlpha(CHEMISTRY_COLORS.equilibrium, 0.12)}
+        stroke={CHEMISTRY_COLORS.equilibrium}
         strokeWidth={1}
         strokeDasharray="2 2"
       />
-      <text x={toSvgX(90)} y={plotOrigin.y + 20} fontSize={svgFont(9)} fill="#b45309" fontWeight="bold" textAnchor="middle">
+      <text x={toSvgX(90)} y={plotOrigin.y + 20} fontSize={font(11)} fill={colors.warning[700]} fontWeight="bold" textAnchor="middle">
         {isLiFeP
           ? '高温沉锂·趁热过滤 (80~100℃)'
           : isFeAlMn
@@ -514,12 +512,12 @@ export function SolubilityCrystallizeRenderer({
         y={plotOrigin.y}
         width={toSvgX(25) - toSvgX(0)}
         height={plotSize.height}
-        fill={withAlpha('#0284c7', 0.12)}
-        stroke="#0284c7"
+        fill={withAlpha(colors.primary[500], 0.12)}
+        stroke={colors.primary[500]}
         strokeWidth={1}
         strokeDasharray="2 2"
       />
-      <text x={toSvgX(12.5)} y={plotOrigin.y + 20} fontSize={svgFont(9)} fill="#0369a1" fontWeight="bold" textAnchor="middle">
+      <text x={toSvgX(12.5)} y={plotOrigin.y + 20} fontSize={font(11)} fill={colors.primary[700]} fontWeight="bold" textAnchor="middle">
         {isLiFeP
           ? '低温易回溶区 (0~25℃)'
           : isFeAlMn
@@ -527,14 +525,14 @@ export function SolubilityCrystallizeRenderer({
           : '冷却结晶区 (0~25℃)'}
       </text>
 
-      <text x={plotOrigin.x + 30} y={plotOrigin.y + plotSize.height - 25} fontSize={svgFont(9)} fill="#059669" fontWeight="bold">
+      <text x={plotOrigin.x + 30} y={plotOrigin.y + plotSize.height - 28} fontSize={font(11)} fill={CHEMISTRY_COLORS.amount} fontWeight="bold">
         {isLiFeP
           ? '── Li₂CO₃ 主产物溶解度 (反常：随温升高降低，高温析出)'
           : isFeAlMn
           ? '── MnSO₄·H₂O 主产物溶解度 (>40℃ 随温下降，80℃+ 蒸发趁热过滤)'
           : '── 主产品溶解度 (随温陡增，降温大量析出)'}
       </text>
-      <text x={plotOrigin.x + 30} y={plotOrigin.y + plotSize.height - 10} fontSize={svgFont(9)} fill="#64748b" fontWeight="bold">
+      <text x={plotOrigin.x + 30} y={plotOrigin.y + plotSize.height - 10} fontSize={font(11)} fill={CANVAS_COLORS.textMuted} fontWeight="bold">
         {isLiFeP
           ? '┄┄ Na₂SO₄ 杂质溶解度 (随温升高骤增，趁热过滤留母液)'
           : '┄┄ 残留杂质溶解度 (平缓，降温仍留在母液中)'}

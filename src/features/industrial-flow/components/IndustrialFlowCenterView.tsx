@@ -6,8 +6,7 @@
 
 import React from 'react'
 import { BaseChart } from '@/components/Chart'
-import { ScoringCardSection, GaokaoVariantQuiz } from '@/components/UI'
-import { Activity, ShieldCheck, AlertTriangle, Layers, Thermometer, Filter } from 'lucide-react'
+import { ShieldCheck, AlertTriangle, Layers, Thermometer, Filter } from 'lucide-react'
 import { AnimatedFlowchartCard } from './AnimatedFlowchartCard'
 import {
   SvgCurveRenderer,
@@ -16,22 +15,21 @@ import {
   SolubilityCrystallizeRenderer,
 } from './IndustrialFlowStepRenderers'
 import type { IndustrialFlowParams, IndustrialFlowChemistry } from '../types'
-import type { ModelQuizData } from '@/data/quiz'
 
 interface IndustrialFlowCenterViewProps {
   params: IndustrialFlowParams
   chemistry: IndustrialFlowChemistry
-  quizData?: ModelQuizData
   updateParam: (key: keyof IndustrialFlowParams, value: any) => void
+  flowPhase?: number
 }
 
 export const IndustrialFlowCenterView: React.FC<IndustrialFlowCenterViewProps> = ({
   params,
   chemistry,
-  quizData,
   updateParam,
+  flowPhase = 0,
 }) => {
-  const { viewMode, pH, systemId, leachTemp, crushSize, oxidantAmount } = params
+  const { pH, systemId, leachTemp, crushSize, oxidantAmount } = params
   const {
     ions,
     safePhRange,
@@ -46,56 +44,18 @@ export const IndustrialFlowCenterView: React.FC<IndustrialFlowCenterViewProps> =
   } = chemistry
 
   const activeStep = params.activeStep || 3
-  // 1. 视角 1: 规范踩分卡
-  if (viewMode === 1) {
-    return (
-      <div className="w-full h-full flex flex-col p-4 bg-slate-50 overflow-y-auto">
-        <h3 className="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
-          <Activity className="w-4 h-4 text-amber-500" />
-          无机工艺流程大题 · 规范踩分模板与标准表达
-        </h3>
-        {quizData?.scoringSteps && quizData.scoringSteps.length > 0 ? (
-          <ScoringCardSection steps={quizData.scoringSteps} />
-        ) : (
-          <div className="p-4 bg-white rounded-lg border text-xs text-slate-500">
-            暂无踩分卡数据
-          </div>
-        )}
-      </div>
-    )
-  }
 
-  // 2. 视角 2: 变式演练
-  if (viewMode === 2) {
-    return (
-      <div className="w-full h-full flex flex-col p-4 bg-slate-50 overflow-y-auto">
-        <h3 className="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
-          <Activity className="w-4 h-4 text-indigo-600" />
-          无机工艺流程与沉淀调 pH · 考点变式拆解
-        </h3>
-        {quizData?.variantQuizzes && quizData.variantQuizzes.length > 0 ? (
-          <GaokaoVariantQuiz quizzes={quizData.variantQuizzes} />
-        ) : (
-          <div className="p-4 bg-white rounded-lg border text-xs text-slate-500">
-            暂无变式演练数据
-          </div>
-        )}
-      </div>
-    )
-  }
-
-  // 3. 视角 0: 宏观工艺流程全景 ➔ 槽体微观机理下钻
   return (
-    <div className="w-full h-full flex flex-col bg-slate-50 p-2.5 gap-2.5 overflow-hidden select-none">
-      {/* 上半部分：高考标准方框工艺流程图（独立子组件承载 60fps 流向动画，避免重绘下方图表） */}
+    <div className="w-full h-full flex flex-col p-2.5 gap-2.5 overflow-hidden select-none">
+      {/* 上半部分：高考标准方框工艺流程图（相位统一由父级 useGaokaoTimeline 驱动） */}
       <AnimatedFlowchartCard
-        active={viewMode === 0}
         systemId={systemId}
         activeStep={activeStep}
         focusTitle={activeStepInfo.title}
         onSelectStep={(step) => updateParam('activeStep', step)}
         chemistry={chemistry}
         pH={pH}
+        flowPhase={flowPhase}
       />
 
       {/* 下半部分：当前选定反应槽的微观机理放大镜 */}

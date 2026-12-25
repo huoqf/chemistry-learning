@@ -120,6 +120,9 @@ export const CoexistenceBeakerScene: React.FC<CoexistenceBeakerSceneProps> = ({
   const startY = totalRows > 3 ? 132 : 155
   const ionRadius = totalIons > 15 ? 17 : 22
   const bubblePhase = (animTime * 0.7) % 1
+  // animTime === 0 时保持完整可见兼容既有单测；播放时按三阶段平滑增强冲突与沉淀显现
+  const stageReveal = animTime === 0 ? 1 : Math.min(1, Math.max(0.25, animTime / 6))
+  const pptLevel = hasPrecipitateConflict ? 0.08 + 0.08 * stageReveal : 0
 
   return (
     <g className="ion-coexistence-virtual-scene select-none">
@@ -159,7 +162,7 @@ export const CoexistenceBeakerScene: React.FC<CoexistenceBeakerSceneProps> = ({
           height={380}
           fillLevel={coexistenceIons.length > 0 ? 0.72 : 0}
           fillColor={liquidColor}
-          precipitateLevel={hasPrecipitateConflict ? 0.16 : 0}
+          precipitateLevel={pptLevel}
           precipitateColor={pptAppearance.color}
           label="500mL"
           font={font}

@@ -1,9 +1,5 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { AnimationSvgCanvas } from '@/components/Layout'
-import {
-  ScoringCardSection,
-  GaokaoVariantQuiz,
-} from '@/components/UI'
 import {
   KippApparatus,
   GasWashingBottleApparatus,
@@ -17,7 +13,6 @@ import {
   WaterDisplacementCollectionApparatus,
 } from '@/components/Chemistry'
 import { useAnimationViewport } from '@/hooks'
-import { useAnimationFrame } from '@/utils/animation'
 import {
   CANVAS_PRESETS,
   SCENE_COLORS,
@@ -30,7 +25,6 @@ import {
 } from '@/theme'
 import type { GasChainParams } from '../types'
 import type { GasChainChemistryResult } from '../hooks/useGasChainChemistry'
-import type { ModelQuizData } from '@/data/quiz/types'
 import {
   solvePhysicalChainLayout,
 } from '../physics'
@@ -41,19 +35,21 @@ import type { GasCategory } from '../data/gasChainMatrixData'
 interface GasChainCenterViewProps {
   params: GasChainParams
   chemistry: GasChainChemistryResult
-  quizData?: ModelQuizData
   onApplySystemPreset?: (targetGas: string) => void
   categoryFilter?: GasCategory | 'all'
   onCategoryFilterChange?: (cat: GasCategory | 'all') => void
+  animTime?: number
+  maxTime?: number
 }
 
 export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
   params,
   chemistry,
-  quizData,
   onApplySystemPreset,
   categoryFilter,
   onCategoryFilterChange,
+  animTime = 0,
+  maxTime = 12,
 }) => {
   const {
     viewMode,
@@ -69,8 +65,8 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
   } = params
   const { hasDangerAlert, dangerType } = chemistry
 
-  // 1. 视口与比例尺设置
-  const { containerRef, canvasSize, vp } = useAnimationViewport({
+  // 1. 视口与比例尺设置（直接使用 vp.designFont，避免 font 双重缩水）
+  const { containerRef, vp, font } = useAnimationViewport({
     preset: CANVAS_PRESETS.full,
   })
 
@@ -160,7 +156,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       y={genLayout.y}
                       heating={heating}
                       isEthylene={isEthylene}
-                      font={canvasSize.font}
+                      font={font}
                     />
                   )}
                   {generator === 'testtube-heat' && (
@@ -169,7 +165,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       y={genLayout.y}
                       targetGas={targetGas}
                       lit={heating}
-                      font={canvasSize.font}
+                      font={font}
                     />
                   )}
                   {generator === 'flask-noheat' && (
@@ -177,7 +173,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       x={genLayout.x}
                       y={genLayout.y}
                       targetGas={targetGas}
-                      font={canvasSize.font}
+                      font={font}
                     />
                   )}
                   {generator === 'kipp' && (
@@ -189,7 +185,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       isOpen={flowRate > 0}
                       gasLabel={targetGas}
                       targetGas={targetGas}
-                      font={canvasSize.font}
+                      font={font}
                     />
                   )}
 
@@ -222,7 +218,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                         y={4}
                         textAnchor="middle"
                         fill={CANVAS_COLORS.white}
-                        fontSize={canvasSize.font(FONT.annotation)}
+                        fontSize={font(FONT.annotation)}
                         fontWeight="extrabold"
                       >
                         💥 倒吸炸裂
@@ -236,7 +232,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       y={0}
                       textAnchor="middle"
                       fill={SCENE_COLORS.labels.chemicalFormula}
-                      fontSize={canvasSize.font(FONT.label)}
+                      fontSize={font(FONT.label)}
                       fontWeight="bold"
                     >
                       ① 发生装置
@@ -246,7 +242,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       y={15}
                       textAnchor="middle"
                       fill={CANVAS_COLORS.labelTextLight}
-                      fontSize={canvasSize.font(FONT.annotation)}
+                      fontSize={font(FONT.annotation)}
                     >
                       ({targetGas})
                     </text>
@@ -296,7 +292,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                             : withAlpha(SCENE_COLORS.materials.glass, 0.4)
                         }
                         holderHeight={stepLayout.holderHeight}
-                        font={canvasSize.font}
+                        font={font}
                       />
                     ) : step.device === 'acid-bottle' ? (
                       // 浓硫酸洗气瓶（液相干燥/酸洗）
@@ -340,7 +336,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                               y={2}
                               textAnchor="middle"
                               fill={CANVAS_COLORS.dangerText}
-                              fontSize={canvasSize.font(FONT.annotation)}
+                              fontSize={font(FONT.annotation)}
                               fontWeight="bold"
                             >
                               ⚠️ 短进长出喷溅!
@@ -356,7 +352,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                         y={0}
                         textAnchor="middle"
                         fill={SCENE_COLORS.labels.chemicalFormula}
-                        fontSize={canvasSize.font(FONT.label)}
+                        fontSize={font(FONT.label)}
                         fontWeight="bold"
                       >
                         {stepNum === 2 ? '②' : stepNum === 3 ? '③' : stepNum === 4 ? '④' : `${stepNum}`} {roleLabel}
@@ -366,7 +362,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                         y={15}
                         textAnchor="middle"
                         fill={CANVAS_COLORS.labelTextLight}
-                        fontSize={canvasSize.font(FONT.annotation)}
+                        fontSize={font(FONT.annotation)}
                       >
                         ({reagentLabel})
                       </text>
@@ -388,7 +384,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       gasColor={gasColor}
                       fillLevel={flowRate > 0 ? 0.75 : 0.05}
                       flowing={flowRate > 0}
-                      font={canvasSize.font}
+                      font={font}
                     />
                   ) : (
                     <>
@@ -409,7 +405,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                         }
                         gasLabel={targetGas}
                         hasTailGas={tailGas !== 'none'}
-                        font={canvasSize.font}
+                        font={font}
                       />
                       {/* 仅在显式错用向下排长进短出时挂载警告 */}
                       {collection === 'downward-air' && params.collectTubeMode === 'wrong-long-in' && (
@@ -429,7 +425,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                             y={4}
                             textAnchor="middle"
                             fill={CANVAS_COLORS.dangerText}
-                            fontSize={canvasSize.font(FONT.annotation)}
+                            fontSize={font(FONT.annotation)}
                             fontWeight="bold"
                           >
                             ⚠️ 误接长进短出: 氨气顶溢无法集满!
@@ -445,7 +441,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       y={0}
                       textAnchor="middle"
                       fill={SCENE_COLORS.labels.chemicalFormula}
-                      fontSize={canvasSize.font(FONT.label)}
+                      fontSize={font(FONT.label)}
                       fontWeight="bold"
                     >
                       {toCircleNum(collStepNum)} 气体收集
@@ -455,7 +451,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       y={15}
                       textAnchor="middle"
                       fill={CANVAS_COLORS.labelTextLight}
-                      fontSize={canvasSize.font(FONT.annotation)}
+                      fontSize={font(FONT.annotation)}
                     >
                       (
                       {collection === 'water-displacement'
@@ -538,7 +534,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       y={tailLayout.y}
                       width={tailLayout.width}
                       height={tailLayout.height}
-                      font={canvasSize.font}
+                      font={font}
                     />
                   ) : tailGas === 'inverted-funnel' ? (
                     <>
@@ -554,7 +550,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                             : withAlpha(SCENE_COLORS.reagent.acid, 0.45)
                         }
                         isAbsorbing={flowRate > 0}
-                        font={canvasSize.font}
+                        font={font}
                       />
                       {/* 仅在显式探底下沉时挂载警告 */}
                       {params.funnelDepth === 'deep' && (
@@ -574,7 +570,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                             y={4}
                             textAnchor="middle"
                             fill={CANVAS_COLORS.dangerText}
-                            fontSize={canvasSize.font(FONT.annotation)}
+                            fontSize={font(FONT.annotation)}
                             fontWeight="bold"
                           >
                             💥 深深浸没: 脱离机制失效倒吸!
@@ -652,7 +648,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       y={0}
                       textAnchor="middle"
                       fill={SCENE_COLORS.labels.chemicalFormula}
-                      fontSize={canvasSize.font(FONT.label)}
+                      fontSize={font(FONT.label)}
                       fontWeight="bold"
                     >
                       {toCircleNum(tailStepNum)} 尾气处理
@@ -662,7 +658,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                       y={15}
                       textAnchor="middle"
                       fill={CANVAS_COLORS.labelTextLight}
-                      fontSize={canvasSize.font(FONT.annotation)}
+                      fontSize={font(FONT.annotation)}
                     >
                       (
                       {tailGas === 'inverted-funnel'
@@ -691,30 +687,13 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                 targetGas={targetGas}
                 collection={collection}
                 flowRate={flowRate}
-                playing={viewMode === 0 && panelMode === 'chain'}
+                animTime={animTime}
+                maxTime={maxTime}
               />
             </AnimationSvgCanvas>
           </div>
         </div>
         )
-      )}
-
-      {/* 视角 1: 规范踩分 */}
-      {viewMode === 1 && quizData && (
-        <div className="w-full h-full py-4 overflow-y-auto">
-          <div className="max-w-4xl mx-auto px-4">
-            <ScoringCardSection steps={quizData.scoringSteps} />
-          </div>
-        </div>
-      )}
-
-      {/* 视角 2: 真题研析 */}
-      {viewMode === 2 && quizData && (
-        <div className="w-full h-full py-4 overflow-y-auto">
-          <div className="max-w-4xl mx-auto px-4">
-            <GaokaoVariantQuiz quizzes={quizData.variantQuizzes} />
-          </div>
-        </div>
       )}
     </div>
   )
@@ -733,7 +712,8 @@ interface AnimatedGasRoutesProps {
   targetGas: string
   collection: string
   flowRate: number
-  playing: boolean
+  animTime: number
+  maxTime: number
 }
 
 function AnimatedGasRoutes({
@@ -744,25 +724,21 @@ function AnimatedGasRoutes({
   targetGas,
   collection,
   flowRate,
-  playing,
+  animTime,
+  maxTime,
 }: AnimatedGasRoutesProps) {
-  const [flowOffset, setFlowOffset] = useState(0)
   const hasSiphon = Boolean(hasDangerAlert && dangerType === 'siphon' && hasTailLayout)
   const activeFlow = flowRate > 0 ? flowRate : hasSiphon ? 30 : 0
-
-  useAnimationFrame(
-    (deltaTime) => {
-      const speedFactor = Math.max(0.25, activeFlow / 50)
-      setFlowOffset((prev) => (prev + deltaTime * 0.025 * speedFactor) % 32)
-    },
-    { playing: playing && (flowRate > 0 || hasSiphon) },
-  )
+  const speedFactor = Math.max(0.25, activeFlow / 50)
+  const flowOffset = (animTime * 25 * speedFactor) % 32
+  const progress = maxTime > 0 ? Math.min(1, Math.max(0, animTime / maxTime)) : 1
 
   return (
     <>
       {routes.map((rt, routeIdx) => {
         const isSiphonRoute = Boolean(hasSiphon && routeIdx === routes.length - 1)
-        const shouldAnimate = flowRate > 0 || isSiphonRoute
+        const stageThreshold = (routeIdx / Math.max(1, routes.length)) * 0.72
+        const shouldAnimate = (flowRate > 0 || isSiphonRoute) && (isSiphonRoute || progress >= stageThreshold)
         const activeStreamColor = isSiphonRoute
           ? CANVAS_COLORS.alertRed
           : targetGas === 'Cl₂'

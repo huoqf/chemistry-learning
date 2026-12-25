@@ -34,6 +34,8 @@ export interface GaokaoModelShellProps {
   left: React.ReactNode
   center: React.ReactNode
   right: React.ReactNode
+  /** 可选：顶栏右侧额外插槽（透传至 GaokaoToolHeader） */
+  headerExtraRight?: React.ReactNode
   /**
    * 播控配置：过程动画必须传入完整播控对象；仅纯静态/纯 3D 交互母题才可显式传 'none'
    */
@@ -54,6 +56,7 @@ export const GaokaoModelShell: React.FC<GaokaoModelShellProps> = ({
   left,
   center,
   right,
+  headerExtraRight,
   playback,
 }) => {
   return (
@@ -62,6 +65,7 @@ export const GaokaoModelShell: React.FC<GaokaoModelShellProps> = ({
         modelId={modelId}
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
+        extraRight={headerExtraRight}
       />
 
       <div className="flex-1 overflow-hidden">

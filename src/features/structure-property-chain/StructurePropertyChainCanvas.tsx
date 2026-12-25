@@ -1,8 +1,11 @@
-import React, { useState } from 'react'
-import { ThreePanel } from '@/components/Layout'
-import { GaokaoToolHeader } from '@/components/UI'
+import React, { useCallback, useState } from 'react'
+import { GaokaoModelShell } from '@/components/Layout/GaokaoModelShell'
+import { buildGaokaoPlayback, useGaokaoTimeline } from '@/hooks'
 import { getModelQuizData } from '@/data/quiz'
-import { useStructurePropertyChemistry } from './hooks/useStructurePropertyChemistry'
+import {
+  getStructurePropertyTimelineConfig,
+  useStructurePropertyChemistry,
+} from './hooks/useStructurePropertyChemistry'
 import { StructurePropertyLeftPanel } from './components/StructurePropertyLeftPanel'
 import { StructurePropertyCenterView } from './components/StructurePropertyCenterView'
 import { StructurePropertyRightPanel } from './components/StructurePropertyRightPanel'
@@ -19,44 +22,74 @@ const DEFAULT_PARAMS: StructurePropertyParams = {
 
 export const StructurePropertyChainCanvas: React.FC = () => {
   const modelId = 'model-structure-property-chain'
-  const quizData = getModelQuizData(modelId) || null
+  const quizData = getModelQuizData(modelId)
   const [viewMode, setViewMode] = useState<number>(0)
   const [params, setParams] = useState<StructurePropertyParams>(DEFAULT_PARAMS)
 
-  const chemistry = useStructurePropertyChemistry(params)
+  const timelineCfg = getStructurePropertyTimelineConfig(params.exploreMode)
+  const resetKey = [
+    params.exploreMode,
+    params.crystalGroupId,
+    params.hbondCaseId,
+    params.coordComplexId,
+    params.piParticleId,
+    params.acidityGroupId,
+  ].join('|')
 
-  const handleUpdateParams = (updated: Partial<StructurePropertyParams>) => {
-    setParams((prev) => ({ ...prev, ...updated }))
-  }
+  const timeline = useGaokaoTimeline({
+    maxTime: timelineCfg.maxTime,
+    active: viewMode === 0,
+    loop: false,
+    resetKey,
+  })
 
-  const handleReset = () => {
+  const chemistry = useStructurePropertyChemistry(params, timeline.animTime)
+
+  const ensureExploreView = useCallback(() => {
+    setViewMode((prev) => (prev === 0 ? prev : 0))
+  }, [])
+
+  const handleUpdateParams = useCallback(
+    (updated: Partial<StructurePropertyParams>) => {
+      ensureExploreView()
+      setParams((prev) => ({ ...prev, ...updated }))
+    },
+    [ensureExploreView],
+  )
+
+  const handleReset = useCallback(() => {
+    ensureExploreView()
     setParams(DEFAULT_PARAMS)
-  }
+    timeline.resetAllPlayback()
+  }, [ensureExploreView, timeline])
 
   return (
-    <div className="w-full h-full flex flex-col font-sans text-slate-900 bg-slate-100 overflow-hidden select-none">
-      <GaokaoToolHeader modelId={modelId} viewMode={viewMode} onViewModeChange={setViewMode} />
-
-      <div className="flex-1 overflow-hidden">
-        <ThreePanel
-          left={
-            <StructurePropertyLeftPanel
-              params={params}
-              onUpdateParams={handleUpdateParams}
-              onReset={handleReset}
-            />
-          }
-          center={
-            <StructurePropertyCenterView
-              viewMode={viewMode}
-              params={params}
-              chemistry={chemistry}
-              quizData={quizData}
-            />
-          }
-          right={<StructurePropertyRightPanel chemistry={chemistry} />}
+    <GaokaoModelShell
+      modelId={modelId}
+      viewMode={viewMode}
+      onViewModeChange={setViewMode}
+      quizData={quizData}
+      playback={buildGaokaoPlayback(timeline, {
+        controlsMode: 'timed',
+        stages: chemistry.stages,
+        showStepButtons: true,
+        progressText: chemistry.progressText,
+      })}
+      left={
+        <StructurePropertyLeftPanel
+          params={params}
+          onUpdateParams={handleUpdateParams}
+          onReset={handleReset}
         />
-      </div>
-    </div>
+      }
+      center={
+        <StructurePropertyCenterView
+          params={params}
+          chemistry={chemistry}
+          tick={timeline.tick}
+        />
+      }
+      right={<StructurePropertyRightPanel chemistry={chemistry} />}
+    />
   )
 }

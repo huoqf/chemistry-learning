@@ -17,7 +17,7 @@ const SKIP_SEGMENTS = ['__tests__']
 
 const RAW_STYLE_FONT_SIZE = /fontSize\s*:\s*\d+(?:\.\d+)?\b/g
 const RAW_JSX_FONT_SIZE = /\bfontSize\s*=\s*(?:\{\s*\d+(?:\.\d+)?\s*\}|["']\d+(?:\.\d+)?["'])/g
-const TINY_FONT_CALL = /(?:\b(?:font|designFont)\((\d+(?:\.\d+)?)\)|fontSize\s*[:=]\s*\{?\s*f\((\d+(?:\.\d+)?)\))/g
+const TINY_FONT_CALL = /(?:\b(?:font|designFont|svgFont)\((\d+(?:\.\d+)?)\)|fontSize\s*[:=]\s*\{?\s*f\((\d+(?:\.\d+)?)\))/g
 
 const MIN_SVG_DESIGN_FONT = 11
 const LEGACY_TARGET_DATE = '2027-03-31'
@@ -85,12 +85,9 @@ const LEGACY_DOUBLE_SCALE_ALLOWLIST = new Set([
   'src/features/electrochemical-twin/components/ElectrochemicalTwinCenterView.tsx',
   'src/features/element-periodic-property/components/ElementPeriodicCenterView.tsx',
   'src/features/experiment/reagent-step/components/ReagentStepCenterView.tsx',
-  'src/features/gas-chain/components/GasChainCenterView.tsx',
-  'src/features/inorganic-ion-matrix/IonMatrixCanvas.tsx',
   'src/features/organic-functional-matrix/OrganicFunctionalMatrixCanvas.tsx',
   'src/features/organic/mechanism/OrganicMechanismCanvas.tsx',
   'src/features/reaction-principle/hess-law/components/HessLawCenterView.tsx',
-  'src/features/structure-property-chain/components/StructurePropertyCenterView.tsx',
   'src/features/titration-balance/components/TitrationCenterView.tsx',
   'src/features/titration-error-purity/components/TitrationErrorCenterView.tsx',
 ])

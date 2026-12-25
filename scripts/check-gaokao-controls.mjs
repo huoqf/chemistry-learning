@@ -12,22 +12,14 @@ import { dirname, join, relative } from 'node:path'
 const ROOT = process.cwd()
 const FEATURES_DIR = join(ROOT, 'src', 'features')
 
-const LEGACY_NO_CONTROLS_ALLOWLIST = new Map([
-  ['src/features/gas-chain', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
-  ['src/features/industrial-flow', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
-  ['src/features/inorganic-ion-matrix', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
-])
+const LEGACY_NO_CONTROLS_ALLOWLIST = new Map([])
 
 const LEGACY_CIRCLED_LABEL_ALLOWLIST = new Set([])
 
 const LEGACY_NO_SHELL_ALLOWLIST = new Map([
   ['src/features/crystal-3d-split/Crystal3DSplitCanvas.tsx', '2027-03-31'],
   ['src/features/flash-cards/FlashCardCanvas.tsx', '2027-03-31'],
-  ['src/features/gas-chain/GasChainCanvas.tsx', '2027-03-31'],
-  ['src/features/industrial-flow/IndustrialFlowCanvas.tsx', '2027-03-31'],
-  ['src/features/inorganic-ion-matrix/IonMatrixCanvas.tsx', '2027-03-31'],
   ['src/features/organic-functional-matrix/OrganicFunctionalMatrixCanvas.tsx', '2027-03-31'],
-  ['src/features/structure-property-chain/StructurePropertyChainCanvas.tsx', '2027-03-31'],
   ['src/features/titration-balance/TitrationBalanceCanvas.tsx', '2027-03-31'],
   ['src/features/titration-error-purity/TitrationErrorPurityCanvas.tsx', '2027-03-31'],
   ['src/features/vsepr-hybrid-3d/VseprHybrid3DCanvas.tsx', '2027-03-31'],

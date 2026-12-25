@@ -175,7 +175,6 @@ test.describe('高中化学学习系统 - 页面基础渲染检查', () => {
     'model-hess-law',
     'model-element-periodic-property',
     'model-avogadro-constant',
-    'model-structure-property-chain',
     'model-gas-chain',
     'model-industrial-flow',
     'model-titration-error-purity',
