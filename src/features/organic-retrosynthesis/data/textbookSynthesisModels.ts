@@ -77,7 +77,7 @@ export const MODEL_TEXTBOOK_ESTER_ROUTE: RetrosynthesisModelData = {
       products: [{ name: '乙醇', formula: 'CH₃CH₂OH' }],
       reagents: '催化剂 / 加热、加压',
       stepFormulaLatex:
-        '\\mathrm{CH_2=CH_2 + H_2O} \\xrightarrow{\\text{催化剂},\\,\\Delta} \\mathrm{CH_3CH_2OH}',
+        '\\mathrm{CH_2=CH_2 + H_2O} \\xrightarrow{\\text{催化剂},\\,\\text{加热、加压}} \\mathrm{CH_3CH_2OH}',
       protectionStatus: { isProtected: false },
       cutBond: null,
       atomEconomy: 100.0,

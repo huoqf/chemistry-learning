@@ -117,7 +117,7 @@ export interface ViewportInfo {
 
   /**
    * 设计坐标系专用字号函数（用于 `<g transform={vp.transform}>` 内部，彻底消除 `scale²` 二次缩水与 16px 封顶）。
-   * 最终屏幕真实字号保证落在 [11.5, 26] px 范围内。
+   * 最终屏幕真实字号由 SVG_FONT_BOUNDS 约束在 [minScreenPx, maxScreenPx] px 范围内（保序等效缩放，避免小屏压平层级）。
    */
   designFont: (designPx: number) => number
 
