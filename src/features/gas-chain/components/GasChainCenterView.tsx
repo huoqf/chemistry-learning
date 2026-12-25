@@ -16,7 +16,7 @@ import {
   SafetyBottleApparatus,
   WaterDisplacementCollectionApparatus,
 } from '@/components/Chemistry'
-import { useAnimationViewport, useSceneScale } from '@/hooks'
+import { useAnimationViewport } from '@/hooks'
 import { useAnimationFrame } from '@/utils/animation'
 import {
   CANVAS_PRESETS,
@@ -72,12 +72,6 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
   // 1. 视口与比例尺设置
   const { containerRef, canvasSize, vp } = useAnimationViewport({
     preset: CANVAS_PRESETS.full,
-  })
-
-  useSceneScale({
-    vp,
-    preset: CANVAS_PRESETS.full,
-    anchor: 'center',
   })
 
   const baseY = 480

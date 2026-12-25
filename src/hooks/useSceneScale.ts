@@ -35,13 +35,19 @@ type VectorType = string
 
 // ─── 类型 ──────────────────────────────────────────────────────────────────
 
-export interface UseSceneScaleOptions {
+interface UseSceneScaleBaseOptions {
   vp: ViewportInfo
   preset: CanvasPreset
+  /** 矢量归一化上限（设计坐标单位），不传则自动计算 */
+  refMagnitudes?: Partial<Record<VectorType, number>>
+  maxVectorLength?: number
+  /** 中心区域布局模式，影响 maxVectorLength 默认值 */
+  centerLayout?: 'splitH' | 'splitV'
+  /** 标记非等比缩放是设计需求 */
+  intentionalNonUniformScale?: boolean
+}
 
-  anchor: 'viewport' | 'center' | 'design' | 'custom'
-
-  // ── center 模式 ──
+interface UseSceneScaleCenterScaleProps {
   /** 设计坐标比例（design-unit / domain-unit），anchor='center' 时必填 */
   scaleDesign?: number
   /** @deprecated 用 scaleDesign */
@@ -60,8 +66,29 @@ export interface UseSceneScaleOptions {
   centerX?: number
   /** centerSource === 'custom' 时的中心 Y（设计坐标） */
   centerY?: number
+  worldWidth?: never
+  physicsWidth?: never
+  worldHeight?: never
+  physicsHeight?: never
+  customScaleX?: never
+  customScaleY?: never
+  customOriginX?: never
+  customOriginY?: never
+  originSource?: never
+  originX?: never
+  originY?: never
+}
 
-  // ── viewport / design 模式 ──
+type UseSceneScaleCenterOptions = UseSceneScaleBaseOptions & {
+  anchor: 'center'
+} & (
+  | (UseSceneScaleCenterScaleProps & { scaleDesign: number })
+  | (UseSceneScaleCenterScaleProps & { physicsScaleDesign: number })
+  | (UseSceneScaleCenterScaleProps & { scaleDesignX: number; scaleDesignY: number })
+  | (UseSceneScaleCenterScaleProps & { physicsScaleDesignX: number; physicsScaleDesignY: number })
+)
+
+interface UseSceneScaleViewportBaseProps {
   /** 场景域宽度，anchor='viewport'|'design' 时必填 */
   worldWidth?: number
   /** @deprecated 用 worldWidth */
@@ -70,34 +97,66 @@ export interface UseSceneScaleOptions {
   worldHeight?: number
   /** @deprecated 用 worldHeight */
   physicsHeight?: number
-
-  // ── custom 模式 ──
-  /** anchor === 'custom' 时必填 */
-  customScaleX?: number
-  /** anchor === 'custom' 时必填 */
-  customScaleY?: number
-  /** anchor === 'custom' 时必填（设计坐标） */
-  customOriginX?: number
-  /** anchor === 'custom' 时必填（设计坐标） */
-  customOriginY?: number
-
-  // ── viewport / design 模式：场景原点位置 ──
   /** 原点位置，默认 'bottomLeft' */
   originSource?: 'topLeft' | 'bottomLeft' | 'center' | 'custom'
   /** originSource === 'custom' 时的原点 X（设计坐标） */
   originX?: number
   /** originSource === 'custom' 时的原点 Y（设计坐标） */
   originY?: number
-
-  // ── 公共 ──
-  refMagnitudes?: Partial<Record<VectorType, number>>
-  /** 矢量归一化上限（设计坐标单位），不传则自动计算 */
-  maxVectorLength?: number
-  /** 中心区域布局模式，影响 maxVectorLength 默认值 */
-  centerLayout?: 'splitH' | 'splitV'
-  /** 标记非等比缩放是设计需求 */
-  intentionalNonUniformScale?: boolean
+  scaleDesign?: never
+  physicsScaleDesign?: never
+  scaleDesignX?: never
+  physicsScaleDesignX?: never
+  scaleDesignY?: never
+  physicsScaleDesignY?: never
+  centerSource?: never
+  centerX?: never
+  centerY?: never
+  customScaleX?: never
+  customScaleY?: never
+  customOriginX?: never
+  customOriginY?: never
 }
+
+type UseSceneScaleViewportOptions = UseSceneScaleBaseOptions & {
+  anchor: 'viewport' | 'design'
+} & (
+  | (UseSceneScaleViewportBaseProps & { worldWidth: number; worldHeight: number })
+  | (UseSceneScaleViewportBaseProps & { physicsWidth: number; physicsHeight: number })
+)
+
+type UseSceneScaleCustomOptions = UseSceneScaleBaseOptions & {
+  anchor: 'custom'
+  /** anchor === 'custom' 时必填 */
+  customScaleX: number
+  /** anchor === 'custom' 时必填 */
+  customScaleY: number
+  /** anchor === 'custom' 时必填（设计坐标） */
+  customOriginX: number
+  /** anchor === 'custom' 时必填（设计坐标） */
+  customOriginY: number
+  scaleDesign?: never
+  physicsScaleDesign?: never
+  scaleDesignX?: never
+  physicsScaleDesignX?: never
+  scaleDesignY?: never
+  physicsScaleDesignY?: never
+  centerSource?: never
+  centerX?: never
+  centerY?: never
+  worldWidth?: never
+  physicsWidth?: never
+  worldHeight?: never
+  physicsHeight?: never
+  originSource?: never
+  originX?: never
+  originY?: never
+}
+
+export type UseSceneScaleOptions =
+  | UseSceneScaleCenterOptions
+  | UseSceneScaleViewportOptions
+  | UseSceneScaleCustomOptions
 
 // ─── Hook ──────────────────────────────────────────────────────────────────
 

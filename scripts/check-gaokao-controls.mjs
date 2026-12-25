@@ -16,10 +16,22 @@ const LEGACY_NO_CONTROLS_ALLOWLIST = new Map([
   ['src/features/gas-chain', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/industrial-flow', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
   ['src/features/inorganic-ion-matrix', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
-  ['src/features/organic-retrosynthesis', { reason: '存量母题待接入 GaokaoModelShell + useGaokaoTimeline', targetDate: '2027-03-31' }],
 ])
 
 const LEGACY_CIRCLED_LABEL_ALLOWLIST = new Set([])
+
+const LEGACY_NO_SHELL_ALLOWLIST = new Map([
+  ['src/features/crystal-3d-split/Crystal3DSplitCanvas.tsx', '2027-03-31'],
+  ['src/features/flash-cards/FlashCardCanvas.tsx', '2027-03-31'],
+  ['src/features/gas-chain/GasChainCanvas.tsx', '2027-03-31'],
+  ['src/features/industrial-flow/IndustrialFlowCanvas.tsx', '2027-03-31'],
+  ['src/features/inorganic-ion-matrix/IonMatrixCanvas.tsx', '2027-03-31'],
+  ['src/features/organic-functional-matrix/OrganicFunctionalMatrixCanvas.tsx', '2027-03-31'],
+  ['src/features/structure-property-chain/StructurePropertyChainCanvas.tsx', '2027-03-31'],
+  ['src/features/titration-balance/TitrationBalanceCanvas.tsx', '2027-03-31'],
+  ['src/features/titration-error-purity/TitrationErrorPurityCanvas.tsx', '2027-03-31'],
+  ['src/features/vsepr-hybrid-3d/VseprHybrid3DCanvas.tsx', '2027-03-31'],
+])
 
 const FRAME_HOOK_RE = /\b(useAnimationFrame|useSimulationFrame|useGaokaoTimeline)\b/
 const CONTROLS_RE = /\bAnimationControls\b/
@@ -80,7 +92,29 @@ for (const file of allFeatureFiles.filter((f) => f.endsWith('LeftPanel.tsx'))) {
   })
 }
 
-if (controlViolations.length > 0 || circledViolations.length > 0) {
+const noShellViolations = []
+for (const file of allFeatureFiles.filter((f) => f.endsWith('Canvas.tsx'))) {
+  const relPath = relative(ROOT, file).replaceAll('\\', '/')
+  if (LEGACY_NO_SHELL_ALLOWLIST.has(relPath)) continue
+  const content = readFileSync(file, 'utf8')
+  if (content.includes('<GaokaoToolHeader') && !content.includes('<GaokaoModelShell')) {
+    noShellViolations.push(relPath)
+  }
+}
+
+const today = new Date().toISOString().slice(0, 10)
+for (const [dir, entry] of LEGACY_NO_CONTROLS_ALLOWLIST) {
+  if (entry.targetDate && entry.targetDate < today) {
+    console.warn(`⚠️  LEGACY_NO_CONTROLS_ALLOWLIST 已过期: ${dir} (targetDate: ${entry.targetDate})`)
+  }
+}
+for (const [file, targetDate] of LEGACY_NO_SHELL_ALLOWLIST) {
+  if (targetDate && targetDate < today) {
+    console.warn(`⚠️  LEGACY_NO_SHELL_ALLOWLIST 已过期: ${file} (targetDate: ${targetDate})`)
+  }
+}
+
+if (controlViolations.length > 0 || circledViolations.length > 0 || noShellViolations.length > 0) {
   if (controlViolations.length > 0) {
     console.error('❌ Gaokao model missing AnimationControls / GaokaoModelShell playback:')
     for (const v of controlViolations) {
@@ -93,9 +127,15 @@ if (controlViolations.length > 0 || circledViolations.length > 0) {
       console.error(`  ${v.file}:${v.line}  ${v.text}`)
     }
   }
+  if (noShellViolations.length > 0) {
+    console.error('❌ Gaokao *Canvas.tsx renders <GaokaoToolHeader> directly without <GaokaoModelShell>:')
+    for (const v of noShellViolations) {
+      console.error(`  ${v}`)
+    }
+  }
   process.exit(1)
 }
 
 console.log(
-  `✅ Gaokao-controls check passed: checked ${canvasRoots.size} canvas modules (${LEGACY_NO_CONTROLS_ALLOWLIST.size} legacy allowlisted).`,
+  `✅ Gaokao-controls check passed: checked ${canvasRoots.size} canvas modules (${LEGACY_NO_CONTROLS_ALLOWLIST.size} legacy no-controls, ${LEGACY_NO_SHELL_ALLOWLIST.size} legacy no-shell allowlisted).`,
 )

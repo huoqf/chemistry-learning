@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSimulationFrame } from '@/utils/animation'
+import type { AnimationStage } from '@/components/UI'
+import type { GaokaoPlaybackConfig } from '@/components/Layout/GaokaoModelShell'
 
 export interface UseGaokaoTimelineOptions {
   /** 时间轴总时长（秒），默认 20 */
@@ -168,5 +170,58 @@ export function useGaokaoTimeline(options: UseGaokaoTimelineOptions = {}): Gaoka
     restartFromZero,
     resetAllPlayback,
     handleTimeChange,
+  }
+}
+
+export interface BuildGaokaoPlaybackOptions {
+  controlsMode?: GaokaoPlaybackConfig['controlsMode']
+  stages?: AnimationStage[]
+  equilibriumReached?: boolean
+  showStepButtons?: boolean
+  progressText?: string
+  /**
+   * 复位按钮语义（互斥，杜绝同时出现“重置”与“重播”双按钮）：
+   * - `'reset'`（默认）：归零并暂停
+   * - `'replay'`：归零并立即重播
+   */
+  resetAction?: 'reset' | 'replay'
+  onReset?: () => void
+}
+
+/**
+ * buildGaokaoPlayback — 高考母题播控配置标准工厂函数
+ *
+ * 将 `useGaokaoTimeline` 一行映射为 `GaokaoModelShell` 所需的 `playback` 对象，
+ * 从源头保证全站母题播控行为与按钮语义一致。
+ */
+export function buildGaokaoPlayback(
+  timeline: GaokaoTimelineResult,
+  options: BuildGaokaoPlaybackOptions = {},
+): GaokaoPlaybackConfig {
+  const {
+    controlsMode = 'timed',
+    stages,
+    equilibriumReached,
+    showStepButtons = Boolean(stages && stages.length > 0),
+    progressText,
+    resetAction = 'reset',
+    onReset = timeline.handleReset,
+  } = options
+
+  return {
+    controlsMode,
+    isPlaying: timeline.isPlaying,
+    speed: timeline.speed,
+    time: timeline.animTime,
+    maxTime: timeline.maxTime,
+    stages,
+    equilibriumReached,
+    showStepButtons,
+    progressText,
+    onPlayPause: timeline.handlePlayPause,
+    onReset,
+    ...(resetAction === 'replay' ? { onReplay: timeline.restartFromZero } : {}),
+    onSpeedChange: timeline.setSpeed,
+    onTimeChange: timeline.handleTimeChange,
   }
 }

@@ -245,6 +245,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               checked={(params[control.key] ?? control.falseValue ?? 0) === (control.trueValue ?? 1)}
               onChange={(checked) => handleToggleChange(control, checked)}
               disabled={disabled}
+              ariaLabel={typeof control.label === 'string' ? control.label : control.key}
             />
           </div>
         )
@@ -326,6 +327,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               checked={storeStates?.[control.stateKey] ?? false}
               onChange={() => handler?.()}
               disabled={disabled || !handler}
+              ariaLabel={typeof control.label === 'string' ? control.label : control.storeKey}
             />
           </div>
         )

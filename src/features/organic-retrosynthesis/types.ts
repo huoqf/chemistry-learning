@@ -1,63 +1,115 @@
 export type RetrosynthesisModelId =
-  | 'aspirin-benorilate'
-  | 'diels-alder-acetal'
+  | 'textbook-ester-route'
   | 'double-bond-protection'
+  | 'phenol-protection-oxidation'
+  | 'cyano-chain-extension'
   | 'carbon-carbon-builder'
+  | 'diels-alder-acetal'
 
-export type SynthesisMode = 'retrosynthetic' | 'forward' | 'protection-breakdown'
+export type StepPhase =
+  | 'retro-cut'
+  | 'protect'
+  | 'transform'
+  | 'deprotect'
+  | 'assemble'
 
-export interface FunctionalGroupBadge {
-  name: string
+export type StructureKey =
+  | 'diethyl-oxalate'
+  | 'oxalic-acid'
+  | 'ethanol'
+  | 'ethylene'
+  | 'dibromoethane'
+  | 'ethylene-glycol'
+  | 'glyoxal'
+  | 'butenediol'
+  | 'chlorobutanediol'
+  | 'chlorobutanedioic'
+  | 'maleic-acid'
+  | 'p-cresol'
+  | 'acetic-anhydride'
+  | 'p-cresyl-acetate'
+  | 'p-acetoxybenzoic'
+  | 'p-hydroxybenzoic'
+  | 'succinic-acid'
+  | 'succinonitrile'
+  | 'chalcone'
+  | 'benzaldehyde'
+  | 'acetophenone'
+  | 'aldol-intermediate'
+  | 'butadiene'
+  | 'methyl-oxobutenoate'
+  | 'cyclohexene-formyl-ester'
+  | 'acetal-protected-ester'
+  | 'cyclohexene-formyl-alcohol'
+
+export interface ReactionVisualSpecies {
+  structureKey: StructureKey
+  label: string
   formula: string
-  color: 'red' | 'blue' | 'emerald' | 'amber' | 'purple'
-  isReacting?: boolean
+  coeff?: string
   isProtected?: boolean
+  isTarget?: boolean
+  highlightGroup?: string
 }
 
-export interface SvgMoleculeNode {
-  id: string
+export interface ReactionVisualSpec {
+  arrowType: 'retro' | 'forward' | 'reversible'
+  arrowTop: string
+  arrowBottom: string
+  /** 是否触发断键分离动画（逆推切断步） */
+  showCleavage?: boolean
+  /** 是否触发保护盾“上锁”动画（官能团保护步） */
+  showShieldLock?: boolean
+  /** 是否触发保护盾“解锁”动画（脱保护复原步） */
+  showShieldUnlock?: boolean
+  reactants: ReactionVisualSpecies[]
+  products: ReactionVisualSpecies[]
+}
+
+export interface RouteChainNode {
   label: string
   formula: string
-  x: number
-  y: number
-  role: 'TM' | 'precursor' | 'reagent' | 'protected' | 'intermediate'
-  badge?: string
+  reagentAbove?: string
+  reagentBelow?: string
+  stepIndex: number
+  isProtected?: boolean
   isTarget?: boolean
-  isProtectedGroup?: boolean
-  synthonCharge?: 'δ+' | 'δ-' | '+ (亲电)' | '- (亲核)'
-  functionalGroups?: FunctionalGroupBadge[]
 }
 
-export interface SvgConnection {
-  from: string
-  to: string
-  label: string
-  isDisconnection?: boolean // 是否为逆合成切断 (✂)
-  isProtectionShield?: boolean // 是否为保护盾牌
+export interface ModelFormulaItem {
+  name: string
+  latex: string
   condition?: string
+  note?: string
+  level?: 'core' | 'important' | 'derived' | 'supplementary'
 }
 
-export interface SynthonPair {
-  electrophilicSynthon: string // 亲电合成子 (如 [Ar-CO]+)
-  nucleophilicSynthon: string  // 亲核合成子 (如 [Ar'-O]-)
-  electrophilicReagent: string // 实际亲电等价物 (如 乙酰水杨酸酰氯/酸酐)
-  nucleophilicReagent: string  // 实际亲核等价物 (如 对乙酰氨基酚)
+export interface ModelGaokaoPoint {
+  text: string
+  importance: 'gaokao' | 'hard' | 'core' | 'basic' | 'extend'
 }
 
-export interface SideReactionContrast {
-  riskTitle: string
-  crashCondition: string
-  byproductDesc: string
-  explanation: string
+export interface ModelWarningItem {
+  text: string
+  level: 'info' | 'warning' | 'danger'
+}
+
+export interface TeachingPromptData {
+  condition: string
+  questions: string[]
+  observation: string
 }
 
 export interface RetrosynthesisStep {
   stepIndex: number
+  stepPhase: StepPhase
+  stageLabel: string
   title: string
   description: string
   reactants: Array<{ name: string; formula: string }>
   products: Array<{ name: string; formula: string }>
   reagents: string
+  stepFormulaLatex: string
   protectionStatus: {
     isProtected: boolean
     protectedGroup?: string
@@ -68,29 +120,25 @@ export interface RetrosynthesisStep {
   cutBond: {
     bondType: string
     positionDesc: string
-    retroSynthon: string
+    retroResult: string
   } | null
-  synthonPair?: SynthonPair
-  sideReactionContrast?: SideReactionContrast
-  atomEconomy: number // 原子利用率 %
-  fgiType: string // 官能团转换类型 (FGI)
-  nodes: SvgMoleculeNode[]
-  connections: SvgConnection[]
+  atomEconomy: number | null
+  atomEconomyLabel?: string
+  atomEconomyNote?: string
+  reactionVisual: ReactionVisualSpec
 }
 
 /**
- * 内容归属层级（三层判别，取代原先笼统的"超纲"标签）：
- * - `textbook`  教材主线：人教版选择性必修3 正文要求，必须掌握
- * - `info-item` 信息题素材：教材未作要求，但高考常以"给出信息"的方式考查
- * - `beyond`    超纲：大学有机合成学派表述，高考至多作背景名词，不作考点
+ * 内容归属层级（三层判别）：
+ * - `textbook`  教材主线：人教版选择性必修3 正文要求，必学必考
+ * - `info-item` 信息题素材：教材未作正文要求，但高考常以“给出信息”方式考查
+ * - `beyond`    超纲：大学有机合成表述，不作考点
  */
 export type SyllabusTierLevel = 'textbook' | 'info-item' | 'beyond'
 
 export interface SyllabusTier {
   level: SyllabusTierLevel
-  /** 该层覆盖的技法要点，左屏按层分行展示 */
   techniques: string[]
-  /** 归属依据：教材位置或命题依据 */
   basis: string
 }
 
@@ -101,38 +149,47 @@ export interface ProtectionCheatItem {
   tolerance: string
   deprotection: string
   examTip: string
-  /** 本条保护基策略的教材层级归属 */
+  syllabusTier: SyllabusTierLevel
+}
+
+export interface BenzeneDirectingRuleItem {
+  route: string
+  order: string
+  reason: string
   syllabusTier: SyllabusTierLevel
 }
 
 export interface RetrosynthesisModelData {
   id: RetrosynthesisModelId
+  shortName: string
   title: string
   subtitle: string
   targetMolecule: string
   targetFormula: string
-  /**
-   * 整体难度档。注意：本模块的合成策略横跨三个层级（教材主线 / 信息题素材 / 超纲），
-   * 该字段只反映整体难度感；"哪一条是必学、哪一条只需读懂信息"必须看 `syllabusTiers`。
-   */
-  difficulty: '基础' | '中等' | '信息题拓展'
-  /**
-   * 内容三层画像：哪些属人教版选择性必修3 教材主线、哪些只需作为信息题读懂、
-   * 哪些是大学术语不作考点。顺序固定 textbook → info-item → beyond，左屏据此分层提示。
-   */
+  difficulty: '教材主线' | '高频综合' | '信息题迁移'
   syllabusTiers: SyllabusTier[]
   description: string
   coreStrategy: string
   steps: RetrosynthesisStep[]
-  protectionKeyPoints: string[]
-  unprotectedCrashDemo?: {
+  routeChain: RouteChainNode[]
+  /** 是否采用乙烯双支线汇合树状总览布局（如乙二酸二乙酯） */
+  convergentTree?: boolean
+  extraFormulas: ModelFormulaItem[]
+  gaokaoPoints: ModelGaokaoPoint[]
+  warnings: ModelWarningItem[]
+  mnemonic: string
+  teachingPrompt: TeachingPromptData
+  unprotectedCrashDemo: {
     warningTitle: string
     consequence: string
     solution: string
   }
-  infoReaction?: {
-    name: string
-    equation: string
-    mechanismDesc: string
-  }
+}
+
+export const STEP_PHASE_LABEL: Record<StepPhase, string> = {
+  'retro-cut': '逆推切断',
+  protect: '官能团保护',
+  transform: '核心转化',
+  deprotect: '脱保护复原',
+  assemble: '正向组装',
 }

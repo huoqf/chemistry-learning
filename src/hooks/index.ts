@@ -26,5 +26,9 @@ export { useTimedPulse } from './useTimedPulse'
 
 export { useRadioGroup } from './useRadioGroup'
 
-export { useGaokaoTimeline } from './useGaokaoTimeline'
-export type { UseGaokaoTimelineOptions, GaokaoTimelineResult } from './useGaokaoTimeline'
+export { useGaokaoTimeline, buildGaokaoPlayback } from './useGaokaoTimeline'
+export type {
+  UseGaokaoTimelineOptions,
+  GaokaoTimelineResult,
+  BuildGaokaoPlaybackOptions,
+} from './useGaokaoTimeline'

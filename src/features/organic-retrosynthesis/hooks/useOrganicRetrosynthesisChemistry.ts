@@ -1,101 +1,167 @@
 import { useState, useCallback, useMemo } from 'react'
+import { useGaokaoTimeline } from '@/hooks'
+import type { AnimationStage } from '@/components/UI'
 import type {
   RetrosynthesisModelId,
-  SynthesisMode,
   RetrosynthesisModelData,
   RetrosynthesisStep,
 } from '../types'
 import {
   RETRO_MODELS_DATA,
   GAOKAO_PROTECTION_CHEAT_SHEET,
+  BENZENE_DIRECTING_RULES,
 } from '../data/retrosynthesisData'
 
-export function useOrganicRetrosynthesisChemistry() {
-  const [modelId, setModelId] = useState<RetrosynthesisModelId>('aspirin-benorilate')
-  const [synthesisMode, setSynthesisMode] = useState<SynthesisMode>('retrosynthetic')
-  const [currentStepIndex, setCurrentStepIndex] = useState<number>(0)
-  const [isPlaying, setIsPlaying] = useState<boolean>(false)
-  const [playbackSpeed, setPlaybackSpeed] = useState<number>(1)
-  const [showCrashContrast, setShowCrashContrast] = useState<boolean>(false)
+const SECONDS_PER_STEP = 4
 
-  // 1. 获取当前母题模型数据
+export function useOrganicRetrosynthesisChemistry(active = true) {
+  const [modelId, setModelId] = useState<RetrosynthesisModelId>('textbook-ester-route')
+  const [showCrashContrast, setShowCrashContrast] = useState<boolean>(false)
+  const [showCheatSheet, setShowCheatSheet] = useState<boolean>(false)
+  const [quizMaskMode, setQuizMaskModeRaw] = useState<boolean>(false)
+  const [revealedIndices, setRevealedIndices] = useState<number[]>([])
+
   const currentModel: RetrosynthesisModelData = useMemo(() => {
-    return RETRO_MODELS_DATA[modelId] || RETRO_MODELS_DATA['aspirin-benorilate']
+    return RETRO_MODELS_DATA[modelId] || RETRO_MODELS_DATA['textbook-ester-route']
   }, [modelId])
 
-  // 2. 总步数与当前步数据
   const totalSteps = currentModel.steps.length
+  const maxTime = totalSteps * SECONDS_PER_STEP
+
+  const timeline = useGaokaoTimeline({
+    maxTime,
+    initialTime: 0,
+    autoPlay: true,
+    active,
+    loop: false,
+    phaseRate: 0.45,
+    resetKey: modelId,
+  })
+
+  const currentStepIndex = Math.min(
+    totalSteps - 1,
+    Math.floor(timeline.animTime / SECONDS_PER_STEP),
+  )
+
+  const stepProgress = Math.min(
+    1,
+    Math.max(0, (timeline.animTime - currentStepIndex * SECONDS_PER_STEP) / SECONDS_PER_STEP),
+  )
+
   const currentStep: RetrosynthesisStep = useMemo(() => {
     return currentModel.steps[currentStepIndex] || currentModel.steps[0]
   }, [currentModel, currentStepIndex])
 
-  // 3. 模型切换、视角协同与状态重置
-  const selectModel = useCallback((id: RetrosynthesisModelId) => {
-    setModelId(id)
-    setSynthesisMode('retrosynthetic')
-    setCurrentStepIndex(0)
-    setIsPlaying(false)
-    setShowCrashContrast(false)
-  }, [])
-
-  const changeSynthesisMode = useCallback(
-    (mode: SynthesisMode) => {
-      setSynthesisMode(mode)
-      setIsPlaying(false)
-      if (mode === 'retrosynthetic') {
-        setCurrentStepIndex(0)
-      } else if (mode === 'protection-breakdown') {
-        const protIdx = currentModel.steps.findIndex((s) => s.protectionStatus?.isProtected)
-        setCurrentStepIndex(protIdx >= 0 ? protIdx : Math.min(1, totalSteps - 1))
-      } else {
-        const firstForwardIdx = currentModel.steps.findIndex(
-          (s) => !(s.cutBond && s.nodes.some((n) => n.isTarget))
-        )
-        setCurrentStepIndex(firstForwardIdx >= 0 ? firstForwardIdx : 0)
-      }
-    },
-    [currentModel, totalSteps]
+  const stages: AnimationStage[] = useMemo(
+    () =>
+      currentModel.steps.map((st, idx) => ({
+        time: idx * SECONDS_PER_STEP,
+        label: st.stageLabel,
+      })),
+    [currentModel],
   )
 
-  // 4. 步骤控制
-  const handleNextStep = useCallback(() => {
-    setCurrentStepIndex((prev) => {
-      if (prev < totalSteps - 1) {
-        return prev + 1
-      }
-      return 0
-    })
-  }, [totalSteps])
-
-  const handlePrevStep = useCallback(() => {
-    setCurrentStepIndex((prev) => (prev > 0 ? prev - 1 : 0))
-  }, [])
-
-  const handleResetStep = useCallback(() => {
-    setCurrentStepIndex(0)
-    setIsPlaying(false)
+  const selectModel = useCallback((id: RetrosynthesisModelId) => {
+    setModelId(id)
     setShowCrashContrast(false)
+    setShowCheatSheet(false)
+    setRevealedIndices([])
   }, [])
+
+  const setQuizMaskMode = useCallback((val: boolean) => {
+    setQuizMaskModeRaw(val)
+    setRevealedIndices([])
+    if (val) setShowCheatSheet(false)
+  }, [])
+
+  const toggleCrashContrast = useCallback(
+    (next?: boolean) => {
+      const target = typeof next === 'boolean' ? next : !showCrashContrast
+      setShowCrashContrast(target)
+      if (target) setShowCheatSheet(false)
+    },
+    [showCrashContrast],
+  )
+
+  const toggleCheatSheet = useCallback(
+    (next?: boolean) => {
+      const target = typeof next === 'boolean' ? next : !showCheatSheet
+      setShowCheatSheet(target)
+      if (target) setShowCrashContrast(false)
+    },
+    [showCheatSheet],
+  )
+
+  const toggleQuizMaskMode = useCallback(
+    (next?: boolean) => {
+      const target = typeof next === 'boolean' ? next : !quizMaskMode
+      setQuizMaskModeRaw(target)
+      setRevealedIndices([])
+      if (target) setShowCheatSheet(false)
+    },
+    [quizMaskMode],
+  )
+
+  const toggleRevealIndex = useCallback((idx: number) => {
+    setRevealedIndices((prev) =>
+      prev.includes(idx) ? prev.filter((item) => item !== idx) : [...prev, idx],
+    )
+  }, [])
+
+  const revealAllMask = useCallback(() => {
+    setRevealedIndices(currentModel.routeChain.map((_, i) => i))
+  }, [currentModel])
+
+  const jumpToStep = useCallback(
+    (idx: number) => {
+      const clamped = Math.min(totalSteps - 1, Math.max(0, idx))
+      timeline.handleTimeChange(clamped * SECONDS_PER_STEP + 0.01)
+      if (!timeline.isPlaying) {
+        timeline.handlePlayPause()
+      }
+    },
+    [totalSteps, timeline],
+  )
+
+  const handleReset = useCallback(() => {
+    timeline.handleReset()
+    setShowCrashContrast(false)
+  }, [timeline])
+
+  const resetAll = useCallback(() => {
+    setShowCrashContrast(false)
+    setShowCheatSheet(false)
+    setQuizMaskModeRaw(false)
+    setRevealedIndices([])
+    timeline.resetAllPlayback()
+  }, [timeline])
 
   return {
     modelId,
     selectModel,
-    synthesisMode,
-    setSynthesisMode: changeSynthesisMode,
     currentModel,
     currentStepIndex,
-    setCurrentStepIndex,
     currentStep,
     totalSteps,
-    isPlaying,
-    setIsPlaying,
-    playbackSpeed,
-    setPlaybackSpeed,
+    stepProgress,
+    stages,
+    timeline,
+    jumpToStep,
+    handleReset,
+    resetAll,
     showCrashContrast,
     setShowCrashContrast,
-    handleNextStep,
-    handlePrevStep,
-    handleResetStep,
+    toggleCrashContrast,
+    showCheatSheet,
+    setShowCheatSheet,
+    toggleCheatSheet,
+    quizMaskMode,
+    setQuizMaskMode,
+    toggleQuizMaskMode,
+    revealedIndices,
+    toggleRevealIndex,
+    revealAllMask,
     cheatSheet: GAOKAO_PROTECTION_CHEAT_SHEET,
+    benzeneDirectingRules: BENZENE_DIRECTING_RULES,
   }
 }

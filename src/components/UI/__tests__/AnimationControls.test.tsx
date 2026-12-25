@@ -195,6 +195,8 @@ describe('AnimationControls 化学分阶段播放控制测试', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '从头重播' }))
     expect(onReplay).toHaveBeenCalledTimes(1)
+    // 互斥防呆：传入 onReplay 时不再同时渲染独立的“重置”图标按钮
+    expect(screen.queryByRole('button', { name: '重置' })).toBeNull()
     expect(screen.getByText('已填充 12 / 24 e⁻')).toBeInTheDocument()
   })
 })

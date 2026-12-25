@@ -33,6 +33,7 @@
  * ```
  */
 import { useMemo } from 'react'
+import { SVG_TEXT_ROLE, SVG_FONT_BOUNDS, type SvgTextRole } from '@/theme'
 import type { CanvasSize } from './useCanvasSize'
 
 export interface ViewportOptions {
@@ -113,6 +114,17 @@ export interface ViewportInfo {
    * letterbox 时为负值，用于 edge-to-edge 元素的起始 y。
    */
   designTop: number
+
+  /**
+   * 设计坐标系专用字号函数（用于 `<g transform={vp.transform}>` 内部，彻底消除 `scale²` 二次缩水与 16px 封顶）。
+   * 最终屏幕真实字号保证落在 [11.5, 26] px 范围内。
+   */
+  designFont: (designPx: number) => number
+
+  /**
+   * 语义角色字号函数（直接取 `SVG_TEXT_ROLE` 并走 `designFont` 换算）。
+   */
+  svgFont: (role: SvgTextRole) => number
 }
 
 export function useViewport(
@@ -153,6 +165,20 @@ export function useViewport(
     const ty = visibleY + (visibleH - designHeight * scale) / 2
     const transform = `translate(${tx} ${ty}) scale(${scale})`
 
+    const safeScale = scale > 0.05 ? scale : 1
+    const effScale = Math.min(
+      SVG_FONT_BOUNDS.maxEffectiveScale,
+      Math.max(SVG_FONT_BOUNDS.minEffectiveScale, safeScale),
+    )
+    const designFont = (designPx: number) => {
+      const screenPx = Math.min(
+        SVG_FONT_BOUNDS.maxScreenPx,
+        Math.max(SVG_FONT_BOUNDS.minScreenPx, designPx * effScale),
+      )
+      return Number((screenPx / safeScale).toFixed(2))
+    }
+    const svgFont = (role: SvgTextRole) => designFont(SVG_TEXT_ROLE[role])
+
     return {
       visibleX,
       visibleY,
@@ -168,6 +194,8 @@ export function useViewport(
       designVisibleH: visibleH / scale,
       designLeft: -tx / scale,
       designTop: -ty / scale,
+      designFont,
+      svgFont,
     }
   }, [
     canvas.width,

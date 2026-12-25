@@ -111,6 +111,24 @@ export const FONT = {
   bodySize:         13,   // 正文字体
 };
 
+/** SVG 语义字号阶梯（配合 vp.svgFont / vp.designFont 使用，避免手拍过小字号） */
+export const SVG_TEXT_ROLE = {
+  title:    19,   // 场景主标题
+  subtitle: 14,   // 副标题 / 步骤标题
+  label:    13.5, // 物种名称 / 主要标注
+  formula:  13,   // 化学式 / 条件公式
+  caption:  11.5, // 次要注解 / 脚标（屏幕可读下限）
+} as const;
+export type SvgTextRole = keyof typeof SVG_TEXT_ROLE;
+
+/** SVG 屏幕字号保序等效缩放边界（由 useViewport.designFont 统一消费，避免小屏/大屏压平层级） */
+export const SVG_FONT_BOUNDS = {
+  minScreenPx:       10.6,
+  maxScreenPx:       28,
+  minEffectiveScale: 0.93,
+  maxEffectiveScale: 1.35,
+} as const;
+
 // ─── 虚线 (Dash Pattern) ────────────────────────────────────────────────────
 export const DASH = {
   reference:        [6, 4],   // 参考线
@@ -314,6 +332,7 @@ export const CANVAS_STYLE = {
   OBJECT,
   PARTICLE,
   FONT,
+  SVG_TEXT_ROLE,
   DASH,
   LAYER_Z,
   SVG_ATTR,

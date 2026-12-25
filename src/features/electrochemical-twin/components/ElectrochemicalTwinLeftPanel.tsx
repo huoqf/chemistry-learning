@@ -224,6 +224,7 @@ export const ElectrochemicalTwinLeftPanel: React.FC<Props> = ({
             <ToggleSwitch
               checked={params.showElectrons === 1}
               onChange={(checked) => onChange('showElectrons', checked ? 1 : 0)}
+              ariaLabel="外电路电子流向 (e⁻)"
             />
           </div>
           <div className="flex items-center justify-between">
@@ -231,6 +232,7 @@ export const ElectrochemicalTwinLeftPanel: React.FC<Props> = ({
             <ToggleSwitch
               checked={params.showIons === 1}
               onChange={(checked) => onChange('showIons', checked ? 1 : 0)}
+              ariaLabel="溶液离子定向迁移"
             />
           </div>
           {((params.mode === 1 && (params.batteryType ?? 0) === 0) || params.mode === 2) && (
@@ -239,6 +241,7 @@ export const ElectrochemicalTwinLeftPanel: React.FC<Props> = ({
               <ToggleSwitch
                 checked={params.showMembraneFlow === 1}
                 onChange={(checked) => onChange('showMembraneFlow', checked ? 1 : 0)}
+                ariaLabel="膜穿透细节高亮"
               />
             </div>
           )}

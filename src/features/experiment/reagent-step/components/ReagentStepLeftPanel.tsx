@@ -135,6 +135,7 @@ export function ReagentStepLeftPanel({
                 <ToggleSwitch
                   checked={isAirIsolated}
                   onChange={handleToggleAirIsolated}
+                  ariaLabel="隔绝空气防氧化操作"
                 />
               </div>
             </div>

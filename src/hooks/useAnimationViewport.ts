@@ -32,6 +32,7 @@
 import { useCanvasSize, useViewport } from '@/utils'
 import type { CanvasSize, CanvasSizeOptions } from '@/utils/useCanvasSize'
 import type { ViewportInfo } from '@/utils/useViewport'
+import type { SvgTextRole } from '@/theme'
 import type { RefObject } from 'react'
 
 // ─── 类型 ──────────────────────────────────────────────────────────────────
@@ -75,6 +76,13 @@ export interface AnimationViewportResult {
   vp: ViewportInfo
   /** 传入的 preset，供 useSceneScale 等下游消费者使用 */
   preset: CanvasPreset
+  /**
+   * 设计坐标系专用字号函数（等同于 `vp.designFont`，专用于 `<AnimationSvgCanvas>` 内）。
+   * 彻底消除 `canvasSize.font` 与 `<g transform="scale">` 叠加导致的 `scale²` 二次缩水。
+   */
+  font: (designPx: number) => number
+  /** 语义化 SVG 字号函数（等同于 `vp.svgFont`） */
+  svgFont: (role: SvgTextRole) => number
 }
 
 // ─── Hook ──────────────────────────────────────────────────────────────────
@@ -108,5 +116,5 @@ export function useAnimationViewport({
     overlayBottom,
   })
 
-  return { containerRef, canvasSize, vp, preset }
+  return { containerRef, canvasSize, vp, preset, font: vp.designFont, svgFont: vp.svgFont }
 }

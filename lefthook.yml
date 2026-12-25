@@ -31,6 +31,8 @@ pre-commit:
       run: node scripts/check-apparatus-registry.mjs
     check-gaokao-controls:
       run: node scripts/check-gaokao-controls.mjs
+    check-diff-hygiene:
+      run: node scripts/check-diff-hygiene.mjs
 
 pre-push:
   commands:

@@ -13,7 +13,7 @@ export interface AdaptiveFormulaProps {
   align?: 'left' | 'center'
 }
 
-const DISPLAY_STYLE_TRIGGER_RE = /\\(?:frac|dfrac|sum|int|xrightarrow|xrightleftharpoons|xlongequal)/
+const DISPLAY_STYLE_TRIGGER_RE = /\\(?:frac|dfrac|sum|int|xrightarrow|xrightleftharpoons|xlongequal|xRightarrow)/
 
 /**
  * AdaptiveFormula — 自适应零滚动化学方程式与推导式渲染组件

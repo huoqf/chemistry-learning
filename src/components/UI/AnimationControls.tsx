@@ -228,21 +228,7 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={onReset}
-            className="w-9 h-9 rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 active:bg-neutral-300 active:scale-[0.97] flex items-center justify-center transition-all cursor-pointer"
-            style={{
-              transitionProperty: 'all',
-              transitionDuration: `${duration.fast}ms`,
-              transitionTimingFunction: 'ease-out',
-            }}
-            aria-label="重置"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-
-          {onReplay && (
+          {onReplay ? (
             <button
               type="button"
               onClick={onReplay}
@@ -252,6 +238,21 @@ export const AnimationControls: React.FC<AnimationControlsProps> = ({
             >
               <RefreshCw className="w-3.5 h-3.5" />
               重播
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onReset}
+              className="w-9 h-9 rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 active:bg-neutral-300 active:scale-[0.97] flex items-center justify-center transition-all cursor-pointer"
+              style={{
+                transitionProperty: 'all',
+                transitionDuration: `${duration.fast}ms`,
+                transitionTimingFunction: 'ease-out',
+              }}
+              aria-label="重置"
+              title="重置"
+            >
+              <RotateCcw className="w-4 h-4" />
             </button>
           )}
 

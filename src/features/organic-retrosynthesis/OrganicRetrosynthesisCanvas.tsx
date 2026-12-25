@@ -1,112 +1,136 @@
-import { useState, useEffect } from 'react'
-import { ThreePanel } from '@/components/Layout'
-import { GaokaoToolHeader } from '@/components/UI'
+import { useState, useCallback } from 'react'
+import { GaokaoModelShell } from '@/components/Layout/GaokaoModelShell'
+import { buildGaokaoPlayback } from '@/hooks'
 import { getModelQuizData } from '@/data/quiz'
 import { useOrganicRetrosynthesisChemistry } from './hooks/useOrganicRetrosynthesisChemistry'
 import { OrganicRetrosynthesisLeftPanel } from './components/OrganicRetrosynthesisLeftPanel'
 import { OrganicRetrosynthesisCenterView } from './components/OrganicRetrosynthesisCenterView'
 import { OrganicRetrosynthesisRightPanel } from './components/OrganicRetrosynthesisRightPanel'
+import type { RetrosynthesisModelId } from './types'
 
 export function OrganicRetrosynthesisCanvas() {
+  const [viewMode, setViewMode] = useState<number>(0)
+
   const {
     modelId,
     selectModel,
-    synthesisMode,
-    setSynthesisMode,
     currentModel,
     currentStepIndex,
-    setCurrentStepIndex,
     currentStep,
     totalSteps,
-    isPlaying,
-    setIsPlaying,
-    playbackSpeed,
-    setPlaybackSpeed,
+    stepProgress,
+    stages,
+    timeline,
+    jumpToStep,
+    handleReset,
+    resetAll,
     showCrashContrast,
-    setShowCrashContrast,
-    handleNextStep,
-    handleResetStep,
-  } = useOrganicRetrosynthesisChemistry()
+    toggleCrashContrast,
+    showCheatSheet,
+    toggleCheatSheet,
+    quizMaskMode,
+    toggleQuizMaskMode,
+    revealedIndices,
+    toggleRevealIndex,
+    revealAllMask,
+    cheatSheet,
+    benzeneDirectingRules,
+  } = useOrganicRetrosynthesisChemistry(viewMode === 0)
 
-  const [viewMode, setViewMode] = useState<number>(0)
+  const ensureExploreView = useCallback(() => {
+    setViewMode((prev) => (prev === 0 ? prev : 0))
+  }, [])
 
-  // 自动播放 Timer（与界面倍速联动）
-  useEffect(() => {
-    let timer: ReturnType<typeof setInterval> | null = null
-    if (isPlaying && viewMode === 0) {
-      timer = setInterval(() => {
-        handleNextStep()
-      }, Math.max(800, Math.round(3000 / playbackSpeed)))
-    }
-    return () => {
-      if (timer) clearInterval(timer)
-    }
-  }, [isPlaying, viewMode, playbackSpeed, handleNextStep])
-
-  // 自动停止
-  useEffect(() => {
-    if (isPlaying && currentStepIndex === totalSteps - 1) {
-      setIsPlaying(false)
-    }
-  }, [currentStepIndex, totalSteps, isPlaying, setIsPlaying])
-
-  const quizData = getModelQuizData('model-organic-retrosynthesis') || null
-
-  const leftContent = (
-    <OrganicRetrosynthesisLeftPanel
-      modelId={modelId}
-      onSelectModel={selectModel}
-      synthesisMode={synthesisMode}
-      onSetSynthesisMode={setSynthesisMode}
-      currentModel={currentModel}
-      currentStepIndex={currentStepIndex}
-      onStepChange={(s) => setCurrentStepIndex(s)}
-      showCrashContrast={showCrashContrast}
-      onToggleCrashContrast={() => setShowCrashContrast(!showCrashContrast)}
-    />
+  const handleSelectModel = useCallback(
+    (id: RetrosynthesisModelId) => {
+      ensureExploreView()
+      selectModel(id)
+    },
+    [ensureExploreView, selectModel],
   )
 
-  const centerContent = (
-    <OrganicRetrosynthesisCenterView
-      viewMode={viewMode}
-      synthesisMode={synthesisMode}
-      currentModel={currentModel}
-      currentStep={currentStep}
-      currentStepIndex={currentStepIndex}
-      totalSteps={totalSteps}
-      quizData={quizData}
-      isPlaying={isPlaying}
-      speed={playbackSpeed}
-      onSpeedChange={setPlaybackSpeed}
-      onTogglePlay={() => setIsPlaying(!isPlaying)}
-      onResetStep={handleResetStep}
-      onStepChange={(s) => setCurrentStepIndex(s)}
-      showCrashContrast={showCrashContrast}
-      onToggleCrashContrast={() => setShowCrashContrast(!showCrashContrast)}
-    />
+  const handleToggleCrashContrast = useCallback(
+    (next?: boolean) => {
+      ensureExploreView()
+      toggleCrashContrast(next)
+    },
+    [ensureExploreView, toggleCrashContrast],
   )
 
-  const rightContent = (
-    <OrganicRetrosynthesisRightPanel
-      currentModel={currentModel}
-      currentStep={currentStep}
-      synthesisMode={synthesisMode}
-    />
+  const handleToggleCheatSheet = useCallback(
+    (next?: boolean) => {
+      ensureExploreView()
+      toggleCheatSheet(next)
+    },
+    [ensureExploreView, toggleCheatSheet],
   )
+
+  const handleToggleQuizMaskMode = useCallback(
+    (next?: boolean) => {
+      ensureExploreView()
+      toggleQuizMaskMode(next)
+    },
+    [ensureExploreView, toggleQuizMaskMode],
+  )
+
+  const handleResetAll = useCallback(() => {
+    ensureExploreView()
+    resetAll()
+  }, [ensureExploreView, resetAll])
+
+  const quizData = getModelQuizData('model-organic-retrosynthesis')
 
   return (
-    <div className="w-full h-full flex flex-col font-sans text-slate-900 overflow-hidden">
-      {/* 统一 Header */}
-      <GaokaoToolHeader
-        modelId="model-organic-retrosynthesis"
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-      />
-
-      {/* 完整 ThreePanel 三栏区域 */}
-      <div className="flex-1 overflow-hidden">
-        <ThreePanel left={leftContent} center={centerContent} right={rightContent} />
-      </div>
-    </div>
+    <GaokaoModelShell
+      modelId="model-organic-retrosynthesis"
+      viewMode={viewMode}
+      onViewModeChange={setViewMode}
+      quizData={quizData}
+      playback={buildGaokaoPlayback(timeline, {
+        stages,
+        progressText: `第 ${currentStepIndex + 1} / ${totalSteps} 步 · ${currentStep.stageLabel}`,
+        onReset: handleReset,
+      })}
+      left={
+        <OrganicRetrosynthesisLeftPanel
+          modelId={modelId}
+          onSelectModel={handleSelectModel}
+          currentModel={currentModel}
+          showCrashContrast={showCrashContrast}
+          onToggleCrashContrast={handleToggleCrashContrast}
+          showCheatSheet={showCheatSheet}
+          onToggleCheatSheet={handleToggleCheatSheet}
+          quizMaskMode={quizMaskMode}
+          onToggleQuizMaskMode={handleToggleQuizMaskMode}
+          onResetAll={handleResetAll}
+        />
+      }
+      center={
+        <OrganicRetrosynthesisCenterView
+          currentModel={currentModel}
+          currentStep={currentStep}
+          currentStepIndex={currentStepIndex}
+          stepProgress={stepProgress}
+          tick={timeline.tick}
+          onJumpToStep={jumpToStep}
+          showCrashContrast={showCrashContrast}
+          onToggleCrashContrast={() => toggleCrashContrast()}
+          showCheatSheet={showCheatSheet}
+          onToggleCheatSheet={() => toggleCheatSheet()}
+          quizMaskMode={quizMaskMode}
+          revealedIndices={revealedIndices}
+          onToggleRevealIndex={toggleRevealIndex}
+          onRevealAllMask={revealAllMask}
+          cheatSheet={cheatSheet}
+          benzeneDirectingRules={benzeneDirectingRules}
+        />
+      }
+      right={
+        <OrganicRetrosynthesisRightPanel
+          currentModel={currentModel}
+          currentStep={currentStep}
+        />
+      }
+    />
   )
 }

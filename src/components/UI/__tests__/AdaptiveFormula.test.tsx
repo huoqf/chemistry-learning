@@ -113,4 +113,14 @@ describe('KatexFormula / AdaptiveFormula / FormulaSection 自适应零滚动守�
     fireEvent.click(getByRole('button', { name: /四步秒杀法/ }))
     expect(container.textContent).toContain('第 1 步看限制条件')
   })
+
+  it('AdaptiveFormula 支持 \\xRightarrow 条件箭头并保留 \\displaystyle', () => {
+    const { container } = render(
+      <AdaptiveFormula
+        formula={'\\mathrm{CH_3CH_2OOC\\text{-}COOCH_2CH_3} \\xRightarrow{\\text{切断酯键}} \\mathrm{HOOC\\text{-}COOH + 2CH_3CH_2OH}'}
+      />,
+    )
+    expect(container.querySelectorAll('.katex').length).toBeGreaterThanOrEqual(2)
+    expect(container.textContent).toContain('切断酯键')
+  })
 })

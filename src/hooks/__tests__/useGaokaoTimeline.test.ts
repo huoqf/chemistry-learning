@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import { useGaokaoTimeline } from '../useGaokaoTimeline'
+import { useGaokaoTimeline, buildGaokaoPlayback } from '../useGaokaoTimeline'
 
 describe('useGaokaoTimeline', () => {
   it('默认从 t=0 自动播放，且首帧 isWorking=true 防止断电闪烁', () => {
@@ -91,5 +91,20 @@ describe('useGaokaoTimeline', () => {
     rerender({ resetKey: 'mode-b' })
     expect(result.current.animTime).toBe(0)
     expect(result.current.isPlaying).toBe(true)
+  })
+
+  it('buildGaokaoPlayback 标准映射 timeline 并确保 reset/replay 语义互斥', () => {
+    const { result } = renderHook(() => useGaokaoTimeline({ maxTime: 12 }))
+    const stages = [{ label: '阶段一', time: 0 }, { label: '阶段二', time: 6 }]
+
+    const resetCfg = buildGaokaoPlayback(result.current, { stages, progressText: '1 / 2' })
+    expect(resetCfg.controlsMode).toBe('timed')
+    expect(resetCfg.showStepButtons).toBe(true)
+    expect(resetCfg.onReplay).toBeUndefined()
+    expect(resetCfg.progressText).toBe('1 / 2')
+
+    const replayCfg = buildGaokaoPlayback(result.current, { resetAction: 'replay' })
+    expect(replayCfg.showStepButtons).toBe(false)
+    expect(replayCfg.onReplay).toBe(result.current.restartFromZero)
   })
 })

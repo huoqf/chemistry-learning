@@ -39,7 +39,7 @@ import {
   ChemistryPanel,
 } from '@/components/UI'
 import { ChemistryVectorArrow } from '@/components/Chemistry'
-import { useAnimationViewport, useGaokaoTimeline, useSceneScale } from '@/hooks'
+import { useAnimationViewport, useGaokaoTimeline, buildGaokaoPlayback, useSceneScale } from '@/hooks'
 import { CANVAS_PRESETS } from '@/theme'
 import { worldToDesign } from '@/scene'
 import { getModelQuizData } from '@/data/quiz'
@@ -62,15 +62,16 @@ export const XxxCanvas: React.FC = () => {
   // - 对称容器+对照图: CANVAS_PRESETS.splitH (420x650 + 420x650)
   // - 装置区+宽幅时序图表: CANVAS_PRESETS.splitHw (280x650 + 560x650)
   // - 旋转/正方形对称: CANVAS_PRESETS.square (650x650)
-  const { containerRef, canvasSize, vp } = useAnimationViewport({
+  const { containerRef, vp, font } = useAnimationViewport({
     preset: CANVAS_PRESETS.splitHw,
   })
 
-  // 3. 比例尺与设计分辨率计算
+  // 3. 比例尺与设计分辨率计算（仅在需要逻辑坐标 worldToDesign 转换时调用，anchor='center' 时 scaleDesign 必填）
   const sceneScale = useSceneScale({
     vp,
     preset: CANVAS_PRESETS.splitHw,
     anchor: 'center',
+    scaleDesign: 40,
   })
 
   const targetPos = worldToDesign(1.5, 2.0, sceneScale)
@@ -98,7 +99,7 @@ export const XxxCanvas: React.FC = () => {
             type="reactionRate"
             sceneScale={sceneScale}
             label="v = 0.1 mol/(L·s)"
-            font={canvasSize.font}
+            font={font}
           />
         </AnimationSvgCanvas>
       }
@@ -109,17 +110,7 @@ export const XxxCanvas: React.FC = () => {
           gaokaoPoints={[]}
         />
       }
-      playback={{
-        controlsMode: 'timed',
-        isPlaying: timeline.isPlaying,
-        speed: timeline.speed,
-        time: timeline.animTime,
-        maxTime: timeline.maxTime,
-        onPlayPause: timeline.handlePlayPause,
-        onReset: timeline.handleReset,
-        onSpeedChange: timeline.setSpeed,
-        onTimeChange: timeline.handleTimeChange,
-      }}
+      playback={buildGaokaoPlayback(timeline)}
     />
   )
 }
@@ -138,11 +129,11 @@ export const XxxCanvas: React.FC = () => {
 | **中屏播放控制条** | `<AnimationControls>` | `@/components/UI` | 由 `GaokaoModelShell` 自动挂载；过程动画必选 `timed` / `loop`，纯静态 3D 可传 `playback="none"`。 |
 | **页面顶栏** | `<GaokaoToolHeader>` | `@/components/UI` | 已内置于 `GaokaoModelShell`，渲染统一 Header 与 `[图谱探究] [规范踩分] [变式演练]` 视角 Tabs。 |
 | **页面三栏基座** | `<ThreePanel>` | `@/components/Layout` | 响应式三栏承载容器。 |
-| **画布自适应 Viewport** | `useAnimationViewport` | `@/hooks` | 传入内容决定的 Preset，自动计算 `containerRef`, `canvasSize.font`, `vp.transform`。 |
+| **画布自适应 Viewport** | `useAnimationViewport` | `@/hooks` | 传入内容决定的 Preset，自动计算 `containerRef`, `font`（`vp.designFont`）, `svgFont`, `vp.transform`。 |
 | **动画帧统一调度** | `useAnimationFrame` | `@/utils/animation` | 统一驱动过程动画循环，切换至非探究视角时传入 `{ playing: viewMode === 0 }` 自动停帧，严禁直接调用 `requestAnimationFrame`。 |
 | **坐标转换与缩放** | `useSceneScale` + `worldToDesign` | `@/hooks` / `@/scene` | 将逻辑坐标转换为设计像素 `{ px, py }`，保证图形与标注在各 DPR 下零偏移。 |
 | **中屏 SVG 画布** | `<AnimationSvgCanvas>` | `@/components/Layout` | 中屏只放 SVG 场景与矢量图表，**外层绝对严禁包裹深色/杂色 `div`**。 |
-| **矢量箭头与标注** | `<ChemistryVectorArrow>` / `<VectorArrow>` | `@/components/Chemistry` | 绘制精准矢量箭头，结合 `font={canvasSize.font}` 进行字号自适应。 |
+| **矢量箭头与标注** | `<ChemistryVectorArrow>` / `<VectorArrow>` | `@/components/Chemistry` | 绘制精准矢量箭头，结合 `font={font}`（`vp.designFont`）进行字号自适应。 |
 | **视角 1 踩分卡** | `<ScoringCardSection>` | `@/components/UI` | `viewMode 1` 时在 DOM 层渲染高考踩分步骤。 |
 | **视角 2 变式演练** | `<GaokaoVariantQuiz>` | `@/components/UI` | `viewMode 2` 时在 DOM 层渲染情境变式训练题（严禁编造年份省份伪真题）。 |
 | **左屏控制面板** | `<LeftPanel>` / `<LeftPanelSection>` / `<ParamControl>` | `@/components/UI` | 声明式组件控制，禁止手写原生的 `<input type="range">` 或散乱按钮。 |
@@ -216,5 +207,7 @@ export const XxxCanvas: React.FC = () => {
 - [ ] 运行 `npm run test:run` 全量单元测试 100% 通过；
 - [ ] 通过 `gaokaoModels.test.ts` 验证与教材知识树 `relatedKnowledgeIds` / `relatedModelIds` 双向联动完备且路由已显式注册；
 - [ ] 新增方程式与陈述文本已接入 `equationsBalanceScan.coverage.test.ts` 与 `chemistryClaimGuard.test.ts` 全数据源扫描，并在 `gaokaoModelAuditCoverage.test.ts` 登记专属 `<topic>TruthAuditor.test.ts` 学科真理守门测试（核验方程式配平、物理化学不变量与模式隔离）；
+- [ ] 接入 `src/test/gaokaoModelContract.ts` 的 `assertGaokaoModelContract` 通用合约测试（零告警、播控唯一、具名开关、无原生 checkbox、跨视角自动回切）；
+- [ ] 重构旧母题完成后，同步从 `check-font-size.mjs`、`check-gaokao-controls.mjs` 与 `e2e/pages.spec.ts` 白名单中移除（重构即销账）；
 - [ ] 检查左屏无晦涩子标题与多余 emoji，底部在需要时包含清晰的反应条件与核心设问；
 - [ ] 检查右屏四大区块 100% 与左屏当前选项动态同步，无任何上一模式的残留内容或无效 `0` 值。

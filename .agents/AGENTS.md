@@ -44,21 +44,22 @@
 | 禁止 | 正确替代 |
 |------|---------|
 | 硬编码颜色 fill="#3B82F6" | import { CHEMISTRY_COLORS } from '@/theme' |
-| 硬编码尺寸 fontSize={14} | font(14)（来自 canvasSize.font） |
+| 硬编码尺寸 fontSize={14} | font(14)（来自 useAnimationViewport 返回的 vp.designFont） |
 | 自造 marker / line 矢量箭头 | ChemistryVectorArrow 或 VectorArrow |
 | 直接 requestAnimationFrame(...) | useAnimationLifecycle / src/utils/animation.ts |
-| 写死 scale = 0.8 | useSceneScale({ vp, preset, anchor }) |
+| 写死 scale = 0.8 | useSceneScale({ vp, preset, anchor: 'center', scaleDesign: ... })（仅在需要 worldToDesign 时调用） |
 | 任何魔法数字坐标 | worldToDesign() from @/scene |
 | **features/ 内画布区或图表区的包裹 `div` 手写背景色**（深色如 `bg-slate-900`/`bg-gray-800`，或浅灰色如 `bg-gray-50`/`bg-slate-100`/`bg-neutral-100`/`bg-white`） | 全部删除；`AnimationSvgCanvas` 自身无背景，中屏画布背景一律由框架壳（`AnimationPage`/`ThreePanel`）的 Light Theme 统一提供 |
 
 ### 铁律 2：新页面布局唯一路径
 
 ```tsx
-// 唯一标准写法（新页面必须）
-const { containerRef, canvasSize, vp } = useAnimationViewport({ preset: CANVAS_PRESETS.full })
-const sceneScale = useSceneScale({ vp, preset: CANVAS_PRESETS.full, anchor: 'center' })
+// 唯一标准写法（新页面必须，直接解构 vp.designFont / font，禁用 canvasSize.font 防止 scale² 双重缩水）
+const { containerRef, vp, font } = useAnimationViewport({ preset: CANVAS_PRESETS.full })
+// 仅在需要物理/逻辑坐标 worldToDesign 转换时按需调用（anchor='center' 时 scaleDesign 必填）
+// const sceneScale = useSceneScale({ vp, preset: CANVAS_PRESETS.full, anchor: 'center', scaleDesign: 40 })
 <AnimationSvgCanvas containerRef={containerRef} transform={vp.transform}>
-  ...
+  <text fontSize={font(SVG_TEXT_ROLE.label)}>...</text>
 </AnimationSvgCanvas>
 ```
 
@@ -175,7 +176,8 @@ src/chemistry/ 内禁止出现 DOM、React、window、Store 依赖。所有函�
 <text fontSize={14} />
 ```
 
-`font()` 函数由 `useAnimationViewport` 提供（canvasSize.font），确保高 DPR 下字号正确缩放。
+`font()` 函数在 `<AnimationSvgCanvas>` 内必须取自 `useAnimationViewport` 直接返回的 `font`（等同 `vp.designFont`）或 `svgFont(role)`，**禁止在 `<g transform={vp.transform}>` 内使用 `canvasSize.font`（会导致 `scale²` 二次缩水与 16px 封顶）**。
+新建/重构页面 SVG 内字号不得低于 `11`（推荐直接用 `SVG_TEXT_ROLE` 语义阶梯：`title=19`、`subtitle=14`、`label=13.5`、`formula=13`、`caption=11.5`），由 `scripts/check-font-size.mjs` 机器强制。
 若组件不接受 `font` prop（如纯 SVG 静态组件），使用 `identityFontScaler` 作为默认值。
 
 ### 铁律 8：时序图全量预计算 / 状态生命周期 / LaTeX 宽度
@@ -222,6 +224,7 @@ const history = fullHistory.filter(p => p.time <= time)
 6. **Registry 注册（4 个核心文件全部完成 + 知识点核对）**：`data/registries/<domain>.ts`（`paramMeta`/`controlMeta`/`defaultParams as const`）+ `data/quantities/<domain>/<topic>.ts`（化学量构建器）+ `data/chemistryQuantities.ts`（注册构建器）+ `data/knowledge/<domain>.ts` 与 `data/knowledgeTree.ts`（确认 `knowledgeId` 存在及同步回退列表）
 7. **组件复用检查**：新增实验场景前必须查阅 `docs/agent-rules/ui/COMPONENT_REGISTRY.md` 与 `src/components/Chemistry/index.ts`，严格按 **L3 标准套组（`FiltrationSetup` / `TitrationSetup` / `EvaporationRoastSetup` / `GalvanicCellSetup` / `AirtightCheckSetup` / `DistillationSetup`）→ L1 原子器材 + L2 装配原语（`solveAlcoholLampPlacement` / `solveIronStandForVessel` / `solveBeakerForFunnelTip` / `createOrthogonalTubingPath`）→ 补公共库** 顺序选用，严禁在 `src/features/` 就地手画或新建本地器材（由 `check-apparatus-reuse` 与 `check-apparatus-registry` 门禁强制）
 8. **化学逻辑对照**：涉及热化学（ΔH）、平衡移动方向、酸碱滴定、电极极性时，完成代码后必须对照高中化学教材逐字核对"反应方向 - 吸/放热 - 浓度/压强/温度影响方向"三要素，禁止仅凭直觉编写化学逻辑
+9. **重构底线**：已有 `__tests__/*` 测试文件禁止整文件覆写，必须增量修改且保证用例数不缩水（由 `scripts/check-diff-hygiene.mjs` 机器强制）；重构完成旧页面须同步从白名单销账
 
 ---
 

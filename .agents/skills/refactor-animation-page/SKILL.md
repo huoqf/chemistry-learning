@@ -6,6 +6,8 @@ description: 重构动画页面 / 重构已有组件 / 迁移旧动画 / 修复�
 # 重构动画页面 Skill
 
 > 核心原则：**只改违规处，不重写正确处。** 本 Skill 触发于重构/迁移/修复/优化已有动画页面。
+> 路由分流：重构高考母题（`/gaokao-tool/:id`）时，**必须同时遵循 `new-gaokao-model` Skill**（接入 `GaokaoModelShell`、`buildGaokaoPlayback`、`assertGaokaoModelContract` 与三视角联动）。
+> 测试底线：**禁止对已有测试文件整文件覆写**，必须增量修改并保证用例数不缩水（由 `check-diff-hygiene.mjs` 强制）；重构完成后须同步从 `check-font-size.mjs`、`check-gaokao-controls.mjs`、`e2e/pages.spec.ts` 白名单中销账。
 
 ---
 
@@ -118,8 +120,8 @@ fontSize={11}              -> fontSize={font(11)}
 // 迁移前（废弃）
 const { canvasSize } = useCanvasSize(CANVAS_PRESETS.wide)
 
-// 迁移后（标准路径）
-const { containerRef, canvasSize, vp } = useAnimationViewport({
+// 迁移后（标准路径：直接解构 vp.designFont / font，禁用 canvasSize.font）
+const { containerRef, vp, font, svgFont } = useAnimationViewport({
   preset: CANVAS_PRESETS.full,
   // 若视觉出现缩放偏差，加平滑补偿
   // presetCompensation: 1.2,
@@ -150,7 +152,7 @@ const { containerRef, canvasSize, vp } = useAnimationViewport({
 |-------|-------|
 | chemistryToCanvas(x, y, w, h) | worldToDesign(x, y, sceneScale) |
 | x * (canvasWidth / physicsWidth) | worldToDesign(x, y, sceneScale).px |
-| createSceneScaleFromViewport({ mode: 'visibleArea' }) | useSceneScale({ vp, preset, anchor }) |
+| createSceneScaleFromViewport({ mode: 'visibleArea' }) | useSceneScale({ vp, preset, anchor: 'center', scaleDesign: ... })（`anchor='center'` 时 `scaleDesign` 必填；纯设计坐标无需调用） |
 | createSceneScaleFromViewport({ mode: 'transform' }) | 保留可用（输出设计坐标） |
 | 拖拽：(clientX - rect.left - vp.tx) / vp.scale | useViewportPointer(svgRef) |
 | 地面固定宽度 width={840} | width={vp.designVisibleW} + x={vp.designLeft} |

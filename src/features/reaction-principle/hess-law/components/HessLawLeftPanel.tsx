@@ -250,6 +250,7 @@ export const HessLawLeftPanel: React.FC<HessLawLeftPanelProps> = ({
             <ToggleSwitch
               checked={params.hasCatalyst === 1}
               onChange={(checked) => onUpdateParams({ hasCatalyst: checked ? 1 : 0 })}
+              ariaLabel="加入催化剂"
             />
           </div>
           <TipCard variant="warning">

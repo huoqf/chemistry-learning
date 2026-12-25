@@ -75,6 +75,8 @@ export {
   OBJECT,
   PARTICLE,
   FONT,
+  SVG_TEXT_ROLE,
+  SVG_FONT_BOUNDS,
   DASH,
   LAYER_Z,
   SVG_ATTR,
@@ -91,6 +93,7 @@ export type {
   ArrowKey,
   ObjectSizeKey,
   FontKey,
+  SvgTextRole,
   DashKey,
 } from './chemistry/canvasStyle'
 

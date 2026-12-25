@@ -1,18 +1,23 @@
 import React, { type ReactNode } from 'react'
 
-interface ToggleSwitchProps {
+interface ToggleSwitchBaseProps {
   checked: boolean
   onChange: (checked: boolean) => void
   disabled?: boolean
-  label?: string | ReactNode
   className?: string
 }
+
+export type ToggleSwitchProps = ToggleSwitchBaseProps & (
+  | { label: string | ReactNode; ariaLabel?: string }
+  | { label?: string | ReactNode; ariaLabel: string }
+)
 
 export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   checked,
   onChange,
   disabled = false,
   label,
+  ariaLabel,
   className,
 }) => {
   return (
@@ -24,6 +29,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={[

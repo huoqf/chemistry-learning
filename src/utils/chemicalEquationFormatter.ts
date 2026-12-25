@@ -13,7 +13,7 @@ export interface FlexFormulaRow {
   indent: boolean
 }
 
-const CONDITIONAL_ARROW_CMDS = ['\\xrightarrow', '\\xrightleftharpoons', '\\xlongequal'] as const
+const CONDITIONAL_ARROW_CMDS = ['\\xrightarrow', '\\xrightleftharpoons', '\\xlongequal', '\\xRightarrow'] as const
 
 const PROTECTED_ENV_RE = /\\begin\{(?:cases|matrix|pmatrix|bmatrix|vmatrix|array)\}/
 
@@ -447,7 +447,7 @@ function splitAlignedRows(latex: string): Array<{ text: string; indent: boolean 
       const cleaned = r.replace(/&/g, '').trim().replace(/^\\q?quad\b/, '').trim()
       const startsWithOp =
         idx > 0 &&
-        (/^(=|\\approx|\\implies|\\Rightarrow|\\xrightarrow|\\xrightleftharpoons|\\xlongequal|\\rightleftharpoons|\\longrightarrow|\\rightarrow|\+)/.test(
+        (/^(=|\\approx|\\implies|\\Rightarrow|\\xrightarrow|\\xrightleftharpoons|\\xlongequal|\\xRightarrow|\\rightleftharpoons|\\longrightarrow|\\rightarrow|\+)/.test(
           cleaned,
         ) ||
           r.includes('\\quad'))
