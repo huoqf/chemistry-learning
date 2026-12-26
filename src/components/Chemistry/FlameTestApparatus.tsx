@@ -5,26 +5,48 @@ import {
   FONT,
   withAlpha,
 } from '@/theme'
+import type { FontScaler } from '@/theme'
 
-interface FlameTestApparatusProps {
+export interface FlameTestApparatusProps {
+  /** 定位基准 x（默认 420，兼容旧场景调用） */
+  x?: number
+  /** 定位基准 y（默认 240，兼容旧场景调用） */
+  y?: number
+  /** 蘸取试样灼烧次数（0 = 无色基准焰，>0 = 特征焰色） */
   dropCount: number
+  /** 特征焰色（如 Na⁺ 黄色、K⁺ 浅紫色） */
   flameColor: string
+  /** 火焰自然摇曳竖直缩放因子 */
   flameFlicker: number
+  /** 是否置于蓝色钴玻璃后观察（K⁺ 滤除黄光） */
   hasCobaltGlass?: boolean
-  font: (size: number) => number
+  /** 字体缩放函数 */
+  font?: FontScaler
 }
 
-/** 焰色试验专属物理场景（本生灯 + 光洁铂丝 + 可选蓝色钴玻璃滤光片） */
+/**
+ * FlameTestApparatus — 焰色试验标准装置（本生灯 + 光洁铂丝 + 可选蓝色钴玻璃滤光片）
+ *
+ * 适用高中化学场景：
+ * - Na⁺（黄色）、K⁺（透过蓝色钴玻璃呈浅紫色）、Ca²⁺/Cu²⁺/Li⁺ 等焰色试验
+ */
 export const FlameTestApparatus: React.FC<FlameTestApparatusProps> = ({
+  x = 420,
+  y = 240,
   dropCount,
   flameColor,
   flameFlicker,
   hasCobaltGlass = false,
-  font,
+  font = (n) => n,
 }) => {
+  const baseFlameOuter = withAlpha(SCENE_COLORS.measurement.gasBuretteWater, 0.48)
+  const baseFlameInner = withAlpha(SCENE_COLORS.measurement.gasBuretteWater, 0.72)
+  const cobaltFill = withAlpha(SCENE_COLORS.industrialEquipment.electrolyticCell, 0.78)
+  const cobaltShadow = withAlpha(SCENE_COLORS.industrialEquipment.electrolyticCell, 0.4)
+
   return (
-    <g className="chem-flame-test-scene" transform="translate(420, 240)">
-      {/* 本生灯底座与灯管 */}
+    <g id="flame-test-apparatus" className="chem-flame-test-scene" transform={`translate(${x}, ${y})`}>
+      {/* 本生灯底座与灯管（使用金属材质语义色） */}
       <g transform="translate(0, 180)">
         <ellipse
           cx={0}
@@ -40,12 +62,12 @@ export const FlameTestApparatus: React.FC<FlameTestApparatusProps> = ({
           y={15}
           width={70}
           height={15}
-          fill={SCENE_COLORS.heatingAndSupport.waterBath}
+          fill={SCENE_COLORS.materials.iron}
         />
         <path
           d="M -8 15 L -6 -60 L 6 -60 L 8 15 Z"
-          fill={SCENE_COLORS.heatingAndSupport.testTubeRack}
-          stroke={SCENE_COLORS.materials.wood}
+          fill={SCENE_COLORS.materials.metal}
+          stroke={SCENE_COLORS.materials.metalBorder}
           strokeWidth={1.5}
         />
         <rect
@@ -58,19 +80,19 @@ export const FlameTestApparatus: React.FC<FlameTestApparatusProps> = ({
         />
       </g>
 
-      {/* 本生灯动态火焰（随 animTime 轻微摇曳，光晕匹配特征焰色） */}
-      <g transform={`translate(0, 110) scale(${1}, ${flameFlicker})`}>
+      {/* 本生灯动态火焰 */}
+      <g transform={`translate(0, 110) scale(1, ${flameFlicker})`}>
         <path
           d="M 0 -85 Q -32 -20 0 0 Q 32 -20 0 -85 Z"
-          fill={dropCount > 0 ? flameColor : 'rgba(147, 197, 253, 0.45)'}
+          fill={dropCount > 0 ? flameColor : baseFlameOuter}
           filter={`drop-shadow(0 0 14px ${
-            dropCount > 0 ? withAlpha(flameColor, 0.7) : 'rgba(147, 197, 253, 0.4)'
+            dropCount > 0 ? withAlpha(flameColor, 0.7) : baseFlameOuter
           })`}
           opacity={0.92}
         />
         <path
           d="M 0 -55 Q -18 -15 0 0 Q 18 -15 0 -55 Z"
-          fill={dropCount > 0 ? withAlpha(flameColor, 0.8) : 'rgba(96, 165, 250, 0.7)'}
+          fill={dropCount > 0 ? withAlpha(flameColor, 0.8) : baseFlameInner}
         />
         <path d="M 0 -25 Q -8 -8 0 0 Q 8 -8 0 -25 Z" fill={CANVAS_COLORS.white} opacity={0.85} />
       </g>
@@ -84,7 +106,7 @@ export const FlameTestApparatus: React.FC<FlameTestApparatusProps> = ({
           height={8}
           rx={3}
           fill={SCENE_COLORS.materials.asbestos}
-          stroke={SCENE_COLORS.titrationAndMeasurement.balance}
+          stroke={SCENE_COLORS.materials.metalBorder}
           strokeWidth={1.2}
         />
         <line
@@ -107,7 +129,7 @@ export const FlameTestApparatus: React.FC<FlameTestApparatusProps> = ({
         </text>
       </g>
 
-      {/* 蓝色钴玻璃滤光片 (K+ 专属) */}
+      {/* 蓝色钴玻璃滤光片 (K⁺ 专属) */}
       {hasCobaltGlass && (
         <g transform="translate(55, 45)">
           <rect
@@ -116,10 +138,10 @@ export const FlameTestApparatus: React.FC<FlameTestApparatusProps> = ({
             width={58}
             height={90}
             rx={4}
-            fill="rgba(30, 58, 138, 0.78)"
+            fill={cobaltFill}
             stroke={CANVAS_COLORS.objectStroke}
             strokeWidth={2}
-            filter="drop-shadow(0 4px 12px rgba(30, 58, 138, 0.4))"
+            filter={`drop-shadow(0 4px 12px ${cobaltShadow})`}
           />
           <text
             x={14}

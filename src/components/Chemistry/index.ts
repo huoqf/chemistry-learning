@@ -261,6 +261,9 @@ export type { AsbestosMeshApparatusProps } from './AsbestosMeshApparatus'
 export { ReagentBottleApparatus } from './ReagentBottleApparatus'
 export type { ReagentBottleApparatusProps } from './ReagentBottleApparatus'
 
+export { FlameTestApparatus } from './FlameTestApparatus'
+export type { FlameTestApparatusProps } from './FlameTestApparatus'
+
 // ── 器材锚点 (Ports) 计算工具与类型（集中自 ./apparatusPorts）──
 export {
   getKippApparatusPorts,

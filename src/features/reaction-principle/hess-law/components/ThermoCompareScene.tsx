@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { VectorArrow } from '@/components/Chemistry'
+import { BeakerApparatus, ThermometerApparatus, VectorArrow } from '@/components/Chemistry'
 import {
   CANVAS_COLORS,
   CHART_COLORS,
@@ -487,71 +487,60 @@ export const ThermoCompareScene: React.FC<ThermoCompareSceneProps> = ({
               />
             )}
 
-            {/* 外烧杯 */}
-            <rect
+            {/* 外大烧杯（杯口 y=166，底 y=382） */}
+            <BeakerApparatus
               x={44}
               y={166}
               width={168}
               height={216}
-              rx={8}
-              fill={withAlpha(SCENE_COLORS.container.beaker, 0.7)}
-              stroke={SCENE_COLORS.container.beakerBorder}
-              strokeWidth={2.5}
+              fillLevel={0}
+              font={font}
             />
-            {/* 隔热泡沫层 */}
+            {/* 底部与侧壁隔热碎泡沫/硬纸条填充层 */}
             <rect
               x={52}
-              y={192}
+              y={172}
               width={152}
-              height={180}
+              height={202}
               rx={4}
-              fill={withAlpha(colors.neutral[300], 0.45)}
+              fill={withAlpha(SCENE_COLORS.materials.asbestos, 0.72)}
             />
-            {/* 内筒小烧杯 */}
-            <rect
+            {/* 内筒小烧杯（杯口严格与外烧杯相平于 y=166，底部垫碎泡沫层） */}
+            <BeakerApparatus
               x={72}
-              y={184}
+              y={166}
               width={112}
-              height={176}
-              rx={6}
-              fill={CANVAS_COLORS.white}
-              stroke={SCENE_COLORS.container.beakerBorder}
-              strokeWidth={2}
-            />
-            {/* 反应液面随加液小幅升高 */}
-            <rect
-              x={74}
-              y={278 - 20 * dropP}
-              width={108}
-              height={80 + 20 * dropP}
-              rx={4}
-              fill={withAlpha(CHEMISTRY_COLORS.concentration, 0.22)}
+              height={186}
+              fillLevel={0.44 + 0.12 * dropP}
+              fillColor={withAlpha(SCENE_COLORS.reagent.solution, 0.55)}
+              font={font}
             />
             {/* 硬纸板盖（加液阶段预留注液孔，加完自动闭合） */}
             {dropP > 0.05 && dropP < 0.98 ? (
               <>
-                <rect x={36} y={156} width={44} height={14} rx={3} fill={colors.accent[300]} stroke={colors.accent[600]} />
-                <rect x={96} y={156} width={124} height={14} rx={3} fill={colors.accent[300]} stroke={colors.accent[600]} />
+                <rect x={36} y={154} width={44} height={12} rx={3} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} />
+                <rect x={96} y={154} width={124} height={12} rx={3} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} />
               </>
             ) : (
-              <rect x={36} y={156} width={184} height={14} rx={4} fill={colors.accent[300]} stroke={colors.accent[600]} />
+              <rect x={36} y={154} width={184} height={12} rx={3} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} />
             )}
 
-            {/* 温度计：水银柱随搅拌升温从 0 攀升 */}
-            <rect x={102} y={76} width={10} height={240} rx={5} fill={CANVAS_COLORS.white} stroke={CANVAS_COLORS.strokeDark} strokeWidth={1.5} />
-            <rect
-              x={105}
-              y={200 - Math.min(75, currentNeutralizationCase.tempRiseIndicative * 15 * mixP)}
-              width={4}
-              height={110 + Math.min(75, currentNeutralizationCase.tempRiseIndicative * 15 * mixP)}
-              fill={CHEMISTRY_COLORS.temperature}
+            {/* 温度计（复用公共组件，水银球浸入内烧杯反应液中部） */}
+            <ThermometerApparatus
+              x={107}
+              y={76}
+              height={244}
+              tempValue={20 + currentNeutralizationCase.tempRiseIndicative * mixP}
+              maxTemp={35}
+              font={font}
             />
-            <circle cx={107} cy={318} r={8} fill={CHEMISTRY_COLORS.temperature} />
 
-            {/* 环形玻璃搅拌器（搅拌区间上下搅动） */}
+            {/* 环形玻璃搅拌器（双层玻璃描边，搅拌区间上下搅动） */}
             <g transform={`translate(0, ${mixP > 0 && mixP < 1 ? Math.sin(mixP * Math.PI * 6) * 10 : 0})`}>
-              <line x1={152} y1={86} x2={152} y2={326} stroke={SCENE_COLORS.container.beakerBorder} strokeWidth={2.5} />
-              <ellipse cx={152} cy={328} rx={16} ry={5} fill="none" stroke={SCENE_COLORS.container.beakerBorder} strokeWidth={2.5} />
+              <line x1={152} y1={86} x2={152} y2={316} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={5} strokeLinecap="round" />
+              <line x1={152} y1={86} x2={152} y2={316} stroke={withAlpha(SCENE_COLORS.materials.glass, 0.9)} strokeWidth={2.5} strokeLinecap="round" />
+              <ellipse cx={152} cy={318} rx={16} ry={5} fill="none" stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={4} />
+              <ellipse cx={152} cy={318} rx={16} ry={5} fill="none" stroke={withAlpha(SCENE_COLORS.materials.glass, 0.9)} strokeWidth={2} />
             </g>
 
             <text x={128} y={416} fontSize={font(13)} fontWeight="bold" fill={CANVAS_COLORS.labelText} textAnchor="middle">

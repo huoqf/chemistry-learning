@@ -2,9 +2,15 @@ import React, { useMemo } from 'react'
 import { AnimationSvgCanvas } from '@/components/Layout'
 import { ScoringCardSection, GaokaoVariantQuiz, TitrationControls } from '@/components/UI'
 import { TitrationCurveChart, RelationChart } from '@/components/Chart'
-import { BuretteApparatus, ErlenmeyerFlaskApparatus, IronSupportApparatus } from '@/components/Chemistry'
+import {
+  BuretteApparatus,
+  ErlenmeyerFlaskApparatus,
+  IronSupportApparatus,
+  getBurettePorts,
+  solveIronStandForVessel,
+} from '@/components/Chemistry'
 import { useAnimationViewport } from '@/hooks/useAnimationViewport'
-import { CANVAS_PRESETS, SCENE_COLORS, CHART_COLORS, PH_CHART_COLORS, CANVAS_COLORS, withAlpha } from '@/theme'
+import { CANVAS_PRESETS, SCENE_COLORS, PHENOMENON_COLORS, CHART_COLORS, PH_CHART_COLORS, CANVAS_COLORS, withAlpha } from '@/theme'
 import type { ModelQuizData } from '@/data/quiz/types'
 import type { ViewMode, TitrationErrorParams, TitrationChemistryResult } from '../types'
 
@@ -38,7 +44,7 @@ export const TitrationErrorCenterView: React.FC<TitrationErrorCenterViewProps> =
   onUpdateParams,
 }) => {
   // 1. 严格遵照 AGENTS.md 与 Skill 规范，滴定与图表场景首选 CANVAS_PRESETS.splitHw (280px + 560px)
-  const { containerRef, canvasSize, vp } = useAnimationViewport({
+  const { containerRef, vp, font } = useAnimationViewport({
     preset: CANVAS_PRESETS.splitHw,
   })
 
@@ -195,11 +201,39 @@ export const TitrationErrorCenterView: React.FC<TitrationErrorCenterViewProps> =
   const isEndpointReached = currentVolume >= vEq
   const flaskColor = isEndpointReached
     ? params.titrationType === 'redox'
-      ? withAlpha('#C084FC', 0.75)
+      ? withAlpha(SCENE_COLORS.reagentCharacteristic.kmno4, 0.42)
       : params.titrationType === 'precipitation'
-      ? withAlpha('#B91C1C', 0.7) // 莫尔法 K₂CrO₄ 指示剂生成砖红色 Ag₂CrO₄ 沉淀
-      : withAlpha('#F472B6', 0.75)
+      ? withAlpha(PHENOMENON_COLORS.ag2cro4Precipitate, 0.72) // 莫尔法 K₂CrO₄ 指示剂生成砖红色 Ag₂CrO₄ 沉淀
+      : withAlpha(SCENE_COLORS.desiccantAndIndicator.phenolphthaleinPink, 0.6)
     : withAlpha(SCENE_COLORS.container.flask, 0.25)
+
+  // 左侧滴定台统一落桌几何求解（零穿管、零悬空）
+  const baseY = 540
+  const buretteX = 70
+  const buretteY = 120
+  const buretteW = 30
+  const buretteH = 300
+  const burettePorts = getBurettePorts(buretteX, buretteY, buretteW, buretteH)
+  const stand = solveIronStandForVessel({
+    vesselWallX: burettePorts.clampLeftWall.x - 2,
+    clampY: burettePorts.clampLeftWall.y,
+    standY: 80,
+    baseY,
+    clampSide: 'right',
+    standWidth: 100,
+    clearance: 46,
+  })
+  const flaskW = 86
+  const flaskH = 110
+  const flaskX = burettePorts.tipPort.x - flaskW * 0.5
+  const flaskY = baseY - flaskH
+  const meniscusColor = SCENE_COLORS.measurement.gasBuretteWater
+  const buretteFillColor =
+    params.titrationType === 'redox'
+      ? withAlpha(SCENE_COLORS.reagentCharacteristic.kmno4, 0.62)
+      : params.titrationType === 'acid-base'
+      ? withAlpha(SCENE_COLORS.reagent.base, 0.85)
+      : withAlpha(SCENE_COLORS.reagent.solution, 0.65)
 
   return (
     <div className="w-full h-full flex flex-col overflow-hidden select-none">
@@ -214,48 +248,52 @@ export const TitrationErrorCenterView: React.FC<TitrationErrorCenterViewProps> =
               </pattern>
             </defs>
             <rect x="0" y="0" width="280" height="650" fill="url(#titration-error-grid)" opacity="0.5" />
+            <line x1="12" y1={baseY} x2="268" y2={baseY} stroke={CANVAS_COLORS.axis} strokeWidth="2" />
 
-            {/* 1. 复用 IronSupportApparatus 铁架台组件 */}
+            {/* 1. 复用 IronSupportApparatus（蝴蝶夹 + 外壁夹持，底座落于 baseY） */}
             <IronSupportApparatus
-              x={10}
-              y={20}
-              width={120}
-              height={560}
+              x={stand.x}
+              y={stand.y}
+              width={stand.width}
+              height={stand.height}
               hasClamp={true}
-              clampPos={0.35}
+              clampVariant="butterfly"
+              clampSide={stand.clampSide}
+              targetClampPoint={stand.targetClampPoint}
+              font={font}
             />
 
             {/* 2. 复用 BuretteApparatus 滴定管组件（NaOH 碱液用碱式滴定管 'base'，KMnO₄ / AgNO₃ 用酸式滴定管 'acid'） */}
             <BuretteApparatus
-              x={70}
-              y={30}
-              width={30}
-              height={300}
+              x={buretteX}
+              y={buretteY}
+              width={buretteW}
+              height={buretteH}
               variant={params.titrationType === 'acid-base' ? 'base' : 'acid'}
               fillLevel={Math.max(0, 1 - currentVolume / vMax)}
-              fillColor={params.titrationType === 'redox' ? SCENE_COLORS.reagent.indicator : SCENE_COLORS.reagent.acid}
+              fillColor={buretteFillColor}
               isOpen={isAutoPlaying}
               showDrop={isAutoPlaying || currentVolume > 0}
-              font={canvasSize.font}
+              font={font}
             />
 
             {/* 误操作特殊提示图层 */}
             {params.errorOp === 'bubble-start' && (
-              <circle cx="85" cy="316" r="3.5" fill={CHART_COLORS.primary} stroke={CANVAS_COLORS.white} strokeWidth="1" />
+              <circle cx={burettePorts.tipPort.x} cy={buretteY + buretteH - 14} r="3.5" fill={CHART_COLORS.primary} stroke={CANVAS_COLORS.white} strokeWidth="1" />
             )}
             {params.errorOp === 'hanging-drop' && (
-              <path d="M 85 330 Q 82 337 85 341 Q 88 337 85 330 Z" fill={CHART_COLORS.primary} />
+              <path d={`M ${burettePorts.tipPort.x} ${burettePorts.tipPort.y} Q ${burettePorts.tipPort.x - 3} ${burettePorts.tipPort.y + 7} ${burettePorts.tipPort.x} ${burettePorts.tipPort.y + 11} Q ${burettePorts.tipPort.x + 3} ${burettePorts.tipPort.y + 7} ${burettePorts.tipPort.x} ${burettePorts.tipPort.y} Z`} fill={CHART_COLORS.primary} />
             )}
 
-            {/* 3. 复用 ErlenmeyerFlaskApparatus 锥形瓶组件 */}
+            {/* 3. 复用 ErlenmeyerFlaskApparatus 锥形瓶组件（底边精确落在 baseY，瓶口距尖嘴 10px） */}
             <ErlenmeyerFlaskApparatus
-              x={45}
-              y={380}
-              width={80}
-              height={110}
+              x={flaskX}
+              y={flaskY}
+              width={flaskW}
+              height={flaskH}
               fillLevel={Math.min(0.65, 0.2 + (currentVolume / vMax) * 0.45)}
               fillColor={flaskColor}
-              font={canvasSize.font}
+              font={font}
               label={
                 params.titrationType === 'redox'
                   ? 'Fe²⁺'
@@ -265,23 +303,23 @@ export const TitrationErrorCenterView: React.FC<TitrationErrorCenterViewProps> =
               }
             />
 
-            {/* 4. 右侧 Viewfinder 凹液面光学视线放大镜 (x: 135~270, y: 40~300) */}
+            {/* 4. 右侧 Viewfinder 凹液面光学视线放大镜 (x: 135~270, y: 40~265) */}
             <g transform="translate(135, 40)">
               <rect
                 x="0"
                 y="0"
                 width="135"
-                height="220"
+                height="228"
                 rx="8"
                 fill={CANVAS_COLORS.white}
                 stroke={CANVAS_COLORS.axis}
                 strokeWidth="1.5"
               />
-              <text x="10" y="22" fill={CANVAS_COLORS.labelText} fontSize={canvasSize.font(11)} fontWeight="bold">
+              <text x="10" y="22" fill={CANVAS_COLORS.labelText} fontSize={font(11.5)} fontWeight="bold">
                 视线放大镜
               </text>
 
-              <circle cx="67" cy="115" r="55" fill={CANVAS_COLORS.objectFillNeutral} stroke={SCENE_COLORS.industrialEquipment.absorptionTower} strokeWidth="2" />
+              <circle cx="67" cy="115" r="55" fill={CANVAS_COLORS.objectFillNeutral} stroke={meniscusColor} strokeWidth="2" />
 
               {/* 动态刻度线（围绕当前滴定管真实体积 currentVolume 实时平移，1 mL = 10 px） */}
               {scaleTicks.map((tickVal) => {
@@ -290,7 +328,7 @@ export const TitrationErrorCenterView: React.FC<TitrationErrorCenterViewProps> =
                 return (
                   <g key={tickVal}>
                     <line x1="30" y1={tickY} x2="60" y2={tickY} stroke={SCENE_COLORS.materials.iron} strokeWidth="1.5" />
-                    <text x="25" y={tickY + 3} fill={CANVAS_COLORS.labelTextLight} fontSize={canvasSize.font(9)} textAnchor="end">
+                    <text x="25" y={tickY + 3.5} fill={CANVAS_COLORS.labelTextLight} fontSize={font(11)} textAnchor="end">
                       {tickVal.toFixed(1)}
                     </text>
                   </g>
@@ -298,8 +336,8 @@ export const TitrationErrorCenterView: React.FC<TitrationErrorCenterViewProps> =
               })}
 
               {/* 真实凹液面 (最低点固定在 MENISCUS_LOWEST_Y=115，对应真值体积 currentVolume) */}
-              <path d="M 35 110 Q 52 120 67 110" fill="none" stroke={SCENE_COLORS.industrialEquipment.absorptionTower} strokeWidth="2.5" />
-              <rect x="35" y="110" width="32" height="30" fill={withAlpha(SCENE_COLORS.industrialEquipment.absorptionTower, 0.2)} />
+              <path d="M 35 110 Q 52 120 67 110" fill="none" stroke={meniscusColor} strokeWidth="2.5" />
+              <rect x="35" y="110" width="32" height="30" fill={withAlpha(meniscusColor, 0.22)} />
 
               {/* 眼睛 Icon */}
               <g transform={`translate(115, ${eyeY})`}>
@@ -320,13 +358,13 @@ export const TitrationErrorCenterView: React.FC<TitrationErrorCenterViewProps> =
               {/* 视线与刻度基准线 (x=60) 的交点 = 实际读取位置 */}
               <circle cx={SCALE_READ_X} cy={readCrossY} r="2.5" fill={CHART_COLORS.highlight} />
 
-              <text x="10" y="195" fill={CANVAS_COLORS.labelTextLight} fontSize={canvasSize.font(10)}>
-                真值: <tspan fill={SCENE_COLORS.industrialEquipment.absorptionTower} fontWeight="bold">{currentVolume.toFixed(2)} mL</tspan>
+              <text x="8" y="196" fill={CANVAS_COLORS.labelTextLight} fontSize={font(11)}>
+                真值: <tspan fill={SCENE_COLORS.measurement.gasBuretteScale} fontWeight="bold">{currentVolume.toFixed(2)} mL</tspan>
               </text>
-              <text x="10" y="210" fill={CANVAS_COLORS.labelTextLight} fontSize={canvasSize.font(10)}>
+              <text x="8" y="214" fill={CANVAS_COLORS.labelTextLight} fontSize={font(11)}>
                 读数:{' '}
                 <tspan fill={CHART_COLORS.highlight} fontWeight="bold">
-                  {displayReadValue.toFixed(2)} mL ({readDirectionLabel})
+                  {displayReadValue.toFixed(2)} ({readDirectionLabel})
                 </tspan>
               </text>
             </g>

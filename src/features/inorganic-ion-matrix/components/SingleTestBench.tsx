@@ -1,8 +1,17 @@
-import React from 'react'
+import React, { useId } from 'react'
 import {
   TestTubeApparatus,
+  TestTubeRackApparatus,
   DropperApparatus,
   AlcoholLampApparatus,
+  IronSupportApparatus,
+  GlassTubingConnectionApparatus,
+  GlassRodApparatus,
+  FlameTestApparatus,
+  computeTiltedTubeBottom,
+  computeTiltedTubeWallPoint,
+  solveAlcoholLampPlacement,
+  solveIronStandForVessel,
 } from '@/components/Chemistry'
 import type { IonItem, ReagentOption } from '../types'
 import {
@@ -15,7 +24,6 @@ import {
 } from '@/theme'
 import { computeStepChemistry } from './IonMatrixChemistry'
 import { COLORLESS_SOLUTION_RGBA, formatIonUnicode } from '../utils/ionDisplay'
-import { FlameTestApparatus } from './FlameTestApparatus'
 
 interface SingleTestBenchProps {
   selectedIon: IonItem
@@ -111,6 +119,8 @@ export const SingleTestBench: React.FC<SingleTestBenchProps> = ({
   onDropReagent,
   onResetReaction,
 }) => {
+  const uid = useId().replace(/:/g, '')
+  const extractionClipId = `extraction-tube-inner-clip-${uid}`
   const currentReagent = selectedReagent || selectedIon.reagentOptions[0]
   const reagentName = currentReagent ? currentReagent.name : selectedIon.testReagent.split(' ')[0]
 
@@ -142,23 +152,37 @@ export const SingleTestBench: React.FC<SingleTestBenchProps> = ({
       (currentReagent?.id === 'no3-cu-only' && dropCount > 0))
   const showBrownMouthGas = Boolean(state.brownMouthGas && dropCount > 0)
 
-  const tubeOffsetY = showLamp ? 232 : 265
-  const dropperY = showLamp ? 209 : 240
+  const benchY = 505
+  const tubeOffsetY = showLamp ? 210 : 265
+  const tubeX = 388, tubeW = 64, tubeH = 240
+  const tiltDeg = showLamp ? -20 : 0
+  const tiltedBottom = computeTiltedTubeBottom(tubeX, tubeOffsetY, tubeW, tubeH, tiltDeg)
+  const lampW = 70, lampH = 64
+  const lampPlace = solveAlcoholLampPlacement(tiltedBottom.y + 4, benchY, lampH)
+  const clampWall = computeTiltedTubeWallPoint(tubeX, tubeOffsetY, tubeW, 64, tiltDeg, 'left')
+  const stand = solveIronStandForVessel({
+    vesselWallX: clampWall.x, clampY: clampWall.y, standY: tubeOffsetY - 12,
+    baseY: benchY, clampSide: 'right', standWidth: 100, clearance: 66,
+  })
+  const dropperY = showLamp ? 185 : 240
   const dropperGap = tubeOffsetY - dropperY
   const dropperBodyHeight = showLamp ? 40 : 65
-  const bannerOffsetY = showLamp ? 568 : 530
-  const resetOffsetY = showLamp ? 610 : 576
+  const bannerOffsetY = showLamp ? 556 : 530
+  const resetOffsetY = showLamp ? 600 : 576
 
   // 滴管内部液柱使用试剂真实颜色（未指定则无色透明，绝不用反应产物色）
   const dropperLiquidColor = currentReagent?.reagentColor || COLORLESS_SOLUTION_RGBA
   const dropperDropColor = currentReagent?.reagentColor || SCENE_COLORS.materials.glassBorder
 
   // 平滑动画插值：延续上一阶段液面与沉淀高度（包括沉淀溶解平滑消退）
-  const fromFillLevel = prevState ? prevState.fillLevel : state.fillLevel
+  const rawFromFill = prevState ? prevState.fillLevel : state.fillLevel
+  const rawToFill = state.fillLevel
+  const fromFillLevel = showLamp ? Math.min(0.33, rawFromFill) : rawFromFill
+  const toFillLevel = showLamp ? Math.min(0.33, rawToFill) : rawToFill
   const animatedFillLevel =
     dropCount === 0
-      ? state.fillLevel
-      : fromFillLevel + (state.fillLevel - fromFillLevel) * stepProgress
+      ? toFillLevel
+      : fromFillLevel + (toFillLevel - fromFillLevel) * stepProgress
 
   const fromPptLevel = prevState?.hasPrecipitate ? prevState.precipitateLevel : 0
   const toPptLevel = state.hasPrecipitate ? state.precipitateLevel : 0
@@ -240,7 +264,7 @@ export const SingleTestBench: React.FC<SingleTestBenchProps> = ({
           <stop offset="0%" stopColor={CHEMISTRY_COLORS.amount} />
           <stop offset="100%" stopColor={CHEMISTRY_COLORS.pH} />
         </linearGradient>
-        <clipPath id="extraction-tube-inner-clip">
+        <clipPath id={extractionClipId}>
           <path d="M 3.2 0 L 60.8 0 L 60.8 208 A 28.8 28.8 0 0 1 3.2 208 Z" />
         </clipPath>
         <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
@@ -397,18 +421,13 @@ export const SingleTestBench: React.FC<SingleTestBenchProps> = ({
           {/* 滴管 或 通气导气管 */}
           {deliveryMode === 'gas-tube' ? (
             <g className="chem-gas-delivery-tube" onClick={onDropReagent} style={{ cursor: 'pointer' }}>
-              <path
-                d={`M 335 160 L 405 160 Q 420 160 420 175 L 420 ${tubeOffsetY + 150}`}
-                fill="none"
-                stroke={SCENE_COLORS.tube.glass}
-                strokeWidth={6}
-                strokeLinecap="round"
-              />
-              <path
-                d={`M 335 160 L 405 160 Q 420 160 420 175 L 420 ${tubeOffsetY + 150}`}
-                fill="none"
-                stroke={SCENE_COLORS.materials.glassBorder}
-                strokeWidth={1.5}
+              <GlassTubingConnectionApparatus
+                x={0}
+                y={0}
+                customPathD={`M 335 160 L 405 160 Q 420 160 420 175 L 420 ${tubeOffsetY + 150}`}
+                tubeWidth={6}
+                lineCap="butt"
+                font={font}
               />
               <text
                 x={325}
@@ -472,24 +491,28 @@ export const SingleTestBench: React.FC<SingleTestBenchProps> = ({
             </>
           )}
 
-          {/* ── 复用标准 AlcoholLampApparatus 酒精灯加热 ── */}
-          {showLamp && (
-            <g transform="translate(385, 480)">
-              <AlcoholLampApparatus x={0} y={0} width={70} height={64} lit font={font} />
-              <text
-                x={80}
-                y={36}
-                fontSize={font(FONT.annotation)}
-                fill={SCENE_COLORS.heatingAndSupport.alcoholBlowtorch}
-                fontWeight="bold"
-              >
-                酒精灯微热
-              </text>
+          {/* ── 桌面基准线 ── */}
+          <line x1={200} y1={benchY} x2={640} y2={benchY} stroke={CANVAS_COLORS.axis} strokeWidth={2} />
+
+          {/* ── 支撑装置：加热态用铁架台夹持+酒精灯精准贴倾斜管底，常温态用试管架承托 ── */}
+          {showLamp ? (
+            <g>
+              <IronSupportApparatus x={stand.x} y={stand.y} width={stand.width} height={stand.height} hasClamp={true} clampSide={stand.clampSide} clampAngle={tiltDeg} targetClampPoint={stand.targetClampPoint} font={font} />
+              {lampPlace.blockHeight > 0 && (
+                <rect x={tiltedBottom.x - 36} y={lampPlace.blockY} width={72} height={lampPlace.blockHeight} rx={2} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} strokeWidth={1.5} />
+              )}
+              <AlcoholLampApparatus x={tiltedBottom.x - lampW * 0.5} y={lampPlace.lampY} width={lampW} height={lampH} lit font={font} />
+              <text x={tiltedBottom.x + lampW * 0.5 + 12} y={lampPlace.lampY + lampH * 0.6} fontSize={font(FONT.annotation)} fill={SCENE_COLORS.heatingAndSupport.alcoholBlowtorch} fontWeight="bold">酒精灯微热</text>
             </g>
+          ) : (
+            <TestTubeRackApparatus x={360} y={benchY - 82} width={120} height={82} slots={1} font={font} />
           )}
 
           {/* ── 主实验试管 ── */}
-          <g className="chem-test-tube-container" transform={`translate(388, ${tubeOffsetY})`}>
+          <g
+            className="chem-test-tube-container"
+            transform={`translate(${tubeX}, ${tubeOffsetY})${tiltDeg !== 0 ? ` rotate(${tiltDeg}, ${tubeW * 0.5}, 0)` : ''}`}
+          >
             <rect
               x={-4}
               y={-4}
@@ -514,7 +537,7 @@ export const SingleTestBench: React.FC<SingleTestBenchProps> = ({
             {/* 液-液萃取双液层 (如 Br⁻ 氯水 + CCl₄ 下层橙红，与液面高度同步且裁剪在管壁内) */}
             {hasExtractionLayer && state.extractionLayer && (
               <g>
-                <g clipPath="url(#extraction-tube-inner-clip)">
+                <g clipPath={`url(#${extractionClipId})`}>
                   {/* 下层 CCl4 有机相 */}
                   <rect
                     x={3.2}
@@ -631,47 +654,13 @@ export const SingleTestBench: React.FC<SingleTestBenchProps> = ({
 
             {/* 试管口湿润红色石蕊试纸 (NH4+ 碱液检验专属) */}
             {showNh4Litmus && (
-              <g transform="translate(70, -20)">
-                <line
-                  x1={45}
-                  y1={-15}
-                  x2={0}
-                  y2={10}
-                  stroke={CANVAS_COLORS.trackHistory}
-                  strokeWidth={2.5}
-                />
-                <rect
-                  x={-4}
-                  y={8}
-                  width={14}
-                  height={34}
-                  rx={2}
-                  fill={
-                    state.litmusChange
-                      ? CHEMISTRY_COLORS.concentration
-                      : PHENOMENON_COLORS.fuchsinRed
-                  }
-                  stroke={
-                    state.litmusChange
-                      ? CANVAS_COLORS.objectStroke
-                      : CANVAS_COLORS.dangerDark
-                  }
-                  strokeWidth={1}
-                />
-                <text
-                  x={18}
-                  y={26}
-                  fontSize={font(FONT.annotation)}
-                  fill={
-                    state.litmusChange
-                      ? CANVAS_COLORS.objectStroke
-                      : CANVAS_COLORS.dangerText
-                  }
-                  fontWeight="bold"
-                >
-                  {state.litmusChange ? '湿润石蕊试纸变蓝' : '湿润红色石蕊试纸'}
-                </text>
-              </g>
+            <g transform="translate(70, -20)">
+              <GlassRodApparatus x1={45} y1={-15} x2={0} y2={10} thickness={4} font={font} />
+              <rect x={-4} y={8} width={14} height={34} rx={2} fill={state.litmusChange ? CHEMISTRY_COLORS.concentration : PHENOMENON_COLORS.fuchsinRed} stroke={state.litmusChange ? CANVAS_COLORS.objectStroke : CANVAS_COLORS.dangerDark} strokeWidth={1} />
+              <text x={18} y={26} fontSize={font(FONT.annotation)} fill={state.litmusChange ? CANVAS_COLORS.objectStroke : CANVAS_COLORS.dangerText} fontWeight="bold">
+                {state.litmusChange ? '湿润石蕊试纸变蓝' : '湿润红色石蕊试纸'}
+              </text>
+            </g>
             )}
           </g>
         </>

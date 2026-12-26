@@ -345,33 +345,18 @@ export const ExternalCircuit: React.FC<ExternalCircuitProps> = ({
           font={f}
         />
       ) : (
-        <g transform={`translate(${midX - 70}, -144)`}>
-          <rect
-            x={0}
-            y={0}
-            width={140}
-            height={64}
-            rx={8}
-            fill={SCENE_COLORS.materials.iron}
-            stroke={SCENE_COLORS.materials.metalBorder}
-            strokeWidth={2}
-          />
-          <rect x={6} y={6} width={128} height={22} rx={4} fill={CANVAS_COLORS.labelText} />
-          <text x={70} y={20} textAnchor="middle" fontSize={f(11)} fill={CANVAS_COLORS.white} fontWeight="bold">
-            直流充电电源
-          </text>
-          <circle cx={25} cy={45} r={11} fill={CHEMISTRY_COLORS.negativePole} />
-          <text x={25} y={49} textAnchor="middle" fontSize={f(12)} fill={CANVAS_COLORS.white} fontWeight="bold">
-            -
-          </text>
-          <text x={70} y={48} textAnchor="middle" fontSize={f(10.5)} fill={CHEMISTRY_COLORS.current} fontWeight="bold">
-            {isWorking ? `${currentAmp.toFixed(1)}A` : '0.0A'}
-          </text>
-          <circle cx={115} cy={45} r={11} fill={CHEMISTRY_COLORS.positivePole} />
-          <text x={115} y={49} textAnchor="middle" fontSize={f(12)} fill={CANVAS_COLORS.white} fontWeight="bold">
-            +
-          </text>
-        </g>
+        <DcPowerSupplyApparatus
+          x={midX - 70}
+          y={-144}
+          width={140}
+          height={64}
+          voltage={2.0}
+          current={currentAmp}
+          isWorking={isWorking}
+          polarityOrder="neg-left"
+          title="直流充电电源"
+          font={f}
+        />
       )}
 
       {showElectrons && isWorking && (

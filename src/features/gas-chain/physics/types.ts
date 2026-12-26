@@ -67,8 +67,8 @@ export interface TubingRouteSegment {
   id: string
   fromSlot: number
   toSlot: number
-  startPoint: { x: number; y: number }
-  endPoint: { x: number; y: number }
+  startPoint: { x: number; y: number; direction?: PortDirection }
+  endPoint: { x: number; y: number; direction?: PortDirection }
   tubeType: 'bridge' | 'low-bridge' | 'horizontal-socket'
   /** 纯绝对坐标 SVG path（不需要任何 translate 包裹）*/
   pathD: string

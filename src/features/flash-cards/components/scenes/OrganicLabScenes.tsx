@@ -154,8 +154,8 @@ export function OrganicLabScenes({ card, time, isRevealed, font }: SceneProps) {
           y={tubeY}
           width={90}
           height={tubeH}
-          fillLevel={0.45}
-          fillColor={withAlpha(colors.primary[500], stage >= 1 ? 0.45 : 0.2)}
+          fillLevel={0.33}
+          fillColor={withAlpha(SCENE_COLORS.reagent.base, stage >= 1 ? 0.65 : 0.35)}
           font={font}
         />
         {lampPlace.blockHeight > 0 && (
@@ -197,10 +197,10 @@ export function OrganicLabScenes({ card, time, isRevealed, font }: SceneProps) {
           y={tubeY}
           width={90}
           height={tubeH}
-          fillLevel={0.45}
-          fillColor={withAlpha(colors.primary[500], stage === 2 ? 0.15 : 0.3)}
+          fillLevel={0.33}
+          fillColor={withAlpha(SCENE_COLORS.reagent.base, stage === 2 ? 0.25 : 0.5)}
           precipitateLevel={stage === 2 ? 0.32 * tStage : 0}
-          precipitateColor={colors.danger[600]}
+          precipitateColor={SCENE_COLORS.reagentCharacteristic.cuMetal}
           font={font}
         />
         {lampPlace.blockHeight > 0 && (
@@ -389,7 +389,7 @@ export function OrganicLabScenes({ card, time, isRevealed, font }: SceneProps) {
     <g>
       <line x1="60" y1={baseY} x2="780" y2={baseY} stroke={CANVAS_COLORS.grid} strokeWidth="2.5" />
 
-      <text x="235" y="55" textAnchor="middle" fill={colors.neutral[800]} fontSize={font(17)} fontWeight="bold">
+      <text x="210" y="44" textAnchor="middle" fill={colors.neutral[800]} fontSize={font(17)} fontWeight="bold">
         反应试管（乙醇+乙酸+浓硫酸，≤ 1/3）
       </text>
       <IronSupportApparatus
@@ -428,7 +428,7 @@ export function OrganicLabScenes({ card, time, isRevealed, font }: SceneProps) {
         lineCap="butt"
         font={font}
       />
-      <text x="415" y="66" textAnchor="middle" fill={colors.primary[700]} fontSize={font(15)} fontWeight="bold">
+      <text x="465" y="66" textAnchor="middle" fill={colors.primary[700]} fontSize={font(15)} fontWeight="bold">
         长导管导气兼冷凝回流
       </text>
 

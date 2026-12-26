@@ -139,13 +139,13 @@ export function ElectrodePlateApparatus({
 
       {/* 4. 阳极泥沉淀 (粗铜精炼底部 Au/Ag 沉积) */}
       {attachmentType === 'AnodeMud' && (
-        <g transform={`translate(${x}, ${y + height + 10})`}>
-          <circle cx={-8} cy={4} r={3} fill={SCENE_COLORS.reagentCharacteristic.anodeMudGold} />
-          <circle cx={0} cy={6} r={2.5} fill={SCENE_COLORS.materials.metal} />
-          <circle cx={8} cy={3} r={3} fill={SCENE_COLORS.reagentCharacteristic.anodeMudGold} />
+        <g transform={`translate(${x}, ${y + height + 4})`}>
+          <circle cx={-8} cy={3} r={3} fill={SCENE_COLORS.reagentCharacteristic.anodeMudGold} />
+          <circle cx={0} cy={5} r={2.5} fill={SCENE_COLORS.materials.metal} />
+          <circle cx={8} cy={2} r={3} fill={SCENE_COLORS.reagentCharacteristic.anodeMudGold} />
           <text
             x={0}
-            y={18}
+            y={17}
             textAnchor="middle"
             fontSize={font(9)}
             fill={SCENE_COLORS.reagentCharacteristic.anodeMudGold}
@@ -190,7 +190,7 @@ export function ElectrodePlateApparatus({
       {label && (
         <text
           x={x}
-          y={y + height + (attachmentType === 'AnodeMud' ? 35 : 18)}
+          y={y + height + (attachmentType === 'AnodeMud' ? 38 : 18)}
           textAnchor="middle"
           fontSize={font(10)}
           fill={

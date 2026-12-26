@@ -16,6 +16,8 @@ export interface CondenserApparatusProps {
   tiltAngle?: number
   /** 是否通入冷却水 (显示下进上出水流指示) */
   hasWater?: boolean
+  /** 是否显示组件内置“水进 / 水出”文字标签（默认 true；复杂装配场景可设 false 避免叠字） */
+  showWaterLabels?: boolean
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -42,6 +44,7 @@ export function CondenserApparatus({
   condenserType = 'straight',
   tiltAngle = 0,
   hasWater = true,
+  showWaterLabels = true,
   font = (n) => n,
 }: CondenserApparatusProps) {
   const w = width
@@ -114,7 +117,7 @@ export function CondenserApparatus({
       )}
 
       {/* 进出水文字说明（反向旋转保持水平可读） */}
-      {!isTiny && hasWater && (
+      {!isTiny && hasWater && showWaterLabels && (
         <g fontSize={font(FONT.annotation)} fill={SCENE_COLORS.industrialPipeline.liquidPipe}>
           <text
             x={w * 0.75 + 4}

@@ -9,7 +9,7 @@ import {
   withAlpha,
 } from '@/theme'
 import type { FontScaler } from '@/theme'
-import { BeakerApparatus } from '@/components/Chemistry'
+import { BeakerApparatus, CrucibleApparatus } from '@/components/Chemistry'
 import { easeInOutQuad, easeOutCubic, stageProgress } from '../hooks/avogadroStages'
 import { SvgUnitText } from './AvogadroSvgHelpers'
 import type { AvogadroParams } from '../types'
@@ -125,16 +125,7 @@ export const AvogadroSolutionScene: React.FC<AvogadroSolutionSceneProps> = ({
         )
       })() : electrolyteItem === 'NaHSO4-molten' ? (
         <g transform="translate(0, 36)">
-          <rect
-            x="0"
-            y="0"
-            width="220"
-            height="196"
-            rx="14"
-            fill={CANVAS_COLORS.objectFillWarm}
-            stroke={CHEMISTRY_COLORS.heatRelease}
-            strokeWidth={2}
-          />
+          <CrucibleApparatus x={10} y={14} width={200} height={175} isGlowing={true} font={font} />
           <text x="110" y="28" fill={CHEMISTRY_COLORS.heatRelease} fontSize={font(FONT.label)} textAnchor="middle" fontWeight="bold">
             熔融态电离 (无水加热)
           </text>

@@ -2,6 +2,7 @@ import React from 'react'
 import { BeakerApparatus } from '@/components/Chemistry'
 import type { IonItem, CoexistenceConflict } from '../types'
 import {
+  SCENE_COLORS,
   PHENOMENON_COLORS,
   CANVAS_COLORS,
   CHEMISTRY_COLORS,
@@ -79,16 +80,16 @@ function inferBeakerLiquidColor(
       (c.ionA === 'Fe3+' && c.ionB === 'SCN-') ||
       (c.ionA === 'SCN-' && c.ionB === 'Fe3+')
   )
-  if (hasFeScn) return 'rgba(185, 28, 28, 0.72)'
-  if (ions.some((i) => i.id === 'MnO4-')) return 'rgba(168, 85, 247, 0.35)'
-  if (ions.some((i) => i.id === 'Cr2O72-')) return 'rgba(234, 88, 12, 0.35)'
-  if (ions.some((i) => i.id === 'CrO42-')) return 'rgba(234, 179, 8, 0.35)'
-  if (ions.some((i) => i.id === 'Cu2+')) return 'rgba(37, 99, 235, 0.35)'
-  if (ions.some((i) => i.id === 'Fe3+')) return 'rgba(217, 119, 6, 0.35)'
-  if (ions.some((i) => i.id === 'Fe2+')) return 'rgba(16, 185, 129, 0.32)'
-  if (ions.some((i) => i.id === 'Cr3+')) return 'rgba(22, 163, 74, 0.32)'
+  if (hasFeScn) return withAlpha(PHENOMENON_COLORS.ag2cro4Precipitate, 0.72)
+  if (ions.some((i) => i.id === 'MnO4-')) return withAlpha(SCENE_COLORS.reagentCharacteristic.kmno4, 0.32)
+  if (ions.some((i) => i.id === 'Cr2O72-')) return withAlpha(SCENE_COLORS.reagentCharacteristic.bromineWater, 0.35)
+  if (ions.some((i) => i.id === 'CrO42-')) return withAlpha(SCENE_COLORS.reagentCharacteristic.anodeMudGold, 0.35)
+  if (ions.some((i) => i.id === 'Cu2+')) return withAlpha(PHENOMENON_COLORS.cu2Plus, 0.35)
+  if (ions.some((i) => i.id === 'Fe3+')) return withAlpha(SCENE_COLORS.reagentCharacteristic.feIonYellow, 0.35)
+  if (ions.some((i) => i.id === 'Fe2+')) return withAlpha(SCENE_COLORS.reagentCharacteristic.fe2IonGreen, 0.42)
+  if (ions.some((i) => i.id === 'Cr3+')) return withAlpha(PHENOMENON_COLORS.cr3Plus, 0.32)
   return conflicts.length > 0
-    ? 'rgba(254, 226, 226, 0.65)'
+    ? withAlpha(SCENE_COLORS.reagent.acid, 0.75)
     : COLORLESS_SOLUTION_RGBA
 }
 
@@ -229,7 +230,7 @@ export const CoexistenceBeakerScene: React.FC<CoexistenceBeakerSceneProps> = ({
                   x={0}
                   y={4}
                   textAnchor="middle"
-                  fontSize={font(totalIons > 15 ? 10 : FONT.annotation)}
+                  fontSize={font(totalIons > 15 ? 11 : FONT.annotation)}
                   fontWeight="bold"
                   fill={CANVAS_COLORS.labelText}
                 >

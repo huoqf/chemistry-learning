@@ -222,7 +222,49 @@ describe('高中化学装置链几何与物理装配自动化守则 (GasChainGeo
           expect(tube.pathD).toBeDefined()
           expect(tube.pathD.length).toBeGreaterThan(10)
           expect(tube.pathD.startsWith('M ')).toBe(true)
+
+          // 校验 3：纵向无倒钩（所有路径顶点 Y 严禁低于起终点最大 Y，竖直端口必须从上方接入）
+          const coords = [...tube.pathD.matchAll(/[MLQ]\s*([0-9.-]+)\s+([0-9.-]+)/g)].map((m) => ({
+            x: parseFloat(m[1]),
+            y: parseFloat(m[2]),
+          }))
+          const maxPortY = Math.max(tube.startPoint.y, tube.endPoint.y)
+          coords.forEach((pt) => {
+            expect(pt.y).toBeLessThanOrEqual(maxPortY + 0.5)
+          })
+          // 起点/终点若为竖直向上端口，路径最高点（最小 Y）必须严格高于端口至少 5px
+          const minPathY = Math.min(...coords.map((c) => c.y))
+          if (tube.startPoint.direction === 'up' || tube.startPoint.direction === undefined) {
+            expect(minPathY).toBeLessThanOrEqual(tube.startPoint.y - 5)
+          }
+          if (tube.endPoint.direction === 'up' || tube.endPoint.direction === undefined) {
+            expect(minPathY).toBeLessThanOrEqual(tube.endPoint.y - 5)
+          }
         })
+
+        // 校验 4：干燥管托杆不得穿破桌面 baseY
+        const washSteps = preset.washingSteps ?? []
+        washSteps.forEach((step, idx) => {
+          if (step.device !== 'dry-tube') return
+          const dryLayout = layouts.find((a) => a.id === `wash-${idx}`)
+          expect(dryLayout).toBeDefined()
+          const isSpherical = step.reagent !== 'cacl2'
+          const rodStartY = isSpherical
+            ? dryLayout!.y + dryLayout!.height * 0.9
+            : dryLayout!.y + dryLayout!.height - 10
+          const rodBottomY = rodStartY + (dryLayout!.holderHeight ?? 0)
+          expect(rodBottomY).toBeLessThanOrEqual(480 + 1)
+          if (isSpherical) {
+            expect(dryLayout!.inletPort?.direction).toBe('left')
+            expect(dryLayout!.outletPort?.direction).toBe('right')
+          }
+        })
+
+        // 校验 5：水平尾气（combustion / balloon）入口必须声明 left 方向
+        if (preset.tailGas === 'combustion' || preset.tailGas === 'balloon') {
+          const tail = layouts.find((a) => a.id === 'tailgas')
+          expect(tail?.inletPort?.direction).toBe('left')
+        }
       })
     })
   })

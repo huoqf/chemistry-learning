@@ -50,9 +50,9 @@ export function DistillationScene({ distillation, font }: DistillationSceneProps
   // 统一桌面基准线
   const baseY = 480
 
-  // 1. 具支蒸馏烧瓶基准设计坐标与同源端口
+  // 1. 具支蒸馏烧瓶基准设计坐标与同源端口（下移使牛角管尖端精确伸入接收锥形瓶口）
   const flaskX = 52
-  const flaskY = 205
+  const flaskY = 236
   const flaskW = 86
   const flaskH = 136
   const flaskPorts = getDistillationFlaskPorts(flaskX, flaskY, flaskW, flaskH)
@@ -83,25 +83,25 @@ export function DistillationScene({ distillation, font }: DistillationSceneProps
   const lampPlace = solveAlcoholLampPlacement(meshY + meshH, baseY, lampH)
   const lampX = flaskPorts.bottomPort.x - lampW * 0.5
 
-  // 5. 直形冷凝管（蒸气入口精确对齐蒸馏烧瓶支管口）
+  // 5. 直形冷凝管（蒸气入口精确对齐蒸馏烧瓶支管口，倾角 22° 使接液口伸入锥形瓶口）
   const condenserW = 185
   const condenserH = 62
-  const condTilt = 18
+  const condTilt = 22
   const condenserX = flaskPorts.sideArmPort.x - 2
   const condenserY = flaskPorts.sideArmPort.y - condenserH * 0.5
   const condPorts = getCondenserPorts(condenserX, condenserY, condenserW, condenserH, condTilt)
 
-  // 6. 铁架台 2（带倾角夹持冷凝管中段）
+  // 6. 铁架台 2（立柱位于冷凝管下外壁之外，彻底不穿过半透明冷凝管且避开 1/3 最低线）
   const condMidX = (condPorts.vaporInletPort.x + condPorts.vaporOutletPort.x) * 0.5
   const condMidY = (condPorts.vaporInletPort.y + condPorts.vaporOutletPort.y) * 0.5
   const stand2 = solveIronStandForVessel({
     vesselWallX: condMidX,
-    clampY: condMidY + 14,
-    standY: stand1Y,
+    clampY: condMidY + 12,
+    standY: Math.round(condMidY + 5),
     baseY,
     clampSide: 'right',
     standWidth: 105,
-    clearance: 54,
+    clearance: 26,
   })
 
   // 7. 牛角管（接液管）对接冷凝管出口
@@ -111,9 +111,9 @@ export function DistillationScene({ distillation, font }: DistillationSceneProps
   const adapterY = condPorts.vaporOutletPort.y - 6
   const adapterPorts = getAdapterPorts(adapterX, adapterY, adapterW, adapterH, 0)
 
-  // 8. 接收锥形瓶平稳落于桌面 baseY（出口对准瓶口中心）
+  // 8. 接收锥形瓶平稳落于桌面 baseY（加高至 112，使牛角管尖端明显伸入瓶口）
   const receiverW = 78
-  const receiverH = 102
+  const receiverH = 112
   const receiverX = adapterPorts.outletPort.x - receiverW * 0.5
   const receiverY = baseY - receiverH
 
@@ -273,9 +273,34 @@ export function DistillationScene({ distillation, font }: DistillationSceneProps
           font={font}
         />
         {thermometerOffsetY === 0 ? (
-          <g transform={`translate(${flaskPorts.sideArmPort.x - 42}, ${flaskPorts.sideArmPort.y - 8})`}>
-            <rect x={0} y={0} width={26} height={16} fill="none" stroke={CHEMISTRY_COLORS.concentration} strokeWidth={1.8} strokeDasharray="3 2" rx={3} />
-            <text x={30} y={12} fontSize={font(FONT.annotation)} fill={CHEMISTRY_COLORS.concentration} fontWeight="bold">
+          <g>
+            <rect
+              x={flaskPorts.sideArmPort.x - 42}
+              y={flaskPorts.sideArmPort.y - 8}
+              width={26}
+              height={16}
+              fill="none"
+              stroke={CHEMISTRY_COLORS.concentration}
+              strokeWidth={1.8}
+              strokeDasharray="3 2"
+              rx={3}
+            />
+            <line
+              x1={flaskPorts.sideArmPort.x - 29}
+              y1={flaskPorts.sideArmPort.y - 8}
+              x2={flaskPorts.topNeckPort.x + 28}
+              y2={thermometerY + 26}
+              stroke={CHEMISTRY_COLORS.concentration}
+              strokeWidth={1}
+              strokeDasharray="2 2"
+            />
+            <text
+              x={flaskPorts.topNeckPort.x + 32}
+              y={thermometerY + 28}
+              fontSize={font(FONT.annotation)}
+              fill={CHEMISTRY_COLORS.concentration}
+              fontWeight="bold"
+            >
               水银球对准支管口
             </text>
           </g>
@@ -298,6 +323,7 @@ export function DistillationScene({ distillation, font }: DistillationSceneProps
           tiltAngle={condTilt}
           condenserType="straight"
           hasWater={true}
+          showWaterLabels={false}
           font={font}
         />
 
@@ -314,9 +340,9 @@ export function DistillationScene({ distillation, font }: DistillationSceneProps
         )}
       </g>
 
-      {/* 6b. 冷凝水进出方向指示 */}
-      <g transform={`translate(${condenserX + 110}, ${condPorts.waterInletPort.y + 18})`}>
-        <text x={0} y={0} fontSize={font(FONT.annotation)} fill={isWaterReversed ? CHEMISTRY_COLORS.reactionRate : CHEMISTRY_COLORS.concentration} fontWeight="bold">
+      {/* 6b. 冷凝水进出方向指示（置于冷凝管右上方空白处，避开陶土网与 1/3 最低线） */}
+      <g transform={`translate(${condMidX + 46}, ${condMidY - 46})`}>
+        <text x={0} y={0} textAnchor="middle" fontSize={font(FONT.annotation)} fill={isWaterReversed ? CHEMISTRY_COLORS.reactionRate : CHEMISTRY_COLORS.concentration} fontWeight="bold">
           {isWaterReversed ? '逆向进水 (未满空腔错)' : '冷却水下进上出'}
         </text>
       </g>

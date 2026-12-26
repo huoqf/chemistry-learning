@@ -158,27 +158,30 @@ export function solvePhysicalChainLayout(
   }
   apparatusLayouts.push(generatorLayout)
 
-  // ── Slots 1..N: 动态串联洗气/检验/干燥步骤 ─────────────────────────────────
+  // ── 2.1 先计算非球形干燥管 / 非水平尾气的占位，用于精确求解全链统一主水平母线 globalTopY ──
   const WASH_W = 90
   const WASH_H = 140
   const DRYER_W = 110
   const DRYER_H = 60
 
-  const washLayouts: ApparatusLayout[] = []
+  const isSphericalDryStep = (step: LayoutEngineInput['washingSteps'][number]) =>
+    step.device === 'dry-tube' && step.reagent !== 'cacl2'
+  const isHorizontalTail = tailGas === 'combustion' || tailGas === 'balloon'
+
+  const washLayouts: Array<ApparatusLayout | null> = washingSteps.map(() => null)
   washingSteps.forEach((step, i) => {
+    if (isSphericalDryStep(step)) return
     const slotIdx = washSlotStart + i
     const centerX = allSlotX[slotIdx]
 
     if (step.device === 'dry-tube') {
-      const variant = step.reagent === 'cacl2' ? 'U-shape' : 'spherical'
-      const curW = variant === 'U-shape' ? 90 : DRYER_W
-      const curH = variant === 'U-shape' ? 140 : DRYER_H
+      // U型管落地平坐于实验台 (baseY - 140)，holder 仅作底托，严禁穿破桌面
+      const curW = 90
+      const curH = 140
       const renderX = centerX - curW / 2
-      // U型管落地平坐于实验台 (baseY - 140)；球形干燥管居中悬挂 (baseY - 190)
-      const renderY = variant === 'U-shape' ? baseY - curH : baseY - 190
-      const holderHeight = variant === 'spherical' ? 136 : 85
-      const ports = getDryingTubePorts(renderX, renderY, curW, curH, variant)
-      const layout: ApparatusLayout = {
+      const renderY = baseY - curH
+      const ports = getDryingTubePorts(renderX, renderY, curW, curH, 'U-shape')
+      washLayouts[i] = {
         id: `wash-${i}` as ApparatusLayout['id'],
         x: renderX,
         y: renderY,
@@ -186,17 +189,15 @@ export function solvePhysicalChainLayout(
         height: curH,
         inletPort: ports.inletPort,
         outletPort: ports.outletPort,
-        holderHeight,
+        holderHeight: 10,
       }
-      washLayouts.push(layout)
-      apparatusLayouts.push(layout)
     } else {
       // 洗气瓶（wash-bottle 或 acid-bottle）
       const renderX = centerX - WASH_W / 2
       const renderY = baseY - WASH_H
       const reversed = step.reversed ?? false
       const ports = getGasWashingBottlePorts(renderX, renderY, WASH_W, WASH_H, reversed)
-      const layout: ApparatusLayout = {
+      washLayouts[i] = {
         id: `wash-${i}` as ApparatusLayout['id'],
         x: renderX,
         y: renderY,
@@ -205,8 +206,6 @@ export function solvePhysicalChainLayout(
         inletPort: ports.inletPort,
         outletPort: ports.outletPort,
       }
-      washLayouts.push(layout)
-      apparatusLayouts.push(layout)
     }
   })
 
@@ -245,12 +244,11 @@ export function solvePhysicalChainLayout(
         outletPort: { ...ports.topStopperRight, direction: 'up' },
       }
     }
-    apparatusLayouts.push(collectionLayout)
   }
 
-  // ── Slot 尾气: 尾气处理 ────────────────────────────────────────────────────
+  // ── Slot 尾气（竖直端口器件先计算）───────────────────────────────────────
   let tailgasLayout: ApparatusLayout | undefined
-  if (hasTailGas && tailSlotIdx >= 0) {
+  if (hasTailGas && tailSlotIdx >= 0 && !isHorizontalTail) {
     const centerX = allSlotX[tailSlotIdx]
     if (tailGas === 'inverted-funnel') {
       const renderX = centerX - 40
@@ -280,37 +278,9 @@ export function solvePhysicalChainLayout(
         inletPort: ports.inletPort,
         outletPort: ports.outletPort,
       }
-    } else if (tailGas === 'combustion') {
-      const renderX = centerX - 30
-      const renderY = baseY - 125
-      tailgasLayout = {
-        id: 'tailgas',
-        x: renderX,
-        y: renderY,
-        width: 60,
-        height: 125,
-        inletPort: { x: renderX, y: renderY, direction: 'left' },
-        outletPort: null,
-      }
-    } else if (tailGas === 'balloon') {
-      const renderX = centerX - 20
-      const renderY = baseY - 140
-      tailgasLayout = {
-        id: 'tailgas',
-        x: renderX,
-        y: renderY,
-        width: 70,
-        height: 140,
-        inletPort: { x: renderX, y: renderY + 20 },
-        outletPort: null,
-      }
     } else if (tailGas === 'naoh-absorber') {
-      // naoh-absorber: 高考规范 NaOH 溶液洗气瓶吸收尾气 (高度 140 贴实验桌面)
-      const WASH_W = 90
-      const WASH_H = 140
       const renderX = centerX - WASH_W / 2
       const renderY = baseY - WASH_H
-      // inletPort 精准对齐长进气管塞孔内部 (距中心左侧 7px，深入塞内 Y = renderY + 6，方向朝上)
       const inletX = centerX - 7
       const inletY = renderY + 6
       tailgasLayout = {
@@ -336,25 +306,108 @@ export function solvePhysicalChainLayout(
         outletPort: null,
       }
     }
-    apparatusLayouts.push(tailgasLayout)
   }
 
-  // ─── 3. 求解贝塞尔拓扑导管路由（全绝对坐标）─────────────────────────────
+  // ── 2.2 统一求解全链主水平母线 globalTopY（彻底消除倒钩与 Z 字错层）────────
+  const upPortYs: number[] = []
+  const collectUpPort = (p: { y: number; direction?: string } | null | undefined) => {
+    if (!p) return
+    if (p.direction === 'up' || p.direction === undefined) {
+      upPortYs.push(p.y)
+    }
+  }
+  collectUpPort(generatorLayout.outletPort)
+  washLayouts.forEach((wl) => {
+    if (!wl) return
+    collectUpPort(wl.inletPort)
+    collectUpPort(wl.outletPort)
+  })
+  if (collectionLayout) {
+    collectUpPort(collectionLayout.inletPort)
+    collectUpPort(collectionLayout.outletPort)
+  }
+  if (tailgasLayout) {
+    collectUpPort(tailgasLayout.inletPort)
+    collectUpPort(tailgasLayout.outletPort)
+  }
+
+  const genOutletY = generatorLayout.outletPort?.y
+  const candidateTopY =
+    (generator === 'flask-heat' || generator === 'testtube-heat') && genOutletY !== undefined
+      ? genOutletY
+      : baseY - 175
+  const minUpPortY = upPortYs.length > 0 ? Math.min(...upPortYs) : candidateTopY + 16
+  const globalTopY = Math.min(candidateTopY, minUpPortY - 16)
+
+  // ── 2.3 水平端口器件（球形干燥管、燃烧法、气球）主动对齐 globalTopY ────────
+  washingSteps.forEach((step, i) => {
+    if (!isSphericalDryStep(step)) return
+    const slotIdx = washSlotStart + i
+    const centerX = allSlotX[slotIdx]
+    const renderX = centerX - DRYER_W / 2
+    const renderY = Math.round(globalTopY - DRYER_H * 0.5)
+    // DryingTubeApparatus spherical 托杆起点为 renderY + h * 0.9，精确延伸至 baseY
+    const holderHeight = Math.max(10, Math.round(baseY - (renderY + DRYER_H * 0.9)))
+    const ports = getDryingTubePorts(renderX, renderY, DRYER_W, DRYER_H, 'spherical')
+    washLayouts[i] = {
+      id: `wash-${i}` as ApparatusLayout['id'],
+      x: renderX,
+      y: renderY,
+      width: DRYER_W,
+      height: DRYER_H,
+      inletPort: ports.inletPort,
+      outletPort: ports.outletPort,
+      holderHeight,
+    }
+  })
+
+  if (hasTailGas && tailSlotIdx >= 0 && isHorizontalTail) {
+    const centerX = allSlotX[tailSlotIdx]
+    if (tailGas === 'combustion') {
+      const renderX = centerX - 30
+      const renderY = Math.round(globalTopY)
+      tailgasLayout = {
+        id: 'tailgas',
+        x: renderX,
+        y: renderY,
+        width: 60,
+        height: Math.max(60, baseY - renderY),
+        inletPort: { x: renderX, y: renderY, direction: 'left' },
+        outletPort: null,
+      }
+    } else {
+      // balloon：入口对齐 globalTopY 且补齐 direction: 'left'
+      const renderX = centerX - 20
+      const renderY = Math.round(globalTopY) - 20
+      tailgasLayout = {
+        id: 'tailgas',
+        x: renderX,
+        y: renderY,
+        width: 70,
+        height: Math.max(80, baseY - renderY),
+        inletPort: { x: renderX, y: Math.round(globalTopY), direction: 'left' },
+        outletPort: null,
+      }
+    }
+  }
+
+  // 按槽位顺序装入 apparatusLayouts
+  const finalizedWashLayouts = washLayouts.filter((wl): wl is ApparatusLayout => wl !== null)
+  apparatusLayouts.push(...finalizedWashLayouts)
+  if (collectionLayout) apparatusLayouts.push(collectionLayout)
+  if (tailgasLayout) apparatusLayouts.push(tailgasLayout)
+
+  // ─── 3. 求解正交微圆角导管路由（全绝对坐标）─────────────────────────────
   const routes: TubingRouteSegment[] = []
 
   type RouteNode = { slotIdx: number; layout: ApparatusLayout }
   const chain: RouteNode[] = []
   chain.push({ slotIdx: genSlotIdx, layout: generatorLayout })
-  washLayouts.forEach((wl, i) => {
+  finalizedWashLayouts.forEach((wl, i) => {
     chain.push({ slotIdx: washSlotStart + i, layout: wl })
   })
   if (collectionLayout) chain.push({ slotIdx: collSlotIdx, layout: collectionLayout })
   if (tailgasLayout) chain.push({ slotIdx: tailSlotIdx, layout: tailgasLayout })
-
-  // 全套装置统一教材级工整水平主导管线标高：
-  // 若发生装置为蒸馏烧瓶，全链统一对齐其支管口高度，实现从支管口到末端所有横梁绝对水平共线！
-  const genOutletY = generatorLayout?.outletPort?.y
-  const globalTopY = (generator === 'flask-heat' && genOutletY) ? genOutletY : (baseY - 152)
 
   for (let i = 0; i < chain.length - 1; i++) {
     const from = chain[i]

@@ -1,9 +1,18 @@
-import React from 'react'
+import React, { useId } from 'react'
 import {
   AlcoholLampApparatus,
+  AsbestosMeshApparatus,
   DropperApparatus,
+  IronSupportApparatus,
   TestTubeApparatus,
+  ThermometerApparatus,
+  TripodMeshApparatus,
   WaterBathApparatus,
+  computeTiltedTubeBottom,
+  computeTiltedTubeWallPoint,
+  getWaterBathPorts,
+  solveAlcoholLampPlacement,
+  solveIronStandForVessel,
 } from '@/components/Chemistry'
 import {
   ATOM_COLORS,
@@ -51,7 +60,12 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
   progress,
   font,
 }) => {
+  const uid = useId().replace(/:/g, '')
+  const tubeClipId = `organic-tube-inner-clip-${uid}`
+  const silverGradId = `organic-silver-mirror-grad-${uid}`
   const isHeating = simResult.heatingMode !== 'none'
+  const isDirectHeat = simResult.heatingMode === 'alcohol-lamp'
+  const isWaterBath = simResult.heatingMode === 'water-bath'
   const stageInfo = getExperimentStageInfo(simResult, progress)
 
   // 三阶段时间映射：未开始 (<=0.001) -> 加料 (0.001, 0.30) -> 升温/接触 [0.30, 0.60) -> 稳定成态 [0.60, 1.0]
@@ -82,17 +96,22 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
       : SCENE_COLORS.reagent.precipitate
 
   // 适配 splitH (420×650) 画布的放大试管几何坐标（与 TestTubeApparatus 内部液面精确对齐）
+  const benchY = 540
   const tubeX = 154
-  const tubeY = 236
+  const tubeY = isDirectHeat ? 210 : isWaterBath ? 236 : 236
   const tubeW = 76
-  const tubeH = 210
-  const fillLevel = 0.54
+  const tubeH = isWaterBath ? 202 : 210
+  // 直接加热液体严守高中化学规范：不超过试管容积 1/3
+  const fillLevel = isDirectHeat ? 0.33 : 0.54
+  const tiltDeg = isDirectHeat ? -22 : 0
+  const mouthPivotX = tubeX + tubeW * 0.5
+  const mouthPivotY = tubeY
   const wallT = Math.max(1.5, tubeW * 0.05) // 3.8
   const bottomR = tubeW * 0.5 // 38
-  const tubeBodyH = tubeH - bottomR // 172
-  const maxLiquidH = tubeH - wallT - 8 // 198.2
-  const liquidH = maxLiquidH * fillLevel // ~107.03
-  const liquidY = tubeY + tubeH - liquidH // ~338.97
+  const tubeBodyH = tubeH - bottomR
+  const maxLiquidH = tubeH - wallT - 8
+  const liquidH = maxLiquidH * fillLevel
+  const liquidY = tubeY + tubeH - liquidH
   const innerTubePath = `
     M ${tubeX + wallT} ${tubeY}
     L ${tubeX + tubeW - wallT} ${tubeY}
@@ -100,6 +119,27 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
     A ${bottomR - wallT} ${bottomR - wallT} 0 0 1 ${tubeX + wallT} ${tubeY + tubeBodyH}
     Z
   `
+
+  // 加热台面与铁架台精确求解
+  const bathW = 166
+  const bathH = 114
+  const bathX = mouthPivotX - bathW * 0.5
+  const tripodH = 74
+  const tripodY = benchY - tripodH
+  const meshH = 8
+  const meshY = tripodY - meshH
+  const bathY = meshY - bathH
+  const bathPorts = getWaterBathPorts(bathX, bathY, bathW, bathH, 0.72)
+  const waterBathLamp = solveAlcoholLampPlacement(meshY + meshH, benchY, 58)
+  const tiltedBottom = computeTiltedTubeBottom(tubeX, tubeY, tubeW, tubeH, tiltDeg)
+  const directLampW = 70
+  const directLampH = 74
+  const directLamp = solveAlcoholLampPlacement(tiltedBottom.y + 4, benchY, directLampH)
+  const clampWall = computeTiltedTubeWallPoint(tubeX, tubeY, tubeW, isDirectHeat ? 54 : 58, tiltDeg, 'left')
+  const tubeStand = solveIronStandForVessel({
+    vesselWallX: clampWall.x, clampY: clampWall.y, standY: tubeY - 10,
+    baseY: benchY, clampSide: 'right', standWidth: 88, clearance: 56,
+  })
 
   // 金属钠块投入位置与反应微动
   const sodiumStartY = 178
@@ -238,18 +278,19 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
     reactT > 0.42
 
   const isWaterBathNote = simResult.heatingMode === 'water-bath'
-  const noteTargetX = isWaterBathNote ? 246 : 244
-  const noteTargetY = isWaterBathNote ? 290 : Math.round(liquidY + 28)
-  const noteLineEndY = isWaterBathNote ? 286 : Math.round(liquidY + 24)
-  const noteLineStartY = isWaterBathNote ? Math.round(liquidY + 14) : Math.round(liquidY + 24)
+  const noteTargetX = isDirectHeat ? 142 : isWaterBathNote ? 246 : 244
+  const noteTargetY = isDirectHeat ? 360 : isWaterBathNote ? 290 : Math.round(liquidY + 28)
+  const noteLineEndY = isDirectHeat ? 356 : isWaterBathNote ? 286 : Math.round(liquidY + 24)
+  const noteLineStartX = isDirectHeat ? 196 : tubeX + tubeW
+  const noteLineStartY = isDirectHeat ? 356 : isWaterBathNote ? Math.round(liquidY + 14) : Math.round(liquidY + 24)
 
   return (
     <g transform="translate(12, 12)">
       <defs>
-        <clipPath id="organic-tube-inner-clip">
+        <clipPath id={tubeClipId}>
           <path d={innerTubePath} />
         </clipPath>
-        <linearGradient id="organic-silver-mirror-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <linearGradient id={silverGradId} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor={CANVAS_COLORS.strokeDark} stopOpacity={0.92} />
           <stop offset="18%" stopColor={ATOM_COLORS.Ag} stopOpacity={0.96} />
           <stop offset="38%" stopColor={CANVAS_COLORS.white} stopOpacity={0.98} />
@@ -396,54 +437,47 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
         </g>
       )}
 
-      {/* 加热装置层（置于试管后方）：60℃ 水浴锅 vs 酒精灯直接加热 */}
-      {simResult.heatingMode === 'water-bath' && (
+      {/* 桌面基准线（加热模式） */}
+      {isHeating && (
+        <line x1={18} y1={benchY} x2={378} y2={benchY} stroke={CANVAS_COLORS.axis} strokeWidth={2} />
+      )}
+
+      {/* 加热装置层（置于试管后方）：透明烧杯水浴锅+热源+温度计 vs 铁架台+倾斜管+酒精灯 */}
+      {isWaterBath && (
         <g>
-          <WaterBathApparatus
-            x={99}
-            y={362}
-            width={186}
-            height={132}
-            fillLevel={0.72}
-            bathType="water"
-            tempLabel="60℃ 水浴"
-            font={font}
-          />
+          <IronSupportApparatus x={tubeStand.x} y={tubeStand.y} width={tubeStand.width} height={tubeStand.height} hasClamp={true} clampSide={tubeStand.clampSide} targetClampPoint={tubeStand.targetClampPoint} font={font} />
+          <TripodMeshApparatus x={mouthPivotX - 88} y={tripodY} width={176} height={tripodH} hasMesh={false} font={font} />
+          <AsbestosMeshApparatus x={mouthPivotX - 74} y={meshY} width={148} height={meshH} font={font} />
+          {waterBathLamp.blockHeight > 0 && (
+            <rect x={mouthPivotX - 32} y={waterBathLamp.blockY} width={64} height={waterBathLamp.blockHeight} rx={2} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} strokeWidth={1.2} />
+          )}
+          <AlcoholLampApparatus x={mouthPivotX - 30} y={waterBathLamp.lampY} width={60} height={58} lit={progress > 0.31} font={font} />
+          <WaterBathApparatus x={bathX} y={bathY} width={bathW} height={bathH} fillLevel={0.72} bathType="water" variant="beaker-bath" tempLabel="60℃" font={font} />
+          <ThermometerApparatus x={mouthPivotX + 56} y={264} height={Math.max(100, bathPorts.liquidSurfaceY + 42 - 264)} tempValue={60} maxTemp={100} font={font} />
           {progress > 0.31 && (
             <g>
-              {[114, 132, 250, 268].map((sx, idx) => {
+              {[124, 142, 240, 258].map((sx, idx) => {
                 const cycle = (progress * 3.8 + idx * 0.25) % 1
-                const baseY = 360 - cycle * 36
-                const steamOpacity = Math.sin(cycle * Math.PI) * 0.65
-                return (
-                  <path
-                    key={sx}
-                    d={`M ${sx} ${baseY} Q ${sx - 5} ${baseY - 8} ${sx} ${baseY - 16} Q ${sx + 5} ${baseY - 24} ${sx} ${baseY - 32}`}
-                    fill="none"
-                    stroke={CANVAS_COLORS.trackHistory}
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                    opacity={steamOpacity}
-                  />
-                )
+                const steamY = bathY - 4 - cycle * 34
+                return <path key={sx} d={`M ${sx} ${steamY} Q ${sx - 5} ${steamY - 8} ${sx} ${steamY - 16} Q ${sx + 5} ${steamY - 24} ${sx} ${steamY - 32}`} fill="none" stroke={CANVAS_COLORS.trackHistory} strokeWidth={1.6} strokeLinecap="round" opacity={Math.sin(cycle * Math.PI) * 0.65} />
               })}
             </g>
           )}
         </g>
       )}
 
-      {simResult.heatingMode === 'alcohol-lamp' && (
-        <AlcoholLampApparatus
-          x={154}
-          y={448}
-          width={76}
-          height={74}
-          lit={progress > 0.31}
-          font={font}
-        />
+      {isDirectHeat && (
+        <g>
+          <IronSupportApparatus x={tubeStand.x} y={tubeStand.y} width={tubeStand.width} height={tubeStand.height} hasClamp={true} clampSide={tubeStand.clampSide} clampAngle={tiltDeg} targetClampPoint={tubeStand.targetClampPoint} font={font} />
+          {directLamp.blockHeight > 0 && (
+            <rect x={tiltedBottom.x - 38} y={directLamp.blockY} width={76} height={directLamp.blockHeight} rx={2} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} strokeWidth={1.5} />
+          )}
+          <AlcoholLampApparatus x={tiltedBottom.x - directLampW * 0.5} y={directLamp.lampY} width={directLampW} height={directLampH} lit={progress > 0.31} font={font} />
+        </g>
       )}
 
-      {/* 主反应试管 */}
+      {/* 主反应试管（直接加热态绕管口倾斜，确保液面、沉淀、气泡同步倾斜且零穿模） */}
+      <g transform={tiltDeg !== 0 ? `rotate(${tiltDeg}, ${mouthPivotX}, ${mouthPivotY})` : undefined}>
       <TestTubeApparatus
         x={tubeX}
         y={tubeY}
@@ -472,7 +506,7 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
 
       {/* 浓溴水扩散褪色羽流（试管内壁裁剪） */}
       {br2PlumeVisible && (
-        <g clipPath="url(#organic-tube-inner-clip)" opacity={br2FadeOpacity}>
+        <g clipPath={`url(#${tubeClipId})`} opacity={br2FadeOpacity}>
           <rect
             x={tubeX + wallT}
             y={liquidY}
@@ -485,7 +519,7 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
 
       {/* 三溴苯酚白色悬浮絮状颗粒 */}
       {whiteFlocParticles.length > 0 && (
-        <g clipPath="url(#organic-tube-inner-clip)" opacity={Math.min(1, reactT * 1.2)}>
+        <g clipPath={`url(#${tubeClipId})`} opacity={Math.min(1, reactT * 1.2)}>
           {whiteFlocParticles.map((p, idx) => (
             <circle
               key={idx}
@@ -542,13 +576,13 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
 
       {/* 银镜内壁全壁金属镜面镀层（自液底向上生长，严格裁剪于试管内壁） */}
       {simResult.hasSilverMirror && mirrorHeight > 0 && (
-        <g clipPath="url(#organic-tube-inner-clip)" opacity={Math.min(0.94, 0.35 + reactT * 0.6)}>
+        <g clipPath={`url(#${tubeClipId})`} opacity={Math.min(0.94, 0.35 + reactT * 0.6)}>
           <rect
             x={tubeX + wallT}
             y={tubeY + tubeH - mirrorHeight}
             width={tubeW - wallT * 2}
             height={mirrorHeight}
-            fill="url(#organic-silver-mirror-grad)"
+            fill={`url(#${silverGradId})`}
           />
           {/* 金属镜面斜向高光带 */}
           <polygon
@@ -640,6 +674,7 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
           />
         </g>
       ))}
+      </g>
       {simResult.hasBubbles && progress > 0.30 && (
         <text
           x={tubeX + tubeW + 12}
@@ -652,13 +687,13 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
         </text>
       )}
 
-      {/* 右侧现象引导标注（起点指向液相/银镜区，终点避开水浴锅） */}
+      {/* 右/左侧现象引导标注（直热倾斜态置于左侧空白区，避免压在倾斜试管与沉淀上） */}
       {(showSideNote || shouldRenderNoGasNote) && sideNoteText && (
         <g>
           <line
-            x1={tubeX + tubeW}
+            x1={noteLineStartX}
             y1={noteLineStartY}
-            x2={noteTargetX - 2}
+            x2={isDirectHeat ? noteTargetX + 4 : noteTargetX - 2}
             y2={noteLineEndY}
             stroke={sideNoteColor}
             strokeWidth={1.2}
@@ -667,6 +702,7 @@ export const OrganicExperimentLabScene: React.FC<OrganicExperimentLabSceneProps>
           <text
             x={noteTargetX}
             y={noteTargetY}
+            textAnchor={isDirectHeat ? 'end' : 'start'}
             fontSize={font(FONT.axis)}
             fontWeight="bold"
             fill={sideNoteColor}

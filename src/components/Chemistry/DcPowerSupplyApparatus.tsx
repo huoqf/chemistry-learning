@@ -1,4 +1,4 @@
-import { SCENE_COLORS, CHEMISTRY_COLORS } from '@/theme'
+import { CANVAS_COLORS, SCENE_COLORS, CHEMISTRY_COLORS } from '@/theme'
 import type { FontScaler } from '@/theme'
 
 export interface DcPowerSupplyApparatusProps {
@@ -16,6 +16,10 @@ export interface DcPowerSupplyApparatusProps {
   current?: number
   /** 是否工作状态，默认 true */
   isWorking?: boolean
+  /** 接线柱左右顺序：'pos-left' 左正右负（默认） | 'neg-left' 左负右正（充电反接） */
+  polarityOrder?: 'pos-left' | 'neg-left'
+  /** 面板标题（默认 '直流电源 (DC Power)'） */
+  title?: string
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -25,7 +29,7 @@ export interface DcPowerSupplyApparatusProps {
  *
  * 适用高考化学场景：
  * - 电解池（氯碱工业、粗铜精炼、电镀、熔融盐电解）
- * - 原电池与电解池串联组合
+ * - 原电池与电解池串联组合、二次蓄电池充电反接
  *
  * 视觉特征：
  * - LCD 金属面板外观、工作指示灯、明显标识的正极 (+) 与负极 (-) 红色/蓝色接线柱
@@ -39,8 +43,18 @@ export function DcPowerSupplyApparatus({
   voltage = 2.0,
   current = 1.5,
   isWorking = true,
+  polarityOrder = 'pos-left',
+  title = '直流电源 (DC Power)',
   font = (n) => n,
 }: DcPowerSupplyApparatusProps) {
+  const isPosLeft = polarityOrder === 'pos-left'
+  const leftPole = isPosLeft
+    ? { sign: '+', label: '正极', color: CHEMISTRY_COLORS.positivePole }
+    : { sign: '-', label: '负极', color: CHEMISTRY_COLORS.negativePole }
+  const rightPole = isPosLeft
+    ? { sign: '-', label: '负极', color: CHEMISTRY_COLORS.negativePole }
+    : { sign: '+', label: '正极', color: CHEMISTRY_COLORS.positivePole }
+
   return (
     <g transform={`translate(${x}, ${y})`}>
       {/* 外壳主体 */}
@@ -58,107 +72,108 @@ export function DcPowerSupplyApparatus({
       {/* 顶部控制面板边框与暗区 */}
       <rect
         x={6}
-        y={6}
+        y={5}
         width={width - 12}
-        height={22}
+        height={19}
         rx={4}
-        fill="#0F172A"
+        fill={CANVAS_COLORS.labelText}
       />
 
       {/* 面板标题 */}
       <text
         x={width / 2}
-        y={21}
+        y={18}
         textAnchor="middle"
         fontSize={font(11)}
-        fill="#F8FAFC"
+        fill={CANVAS_COLORS.white}
         fontWeight="bold"
       >
-        直流电源 (DC Power)
+        {title}
       </text>
 
       {/* 电源工作状态小指示灯 */}
       <circle
         cx={16}
-        cy={17}
+        cy={14.5}
         r={3}
-        fill={isWorking ? '#22C55E' : '#64748B'}
+        fill={isWorking ? SCENE_COLORS.valve.open : SCENE_COLORS.materials.metalBorder}
       />
 
-      {/* 正极 (+) 红色端子 */}
-      <g transform="translate(25, 45)">
-        <circle cx={0} cy={0} r={11} fill={CHEMISTRY_COLORS.positivePole} />
+      {/* 左侧端子 */}
+      <g transform="translate(20, 36)">
+        <circle cx={0} cy={0} r={9} fill={leftPole.color} />
         <text
           x={0}
           y={4}
           textAnchor="middle"
-          fontSize={font(12)}
-          fill="#FFFFFF"
+          fontSize={font(11.5)}
+          fill={CANVAS_COLORS.white}
           fontWeight="bold"
         >
-          +
+          {leftPole.sign}
         </text>
         <text
           x={0}
-          y={18}
+          y={22}
           textAnchor="middle"
-          fontSize={font(8)}
-          fill={CHEMISTRY_COLORS.positivePole}
+          fontSize={font(11)}
+          fill={leftPole.color}
           fontWeight="bold"
         >
-          正极
+          {leftPole.label}
         </text>
       </g>
 
       {/* 中央实时电流与电压读数 LCD 风格显示屏 */}
-      <g transform={`translate(${width / 2}, 45)`}>
+      <g transform={`translate(${width / 2}, 40)`}>
         <rect
-          x={-28}
-          y={-12}
-          width={56}
+          x={-35}
+          y={-11}
+          width={70}
           height={22}
           rx={3}
-          fill="#1E293B"
-          stroke="#334155"
+          fill={CANVAS_COLORS.labelText}
+          stroke={SCENE_COLORS.materials.metalBorder}
           strokeWidth={1}
         />
         <text
           x={0}
-          y={3}
+          y={3.5}
           textAnchor="middle"
-          fontSize={font(10)}
+          fontSize={font(11)}
           fill={CHEMISTRY_COLORS.current}
           fontWeight="bold"
           fontFamily="monospace"
         >
-          {isWorking ? `${current.toFixed(1)}A ${voltage.toFixed(1)}V` : '0.0A 0.0V'}
+          {isWorking ? `${voltage.toFixed(0)}V ${current.toFixed(1)}A` : '0V 0.0A'}
         </text>
       </g>
 
-      {/* 负极 (-) 蓝色端子 */}
-      <g transform={`translate(${width - 25}, 45)`}>
-        <circle cx={0} cy={0} r={11} fill={CHEMISTRY_COLORS.negativePole} />
+      {/* 右侧端子 */}
+      <g transform={`translate(${width - 20}, 36)`}>
+        <circle cx={0} cy={0} r={9} fill={rightPole.color} />
         <text
           x={0}
           y={4}
           textAnchor="middle"
-          fontSize={font(12)}
-          fill="#FFFFFF"
+          fontSize={font(11.5)}
+          fill={CANVAS_COLORS.white}
           fontWeight="bold"
         >
-          -
+          {rightPole.sign}
         </text>
         <text
           x={0}
-          y={18}
+          y={22}
           textAnchor="middle"
-          fontSize={font(8)}
-          fill={CHEMISTRY_COLORS.negativePole}
+          fontSize={font(11)}
+          fill={rightPole.color}
           fontWeight="bold"
         >
-          负极
+          {rightPole.label}
         </text>
       </g>
+      <title>{`${title} ${isWorking ? `${current.toFixed(1)}A ${voltage.toFixed(1)}V` : '0.0A 0.0V'}`}</title>
     </g>
   )
 }

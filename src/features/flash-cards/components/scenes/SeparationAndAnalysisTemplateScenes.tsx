@@ -17,6 +17,7 @@ import {
   IronSupportApparatus,
   TripodMeshApparatus,
   AlcoholLampApparatus,
+  GlassRodApparatus,
   FiltrationSetup,
   TitrationSetup,
   getIronSupportPorts,
@@ -198,7 +199,7 @@ export function SeparationAndAnalysisTemplateScenes({ card, time, isRevealed, fo
         <text x="150" y="95" textAnchor="middle" fill={colors.primary[700]} fontSize={font(17)} fontWeight="bold">
           冷却结晶 (CuSO₄·5H₂O)
         </text>
-        <WaterBathApparatus x={65} y={baseY - 125} width={170} height={125} bathType="water" tempLabel="冰水浴" font={font} />
+        <WaterBathApparatus x={65} y={baseY - 125} width={170} height={125} bathType="water" variant="beaker-bath" tempLabel="冰水浴" font={font} />
         <BeakerApparatus
           x={90}
           y={baseY - 185}
@@ -218,7 +219,7 @@ export function SeparationAndAnalysisTemplateScenes({ card, time, isRevealed, fo
           蒸发结晶 (NaCl)
         </text>
         <EvaporatingDishApparatus x={325} y={dishY} width={170} height={dishH} hasCrystals={stage >= 1} fillLevel={0.28} font={font} />
-        <line x1={stirX + 20} y1={dishY - 55} x2={stirX - 5} y2={dishBottom - 18} stroke={colors.primary[500]} strokeWidth="4" strokeLinecap="round" />
+        <GlassRodApparatus x1={stirX + 20} y1={dishY - 55} x2={stirX - 5} y2={dishBottom - 18} thickness={4} font={font} />
         <TripodMeshApparatus x={330} y={tripodY} width={160} height={baseY - tripodY} hasMesh={false} font={font} />
         {lampPlace.blockHeight > 0 && (
           <rect x={370} y={lampPlace.blockY} width={80} height={lampPlace.blockHeight} rx={2} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} strokeWidth="1.5" />
@@ -233,7 +234,7 @@ export function SeparationAndAnalysisTemplateScenes({ card, time, isRevealed, fo
         </text>
         <IronSupportApparatus x={hotStandX} y={hotStandY} width={145} height={baseY - hotStandY} hasClamp={false} hasRing={true} ringPos={0.3} ringRadius={36} font={font} />
         <FilterFunnelApparatus x={hotFunnelX} y={hotFunnelY} width={hotFunnelW} height={hotFunnelH} liquidLevel={0.6} liquidColor={withAlpha(SCENE_COLORS.reagent.solution, 0.38)} tipSide="left" font={font} />
-        <line x1={hotFunnelPorts.topRimCenter.x - 45} y1={hotFunnelY - 40} x2={hotFunnelPorts.topRimCenter.x - 16} y2={hotFunnelY + 32} stroke={colors.primary[500]} strokeWidth="4" strokeLinecap="round" />
+        <GlassRodApparatus x1={hotFunnelPorts.topRimCenter.x - 45} y1={hotFunnelY - 40} x2={hotFunnelPorts.topRimCenter.x - 16} y2={hotFunnelY + 32} thickness={4} font={font} />
         <BeakerApparatus x={hotBeakerX} y={baseY - 125} width={hotBeakerW} height={125} fillLevel={0.42} fillColor={withAlpha(SCENE_COLORS.reagent.solution, 0.3)} font={font} />
         <text x="675" y={baseY + 28} textAnchor="middle" fill={colors.neutral[800]} fontSize={font(14)}>
           高温过滤防杂盐析出
@@ -395,7 +396,7 @@ export function SeparationAndAnalysisTemplateScenes({ card, time, isRevealed, fo
 
       <rect x="468" y="255" width="136" height="10" rx="2" fill={withAlpha(SCENE_COLORS.materials.glass, 0.65)} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth="1.5" />
       <rect x="488" y="235" width="96" height="20" rx="3" fill={colors.warning[200]} stroke={colors.warning[600]} strokeWidth="1.5" />
-      <line x1="560" y1="168" x2="536" y2="235" stroke={colors.primary[500]} strokeWidth="4" strokeLinecap="round" />
+      <GlassRodApparatus x1={560} y1={168} x2={536} y2={235} thickness={4} font={font} />
       <text x="536" y="294" textAnchor="middle" fill={colors.neutral[800]} fontSize={font(14)} fontWeight="bold">pH 试纸 (玻棒点滴)</text>
       <text x="536" y="318" textAnchor="middle" fill={colors.danger[600]} fontSize={font(14)} fontWeight="bold">干燥不润湿</text>
 
@@ -403,7 +404,7 @@ export function SeparationAndAnalysisTemplateScenes({ card, time, isRevealed, fo
       <line x1="650" y1={leftBaseY} x2="770" y2={leftBaseY} stroke={CANVAS_COLORS.grid} strokeWidth="2" />
       <TestTubeRackApparatus x={665} y={leftBaseY - 68} width={90} height={68} slots={1} font={font} />
       <TestTubeApparatus x={685} y={285} width={50} height={140} fillLevel={0.45} fillColor={withAlpha(SCENE_COLORS.reagent.solution, 0.35)} font={font} />
-      <line x1="710" y1="155" x2="710" y2="235" stroke={colors.neutral[600]} strokeWidth="4" strokeLinecap="round" />
+      <GlassRodApparatus x1={710} y1={155} x2={710} y2={235} thickness={4} font={font} />
       <rect x="682" y="226" width="56" height="20" rx="3" fill={colors.primary[200]} stroke={colors.primary[500]} strokeWidth="1.5" />
       <text x="710" y="264" textAnchor="middle" fill={colors.primary[700]} fontSize={font(12)} fontWeight="bold">气体↑</text>
       <text x="710" y="448" textAnchor="middle" fill={colors.neutral[800]} fontSize={font(13)} fontWeight="bold">验气试纸</text>

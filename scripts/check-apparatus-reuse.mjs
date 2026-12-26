@@ -15,9 +15,7 @@ const SRC_DIR = join(ROOT, 'src')
 const FEATURES_DIR = join(ROOT, 'src', 'features')
 
 const FORBIDDEN_LOCAL_COMPONENT = /(?:Apparatus|Equipment|TubePath)\.tsx$/
-const LEGACY_LOCAL_APPARATUS_ALLOWLIST = new Set([
-  'src/features/inorganic-ion-matrix/components/FlameTestApparatus.tsx',
-])
+const LEGACY_LOCAL_APPARATUS_ALLOWLIST = new Set([])
 const COORD_CLIP_REGEX = /<clipPath[^>]*id=\{`[^`]*\$\{[^}]*x[^}]*\}[^`]*\$\{[^}]*y[^}]*\}/
 const DUPLICATED_SOLVER_REGEX =
   /export\s+function\s+(?:getBeakerLiquidSurfaceY|getTestTubeLiquidSurfaceY|getVolumetricMarkY|getEvaporatingDishBottomY|getErlenmeyerStopperGeometry|getAlcoholLampFlameTipY|getAlcoholLampPlacement)\b/

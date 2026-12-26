@@ -9,7 +9,13 @@ import {
   withAlpha,
 } from '@/theme'
 import type { FontScaler } from '@/theme'
-import { BeakerApparatus, OxidationBridgeArrow } from '@/components/Chemistry'
+import {
+  BeakerApparatus,
+  DcPowerSupplyApparatus,
+  ElectrodePlateApparatus,
+  LiquidHeatingGeneratorApparatus,
+  OxidationBridgeArrow,
+} from '@/components/Chemistry'
 import { easeInOutQuad, easeOutCubic, stageProgress } from '../hooks/avogadroStages'
 import { SvgUnitText } from './AvogadroSvgHelpers'
 import type { AvogadroParams } from '../types'
@@ -195,48 +201,26 @@ export const AvogadroRedoxScene: React.FC<AvogadroRedoxSceneProps> = ({
 
     return (
       <g transform="translate(44, 74)">
-        <BeakerApparatus
-          x={0}
-          y={0}
-          width={210}
-          height={250}
-          fillLevel={0.68}
-          fillColor={withAlpha(PHENOMENON_COLORS.cl2Gas, isStopped ? 0.1 : 0.3)}
-          precipitateLevel={0.14}
-          precipitateColor={CANVAS_COLORS.strokeDark}
-          label={isStopped ? '已变稀，反应停止' : '浓 HCl + MnO₂ (Δ)'}
-          font={font}
-        />
-
-        {/* 仅在变稀前（2.5s..6.2s）浓度下降过程中有气泡上浮，停反应后永久停止 */}
-        {!isStopped && animTime >= 2.5 &&
-          [0, 1, 2].map((i) => {
-            const rise = ((animTime * 0.8 + i * 0.33) % 1)
-            const by = 195 - rise * 110
-            const bx = 74 + i * 28
-            return (
-              <circle
-                key={i}
-                cx={bx}
-                cy={by}
-                r="5.5"
-                fill={PHENOMENON_COLORS.cl2Gas}
-                stroke={CHEMISTRY_COLORS.amount}
-                strokeWidth={1}
-              />
-            )
-          })}
-
         <text
-          x="105"
-          y="112"
+          x="166"
+          y="14"
           fill={isStopped ? CANVAS_COLORS.dangerDark : CHEMISTRY_COLORS.amount}
           fontSize={font(FONT.label)}
           textAnchor="middle"
           fontWeight="bold"
         >
-          {isStopped ? 'HCl 已变稀 · 停止反应！' : '浓盐酸正在生成 Cl₂↑'}
+          {isStopped ? 'HCl 已变稀 · 反应停止！' : '浓 HCl + MnO₂ (Δ) → Cl₂↑'}
         </text>
+
+        {/* 规范固液加热制氯气发生装置（等比缩放置于标题与底注之间的安全区） */}
+        <g transform="translate(36, 94) scale(0.64)">
+          <LiquidHeatingGeneratorApparatus
+            x={108}
+            y={248}
+            heating={!isStopped}
+            font={font}
+          />
+        </g>
 
         {/* 右侧：HCl 浓度单向下降指示柱 */}
         <g transform="translate(244, 18)">
@@ -256,8 +240,8 @@ export const AvogadroRedoxScene: React.FC<AvogadroRedoxSceneProps> = ({
           />
           {/* 稀酸停止阈值线 */}
           <line x1="14" y1={thresholdY} x2="70" y2={thresholdY} stroke={CANVAS_COLORS.dangerDark} strokeWidth={1.8} strokeDasharray="3 2" />
-          <text x="42" y={thresholdY + 14} fill={CANVAS_COLORS.dangerDark} fontSize={font(8.5)} textAnchor="middle" fontWeight="bold">
-            稀酸停止线
+          <text x="42" y={thresholdY + 14} fill={CANVAS_COLORS.dangerDark} fontSize={font(11)} textAnchor="middle" fontWeight="bold">
+            停止线
           </text>
         </g>
 
@@ -333,88 +317,91 @@ export const AvogadroRedoxScene: React.FC<AvogadroRedoxSceneProps> = ({
   }
 
   if (redoxItem === 'electrolysis-Cu') {
-    // 粗铜电解精炼：左阳极粗铜 (含 Zn/Fe 溶解 + Ag/Au 阳极泥)，右阴极纯铜 (仅 Cu2+ 析出)
-    const mudDrop = easeOutCubic(stageProgress(animTime, 3.2, 6.2))
-    const anodeW = Math.max(20, 28 - 8 * p1)
-    const plateGrow = 18 + 8 * p1
+    // 粗铜电解精炼：复用 DcPowerSupplyApparatus + ElectrodePlateApparatus + BeakerApparatus
+    const thinning = 8 * p1
+    const deposit = 8 * p1
 
     return (
       <g transform="translate(100, 74)">
-        {/* 直流电源与外电路导线 */}
-        <line x1="46" y1="60" x2="46" y2="12" stroke={CANVAS_COLORS.strokeDark} strokeWidth={2} />
-        <line x1="172" y1="60" x2="172" y2="12" stroke={CANVAS_COLORS.strokeDark} strokeWidth={2} />
-        <line x1="46" y1="12" x2="172" y2="12" stroke={CANVAS_COLORS.strokeDark} strokeWidth={2} />
-        <rect x="86" y="0" width="48" height="24" rx="6" fill={CANVAS_COLORS.objectFillWarm} stroke={CHEMISTRY_COLORS.equilibrium} strokeWidth={1.6} />
-        <text x="110" y="16" fill={CANVAS_COLORS.labelText} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">
-          直流电源
-        </text>
-        <text x="76" y="8" fill={CANVAS_COLORS.dangerDark} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">+</text>
-        <text x="140" y="8" fill={CHEMISTRY_COLORS.concentration} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">−</text>
-
-        {/* 外电路电子流（分左右两段避开电源盒） */}
+        {/* 外电路导线与直流电源（电源与烧杯口留出充足安全区） */}
+        <line x1="48" y1="68" x2="48" y2="-6" stroke={CHEMISTRY_COLORS.anode} strokeWidth={2.2} />
+        <line x1="172" y1="68" x2="172" y2="-6" stroke={CHEMISTRY_COLORS.cathode} strokeWidth={2.2} />
+        <line x1="48" y1="-6" x2="60" y2="-6" stroke={CHEMISTRY_COLORS.anode} strokeWidth={2.2} />
+        <line x1="160" y1="-6" x2="172" y2="-6" stroke={CHEMISTRY_COLORS.cathode} strokeWidth={2.2} />
+        <DcPowerSupplyApparatus
+          x={40}
+          y={-46}
+          width={140}
+          height={64}
+          voltage={2.0}
+          current={1.5}
+          isWorking={p1 > 0.04}
+          font={font}
+        />
+        {/* 外电路电子流指示小球（避开电源盒区域，沿左右导线移动） */}
         {p1 > 0.04 && (
           <>
-            <g transform={`translate(${46 + p1 * 32}, 12)`}>
-              <circle cx="0" cy="0" r="7" fill={CHEMISTRY_COLORS.equilibrium} />
-              <text x="0" y="3" fill={CANVAS_COLORS.white} fontSize={font(8)} textAnchor="middle" fontWeight="bold">e⁻</text>
+            <g transform={`translate(48, ${62 - p1 * 56})`}>
+              <circle cx="0" cy="0" r="8" fill={CHEMISTRY_COLORS.equilibrium} />
+              <text x="0" y="3.5" fill={CANVAS_COLORS.white} fontSize={font(11)} textAnchor="middle" fontWeight="bold">e⁻</text>
             </g>
-            <g transform={`translate(${140 + p1 * 32}, 12)`}>
-              <circle cx="0" cy="0" r="7" fill={CHEMISTRY_COLORS.equilibrium} />
-              <text x="0" y="3" fill={CANVAS_COLORS.white} fontSize={font(8)} textAnchor="middle" fontWeight="bold">e⁻</text>
+            <g transform={`translate(172, ${6 + p1 * 56})`}>
+              <circle cx="0" cy="0" r="8" fill={CHEMISTRY_COLORS.equilibrium} />
+              <text x="0" y="3.5" fill={CANVAS_COLORS.white} fontSize={font(11)} textAnchor="middle" fontWeight="bold">e⁻</text>
             </g>
           </>
         )}
 
         <BeakerApparatus
           x={0}
-          y={28}
+          y={46}
           width={220}
-          height={232}
+          height={216}
           fillLevel={0.68}
           fillColor={withAlpha(PHENOMENON_COLORS.cu2Plus, 0.25)}
-          label="CuSO₄ 精炼槽"
+          label=""
           font={font}
         />
 
-        {/* 极板上方干区标注 */}
-        <text x="46" y="52" fill={CANVAS_COLORS.dangerDark} fontSize={font(9)} textAnchor="middle" fontWeight="bold">
-          阳极·粗铜
-        </text>
-        <text x="172" y="52" fill={CHEMISTRY_COLORS.concentration} fontSize={font(9)} textAnchor="middle" fontWeight="bold">
-          阴极·纯铜
-        </text>
-
-        {/* 左阳极：粗铜 */}
-        <rect x={46 - anodeW / 2} y="60" width={anodeW} height="126" rx="3" fill={SCENE_COLORS.materials.iron} stroke={CANVAS_COLORS.strokeDark} strokeWidth={1.2} />
-        <text x="46" y="126" fill={CANVAS_COLORS.white} fontSize={font(9.5)} textAnchor="middle" fontWeight="bold">
-          粗铜
-        </text>
+        {/* 左阳极：粗铜（附阳极泥） */}
+        <ElectrodePlateApparatus
+          x={48}
+          y={66}
+          width={22}
+          height={114}
+          material="ImpureCu"
+          label="粗铜"
+          polarity="anode"
+          thinningAmount={thinning}
+          attachmentType="AnodeMud"
+          font={font}
+        />
 
         {/* 两极之间溶液空区分层标注 */}
         {p1 > 0.2 && (
-          <text x="110" y="116" fill={CANVAS_COLORS.dangerDark} fontSize={font(8.5)} textAnchor="middle" fontWeight="bold" opacity={p1}>
+          <text x="110" y="114" fill={CANVAS_COLORS.dangerDark} fontSize={font(11)} textAnchor="middle" fontWeight="bold" opacity={p1}>
             Zn²⁺/Fe²⁺/Cu²⁺
           </text>
         )}
-        <text x="110" y="152" fill={CHEMISTRY_COLORS.concentration} fontSize={font(8.5)} textAnchor="middle" fontWeight="bold" opacity={0.4 + 0.6 * p1}>
+        <text x="110" y="144" fill={CHEMISTRY_COLORS.concentration} fontSize={font(11)} textAnchor="middle" fontWeight="bold" opacity={0.4 + 0.6 * p1}>
           仅 Cu²⁺ 析出
         </text>
-
-        {/* 阳极泥沉降 (Ag/Au 不放电) */}
-        <g transform={`translate(46, ${196 + 26 * mudDrop})`} opacity={0.3 + 0.7 * mudDrop}>
-          <circle cx="-8" cy="0" r="4" fill={CANVAS_COLORS.strokeDark} />
-          <circle cx="2" cy="4" r="4.5" fill={CHEMISTRY_COLORS.heatRelease} />
-          <circle cx="10" cy="-1" r="3.5" fill={CANVAS_COLORS.strokeDark} />
-          <text x="24" y="4" fill={CANVAS_COLORS.dangerDark} fontSize={font(8.5)} fontWeight="bold">
-            阳极泥 (Ag/Au)
-          </text>
-        </g>
+        <text x="110" y="248" fill={CANVAS_COLORS.objectStroke} fontSize={font(11)} textAnchor="middle" fontWeight="bold">
+          CuSO₄ 精炼槽
+        </text>
 
         {/* 右阴极：纯铜（随 p1 增厚） */}
-        <rect x={172 - plateGrow / 2} y="60" width={plateGrow} height="126" rx="3" fill={ATOM_COLORS.Cu} stroke={CANVAS_COLORS.strokeDark} strokeWidth={1.2} />
-        <text x="172" y="126" fill={CANVAS_COLORS.white} fontSize={font(9.5)} textAnchor="middle" fontWeight="bold">
-          纯铜
-        </text>
+        <ElectrodePlateApparatus
+          x={172}
+          y={66}
+          width={22}
+          height={114}
+          material="Cu"
+          label="纯铜"
+          polarity="cathode"
+          depositThickness={deposit}
+          font={font}
+        />
 
         <text x="110" y="294" fill={CHEMISTRY_COLORS.concentration} fontSize={font(FONT.label)} textAnchor="middle" fontWeight="bold">
           阴极增重 64 g 恒转移 2 mol e⁻

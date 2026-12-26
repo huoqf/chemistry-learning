@@ -14,6 +14,8 @@ import {
   TripodMeshApparatus,
   DropperApparatus,
   GalvanicCellSetup,
+  SyringeApparatus,
+  GlassRodApparatus,
 } from '@/components/Chemistry'
 import { computeNo2Conc } from '../../utils/no2Kinetics'
 import {
@@ -36,10 +38,10 @@ export function PrincipleStructureScenes({ card, time, isRevealed, font }: Scene
   const stage = time < 3 ? 0 : time < 6 ? 1 : 2
   const tStage = clamp01((time - stage * 3) / 2.2)
 
-  // 1. NO2 / N2O4 加压两段变色（针筒左嘴加橡胶密封帽）
+  // 1. NO2 / N2O4 加压两段变色（复用 SyringeApparatus + 左侧密封胶帽）
   if (card.sceneType === 'no2-compress') {
     const pistonProgress = time < 3.0 ? 0 : time < 3.6 ? (time - 3.0) / 0.6 : 1
-    const pistonX = 560 - pistonProgress * 220
+    const plungerRatio = 1 - pistonProgress * 0.62
     const conc = computeNo2Conc(time)
     const gasOpacity = 0.28 + (conc - 1.0) * 0.6
 
@@ -53,16 +55,19 @@ export function PrincipleStructureScenes({ card, time, isRevealed, font }: Scene
           c(NO₂) 相对值 = {conc.toFixed(2)}
         </text>
 
-        <rect x="120" y="62" width="490" height="165" rx="12" fill="none" stroke={SCENE_COLORS.container.beakerBorder} strokeWidth="4.5" />
-        <path d="M 120 144 L 74 144" stroke={SCENE_COLORS.container.beakerBorder} strokeWidth="14" strokeLinecap="round" />
+        <SyringeApparatus
+          x={74}
+          y={62}
+          width={680}
+          height={165}
+          orientation="horizontal"
+          plungerRatio={plungerRatio}
+          fillColor={withAlpha(SCENE_COLORS.reagentCharacteristic.bromineWater, gasOpacity)}
+          font={font}
+        />
         {/* 密封橡胶帽封堵针口 */}
-        <rect x="52" y="131" width="24" height="26" rx="4" fill={SCENE_COLORS.materials.rubber} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth="2" />
+        <rect x="52" y="131" width="24" height="26" rx="4" fill={SCENE_COLORS.stopper.rubberStopper} stroke={SCENE_COLORS.stopper.rubberStopperBorder} strokeWidth="2" />
         <text x="64" y="120" textAnchor="middle" fill={colors.neutral[700]} fontSize={font(12)} fontWeight="bold">胶帽密封</text>
-
-        <rect x="123" y="65" width={pistonX - 123} height="159" fill={withAlpha(colors.warning[700], gasOpacity)} />
-        <rect x={pistonX} y="65" width="30" height="159" fill={colors.neutral[600]} />
-        <line x1={pistonX + 30} y1="144" x2="735" y2="144" stroke={colors.neutral[600]} strokeWidth="16" strokeLinecap="round" />
-        <line x1="735" y1="112" x2="735" y2="176" stroke={colors.neutral[700]} strokeWidth="8" strokeLinecap="round" />
 
         <text x="420" y="275" textAnchor="middle" fill={colors.neutral[800]} fontSize={font(16)} fontWeight="bold">
           {time < 3.0 && '常压平衡：体系呈红棕色'}
@@ -234,7 +239,7 @@ export function PrincipleStructureScenes({ card, time, isRevealed, font }: Scene
         ) : (
           <>
             <EvaporatingDishApparatus x={60} y={dishY} width={180} height={dishH} hasCrystals={stage >= 1} fillLevel={stage === 0 ? 0.7 : 0.2} font={font} />
-            <line x1={178 + stirDx} y1={dishY - 26} x2={144 + stirDx * 0.5} y2={dishBottomY - 16} stroke={colors.primary[500]} strokeWidth="3.5" strokeLinecap="round" />
+            <GlassRodApparatus x1={178 + stirDx} y1={dishY - 26} x2={144 + stirDx * 0.5} y2={dishBottomY - 16} thickness={4} font={font} />
           </>
         )}
         <TripodMeshApparatus x={65} y={tripodY} width={170} height={baseY - tripodY} hasMesh={false} font={font} />
@@ -267,7 +272,7 @@ export function PrincipleStructureScenes({ card, time, isRevealed, font }: Scene
           </text>
         )}
         <EvaporatingDishApparatus x={330} y={dishY} width={180} height={dishH} hasCrystals={stage >= 1} fillLevel={stage === 0 ? 0.7 : 0.2} font={font} />
-        <line x1={448 + stirDx} y1={dishY - 26} x2={414 + stirDx * 0.5} y2={dishBottomY - 16} stroke={colors.primary[500]} strokeWidth="3.5" strokeLinecap="round" />
+        <GlassRodApparatus x1={448 + stirDx} y1={dishY - 26} x2={414 + stirDx * 0.5} y2={dishBottomY - 16} thickness={4} font={font} />
         <TripodMeshApparatus x={335} y={tripodY} width={170} height={baseY - tripodY} hasMesh={false} font={font} />
         {dishLamp.blockHeight > 0 && (
           <rect x={380} y={dishLamp.blockY} width={80} height={dishLamp.blockHeight} rx={2} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} strokeWidth="1.5" />
@@ -287,7 +292,7 @@ export function PrincipleStructureScenes({ card, time, isRevealed, font }: Scene
           <FlowArrow x1={690} y1={105} x2={690} y2={180} color={colors.warning[700]} strokeWidth={2.5} label="空气 O₂ 氧化" font={font} />
         )}
         <EvaporatingDishApparatus x={600} y={dishY} width={180} height={dishH} hasCrystals={stage >= 1} fillLevel={stage === 0 ? 0.7 : 0.2} font={font} />
-        <line x1={718 + stirDx} y1={dishY - 26} x2={684 + stirDx * 0.5} y2={dishBottomY - 16} stroke={colors.primary[500]} strokeWidth="3.5" strokeLinecap="round" />
+        <GlassRodApparatus x1={718 + stirDx} y1={dishY - 26} x2={684 + stirDx * 0.5} y2={dishBottomY - 16} thickness={4} font={font} />
         <TripodMeshApparatus x={605} y={tripodY} width={170} height={baseY - tripodY} hasMesh={false} font={font} />
         {dishLamp.blockHeight > 0 && (
           <rect x={650} y={dishLamp.blockY} width={80} height={dishLamp.blockHeight} rx={2} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} strokeWidth="1.5" />

@@ -10,7 +10,7 @@ import {
 } from '@/theme'
 import type { FontScaler } from '@/theme'
 import type { SceneScale } from '@/scene/SceneScale'
-import { VectorArrow } from '@/components/Chemistry'
+import { GraduatedCylinderApparatus, VectorArrow } from '@/components/Chemistry'
 import { easeInOutQuad, easeOutCubic, stageProgress } from '../hooks/avogadroStages'
 import { SvgUnitText } from './AvogadroSvgHelpers'
 import type { AvogadroParams, AvogadroResult } from '../types'
@@ -251,7 +251,6 @@ export const AvogadroStateScene: React.FC<AvogadroStateSceneProps> = ({
   const currentBarHeight = chemistry.isStateGas
     ? 40 + 238 * p0
     : 278 - (278 - targetLiquidHeight) * p1
-  const currentBarY = 336 - currentBarHeight
 
   const gasColor =
     params.stateItem === 'Cl2'
@@ -499,46 +498,25 @@ export const AvogadroStateScene: React.FC<AvogadroStateSceneProps> = ({
         </g>
       )}
 
-      {/* 右室：1 mol 真实体积量筒 (96 × 356) */}
+      {/* 右室：1 mol 真实体积量筒（复用 GraduatedCylinderApparatus） */}
       <g transform="translate(284, 40)">
-        <rect
-          x="0"
-          y="0"
-          width="96"
-          height="356"
-          rx="10"
-          fill={CANVAS_COLORS.objectFillNeutral}
-          stroke={CANVAS_COLORS.textMuted}
-          strokeWidth={1.5}
-        />
         <text x="48" y="24" fill={CANVAS_COLORS.labelText} fontSize={font(FONT.small)} textAnchor="middle" fontWeight="bold">
           1 mol 真实体积
         </text>
-
-        {!chemistry.isStateGas &&
-          [74, 134, 194, 254].map((ly, idx) => (
-            <g key={idx}>
-              <line x1="76" y1={ly} x2="88" y2={ly} stroke={CANVAS_COLORS.trackHistory} strokeWidth={1} />
-              <text x="72" y={ly + 3.5} fill={CANVAS_COLORS.textMuted} fontSize={font(9)} textAnchor="end">
-                {(4 - idx) * 30}mL
-              </text>
-            </g>
-          ))}
-
-        {/* 动态压缩/充盈柱 */}
-        <rect
-          x="8"
-          y={currentBarY}
-          width="80"
-          height={currentBarHeight}
-          rx="5"
-          fill={chemistry.isStateGas ? gasColor : CANVAS_COLORS.alertRed}
-          opacity={chemistry.isStateGas ? 0.25 : 0.62}
+        <GraduatedCylinderApparatus
+          x={14}
+          y={44}
+          width={68}
+          height={238}
+          fillLevel={Math.max(0.03, Math.min(1, currentBarHeight / 278))}
+          fillColor={chemistry.isStateGas ? withAlpha(gasColor, 0.35) : withAlpha(CANVAS_COLORS.alertRed, 0.62)}
+          label=""
+          showScale={false}
+          font={font}
         />
-
         <text
           x="48"
-          y={chemistry.isStateGas ? 190 : 306}
+          y="306"
           fill={chemistry.isStateGas ? CHEMISTRY_COLORS.concentration : CANVAS_COLORS.dangerText}
           fontSize={font(FONT.label)}
           textAnchor="middle"
@@ -546,7 +524,7 @@ export const AvogadroStateScene: React.FC<AvogadroStateSceneProps> = ({
         >
           {chemistry.isStateGas ? `${chemistry.vmValue.toFixed(1)} L` : spec.mvText}
         </text>
-        <text x="48" y={chemistry.isStateGas ? 212 : 326} fill={CANVAS_COLORS.textMuted} fontSize={font(FONT.small)} textAnchor="middle">
+        <text x="48" y="326" fill={CANVAS_COLORS.textMuted} fontSize={font(FONT.small)} textAnchor="middle">
           {chemistry.isStateGas ? '气体摩尔体积' : spec.labelText}
         </text>
       </g>

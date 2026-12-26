@@ -37,50 +37,73 @@ export function createOrthogonalTubingPath(
   // 1. 起点朝右（如蒸馏烧瓶支管口、试管侧管、启普发生器出气管）
   if (start.direction === 'right') {
     if (end.direction === 'left') {
-      if (Math.abs(start.y - end.y) <= 4) {
+      const dy = end.y - start.y
+      if (Math.abs(dy) <= 4) {
         return `M ${start.x} ${start.y} L ${end.x} ${end.y}`
       }
       const midX = Math.round((start.x + end.x) / 2)
+      const dirY = dy > 0 ? 1 : -1
+      const r = Math.min(radius, Math.abs(dy) / 2)
       return [
         `M ${start.x} ${start.y}`,
-        `L ${midX - radius} ${start.y}`,
-        `Q ${midX} ${start.y} ${midX} ${start.y + (end.y > start.y ? radius : -radius)}`,
-        `L ${midX} ${end.y + (end.y > start.y ? -radius : radius)}`,
-        `Q ${midX} ${end.y} ${midX + radius} ${end.y}`,
+        `L ${midX - r} ${start.y}`,
+        `Q ${midX} ${start.y} ${midX} ${start.y + dirY * r}`,
+        `L ${midX} ${end.y - dirY * r}`,
+        `Q ${midX} ${end.y} ${midX + r} ${end.y}`,
         `L ${end.x} ${end.y}`,
       ].join(' ')
     }
 
     const lineY = start.y
+    const dy = end.y - lineY
+    if (Math.abs(dy) <= 1) {
+      return `M ${start.x} ${start.y} L ${end.x} ${end.y}`
+    }
+    const dirY = dy > 0 ? 1 : -1
+    const r = Math.min(radius, Math.abs(dy) / 2)
     return [
       `M ${start.x} ${start.y}`,
-      `L ${end.x - radius} ${lineY}`,
-      `Q ${end.x} ${lineY} ${end.x} ${lineY + radius}`,
+      `L ${end.x - r} ${lineY}`,
+      `Q ${end.x} ${lineY} ${end.x} ${lineY + dirY * r}`,
       `L ${end.x} ${end.y}`,
     ].join(' ')
   }
 
-  // 2. 终点朝向 left（如球形干燥管左侧大口平插）
+  // 2. 终点朝向 left（如球形干燥管左侧大口平插、水平燃烧管/气球进气口）
   if (end.direction === 'left') {
+    const safeTopY = Math.min(topY, start.y - 2 * radius)
+    const dy = end.y - safeTopY
+    if (Math.abs(dy) <= 4) {
+      const r = Math.min(radius, Math.abs(start.y - end.y) / 2)
+      return [
+        `M ${start.x} ${start.y}`,
+        `L ${start.x} ${end.y + r}`,
+        `Q ${start.x} ${end.y} ${start.x + r} ${end.y}`,
+        `L ${end.x} ${end.y}`,
+      ].join(' ')
+    }
+    const dirY = dy > 0 ? 1 : -1
+    const rY = Math.min(radius, Math.abs(dy) / 2)
     return [
       `M ${start.x} ${start.y}`,
-      `L ${start.x} ${topY + radius}`,
-      `Q ${start.x} ${topY} ${start.x + radius} ${topY}`,
-      `L ${end.x - horizontalOffset - radius} ${topY}`,
-      `Q ${end.x - horizontalOffset} ${topY} ${end.x - horizontalOffset} ${topY + radius}`,
-      `L ${end.x - horizontalOffset} ${end.y - radius}`,
+      `L ${start.x} ${safeTopY + radius}`,
+      `Q ${start.x} ${safeTopY} ${start.x + radius} ${safeTopY}`,
+      `L ${end.x - horizontalOffset - radius} ${safeTopY}`,
+      `Q ${end.x - horizontalOffset} ${safeTopY} ${end.x - horizontalOffset} ${safeTopY + dirY * rY}`,
+      `L ${end.x - horizontalOffset} ${end.y - dirY * rY}`,
       `Q ${end.x - horizontalOffset} ${end.y} ${end.x - horizontalOffset + radius} ${end.y}`,
       `L ${end.x} ${end.y}`,
     ].join(' ')
   }
 
-  // 3. 标准教材形态：起点朝上 -> 终点朝上（经典倒 U 形门字跨越桥管）
+  // 3. 标准教材形态：起点朝上 -> 终点朝上（经典倒 U 形门字跨越桥管，safeTopY 防倒钩）
+  const safeTopY = Math.min(topY, start.y - 2 * radius, end.y - 2 * radius)
   return [
     `M ${start.x} ${start.y}`,
-    `L ${start.x} ${topY + radius}`,
-    `Q ${start.x} ${topY} ${start.x + radius} ${topY}`,
-    `L ${end.x - radius} ${topY}`,
-    `Q ${end.x} ${topY} ${end.x} ${topY + radius}`,
+    `L ${start.x} ${safeTopY + radius}`,
+    `Q ${start.x} ${safeTopY} ${start.x + radius} ${safeTopY}`,
+    `L ${end.x - radius} ${safeTopY}`,
+    `Q ${end.x} ${safeTopY} ${end.x} ${safeTopY + radius}`,
     `L ${end.x} ${end.y}`,
   ].join(' ')
 }
@@ -93,6 +116,7 @@ export function getTubingMidpoint(
   end: TubingEndpoint,
   options: OrthogonalTubingOptions = {},
 ): { x: number; y: number } {
+  const radius = options.radius ?? 5
   const topY = options.topY ?? 305
   if (start.direction === 'right' && end.direction === 'left') {
     return { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 }
@@ -100,7 +124,15 @@ export function getTubingMidpoint(
   if (start.direction === 'right') {
     return { x: (start.x + end.x) / 2, y: start.y }
   }
-  return { x: (start.x + end.x) / 2, y: topY }
+  if (end.direction === 'left') {
+    const safeTopY = Math.min(topY, start.y - 2 * radius)
+    if (Math.abs(end.y - safeTopY) <= 4) {
+      return { x: (start.x + end.x) / 2, y: end.y }
+    }
+    return { x: (start.x + end.x) / 2, y: safeTopY }
+  }
+  const safeTopY = Math.min(topY, start.y - 2 * radius, end.y - 2 * radius)
+  return { x: (start.x + end.x) / 2, y: safeTopY }
 }
 
 /**

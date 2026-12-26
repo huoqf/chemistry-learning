@@ -64,9 +64,10 @@ export function GlassTubingConnectionApparatus({
       // 顶桥路由：起点向上升至 relMidY ➔ 水平平移至 endX ➔ 垂直下降至 endY
       return `M 0 0 L 0 ${relMidY} L ${endX} ${relMidY} L ${endX} ${endY}`
     } else if (tubeType === 'low-bridge') {
-      // 瓶间低空拱桥弯管：仅高出瓶塞 25px 拱线连接，极具实验室真实感
+      // 瓶间低空拱桥弯管：规范 5px 圆角，消除退化贝塞尔控制点
       const archY = Math.min(0, endY) - 25
-      return `M 0 0 L 0 ${archY} Q 0 ${archY} 10 ${archY} L ${endX - 10} ${archY} Q ${endX} ${archY} ${endX} ${archY + 10} L ${endX} ${endY}`
+      const r = 5
+      return `M 0 0 L 0 ${archY + r} Q 0 ${archY} ${r} ${archY} L ${endX - r} ${archY} Q ${endX} ${archY} ${endX} ${archY + r} L ${endX} ${endY}`
     } else if (tubeType === 'horizontal-socket') {
       // 90° 横向对头插口管：降落至目标端点同高度后，水平平平推进插入横向管口
       return `M 0 0 L 0 ${relMidY} L ${endX - 8} ${relMidY} L ${endX} ${endY}`

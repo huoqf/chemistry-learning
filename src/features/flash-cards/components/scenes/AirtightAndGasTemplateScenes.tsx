@@ -8,22 +8,22 @@ import {
   ErlenmeyerFlaskApparatus,
   ConstantPressureFunnelApparatus,
   AntiSiphonFunnelApparatus,
-  IronSupportApparatus,
   GasWashingBottleApparatus,
   DryingTubeApparatus,
-  AlcoholLampApparatus,
   GlassTubingConnectionApparatus,
+  StopcockClampApparatus,
+  HardGlassTubeReactionSetup,
   AirtightCheckSetup,
   getGasWashingBottlePorts,
   getDryingTubePorts,
   getAntiSiphonFunnelPorts,
   getConstantPressureFunnelPorts,
+  getHardGlassTubePorts,
 } from '@/components/Chemistry'
 import {
   getErlenmeyerStopperGeometry,
   getBeakerLiquidSurfaceY,
   getSphericalDryingTubeHolderHeight,
-  getAlcoholLampPlacement,
 } from '../../utils/apparatusGeometry'
 import { FlowArrow } from './FlowArrow'
 import type { FlashCard } from '../../types'
@@ -128,12 +128,7 @@ export function AirtightAndGasTemplateScenes({ card, time, isRevealed, font }: S
         )}
 
         <line x1="520" y1="190" x2="585" y2="190" stroke={SCENE_COLORS.materials.rubber} strokeWidth="9" strokeLinecap="round" />
-        <line x1="543" y1="168" x2="555" y2="182" stroke={colors.neutral[600]} strokeWidth="3" strokeLinecap="round" />
-        <line x1="555" y1="168" x2="543" y2="182" stroke={colors.neutral[600]} strokeWidth="3" strokeLinecap="round" />
-        <rect x="541" y="179" width="16" height="22" rx="3" fill={colors.danger[500]} />
-        <text x="550" y="156" textAnchor="middle" fill={colors.danger[700]} fontSize={font(15)} fontWeight="bold">
-          止水夹夹紧
-        </text>
+        <StopcockClampApparatus x={549} y={190} size={26} variant="spring-clamp" isOpen={false} label="止水夹夹紧" font={font} />
 
         <text x="420" y="535" textAnchor="middle" fill={colors.primary[700]} fontSize={font(16)} fontWeight="bold">
           {!isRevealed ? '观察止水夹、注水液位差 Δh 与静置变化' : '夹紧止水夹注水，静置后液面高度差 Δh 保持不变'}
@@ -266,12 +261,14 @@ export function AirtightAndGasTemplateScenes({ card, time, isRevealed, font }: S
     )
   }
 
-  // 5. 实验前后通 N2/Ar 与尾端防潮（铁架台不遮穿管体 + 瓷舟样品与加热 + 双壁导气管）
+  // 5. 实验前后通 N2/Ar 与尾端防潮（直接复用 L3 HardGlassTubeReactionSetup）
   const baseY = 445
+  const tubeCenterX = 285
   const tubeY = 215
-  const tubeH = 40
-  const tubeCenterY = tubeY + tubeH * 0.5
-  const lampPlace = getAlcoholLampPlacement(tubeY + tubeH, baseY, 100)
+  const tubeW = 240
+  const tubeH = 38
+  const tubePorts = getHardGlassTubePorts(tubeCenterX - tubeW * 0.5, tubeY, tubeW, tubeH)
+  const tubeCenterY = tubePorts.inletPort.y
 
   const washX = 465
   const washY = baseY - 140
@@ -308,32 +305,15 @@ export function AirtightAndGasTemplateScenes({ card, time, isRevealed, font }: S
     <g>
       <line x1="60" y1={baseY} x2="780" y2={baseY} stroke={CANVAS_COLORS.grid} strokeWidth="2.5" />
 
-      {/* 铁架台立杆置于反应管左端（x=212，立柱在 x≈237，避开左橡皮塞与右侧酒精灯） */}
-      <IronSupportApparatus
-        x={212}
-        y={145}
-        width={95}
-        height={baseY - 145}
-        baseAlign="right"
-        hasClamp={true}
-        clampSide="right"
-        targetClampPoint={{ x: 256, y: tubeCenterY }}
+      <HardGlassTubeReactionSetup
+        centerX={tubeCenterX}
+        tubeY={tubeY}
+        baseY={baseY}
+        solidLabel="样品"
+        lit={stage === 1}
         font={font}
       />
-
-      <rect x="200" y={tubeY} width="190" height={tubeH} rx="4" fill={withAlpha(SCENE_COLORS.materials.glass, 0.35)} stroke={SCENE_COLORS.container.beakerBorder} strokeWidth="2.5" />
-      {/* 管内瓷舟与固体反应物 */}
-      <path d={`M 270 ${tubeY + 26} L 335 ${tubeY + 26} L 328 ${tubeY + 35} L 277 ${tubeY + 35} Z`} fill={SCENE_COLORS.porcelain.porcelainWhite} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth="1.5" />
-      <ellipse cx="302" cy={tubeY + 25} rx="22" ry="4" fill={colors.neutral[700]} />
-
-      <rect x="190" y={tubeY + 3} width="12" height="34" rx="2" fill={SCENE_COLORS.materials.rubber} />
-      <rect x="388" y={tubeY + 3} width="12" height="34" rx="2" fill={SCENE_COLORS.materials.rubber} />
-      <text x="295" y={tubeY - 12} textAnchor="middle" fill={colors.neutral[800]} fontSize={font(15)} fontWeight="bold">硬质玻璃反应管</text>
-
-      {lampPlace.blockHeight > 0 && (
-        <rect x={265} y={lampPlace.blockY} width={75} height={lampPlace.blockHeight} rx={2} fill={SCENE_COLORS.materials.woodenBench} stroke={SCENE_COLORS.materials.woodenBenchBorder} strokeWidth="1.5" />
-      )}
-      <AlcoholLampApparatus x={258} y={lampPlace.lampY} width={90} height={100} lit={stage === 1} font={font} />
+      <text x={tubeCenterX} y={tubeY - 14} textAnchor="middle" fill={colors.neutral[800]} fontSize={font(15)} fontWeight="bold">硬质玻璃反应管</text>
 
       {/* 左侧 N2 气源钢瓶阀门与双壁进气管 */}
       <rect x="65" y={tubeCenterY - 22} width="55" height="44" rx="8" fill={withAlpha(colors.primary[500], 0.14)} stroke={colors.primary[500]} strokeWidth="2" />
@@ -341,7 +321,7 @@ export function AirtightAndGasTemplateScenes({ card, time, isRevealed, font }: S
       <GlassTubingConnectionApparatus
         x={0}
         y={0}
-        customPathD={`M 120 ${tubeCenterY} L 196 ${tubeCenterY}`}
+        customPathD={`M 120 ${tubeCenterY} L ${tubePorts.inletPort.x} ${tubeCenterY}`}
         tubeWidth={7}
         lineCap="butt"
         font={font}
@@ -353,7 +333,7 @@ export function AirtightAndGasTemplateScenes({ card, time, isRevealed, font }: S
       <GlassTubingConnectionApparatus
         x={0}
         y={0}
-        customPathD={`M 394 ${tubeCenterY} L ${washPorts.inletPort.x} ${tubeCenterY} L ${washPorts.inletPort.x} ${washPorts.inletPort.y}`}
+        customPathD={`M ${tubePorts.outletPort.x} ${tubeCenterY} L ${washPorts.inletPort.x} ${tubeCenterY} L ${washPorts.inletPort.x} ${washPorts.inletPort.y}`}
         tubeWidth={7}
         lineCap="butt"
         font={font}

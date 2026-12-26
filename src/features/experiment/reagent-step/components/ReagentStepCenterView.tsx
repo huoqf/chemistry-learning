@@ -10,7 +10,7 @@ import {
   withAlpha,
 } from '@/theme'
 import { AnimationSvgCanvas } from '@/components/Layout'
-import { TestTubeApparatus, DropperApparatus } from '@/components/Chemistry'
+import { TestTubeApparatus, TestTubeRackApparatus, DropperApparatus } from '@/components/Chemistry'
 import { BaseChart, ChartLine, ChartCursor } from '@/components/Chart'
 import { TitrationControls, ScoringCardSection, GaokaoVariantQuiz } from '@/components/UI'
 import { getShortBeakerLabel } from '../hooks/reagentChemistryEngine'
@@ -98,7 +98,7 @@ export function ReagentStepCenterView({
   modeStepsForControls,
   chartData,
 }: ReagentStepCenterViewProps) {
-  const { containerRef, canvasSize, vp } = useAnimationViewport({
+  const { containerRef, vp, font } = useAnimationViewport({
     preset: CANVAS_PRESETS.splitHw,
   })
 
@@ -234,6 +234,10 @@ export function ReagentStepCenterView({
             </defs>
             <rect x="0" y="0" width="280" height="650" fill="url(#reagent-grid-mini)" opacity={0.65} />
 
+            {/* 桌面基线与试管架支撑（杜绝圆底试管悬空） */}
+            <line x1={20} y1={tubeY + tubeHeight} x2={260} y2={tubeY + tubeHeight} stroke={CANVAS_COLORS.axis} strokeWidth={2} />
+            <TestTubeRackApparatus x={82} y={tubeY + tubeHeight - 76} width={116} height={76} slots={1} font={font} />
+
             {/* 试管主体 */}
             <g>
               <TestTubeApparatus
@@ -246,7 +250,7 @@ export function ReagentStepCenterView({
                 precipitateLevel={interpolatedPptLevel}
                 precipitateColor={currentStep.precipitateColor}
                 label={currentScene.badgeText}
-                font={canvasSize.font}
+                font={font}
               />
 
               {/* 隔绝空气油层封顶（严格贴合液面） */}
@@ -288,7 +292,7 @@ export function ReagentStepCenterView({
                     y={liquidSurfaceY - 4}
                     textAnchor="start"
                     fill={SCENE_COLORS.labels.chemicalFormula}
-                    fontSize={canvasSize.font(FONT.small)}
+                    fontSize={font(FONT.small)}
                     fontWeight="bold"
                   >
                     CO₂↑
@@ -319,7 +323,7 @@ export function ReagentStepCenterView({
                 y={dropperLabelY}
                 textAnchor="start"
                 fill={SCENE_COLORS.labels.chemicalFormula}
-                fontSize={canvasSize.font(FONT.small)}
+                fontSize={font(FONT.small)}
                 fontWeight="600"
               >
                 {shortDropperLabel}
@@ -332,7 +336,7 @@ export function ReagentStepCenterView({
                 y={tubeY - 12}
                 textAnchor="middle"
                 fill={SCENE_COLORS.labels.coefficient}
-                fontSize={canvasSize.font(FONT.small)}
+                fontSize={font(FONT.small)}
                 fontWeight="600"
               >
                 {isAirIsolated ? '油封隔绝空气' : '空气 O₂ 氧化'}
@@ -346,7 +350,7 @@ export function ReagentStepCenterView({
                 y={tubeY + tubeHeight + 16}
                 textAnchor="middle"
                 fill={SCENE_COLORS.labels.stateSymbol}
-                fontSize={canvasSize.font(FONT.small)}
+                fontSize={font(FONT.small)}
                 fontWeight="600"
               >
                 底液：{shortBeakerLabel}
@@ -369,7 +373,7 @@ export function ReagentStepCenterView({
                 y="4"
                 textAnchor="middle"
                 fill={SCENE_COLORS.labels.coefficient}
-                fontSize={canvasSize.font(11)}
+                fontSize={font(11)}
                 fontWeight="bold"
               >
                 {currentStep.precipitateText}

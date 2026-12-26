@@ -18,6 +18,8 @@ export interface GraduatedCylinderApparatusProps {
   eyeAngle?: 'level' | 'high' | 'low'
   /** 可选规格标注（如 "50mL"） */
   label?: string
+  /** 是否显示内置 50/30/10 mL 刻度（默认 true；非 mL 量纲对比场景可设 false） */
+  showScale?: boolean
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -45,6 +47,7 @@ export function GraduatedCylinderApparatus({
   fillColor = SCENE_COLORS.reagent.solution,
   eyeAngle,
   label = '50mL',
+  showScale = true,
   font = identityFontScaler,
 }: GraduatedCylinderApparatusProps) {
   const w = width
@@ -108,7 +111,7 @@ export function GraduatedCylinderApparatus({
       )}
 
       {/* 4. 自下而上刻度（无 0 刻度） */}
-      {!isTiny && (
+      {!isTiny && showScale && (
         <g opacity={0.8}>
           {[0.2, 0.4, 0.6, 0.8, 1].map((r) => {
             const ty = bodyBottom - maxLiquidH * r

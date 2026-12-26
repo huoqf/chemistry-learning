@@ -11,6 +11,7 @@ import {
   NoHeatGeneratorApparatus,
   SafetyBottleApparatus,
   WaterDisplacementCollectionApparatus,
+  BeakerApparatus,
 } from '@/components/Chemistry'
 import { useAnimationViewport } from '@/hooks'
 import {
@@ -546,7 +547,7 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                         depthMode={params.funnelDepth ?? 'tangent'}
                         liquidColor={
                           targetGas === 'NH₃' && flowRate > 0
-                            ? withAlpha('#EC4899', 0.7) // NH₃ 极易溶于水遇酚酞显红色
+                            ? withAlpha(SCENE_COLORS.desiccantAndIndicator.phenolphthaleinPink, 0.7) // NH₃ 极易溶于水遇酚酞显红色
                             : withAlpha(SCENE_COLORS.reagent.acid, 0.45)
                         }
                         isAbsorbing={flowRate > 0}
@@ -581,32 +582,32 @@ export const GasChainCenterView: React.FC<GasChainCenterViewProps> = ({
                   ) : tailGas === 'direct-pipe' ? (
                     // 直导管直接插入吸收液烧杯（高危反例：易引发倒吸液面爬升）
                     <g>
-                      <rect
-                        x={tailLayout.x + 10}
-                        y={tailLayout.y + 35}
-                        width={tailLayout.width - 20}
-                        height={tailLayout.height - 38}
-                        rx={6}
-                        fill="none"
-                        stroke={SCENE_COLORS.container.beakerBorder}
-                        strokeWidth={2}
-                      />
-                      <rect
-                        x={tailLayout.x + 12}
-                        y={tailLayout.y + 70}
-                        width={tailLayout.width - 24}
-                        height={tailLayout.height - 75}
-                        rx={4}
-                        fill={withAlpha(SCENE_COLORS.reagent.base, 0.35)}
+                      <BeakerApparatus
+                        x={tailLayout.x + 8}
+                        y={tailLayout.y + 30}
+                        width={tailLayout.width - 16}
+                        height={tailLayout.height - 30}
+                        fillLevel={0.48}
+                        fillColor={withAlpha(SCENE_COLORS.reagent.base, 0.45)}
+                        font={font}
                       />
                       <line
                         x1={tailLayout.x + tailLayout.width / 2}
-                        y1={tailLayout.y + 8}
+                        y1={tailLayout.y + 6}
                         x2={tailLayout.x + tailLayout.width / 2}
-                        y2={tailLayout.y + tailLayout.height - 20}
-                        stroke={SCENE_COLORS.container.testTubeBorder}
-                        strokeWidth={4}
-                        strokeLinecap="round"
+                        y2={tailLayout.y + tailLayout.height - 18}
+                        stroke={SCENE_COLORS.materials.glassBorder}
+                        strokeWidth={6}
+                        strokeLinecap="butt"
+                      />
+                      <line
+                        x1={tailLayout.x + tailLayout.width / 2}
+                        y1={tailLayout.y + 6}
+                        x2={tailLayout.x + tailLayout.width / 2}
+                        y2={tailLayout.y + tailLayout.height - 18}
+                        stroke={withAlpha(SCENE_COLORS.materials.glass, 0.85)}
+                        strokeWidth={3}
+                        strokeLinecap="butt"
                       />
                     </g>
                   ) : (
@@ -754,7 +755,7 @@ function AnimatedGasRoutes({
               fill="none"
               stroke={SCENE_COLORS.materials.glassBorder}
               strokeWidth={6}
-              strokeLinecap="round"
+              strokeLinecap="butt"
               strokeLinejoin="round"
             />
             {/* 内部高光空腔 */}
@@ -763,7 +764,7 @@ function AnimatedGasRoutes({
               fill="none"
               stroke={withAlpha(SCENE_COLORS.materials.glass, 0.85)}
               strokeWidth={3}
-              strokeLinecap="round"
+              strokeLinecap="butt"
               strokeLinejoin="round"
             />
             {/* 动态气流脉冲虚线（负压倒吸时末段呈红色反向流） */}
@@ -775,7 +776,7 @@ function AnimatedGasRoutes({
                 strokeWidth={isSiphonRoute ? 2.8 : 2.2}
                 strokeDasharray="6 10"
                 strokeDashoffset={isSiphonRoute ? flowOffset : -flowOffset}
-                strokeLinecap="round"
+                strokeLinecap="butt"
                 strokeLinejoin="round"
               />
             )}

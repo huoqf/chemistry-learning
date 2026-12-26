@@ -63,22 +63,22 @@ export function WaterBathApparatus({
     return (
       <g transform={`translate(${x}, ${y})`} id="water-bath-beaker">
         <path
-          d={`M 0 6 L -5 0 L ${w} 0 L ${w} ${h - 6} Q ${w} ${h} ${w - 6} ${h} L 6 ${h} Q 0 ${h} 0 ${h - 6} Z`}
+          d={`M 4 6 L 0 0 L ${w} 0 L ${w} ${h - 6} Q ${w} ${h} ${w - 6} ${h} L 10 ${h} Q 4 ${h} 4 ${h - 6} Z`}
           fill={withAlpha(SCENE_COLORS.container.beaker, 0.25)}
           stroke={SCENE_COLORS.container.beakerBorder}
           strokeWidth={STROKE.objectLine}
           strokeLinejoin="round"
         />
         <rect
-          x={wallT}
+          x={wallT + 4}
           y={liquidTopY}
-          width={innerW}
+          width={Math.max(0, innerW - 4)}
           height={innerH}
           fill={liquidColor}
           rx={2}
         />
         <path
-          d={`M ${wallT} ${liquidTopY} Q ${w * 0.5} ${liquidTopY + 3} ${w - wallT} ${liquidTopY}`}
+          d={`M ${wallT + 4} ${liquidTopY} Q ${w * 0.5 + 2} ${liquidTopY + 3} ${w - wallT} ${liquidTopY}`}
           fill="none"
           stroke={SCENE_COLORS.container.beakerBorder}
           strokeWidth={STROKE.reference}
@@ -93,7 +93,9 @@ export function WaterBathApparatus({
             fill={SCENE_COLORS.labels.chemicalFormula}
             fontWeight="bold"
           >
-            {`${bathType === 'water' ? '水浴' : '油浴'} ${tempLabel}`}
+            {tempLabel.includes('水浴') || tempLabel.includes('油浴')
+              ? tempLabel
+              : `${bathType === 'water' ? '水浴' : '油浴'} ${tempLabel}`}
           </text>
         )}
       </g>

@@ -148,6 +148,7 @@
 | `RoastingFurnaceEquipment` | 焙烧炉 / 沸腾炉 |
 | `RotaryKilnEquipment` | 回转窑 |
 | `LeachingReactorEquipment` | 浸出槽 / 反应釜 |
+| `FlameTestApparatus` | 焰色试验标准装置（本生灯 + 光洁铂丝 + 可选蓝色钴玻璃滤光片） |
 | `AbsorptionTowerEquipment` | 吸收塔 / 洗涤塔 |
 | `IndustrialElectrolyzerEquipment` | 工业电解槽 / 离子膜电解槽 |
 | `CrystallizerEquipment` | 蒸发结晶器 |

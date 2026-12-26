@@ -13,6 +13,7 @@ import {
   TripodMeshApparatus,
   IronSupportApparatus,
   BalanceApparatus,
+  GlassRodApparatus,
 } from '@/components/Chemistry'
 import { FlowArrow } from './FlowArrow'
 import {
@@ -267,7 +268,7 @@ export function InorganicMetalColloidScenes({ card, time, isRevealed, font }: Sc
         <BeakerApparatus x={505} y={225} width={250} height={baseY - 225} fillLevel={0.72} fillColor={withAlpha(SCENE_COLORS.reagent.solution, 0.22)} font={font} />
         <text x="720" y="340" textAnchor="end" fill={colors.primary[700]} fontSize={font(13)} fontWeight="bold">蒸馏水</text>
         {/* 玻璃棒直接横架在烧杯上沿 y=223 */}
-        <line x1="488" y1="223" x2="772" y2="223" stroke={colors.neutral[600]} strokeWidth="5" strokeLinecap="round" />
+        <GlassRodApparatus x1={488} y1={223} x2={772} y2={223} thickness={5} font={font} />
         <line x1="630" y1="223" x2="630" y2="245" stroke={colors.neutral[700]} strokeWidth="2.5" />
         <path d="M 616 245 Q 570 285 574 375 Q 630 432 686 375 Q 690 285 644 245 Z" fill={withAlpha(colors.warning[700], 0.48)} stroke={colors.neutral[700]} strokeWidth="2.5" strokeDasharray="6 3" />
         <text x="630" y="330" textAnchor="middle" fill={colors.neutral.white} fontSize={font(15)} fontWeight="bold">Fe(OH)₃ 胶粒</text>

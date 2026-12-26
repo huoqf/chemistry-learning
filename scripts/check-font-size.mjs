@@ -38,7 +38,6 @@ const JSX_ALLOWLIST = [
  */
 const LEGACY_TINY_FONT_ALLOWLIST = new Set([
   'src/components/Chemistry/BalanceApparatus.tsx',
-  'src/components/Chemistry/DcPowerSupplyApparatus.tsx',
   'src/components/Chemistry/ElectrodePlateApparatus.tsx',
   'src/components/Chemistry/ElectrodeReactionBadge.tsx',
   'src/components/Chemistry/ExternalLoadApparatus.tsx',
@@ -52,13 +51,11 @@ const LEGACY_TINY_FONT_ALLOWLIST = new Set([
   'src/features/avogadro-constant/components/AvogadroRedoxScene.tsx',
   'src/features/avogadro-constant/components/AvogadroSolutionScene.tsx',
   'src/features/avogadro-constant/components/AvogadroStateScene.tsx',
-  'src/features/electrochemical-twin/components/scenes/ElectrochemicalSharedSvg.tsx',
   'src/features/inorganic/redox-electron-transfer/components/RedoxElectronTransferScene.tsx',
   'src/features/inorganic/redox-electron-transfer/components/ValenceStaircaseChart.tsx',
   'src/features/reaction-principle/electrochemical-application/components/ElectrochemicalApplicationScene.tsx',
   'src/features/reaction-principle/electrolytic-cell/components/ElectrolyticCellScene.tsx',
   'src/features/reaction-principle/primary-cell/components/PrimaryCellScene.tsx',
-  'src/features/titration-error-purity/components/TitrationErrorCenterView.tsx',
 ])
 
 /**
@@ -68,12 +65,9 @@ const LEGACY_DOUBLE_SCALE_ALLOWLIST = new Set([
   'src/features/avogadro-constant/components/AvogadroCenterView.tsx',
   'src/features/electrochemical-twin/components/ElectrochemicalTwinCenterView.tsx',
   'src/features/element-periodic-property/components/ElementPeriodicCenterView.tsx',
-  'src/features/experiment/reagent-step/components/ReagentStepCenterView.tsx',
   'src/features/organic-functional-matrix/OrganicFunctionalMatrixCanvas.tsx',
   'src/features/organic/mechanism/OrganicMechanismCanvas.tsx',
   'src/features/reaction-principle/hess-law/components/HessLawCenterView.tsx',
-  'src/features/titration-balance/components/TitrationCenterView.tsx',
-  'src/features/titration-error-purity/components/TitrationErrorCenterView.tsx',
 ])
 
 const jsxAllowSet = new Set(JSX_ALLOWLIST.map((e) => e.file))

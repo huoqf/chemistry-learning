@@ -58,7 +58,7 @@ export function TitrationCenterView({
   const { viewMode } = params
 
   // 1. Viewport 绑定：遵照 AGENTS.md 铁律，化学滴定与图像场景首选 CANVAS_PRESETS.splitHw (280px + 560px)
-  const { containerRef, canvasSize, vp } = useAnimationViewport({
+  const { containerRef, vp, font } = useAnimationViewport({
     preset: CANVAS_PRESETS.splitHw,
   })
 
@@ -227,16 +227,17 @@ export function TitrationCenterView({
               strokeWidth={STROKE.objectLine}
             />
 
-            {/* 铁架台 + 两爪滴定管夹（立杆靠左、底座承托右侧容器） */}
+            {/* 铁架台 + 蝴蝶滴定管夹（立杆靠左、底座承托右侧容器） */}
             <IronSupportApparatus
               x={apparatusLayout.stand.x}
               y={apparatusLayout.stand.y}
               width={apparatusLayout.stand.width}
               height={apparatusLayout.stand.height}
               hasClamp={true}
+              clampVariant="butterfly"
               clampSide={apparatusLayout.stand.clampSide}
               targetClampPoint={apparatusLayout.stand.targetClampPoint}
-              font={canvasSize.font}
+              font={font}
             />
 
             {/* 锥形瓶底白色衬垫（高锰酸钾/酸碱滴定观察终点变色习惯，完整置于铁架台底座上） */}
@@ -262,7 +263,7 @@ export function TitrationCenterView({
               fillColor={withAlpha(SCENE_COLORS.reagent.solution, 0.65)}
               isOpen={isAutoPlaying || isDropping}
               showDrop={isAutoPlaying || isDropping}
-              font={canvasSize.font}
+              font={font}
             />
 
             {/* 标准锥形瓶（瓶口在尖嘴下方，液位随滴定体积升高） */}
@@ -274,7 +275,7 @@ export function TitrationCenterView({
               fillLevel={apparatusLayout.flaskFillLevel}
               fillColor={apparatusLayout.flaskLiquidColor}
               label="250 mL"
-              font={canvasSize.font}
+              font={font}
             />
 
             {/* 数字 pH 计（仪表位于右上画布内，柔性导线连至高出瓶口的电极帽，电极垂直浸入液面下） */}
@@ -284,14 +285,14 @@ export function TitrationCenterView({
               phValue={chemistry.pH}
               probeStemTopY={apparatusLayout.probeStemTopY}
               probeTarget={apparatusLayout.probeTarget}
-              font={canvasSize.font}
+              font={font}
             />
 
             {/* 规范器材与条件标注（位于立柱右缘与滴定管刻度之间空白区） */}
             <text
               x={64}
               y={104}
-              fontSize={canvasSize.font(FONT.annotation)}
+              fontSize={font(FONT.annotation)}
               fill={SCENE_COLORS.labels.chemicalFormula}
               fontWeight="bold"
             >
@@ -300,7 +301,7 @@ export function TitrationCenterView({
             <text
               x={64}
               y={119}
-              fontSize={canvasSize.font(FONT.annotation)}
+              fontSize={font(FONT.annotation)}
               fill={SCENE_COLORS.labels.coefficient}
             >
               {isAcidTitrant ? 'HCl 标准液' : 'NaOH 标准液'}
@@ -308,7 +309,7 @@ export function TitrationCenterView({
             <text
               x={64}
               y={134}
-              fontSize={canvasSize.font(FONT.annotation)}
+              fontSize={font(FONT.annotation)}
               fill={SCENE_COLORS.labels.stateSymbol}
             >
               {`${params.c0.toFixed(2)} mol/L`}
@@ -317,7 +318,7 @@ export function TitrationCenterView({
               x={140}
               y={584}
               textAnchor="middle"
-              fontSize={canvasSize.font(FONT.annotation)}
+              fontSize={font(FONT.annotation)}
               fill={SCENE_COLORS.labels.coefficient}
               fontWeight="bold"
             >
@@ -327,7 +328,7 @@ export function TitrationCenterView({
               x={140}
               y={602}
               textAnchor="middle"
-              fontSize={canvasSize.font(FONT.annotation)}
+              fontSize={font(FONT.annotation)}
               fill={SCENE_COLORS.labels.stateSymbol}
             >
               常温 25℃ · Kw = 1.0×10⁻¹⁴ · 瓶底垫白纸
