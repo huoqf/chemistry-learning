@@ -246,7 +246,7 @@ export interface VolumetricFlaskPorts {
 export function getVolumetricFlaskPorts(
   x: number,
   y: number,
-  width = 90,
+  width = 70,
   height = 130,
 ): VolumetricFlaskPorts {
   return {

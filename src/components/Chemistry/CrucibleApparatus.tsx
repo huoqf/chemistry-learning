@@ -16,6 +16,8 @@ export interface CrucibleApparatusProps {
   isGlowing?: boolean
   /** 是否加盖 */
   hasLid?: boolean
+  /** 是否显示夹持坩埚钳 */
+  showTongs?: boolean
   /** 说明文字 */
   label?: string
   /** 字体缩放 */
@@ -27,7 +29,7 @@ export interface CrucibleApparatusProps {
  *
  * 适用于：
  * - 固体高温煅烧 (石灰石分解)、熔融固体 (如熔融 NaOH / Na2CO3)
- * - 结合 ClayTriangleApparatus (泥三角) 与三脚架使用
+ * - 结合 ClayTriangleApparatus (泥三角) 与三脚架使用，支持可选坩埚钳夹持
  * - 导出静态 `getCruciblePorts`
  */
 export function CrucibleApparatus({
@@ -38,6 +40,7 @@ export function CrucibleApparatus({
   sampleColor = SCENE_COLORS.reagent.salt,
   isGlowing = false,
   hasLid = false,
+  showTongs = false,
   label,
   font = (n) => n,
 }: CrucibleApparatusProps) {
@@ -78,16 +81,27 @@ export function CrucibleApparatus({
         strokeWidth={STROKE.objectLine}
       />
 
-      {/* 2. 内部样品 / 熔融物 */}
+      {/* 2. 开口椭圆内底与内部样品（严格绘于上方开口内，不穿透不透明瓷外壁） */}
       <ellipse
         cx={w * 0.5}
-        cy={h * 0.6}
-        rx={w * 0.28}
-        ry={h * 0.18}
-        fill={sampleColor}
+        cy={8}
+        rx={w * 0.44}
+        ry={5.5}
+        fill={SCENE_COLORS.materials.asbestos}
+        stroke={SCENE_COLORS.materials.metalBorder}
+        strokeWidth={STROKE.reference}
       />
+      {!hasLid && (
+        <ellipse
+          cx={w * 0.5}
+          cy={8.5}
+          rx={w * 0.28}
+          ry={3.2}
+          fill={sampleColor}
+        />
+      )}
 
-      {/* 3. 坩埚上沿边缘厚度 */ }
+      {/* 3. 坩埚上沿边缘厚度 */}
       <ellipse
         cx={w * 0.5}
         cy={8}
@@ -97,6 +111,15 @@ export function CrucibleApparatus({
         stroke={SCENE_COLORS.materials.metalBorder}
         strokeWidth={STROKE.objectLine}
       />
+
+      {/* 3b. 可选坩埚钳夹持 */}
+      {showTongs && (
+        <g id="crucible-tongs" stroke={SCENE_COLORS.heatingAndSupport.crucibleTongs} strokeWidth={2.2} strokeLinecap="round" fill="none">
+          <path d={`M ${w - 4} 6 L ${w + 18} -10 L ${w + 34} -16`} />
+          <path d={`M ${w - 2} 14 L ${w + 18} -2 L ${w + 34} -6`} />
+          <circle cx={w + 18} cy={-6} r={2} fill={SCENE_COLORS.materials.iron} stroke="none" />
+        </g>
+      )}
 
       {/* 4. 坩埚盖子 (可选) */}
       {hasLid && (

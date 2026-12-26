@@ -14,6 +14,8 @@ export interface RefluxCondenserApparatusProps {
   bulbCount?: number
   /** 是否通水冷凝 */
   hasWater?: boolean
+  /** 是否显示“水进/水出”文字标注（默认 true） */
+  showWaterLabels?: boolean
   /** 说明文字 */
   label?: string
   /** 字体缩放 */
@@ -35,6 +37,7 @@ export function RefluxCondenserApparatus({
   height = 180,
   bulbCount = 4,
   hasWater = true,
+  showWaterLabels = true,
   label = '球形回流冷凝管',
   font = (n) => n,
 }: RefluxCondenserApparatusProps) {
@@ -60,17 +63,26 @@ export function RefluxCondenserApparatus({
         strokeWidth={STROKE.objectLine}
       />
 
-      {/* 2. 内部球形冷凝泡串 */}
-      <g transform={`translate(${w * 0.5}, 30)`}>
+      {/* 2. 连贯内部蒸气通道与球形冷凝泡串（消除球泡悬空断层） */}
+      <rect
+        x={w * 0.5 - 4}
+        y={20}
+        width={8}
+        height={h - 40}
+        fill={withAlpha(SCENE_COLORS.materials.glass, 0.35)}
+        stroke={SCENE_COLORS.separationAndPurification.condenserInner}
+        strokeWidth={1.2}
+      />
+      <g transform={`translate(${w * 0.5}, 34)`}>
         {Array.from({ length: bulbCount }).map((_, idx) => {
-          const bulbY = idx * ((h - 60) / (bulbCount - 1 || 1))
+          const bulbY = idx * ((h - 68) / (bulbCount - 1 || 1))
           return (
             <circle
               key={idx}
               cx={0}
               cy={bulbY}
               r={innerR}
-              fill={withAlpha(SCENE_COLORS.materials.glass, 0.3)}
+              fill={withAlpha(SCENE_COLORS.materials.glass, 0.45)}
               stroke={SCENE_COLORS.separationAndPurification.condenserInner}
               strokeWidth={1.5}
             />
@@ -99,6 +111,32 @@ export function RefluxCondenserApparatus({
         stroke={SCENE_COLORS.materials.glassBorder}
         strokeWidth={1}
       />
+      {hasWater && showWaterLabels && (
+        <g fontSize={font(FONT.annotation)} fill={SCENE_COLORS.industrialPipeline.liquidPipe}>
+          <line
+            x1={outerLeft + outerW + 10}
+            y1={h - 31}
+            x2={outerLeft + outerW + 16}
+            y2={h - 31}
+            stroke={SCENE_COLORS.industrialPipeline.liquidPipe}
+            strokeWidth={STROKE.reference}
+          />
+          <text x={outerLeft + outerW + 18} y={h - 27}>
+            水进
+          </text>
+          <line
+            x1={outerLeft + outerW + 10}
+            y1={29}
+            x2={outerLeft + outerW + 16}
+            y2={29}
+            stroke={SCENE_COLORS.industrialPipeline.liquidPipe}
+            strokeWidth={STROKE.reference}
+          />
+          <text x={outerLeft + outerW + 18} y={33}>
+            水出
+          </text>
+        </g>
+      )}
 
       {/* 4. 上下接口磨砂玻璃嘴 */}
       {/* 上嘴 */}

@@ -56,14 +56,12 @@ export const LiquidHeatingGeneratorApparatus: React.FC<LiquidHeatingGeneratorApp
   const lampX = x - LAMP_W / 2
   const lampY = BASE_Y - LAMP_H                  // 灯底精准落在铸铁底座上表面！
 
-  // 3. 蒸馏烧瓶：圆底立于石棉网顶面
+  // 3. 蒸馏烧瓶：圆底立于石棉网顶面（使用同源几何计算）
   const FLASK_W = 90
   const FLASK_H = 140
-  const FLASK_NECK_H = FLASK_H * 0.4             // 56
-  const FLASK_BULB_R = FLASK_W * 0.42            // 37.8 (球体左边缘在 x - 37.8)
+  const flaskLocalGeo = getDistillationFlaskPorts(0, 0, FLASK_W, FLASK_H)
   const FLASK_HALF_NECK = (FLASK_W * 0.28) / 2   // 12.6
-  const FLASK_CENTER_DY = Math.sqrt(FLASK_BULB_R ** 2 - FLASK_HALF_NECK ** 2)
-  const FLASK_VISUAL_H = FLASK_NECK_H + FLASK_CENTER_DY + FLASK_BULB_R
+  const FLASK_VISUAL_H = flaskLocalGeo.bottomPort.y
   const flaskX = x - FLASK_W / 2
   const flaskY = GAUZE_Y - FLASK_VISUAL_H
   const flaskPorts = getDistillationFlaskPorts(flaskX, flaskY, FLASK_W, FLASK_H)
@@ -97,8 +95,8 @@ export const LiquidHeatingGeneratorApparatus: React.FC<LiquidHeatingGeneratorApp
         strokeWidth={STROKE.objectLine}
       />
       {/* 防滑垫片 */}
-      <rect x={baseLeftX + 4} y={y - 2} width={10} height={2} fill="#0F172A" />
-      <rect x={baseLeftX + baseWidth - 14} y={y - 2} width={10} height={2} fill="#0F172A" />
+      <rect x={baseLeftX + 4} y={y - 2} width={10} height={2} fill={SCENE_COLORS.stopper.rubberStopperBorder} />
+      <rect x={baseLeftX + baseWidth - 14} y={y - 2} width={10} height={2} fill={SCENE_COLORS.stopper.rubberStopperBorder} />
 
       {/* ── 2. 竖立铁杆 (位于烧瓶球体左外侧，绝不穿模) ── */}
       <rect
@@ -115,8 +113,8 @@ export const LiquidHeatingGeneratorApparatus: React.FC<LiquidHeatingGeneratorApp
       {/* ── 3. 铁夹机构 (十字紧固扣 + 水平金属横臂 + 暗红胶套双爪紧扣瓶颈) ── */}
       <g transform={`translate(${poleCenterX}, ${clampY})`}>
         {/* 十字紧固扣 (Bosshead) */}
-        <rect x={-6} y={-6} width={12} height={12} rx={2} fill="#334155" stroke="#1E293B" strokeWidth={1} />
-        <circle cx={-8} cy={0} r={2.5} fill="#475569" stroke="#0F172A" strokeWidth={0.8} />
+        <rect x={-6} y={-6} width={12} height={12} rx={2} fill={SCENE_COLORS.heatingAndSupport.ironRing} stroke={SCENE_COLORS.stopper.rubberStopperBorder} strokeWidth={1} />
+        <circle cx={-8} cy={0} r={2.5} fill={SCENE_COLORS.heatingAndSupport.ironSupport} stroke={SCENE_COLORS.stopper.rubberStopperBorder} strokeWidth={0.8} />
 
         {/* 水平金属横臂 */}
         <line x1={0} y1={0} x2={armLength} y2={0} stroke={SCENE_COLORS.heatingAndSupport.ironRing} strokeWidth={STROKE.objectLine} />
@@ -124,13 +122,13 @@ export const LiquidHeatingGeneratorApparatus: React.FC<LiquidHeatingGeneratorApp
         {/* 双爪紧扣瓶颈垂直段 */}
         <g transform={`translate(${armLength}, 0)`}>
           {/* 上爪 */}
-          <path d="M -6,-2 L 0,-9 L 13,-12" fill="none" stroke="#334155" strokeWidth={2.5} strokeLinecap="round" />
-          <path d="M 2,-9 L 13,-12" fill="none" stroke="#7F1D1D" strokeWidth={4} strokeLinecap="round" />
+          <path d="M -6,-2 L 0,-9 L 13,-12" fill="none" stroke={SCENE_COLORS.heatingAndSupport.ironRing} strokeWidth={2.5} strokeLinecap="round" />
+          <path d="M 2,-9 L 13,-12" fill="none" stroke={SCENE_COLORS.heatingAndSupport.clampSleeve} strokeWidth={4} strokeLinecap="round" />
           {/* 下爪 */}
-          <path d="M -6,2 L 0,9 L 13,12" fill="none" stroke="#334155" strokeWidth={2.5} strokeLinecap="round" />
-          <path d="M 2,9 L 13,12" fill="none" stroke="#7F1D1D" strokeWidth={4} strokeLinecap="round" />
+          <path d="M -6,2 L 0,9 L 13,12" fill="none" stroke={SCENE_COLORS.heatingAndSupport.ironRing} strokeWidth={2.5} strokeLinecap="round" />
+          <path d="M 2,9 L 13,12" fill="none" stroke={SCENE_COLORS.heatingAndSupport.clampSleeve} strokeWidth={4} strokeLinecap="round" />
           {/* 紧固螺钉 */}
-          <rect x={-3} y={-4} width={4} height={8} rx={1} fill="#64748B" stroke="#1E293B" strokeWidth={0.8} />
+          <rect x={-3} y={-4} width={4} height={8} rx={1} fill={SCENE_COLORS.heatingAndSupport.clampScrew} stroke={SCENE_COLORS.stopper.rubberStopperBorder} strokeWidth={0.8} />
         </g>
       </g>
 
@@ -144,7 +142,7 @@ export const LiquidHeatingGeneratorApparatus: React.FC<LiquidHeatingGeneratorApp
         strokeWidth={3}
       />
       {/* 铁圈十字紧固扣 */}
-      <rect x={poleCenterX - 5} y={GAUZE_Y - 5} width={10} height={10} rx={1.5} fill="#334155" stroke="#1E293B" strokeWidth={0.8} />
+      <rect x={poleCenterX - 5} y={GAUZE_Y - 5} width={10} height={10} rx={1.5} fill={SCENE_COLORS.heatingAndSupport.ironRing} stroke={SCENE_COLORS.stopper.rubberStopperBorder} strokeWidth={0.8} />
 
       {/* ── 5. 石棉网 (覆盖烧瓶底部) ── */}
       <rect
@@ -207,15 +205,15 @@ export const LiquidHeatingGeneratorApparatus: React.FC<LiquidHeatingGeneratorApp
         />
       </g>
 
-      {/* 6. 上部：温度计（制乙烯浸入液面下；蒸馏对齐支管口），常规用分液漏斗 */}
+      {/* 6. 上部：温度计（制乙烯浸入液面下，量程 200℃；蒸馏对齐支管口），常规用分液漏斗 */}
       {isEthylene ? (
         thermometerPosition === 'vapor' ? (
           <g transform={`translate(${flaskPorts.topNeckPort.x}, ${flaskPorts.sideArmPort.y - 103})`}>
-            <ThermometerApparatus x={0} y={0} tempValue={tempValue} height={110} />
+            <ThermometerApparatus x={0} y={0} tempValue={tempValue} maxTemp={Math.max(120, Math.ceil(tempValue / 50) * 50)} height={110} />
           </g>
         ) : (
           <g transform={`translate(${flaskPorts.topNeckPort.x}, ${flaskPorts.topNeckPort.y - 56})`}>
-            <ThermometerApparatus x={0} y={0} tempValue={tempValue} height={175} />
+            <ThermometerApparatus x={0} y={0} tempValue={tempValue} maxTemp={200} height={175} />
           </g>
         )
       ) : (

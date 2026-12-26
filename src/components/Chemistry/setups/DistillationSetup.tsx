@@ -4,7 +4,9 @@ import { LiquidHeatingGeneratorApparatus } from '../LiquidHeatingGeneratorAppara
 import { CondenserApparatus } from '../CondenserApparatus'
 import { AdapterApparatus } from '../AdapterApparatus'
 import { ErlenmeyerFlaskApparatus } from '../ErlenmeyerFlaskApparatus'
-import { getLiquidHeatingGeneratorPorts, getCondenserPorts } from '../apparatusPorts'
+import { IronSupportApparatus } from '../IronSupportApparatus'
+import { getLiquidHeatingGeneratorPorts, getCondenserPorts, getAdapterPorts } from '../apparatusPorts'
+import { solveIronStandForVessel } from '../assembly/placementSolvers'
 
 export interface DistillationSetupProps {
   /** 蒸馏烧瓶中心 x（设计坐标，默认 185） */
@@ -39,6 +41,20 @@ export function DistillationSetup({
   const condH = 60
   const condTilt = 16
   const condPorts = getCondenserPorts(condX, condY, condW, condH, condTilt)
+  const condMidX = (condPorts.vaporInletPort.x + condPorts.vaporOutletPort.x) * 0.5
+  const condMidY = (condPorts.vaporInletPort.y + condPorts.vaporOutletPort.y) * 0.5
+  const condStand = solveIronStandForVessel({
+    vesselWallX: condMidX,
+    clampY: condMidY + 14,
+    standY: condMidY - 70,
+    baseY,
+    clampSide: 'right',
+    standWidth: 110,
+    clearance: 55,
+  })
+  const adapterX = condPorts.vaporOutletPort.x - 10
+  const adapterY = condPorts.vaporOutletPort.y - 6
+  const adapterPorts = getAdapterPorts(adapterX, adapterY, 46, 52, 0)
   const flaskW = 86
   const flaskH = 95
 
@@ -53,6 +69,17 @@ export function DistillationSetup({
         tempValue={tempValue}
         font={font}
       />
+      <IronSupportApparatus
+        x={condStand.x}
+        y={condStand.y}
+        width={condStand.width}
+        height={condStand.height}
+        hasClamp={true}
+        clampSide={condStand.clampSide}
+        targetClampPoint={condStand.targetClampPoint}
+        clampAngle={condTilt}
+        font={font}
+      />
       <CondenserApparatus
         x={condX}
         y={condY}
@@ -64,15 +91,15 @@ export function DistillationSetup({
         font={font}
       />
       <AdapterApparatus
-        x={condPorts.vaporOutletPort.x - 10}
-        y={condPorts.vaporOutletPort.y - 6}
+        x={adapterX}
+        y={adapterY}
         width={46}
         height={52}
         showDrop={heating}
         font={font}
       />
       <ErlenmeyerFlaskApparatus
-        x={condPorts.vaporOutletPort.x + 30 - flaskW * 0.5}
+        x={adapterPorts.outletPort.x - flaskW * 0.5}
         y={baseY - flaskH}
         width={flaskW}
         height={flaskH}

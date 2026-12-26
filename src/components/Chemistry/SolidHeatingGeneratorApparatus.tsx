@@ -2,6 +2,7 @@ import { SCENE_COLORS, withAlpha, STROKE } from '@/theme'
 import type { FontScaler } from '@/theme'
 import { AlcoholLampApparatus } from './AlcoholLampApparatus'
 import { IronSupportApparatus } from './IronSupportApparatus'
+import { solveAlcoholLampPlacement } from './assembly/placementSolvers'
 
 export interface SolidHeatingGeneratorApparatusProps {
   /** 发生装置基准左侧坐标 x (设计坐标) */
@@ -61,6 +62,16 @@ export function SolidHeatingGeneratorApparatus({
   // 目标夹持锚点 (x + 105, y - 166.37) — 试管旋转轴心，导出管对齐 Y = baseY - 160
   const targetClampPoint = { x: x + 105, y: y - 166.37 }
 
+  // 计算倾斜 6° 后灯芯正上方 (x + 35) 处试管下外壁的精确 Y 坐标，求解木垫块与酒精灯高度
+  const lampCenterRelX = 35
+  const tubeBottomLocalY = -154.37
+  const dxFromPivot = lampCenterRelX - 105
+  const rad6 = (6 * Math.PI) / 180
+  const tubeBottomWallY =
+    y + -166.37 + dxFromPivot * Math.sin(rad6) + (tubeBottomLocalY - -166.37) * Math.cos(rad6)
+  const lampH = 85
+  const lampPlace = solveAlcoholLampPlacement(tubeBottomWallY, y, lampH)
+
   return (
     <g id="solid-heating-generator">
       {/* ── 1. 铁架台组件 (底座在 x+67 ~ x+157，立杆在 x+88，夹持试管中上部) ── */}
@@ -74,45 +85,47 @@ export function SolidHeatingGeneratorApparatus({
         clampAngle={6} // 跟随试管倾斜 6°
       />
 
-      {/* ── 2. 木垫块 + 酒精灯 (标准化学实验室调节高度木垫块，酒精灯平盘其上) ── */}
+      {/* ── 2. 木垫块 + 酒精灯 (通过 solveAlcoholLampPlacement 自动求解外焰接触) ── */}
       <g id="wooden-block-and-lamp">
-        {/* 高考标准实验室防高差木垫块 (Sit on desktop y, height 53px) */}
-        <rect
-          x={x}
-          y={y - 53}
-          width={70}
-          height={53}
-          rx={4}
-          fill={SCENE_COLORS.materials.woodenBench}
-          stroke={SCENE_COLORS.materials.woodenBenchBorder}
-          strokeWidth={1.5}
-        />
-        {/* 木垫块表面侧边木纹细节线 */}
-        <line
-          x1={x + 5}
-          y1={y - 35}
-          x2={x + 65}
-          y2={y - 35}
-          stroke={SCENE_COLORS.materials.wood}
-          strokeWidth={1}
-          opacity={0.6}
-        />
-        <line
-          x1={x + 5}
-          y1={y - 18}
-          x2={x + 65}
-          y2={y - 18}
-          stroke={SCENE_COLORS.materials.wood}
-          strokeWidth={1}
-          opacity={0.6}
-        />
+        {lampPlace.blockHeight > 0 && (
+          <>
+            <rect
+              x={x}
+              y={lampPlace.blockY}
+              width={70}
+              height={lampPlace.blockHeight}
+              rx={4}
+              fill={SCENE_COLORS.materials.woodenBench}
+              stroke={SCENE_COLORS.materials.woodenBenchBorder}
+              strokeWidth={1.5}
+            />
+            <line
+              x1={x + 5}
+              y1={lampPlace.blockY + lampPlace.blockHeight * 0.35}
+              x2={x + 65}
+              y2={lampPlace.blockY + lampPlace.blockHeight * 0.35}
+              stroke={SCENE_COLORS.materials.wood}
+              strokeWidth={1}
+              opacity={0.6}
+            />
+            <line
+              x1={x + 5}
+              y1={lampPlace.blockY + lampPlace.blockHeight * 0.7}
+              x2={x + 65}
+              y2={lampPlace.blockY + lampPlace.blockHeight * 0.7}
+              stroke={SCENE_COLORS.materials.wood}
+              strokeWidth={1}
+              opacity={0.6}
+            />
+          </>
+        )}
 
-        {/* 酒精灯 (立于木垫块上方 x+5 ~ x+65, y=y-53) */}
+        {/* 酒精灯 (外焰顶端精准相切试管受热底部外壁) */}
         <AlcoholLampApparatus
           x={x + 5}
-          y={y - 53 - 85}
+          y={lampPlace.lampY}
           width={60}
-          height={85}
+          height={lampH}
           lit={lit}
         />
       </g>
@@ -158,9 +171,9 @@ export function SolidHeatingGeneratorApparatus({
                 stroke={SCENE_COLORS.materials.glassBorder}
                 strokeWidth={0.8}
               />
-              <circle cx={129} cy={-169} r={3} fill="#FFFFFF" opacity={0.7} />
-              <circle cx={133} cy={-164} r={3.5} fill="#FFFFFF" opacity={0.7} />
-              <circle cx={128} cy={-164} r={3} fill="#FFFFFF" opacity={0.7} />
+              <circle cx={129} cy={-169} r={3} fill={SCENE_COLORS.materials.glassHighlight} opacity={0.7} />
+              <circle cx={133} cy={-164} r={3.5} fill={SCENE_COLORS.materials.glassHighlight} opacity={0.7} />
+              <circle cx={128} cy={-164} r={3} fill={SCENE_COLORS.materials.glassHighlight} opacity={0.7} />
             </g>
           )}
 
@@ -201,15 +214,15 @@ export function SolidHeatingGeneratorApparatus({
               width={140}
               height={22}
               rx={4}
-              fill="#FEE2E2"
-              stroke="#EF4444"
+              fill={SCENE_COLORS.reagent.acid}
+              stroke={SCENE_COLORS.titrationAndMeasurement.volumetricFlaskMark}
               strokeWidth={1.5}
             />
             <text
               x={55}
               y={2}
               textAnchor="middle"
-              fill="#991B1B"
+              fill={SCENE_COLORS.titrationAndMeasurement.dropperCollarBorder}
               fontSize={font(10)}
               fontWeight="extrabold"
             >
@@ -224,15 +237,15 @@ export function SolidHeatingGeneratorApparatus({
               width={130}
               height={18}
               rx={3}
-              fill="#FEF3C7"
-              stroke="#D97706"
+              fill={SCENE_COLORS.heatingAndSupport.flameCore}
+              stroke={SCENE_COLORS.materials.woodenBench}
               strokeWidth={1}
             />
             <text
               x={55}
               y={1}
               textAnchor="middle"
-              fill="#B45309"
+              fill={SCENE_COLORS.materials.wood}
               fontSize={font(10)}
               fontWeight="bold"
             >

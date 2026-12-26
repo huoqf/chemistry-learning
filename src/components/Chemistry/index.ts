@@ -230,6 +230,37 @@ export type { SafetyBottleApparatusProps } from './SafetyBottleApparatus'
 export { WaterDisplacementCollectionApparatus } from './WaterDisplacementCollectionApparatus'
 export type { WaterDisplacementCollectionApparatusProps } from './WaterDisplacementCollectionApparatus'
 
+// ── P2 补齐高中化学高频实验器材 ──
+export { ThreeNeckFlaskApparatus } from './ThreeNeckFlaskApparatus'
+export type { ThreeNeckFlaskApparatusProps } from './ThreeNeckFlaskApparatus'
+
+export { RoundBottomFlaskApparatus } from './RoundBottomFlaskApparatus'
+export type { RoundBottomFlaskApparatusProps } from './RoundBottomFlaskApparatus'
+
+export { HardGlassTubeApparatus } from './HardGlassTubeApparatus'
+export type { HardGlassTubeApparatusProps } from './HardGlassTubeApparatus'
+
+export { SyringeApparatus } from './SyringeApparatus'
+export type { SyringeApparatusProps } from './SyringeApparatus'
+
+export { GraduatedCylinderApparatus } from './GraduatedCylinderApparatus'
+export type { GraduatedCylinderApparatusProps } from './GraduatedCylinderApparatus'
+
+export { StopcockClampApparatus } from './StopcockClampApparatus'
+export type { StopcockClampApparatusProps } from './StopcockClampApparatus'
+
+export { CombustionSpoonApparatus } from './CombustionSpoonApparatus'
+export type { CombustionSpoonApparatusProps } from './CombustionSpoonApparatus'
+
+export { GlassRodApparatus } from './GlassRodApparatus'
+export type { GlassRodApparatusProps } from './GlassRodApparatus'
+
+export { AsbestosMeshApparatus } from './AsbestosMeshApparatus'
+export type { AsbestosMeshApparatusProps } from './AsbestosMeshApparatus'
+
+export { ReagentBottleApparatus } from './ReagentBottleApparatus'
+export type { ReagentBottleApparatusProps } from './ReagentBottleApparatus'
+
 // ── 器材锚点 (Ports) 计算工具与类型（集中自 ./apparatusPorts）──
 export {
   getKippApparatusPorts,
@@ -260,6 +291,17 @@ export {
   getErlenmeyerFlaskPorts,
   getEvaporatingDishPorts,
   getVolumetricFlaskPorts,
+  getThreeNeckFlaskPorts,
+  getRoundBottomFlaskPorts,
+  getHardGlassTubePorts,
+  getSyringePorts,
+  getGraduatedCylinderPorts,
+  getStopcockClampPorts,
+  getCombustionSpoonPorts,
+  getAsbestosMeshPorts,
+  getReagentBottlePorts,
+  getWaterBathPorts,
+  getAdapterPorts,
 } from './apparatusPorts'
 
 export type {
@@ -291,11 +333,25 @@ export type {
   ErlenmeyerFlaskPorts,
   EvaporatingDishPorts,
   VolumetricFlaskPorts,
+  ThreeNeckFlaskPorts,
+  RoundBottomFlaskPorts,
+  HardGlassTubePorts,
+  SyringePorts,
+  GraduatedCylinderPorts,
+  StopcockClampPorts,
+  CombustionSpoonPorts,
+  AsbestosMeshPorts,
+  ReagentBottlePorts,
+  WaterBathPorts,
+  AdapterPorts,
 } from './apparatusPorts'
 
 // ── L2 全站通用实验装置装配与路由原语 ──
 export {
   createOrthogonalTubingPath,
+  getTubingMidpoint,
+  createRubberHoseSegment,
+  validatePortCompatibility,
   getErlenmeyerStopperGeometry,
   getBeakerLiquidSurfaceY,
   getVolumetricMarkY,
@@ -316,6 +372,11 @@ export {
   checkClampOuterWall,
   checkFunnelTipBeakerWall,
   checkPortConnection,
+  checkThermometerBulbAlignment,
+  checkLiquidSeal,
+  checkWashBottleLongInShortOut,
+  checkAntiSiphonTangent,
+  checkCondenserCounterFlow,
   collectApparatusInvariantIssues,
 } from './assembly'
 
@@ -337,6 +398,9 @@ export {
   GalvanicCellSetup,
   AirtightCheckSetup,
   DistillationSetup,
+  ThreeNeckRefluxSetup,
+  HardGlassTubeReactionSetup,
+  WaterBathHeatingSetup,
 } from './setups'
 
 export type {
@@ -346,4 +410,7 @@ export type {
   GalvanicCellSetupProps,
   AirtightCheckSetupProps,
   DistillationSetupProps,
+  ThreeNeckRefluxSetupProps,
+  HardGlassTubeReactionSetupProps,
+  WaterBathHeatingSetupProps,
 } from './setups'

@@ -10,7 +10,7 @@ export interface AdapterApparatusProps {
   width?: number
   /** 器材高度（设计单位，默认 60） */
   height?: number
-  /** 弯角倾斜度（默认 45°） */
+  /** 整体旋转微调角度（默认 0°，自带标准斜向接液形态） */
   angle?: number
   /** 是否在出口处显示顺流滴出的液滴 */
   showDrop?: boolean
@@ -39,7 +39,7 @@ export function AdapterApparatus({
   y,
   width = 50,
   height = 60,
-  angle: _angle = 45,
+  angle = 0,
   showDrop = false,
   dropColor = SCENE_COLORS.reagent.solution,
   font: _font = (n) => n,
@@ -59,8 +59,12 @@ export function AdapterApparatus({
     Z
   `
 
+  const transform = angle !== 0
+    ? `translate(${x}, ${y}) rotate(${angle}, ${tubeW * 0.7}, ${tubeW * 0.5})`
+    : `translate(${x}, ${y})`
+
   return (
-    <g transform={`translate(${x}, ${y})`}>
+    <g transform={transform}>
       {/* 玻璃主体框 */}
       <path
         d={adapterPath}

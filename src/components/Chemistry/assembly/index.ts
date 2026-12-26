@@ -1,5 +1,8 @@
 export {
   createOrthogonalTubingPath,
+  getTubingMidpoint,
+  createRubberHoseSegment,
+  validatePortCompatibility,
   type TubingEndpoint,
   type OrthogonalTubingOptions,
 } from './tubingRouter'
@@ -32,6 +35,11 @@ export {
   checkClampOuterWall,
   checkFunnelTipBeakerWall,
   checkPortConnection,
+  checkThermometerBulbAlignment,
+  checkLiquidSeal,
+  checkWashBottleLongInShortOut,
+  checkAntiSiphonTangent,
+  checkCondenserCounterFlow,
   collectApparatusInvariantIssues,
   type ApparatusInvariantIssue,
 } from './invariants'

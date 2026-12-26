@@ -1,5 +1,7 @@
+import { useId } from 'react'
 import { SCENE_COLORS, STROKE, FONT, CHEMISTRY_COLORS, withAlpha } from '@/theme'
 import type { FontScaler } from '@/theme'
+import { computeGasBuretteGeometry } from './geometry/apparatusGeometry'
 
 export interface GasBuretteApparatusProps {
   /** 器材左上角 x */
@@ -42,28 +44,49 @@ export function GasBuretteApparatus({
   label = '量气管装置',
   font = (n) => n,
 }: GasBuretteApparatusProps) {
+  const bottleClipId = `gas-burette-bottle-${useId().replace(/:/g, '')}`
   const w = width
   const h = height
-
-  // 1. 左侧量气管 (带刻度)
-  const buretteX = 10
-  const buretteW = 20
-  const buretteH = h - 30
-
-  // 2. 右侧水准瓶
-  const bottleX = w - 35
-  const bottleW = 26
-  const bottleH = 50
-  // 如果未调平，右侧水准瓶偏高或偏低
-  const bottleY = isLevelMatched ? h * 0.4 : h * 0.25
-
-  // 液面高度推算 (根据 gasVolume 0~50 mL)
-  const liquidYLeft = buretteH * 0.2 + (gasVolume / 50) * (buretteH * 0.5)
-  const liquidYRight = isLevelMatched ? liquidYLeft : liquidYLeft - 30
+  const {
+    buretteX,
+    buretteW,
+    buretteH,
+    bottleX,
+    bottleW,
+    bottleH,
+    liquidYLeft,
+    bottleY,
+    bottleInnerLiquidY,
+  } = computeGasBuretteGeometry(0, 0, w, h, gasVolume, isLevelMatched)
+  const bottlePath = `
+    M 0 10
+    L ${bottleW} 10
+    L ${bottleW} ${bottleH - 10}
+    Q ${bottleW} ${bottleH}, ${bottleW * 0.5} ${bottleH}
+    Q 0 ${bottleH}, 0 ${bottleH - 10}
+    Z
+  `
 
   return (
     <g transform={`translate(${x}, ${y})`}>
-      {/* 1. 左侧量气管玻璃外壳 */}
+      <defs>
+        <clipPath id={bottleClipId}>
+          <path d={bottlePath} />
+        </clipPath>
+      </defs>
+
+      {/* 0. 落地支撑铁架立杆与底座（消除整套量气管悬空） */}
+      <g id="gas-burette-stand">
+        <rect x={2} y={14} width={4} height={h - 14} rx={1} fill={SCENE_COLORS.heatingAndSupport.ironSupport} />
+        <rect x={-4} y={h - 6} width={46} height={6} rx={1.5} fill={SCENE_COLORS.heatingAndSupport.ironSupport} />
+        <line x1={6} y1={buretteH * 0.38} x2={buretteX} y2={buretteH * 0.38} stroke={SCENE_COLORS.heatingAndSupport.ironRing} strokeWidth={2.5} />
+      </g>
+
+      {/* 1. 顶部进气短导管（与 getGasBurettePorts().gasInletPort = {x: x+20, y: y-10} 对齐） */}
+      <line x1={buretteX + buretteW * 0.5} y1={-10} x2={buretteX + buretteW * 0.5} y2={4} stroke={SCENE_COLORS.materials.glassBorder} strokeWidth={5} strokeLinecap="square" />
+      <line x1={buretteX + buretteW * 0.5} y1={-10} x2={buretteX + buretteW * 0.5} y2={4} stroke={withAlpha(SCENE_COLORS.tube.glass, 0.85)} strokeWidth={2.5} strokeLinecap="square" />
+
+      {/* 1b. 左侧量气管玻璃外壳 */}
       <rect
         x={buretteX}
         y={0}
@@ -74,6 +97,8 @@ export function GasBuretteApparatus({
         stroke={SCENE_COLORS.materials.glassBorder}
         strokeWidth={STROKE.objectLine}
       />
+      {/* 量气管顶口橡皮塞 */}
+      <rect x={buretteX + 1} y={-2} width={buretteW - 2} height={8} rx={1} fill={SCENE_COLORS.stopper.rubberStopper} />
 
       {/* 量气管刻度线 (0~50 mL) */}
       <g transform={`translate(${buretteX + 2}, 20)`}>
@@ -82,7 +107,7 @@ export function GasBuretteApparatus({
           return (
             <g key={val} transform={`translate(0, ${markY})`}>
               <line x1={0} y1={0} x2={6} y2={0} stroke={SCENE_COLORS.measurement.gasBuretteScale} strokeWidth={1} />
-              <text x={9} y={3} fontSize={font(8)} fill={SCENE_COLORS.measurement.gasBuretteScale}>
+              <text x={8} y={3} fontSize={font(FONT.annotation)} fill={SCENE_COLORS.measurement.gasBuretteScale}>
                 {val}
               </text>
             </g>
@@ -95,7 +120,7 @@ export function GasBuretteApparatus({
         x={buretteX + 1}
         y={liquidYLeft}
         width={buretteW - 2}
-        height={buretteH - liquidYLeft}
+        height={Math.max(0, buretteH - liquidYLeft)}
         fill={liquidColor}
         opacity={0.85}
       />
@@ -111,37 +136,31 @@ export function GasBuretteApparatus({
       <path
         d={`
           M ${buretteX + buretteW * 0.5} ${buretteH}
-          C ${buretteX + buretteW * 0.5} ${h + 10}, ${bottleX + bottleW * 0.5} ${h + 10}, ${bottleX + bottleW * 0.5} ${bottleY + bottleH}
+          C ${buretteX + buretteW * 0.5} ${h + 8}, ${bottleX + bottleW * 0.5} ${h + 8}, ${bottleX + bottleW * 0.5} ${bottleY + bottleH}
         `}
         fill="none"
         stroke={SCENE_COLORS.stopper.hoseTube}
         strokeWidth={6}
       />
 
-      {/* 3. 右侧水准瓶 */}
+      {/* 3. 右侧水准瓶（内部液柱经 clipPath 裁剪，绝不溢出） */}
       <g transform={`translate(${bottleX}, ${bottleY})`}>
         <path
-          d={`
-            M 0 10
-            L ${bottleW} 10
-            L ${bottleW} ${bottleH - 10}
-            Q ${bottleW} ${bottleH}, ${bottleW * 0.5} ${bottleH}
-            Q 0 ${bottleH}, 0 ${bottleH - 10}
-            Z
-          `}
+          d={bottlePath}
           fill={withAlpha(SCENE_COLORS.materials.glass, 0.4)}
           stroke={SCENE_COLORS.materials.glassBorder}
           strokeWidth={STROKE.objectLine}
         />
-        {/* 水准瓶水柱 */}
-        <rect
-          x={1}
-          y={liquidYRight - bottleY}
-          width={bottleW - 2}
-          height={bottleH - (liquidYRight - bottleY)}
-          fill={liquidColor}
-          opacity={0.85}
-        />
+        <g clipPath={`url(#${bottleClipId})`}>
+          <rect
+            x={0}
+            y={bottleInnerLiquidY - bottleY}
+            width={bottleW}
+            height={Math.max(0, bottleY + bottleH - bottleInnerLiquidY)}
+            fill={liquidColor}
+            opacity={0.85}
+          />
+        </g>
       </g>
 
       {/* 4. 水准面对齐指示线 */}
@@ -158,13 +177,13 @@ export function GasBuretteApparatus({
       ) : (
         <text
           x={w * 0.5}
-          y={h - 15}
+          y={h - 14}
           textAnchor="middle"
-          fontSize={font(9)}
+          fontSize={font(FONT.annotation)}
           fill={CHEMISTRY_COLORS.reactionRate}
           fontWeight="bold"
         >
-          ❌ 液面未调平 (需上下移动水准瓶)
+          液面未调平 (需移动水准瓶)
         </text>
       )}
 

@@ -71,6 +71,7 @@ export function TitrationSetup({
         width={stand.width}
         height={stand.height}
         hasClamp={true}
+        clampVariant="butterfly"
         clampSide={stand.clampSide}
         targetClampPoint={stand.targetClampPoint}
         font={font}

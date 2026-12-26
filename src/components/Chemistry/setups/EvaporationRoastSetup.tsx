@@ -1,10 +1,11 @@
-import { SCENE_COLORS, colors } from '@/theme'
+import { SCENE_COLORS } from '@/theme'
 import type { FontScaler } from '@/theme'
 import { EvaporatingDishApparatus } from '../EvaporatingDishApparatus'
 import { CrucibleApparatus } from '../CrucibleApparatus'
 import { ClayTriangleApparatus } from '../ClayTriangleApparatus'
 import { TripodMeshApparatus } from '../TripodMeshApparatus'
 import { AlcoholLampApparatus } from '../AlcoholLampApparatus'
+import { GlassRodApparatus } from '../GlassRodApparatus'
 import { getEvaporatingDishBottomY, solveAlcoholLampPlacement } from '../assembly/placementSolvers'
 
 export interface EvaporationRoastSetupProps {
@@ -55,8 +56,8 @@ export function EvaporationRoastSetup({
     <g id="evaporation-roast-setup">
       {mode === 'roast' ? (
         <>
-          <ClayTriangleApparatus x={centerX - 40} y={tripodY - 12} width={80} height={45} font={font} />
-          <CrucibleApparatus x={centerX - 30} y={tripodY - 46} width={60} height={50} isGlowing={isGlowing} font={font} />
+          <ClayTriangleApparatus x={centerX - 40} y={tripodY - 10} width={80} height={32} view="elevation" font={font} />
+          <CrucibleApparatus x={centerX - 30} y={tripodY - 48} width={60} height={50} isGlowing={isGlowing} font={font} />
         </>
       ) : (
         <>
@@ -69,14 +70,12 @@ export function EvaporationRoastSetup({
             hasCrystals={hasCrystals}
             font={font}
           />
-          <line
+          <GlassRodApparatus
             x1={centerX + 24 + stirOffsetX}
             y1={dishY - 45}
             x2={centerX - 4 + stirOffsetX * 0.5}
             y2={dishBottomY - 16}
-            stroke={colors.primary[500]}
-            strokeWidth={3.8}
-            strokeLinecap="round"
+            thickness={4.5}
           />
         </>
       )}

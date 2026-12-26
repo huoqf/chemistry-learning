@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { SCENE_COLORS, withAlpha, STROKE } from '@/theme'
 import type { FontScaler } from '@/theme'
+import { computeDistillationFlaskGeometry } from './geometry/apparatusGeometry'
 
 export interface DistillationFlaskApparatusProps {
   /** 器材左上角 x（设计坐标） */
@@ -58,17 +59,8 @@ export function DistillationFlaskApparatus({
   const h = height
   const isTiny = w < 40
 
-  const neckW = w * 0.28
-  const neckH = h * 0.4
-  const neckLeft = (w - neckW) / 2
-  const neckRight = neckLeft + neckW
-
-  const bulbR = w * 0.42
-
-  // 侧边支管口 (高度在细颈上部 30% 处，高频考点)
-  const sideTubeY = neckH * 0.35
-  const sideTubeW = w * 0.35
-  const sideTubeH = 10
+  const geo = computeDistillationFlaskGeometry(0, 0, w, h)
+  const { neckH, neckLeft, neckRight, bulbR, sideTubeY, sideTubeW, sideTubeH, visualH } = geo
 
   // 烧瓶主体 SVG Path (结合颈部、侧支管与圆底球形)
   const bodyPath = `
@@ -94,14 +86,14 @@ export function DistillationFlaskApparatus({
         strokeLinejoin="round"
       />
 
-      {/* 内部液体 (球体底部剪裁填充) */}
+      {/* 内部液体 (基于真实圆底视觉高度 visualH 裁剪填充) */}
       {fillLevel > 0 && (
         <g clipPath={`url(#${clipId})`}>
           <rect
             x={0}
-            y={h - (bulbR * 2 + 10) * fillLevel}
+            y={visualH - bulbR * 2 * Math.min(1, Math.max(0, fillLevel))}
             width={w + sideTubeW}
-            height={h}
+            height={visualH}
             fill={fillColor}
             opacity={0.8}
           />
@@ -145,7 +137,7 @@ export function DistillationFlaskApparatus({
             cx={(neckLeft + neckRight) / 2}
             cy={-4}
             r={3}
-            fill="#1E293B"
+            fill={SCENE_COLORS.stopper.rubberStopperBorder}
             opacity={0.7}
           />
         </g>

@@ -19,6 +19,8 @@ export interface VolumetricFlaskApparatusProps {
   hasStopper?: boolean
   /** 容量规格标识（如 "250mL" / "100mL"） */
   specification?: string
+  /** 标定温度标识（高考三要素之一：温度、容积、刻度线，默认 "20℃"） */
+  temperatureLabel?: string
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -27,7 +29,7 @@ export interface VolumetricFlaskApparatusProps {
  * VolumetricFlaskApparatus — 容量瓶组件
  *
  * 适用高中化学场景与高考考点：
- * - 配制一定物质的量浓度的溶液（考点：视线与凹液面最低处相切、定容、摇匀）
+ * - 配制一定物质的量浓度的溶液（考点：平底梨形、三要素——20℃/容积/刻度线、视线与凹液面最低处相切）
  *
  * 质感：支持凹液面弯月面效果与右侧玻璃高光线条
  */
@@ -40,6 +42,7 @@ export function VolumetricFlaskApparatus({
   fillColor = SCENE_COLORS.reagent.solution,
   hasStopper = true,
   specification = '250mL',
+  temperatureLabel = '20℃',
   font = (n) => n,
 }: VolumetricFlaskApparatusProps) {
   const clipId = `vol-clip-${useId().replace(/:/g, '')}`
@@ -56,22 +59,28 @@ export function VolumetricFlaskApparatus({
   const markY = neckH * 0.6
 
   const bodyR = w * 0.48
-  const bodyCY = h - bodyR
+  const bodyCY = h - bodyR * 0.72
+  const baseHalfW = w * 0.26
+  const baseCornerR = 5
 
-  // 外轮廓 Path
+  // 标准高中教材平底梨形容量瓶外轮廓
   const flaskPath = `
     M ${neckLeft} 0
     L ${neckRight} 0
     L ${neckRight} ${neckH}
-    A ${bodyR} ${bodyR} 0 1 1 ${neckLeft} ${neckH}
+    C ${w * 0.86} ${neckH + (h - neckH) * 0.14}, ${w * 0.98} ${h - (h - neckH) * 0.28}, ${w * 0.5 + baseHalfW} ${h - baseCornerR}
+    Q ${w * 0.5 + baseHalfW - 2} ${h} ${w * 0.5 + baseHalfW - baseCornerR} ${h}
+    L ${w * 0.5 - baseHalfW + baseCornerR} ${h}
+    Q ${w * 0.5 - baseHalfW + 2} ${h} ${w * 0.5 - baseHalfW} ${h - baseCornerR}
+    C ${w * 0.02} ${h - (h - neckH) * 0.28}, ${w * 0.14} ${neckH + (h - neckH) * 0.14}, ${neckLeft} ${neckH}
     Z
   `
 
-  // 高光 Path
+  // 右侧梨形外壁高光弧
   const highlightPath = `
     M ${neckRight - 2} 8
     L ${neckRight - 2} ${neckH}
-    A ${bodyR * 0.9} ${bodyR * 0.9} 0 0 1 ${w - 6} ${bodyCY}
+    C ${w * 0.78} ${neckH + (h - neckH) * 0.18}, ${w * 0.88} ${h - (h - neckH) * 0.3}, ${w * 0.5 + baseHalfW - 4} ${h - 10}
   `
 
   const getLiquidY = () => {
@@ -159,19 +168,20 @@ export function VolumetricFlaskApparatus({
         />
       )}
 
-      {/* 容量规格标注 */}
-      {specification && !isTiny && (
-        <text
-          x={w * 0.5}
-          y={bodyCY + 4}
-          textAnchor="middle"
-          fontSize={font(FONT.small)}
-          fill={SCENE_COLORS.labels.chemicalFormula}
-          fontWeight="500"
-          opacity={0.75}
-        >
-          {specification}
-        </text>
+      {/* 容量规格与标定温度标注（三要素之容积、温度） */}
+      {!isTiny && (specification || temperatureLabel) && (
+        <g textAnchor="middle" fill={SCENE_COLORS.labels.chemicalFormula} opacity={0.8}>
+          {temperatureLabel && (
+            <text x={w * 0.5} y={bodyCY - 8} fontSize={font(FONT.annotation)} fontWeight="500">
+              {temperatureLabel}
+            </text>
+          )}
+          {specification && (
+            <text x={w * 0.5} y={bodyCY + 8} fontSize={font(FONT.small)} fontWeight="600">
+              {specification}
+            </text>
+          )}
+        </g>
       )}
     </g>
   )

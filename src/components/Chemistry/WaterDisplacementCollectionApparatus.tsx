@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { SCENE_COLORS, STROKE, withAlpha } from '@/theme'
 import type { FontScaler } from '@/theme'
 import { GasJarApparatus } from './GasJarApparatus'
@@ -42,6 +43,7 @@ export function WaterDisplacementCollectionApparatus({
   flowing = false,
   font: _font = (n) => n,
 }: WaterDisplacementCollectionApparatusProps) {
+  const clipId = `water-disp-clip-${useId().replace(/:/g, '')}`
   const w = width
   const h = height
 
@@ -49,14 +51,27 @@ export function WaterDisplacementCollectionApparatus({
   const tankTopY = h - 80
   const tankH = 80
 
-  // 倒扣集气瓶：宽 70，高 95，居中倒扣在水槽中
+  // 倒扣集气瓶：宽 70，高 95，居中倒扣在水槽中（瓶口浸入水面下约 15px）
   const jarW = 70
   const jarH = 95
   const jarX = (w - jarW) / 2
-  const jarY = tankTopY - jarH + 15 // 伸入水槽水面下约 15px
+  const jarY = tankTopY - jarH + 15
+
+  // 倒扣集气瓶内部“上气下水”排水置换计算：fillLevel=0 全水，fillLevel=1 全气
+  const clampedFill = Math.max(0, Math.min(1, fillLevel))
+  const innerTopY = jarY + 3
+  const innerBottomY = jarY + jarH - 8
+  const innerH = innerBottomY - innerTopY
+  const meniscusY = innerTopY + innerH * clampedFill
 
   return (
     <g transform={`translate(${x}, ${y})`}>
+      <defs>
+        <clipPath id={clipId}>
+          <rect x={jarX + 3} y={innerTopY} width={jarW - 6} height={innerH} rx={2} />
+        </clipPath>
+      </defs>
+
       {/* 水槽 */}
       <rect
         x={0}
@@ -78,16 +93,50 @@ export function WaterDisplacementCollectionApparatus({
         rx={2}
       />
 
-      {/* 倒扣集气瓶（inverted=true，充盈气体） */}
+      {/* 倒扣瓶内“上气下水”双相置换层 */}
+      <g clipPath={`url(#${clipId})`} id="water-displacement-phases">
+        {/* 上部收集的气体 */}
+        {clampedFill > 0 && (
+          <rect
+            x={jarX + 3}
+            y={innerTopY}
+            width={jarW - 6}
+            height={Math.max(0, meniscusY - innerTopY)}
+            fill={gasColor}
+            opacity={0.85}
+          />
+        )}
+        {/* 下部尚未排出的水柱 */}
+        {clampedFill < 1 && (
+          <rect
+            x={jarX + 3}
+            y={meniscusY}
+            width={jarW - 6}
+            height={Math.max(0, innerBottomY - meniscusY)}
+            fill={withAlpha(SCENE_COLORS.reagent.solution, 0.48)}
+          />
+        )}
+        {/* 气液清晰水平液面分界线 */}
+        <line
+          x1={jarX + 3}
+          y1={meniscusY}
+          x2={jarX + jarW - 3}
+          y2={meniscusY}
+          stroke={SCENE_COLORS.container.beakerBorder}
+          strokeWidth={STROKE.reference}
+        />
+      </g>
+
+      {/* 倒扣敞口集气瓶（显式 mode="open" 杜绝双孔橡皮塞与内置导管） */}
       <GasJarApparatus
         x={jarX}
         y={jarY}
         width={jarW}
         height={jarH}
+        mode="open"
         inverted={true}
         isGasCollection={true}
-        fillLevel={fillLevel}
-        fillColor={gasColor}
+        fillLevel={0}
         font={_font}
       />
 

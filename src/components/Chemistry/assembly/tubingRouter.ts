@@ -84,3 +84,52 @@ export function createOrthogonalTubingPath(
     `L ${end.x} ${end.y}`,
   ].join(' ')
 }
+
+/**
+ * 计算导管主横梁/中段坐标（用于在管路上挂载止水夹、弹簧夹或橡胶套管）
+ */
+export function getTubingMidpoint(
+  start: TubingEndpoint,
+  end: TubingEndpoint,
+  options: OrthogonalTubingOptions = {},
+): { x: number; y: number } {
+  const topY = options.topY ?? 305
+  if (start.direction === 'right' && end.direction === 'left') {
+    return { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 }
+  }
+  if (start.direction === 'right') {
+    return { x: (start.x + end.x) / 2, y: start.y }
+  }
+  return { x: (start.x + end.x) / 2, y: topY }
+}
+
+/**
+ * 生成两根玻璃导管之间的乳胶软管微弧连接 SVG Path
+ */
+export function createRubberHoseSegment(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  sag = 8,
+): string {
+  const mx = (x1 + x2) / 2
+  const my = (y1 + y2) / 2 + sag
+  return `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`
+}
+
+/**
+ * 校验两个端口的方向与相对位置是否符合连接习惯
+ */
+export function validatePortCompatibility(
+  start: TubingEndpoint,
+  end: TubingEndpoint,
+): string | null {
+  if (start.direction === 'right' && end.x < start.x) {
+    return `right-facing start port (${start.x}, ${start.y}) connects backwards to end (${end.x}, ${end.y})`
+  }
+  if (end.direction === 'left' && end.x < start.x) {
+    return `left-facing end port (${end.x}, ${end.y}) is located to the left of start (${start.x}, ${start.y})`
+  }
+  return null
+}

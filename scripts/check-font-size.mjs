@@ -31,11 +31,6 @@ const JSX_ALLOWLIST = [
     reason: '固定 viewBox 的高考真题原图矢量复现库，后续统一接入 font() 缩放',
     targetDate: LEGACY_TARGET_DATE,
   },
-  {
-    file: 'src/components/Chemistry/SafetyBottleApparatus.tsx',
-    reason: '存量器材标签字号待接入 identityFontScaler',
-    targetDate: LEGACY_TARGET_DATE,
-  },
 ]
 
 /**
@@ -58,7 +53,6 @@ const LEGACY_TINY_FONT_ALLOWLIST = new Set([
   'src/features/avogadro-constant/components/AvogadroSolutionScene.tsx',
   'src/features/avogadro-constant/components/AvogadroStateScene.tsx',
   'src/features/electrochemical-twin/components/scenes/ElectrochemicalSharedSvg.tsx',
-  'src/features/experiment/extraction-distillation/components/DistillationScene.tsx',
   'src/features/inorganic/redox-electron-transfer/components/RedoxElectronTransferScene.tsx',
   'src/features/inorganic/redox-electron-transfer/components/ValenceStaircaseChart.tsx',
   'src/features/reaction-principle/electrochemical-application/components/ElectrochemicalApplicationScene.tsx',

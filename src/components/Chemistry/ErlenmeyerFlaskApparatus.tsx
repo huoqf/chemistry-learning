@@ -81,8 +81,8 @@ export function ErlenmeyerFlaskApparatus({
   const effFill = Math.min(1, Math.max(0, fillLevel))
   const bodyH = h - neckH - wallT
   const liquidTopY = h - wallT - bodyH * effFill
-  const t = (liquidTopY - neckH) / bodyH
-  const currentW = neckW + (w - neckW) * (1 - Math.max(0, t))
+  const t = Math.max(0, Math.min(1, (liquidTopY - neckH) / bodyH))
+  const currentW = neckW + (w - neckW) * t
   const currentLeft = (w - currentW) / 2
   const currentRight = currentLeft + currentW
 
@@ -187,8 +187,8 @@ export function ErlenmeyerFlaskApparatus({
         <g opacity={0.65}>
           {[0.3, 0.5, 0.7].map((ratio) => {
             const lineY = h - (h - neckH) * ratio
-            const tr = (lineY - neckH) / (h - neckH)
-            const cW = neckW + (w - neckW) * (1 - Math.max(0, tr))
+            const tr = Math.max(0, Math.min(1, (lineY - neckH) / (h - neckH)))
+            const cW = neckW + (w - neckW) * tr
             const lineLeft = (w - cW) / 2 + wallT
             return (
               <line

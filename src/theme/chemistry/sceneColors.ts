@@ -16,6 +16,7 @@ export const SCENE_COLORS = {
     iron: '#475569',          // 铁质器皿/铁架台
     rubber: '#374151',        // 橡胶塞/导管
     wood: '#92400E',          // 木质试管架
+    brownGlass: '#92400E',    // 棕色避光试剂瓶玻璃
     woodenBench: '#D97706',   // 实验室木垫块/台面木纹
     woodenBenchBorder: '#92400E', // 木垫块边框
     ceramic: '#FDE68A',       // 瓷质蒸发皿/坩埚
@@ -87,6 +88,8 @@ export const SCENE_COLORS = {
     waterBath: '#94A3B8',          // 水浴锅/油浴锅
     ironSupport: '#475569',        // 铁架台
     ironRing: '#334151',           // 铁圈/铁夹
+    clampSleeve: '#7F1D1D',        // 铁夹暗红防滑胶套
+    clampScrew: '#64748B',         // 铁夹紧固螺钉
     asbestosMesh: '#CBD5E1',       // 石棉网
     testTubeRack: '#B45309',       // 试管架
     crucibleTongs: '#64748B',      // 坩埚钳
@@ -152,6 +155,12 @@ export const SCENE_COLORS = {
     rubberStopper: '#374151',       // 单孔/双孔橡胶塞
     rubberStopperBorder: '#1F2937', // 胶塞阴影描边
     hoseTube: '#6B7280',            // 连接软胶管
+  },
+
+  // ── 活塞与止水夹开闭状态色 ──
+  valve: {
+    open: '#10B981',                // 开启导通绿
+    closed: '#EF4444',              // 关闭截断红
   },
 
   // ── 量气管与高精液面 ──

@@ -39,8 +39,11 @@ export function ThermometerApparatus({
   const tubeW = 8
   const tubeLeft = -tubeW * 0.5
 
-  const effTemp = Math.min(maxTemp, Math.max(0, tempValue))
-  const liquidH = (h - bulbR * 2 - 20) * (effTemp / maxTemp)
+  // 当温度超出传入 maxTemp（如乙烯制取 170℃ 未传 maxTemp=200）时自动扩容避免截断
+  const effectiveMax = Math.max(maxTemp, Math.ceil(tempValue / 50) * 50)
+  const effTemp = Math.min(effectiveMax, Math.max(0, tempValue))
+  const scaleSpan = h - bulbR * 2 - 20
+  const liquidH = scaleSpan * (effTemp / effectiveMax)
   const mercuryColor = SCENE_COLORS.titrationAndMeasurement.volumetricFlaskMark
 
   return (
@@ -56,6 +59,24 @@ export function ThermometerApparatus({
         stroke={SCENE_COLORS.container.beakerBorder}
         strokeWidth={STROKE.objectThin}
       />
+
+      {/* 等距刻度细线 */}
+      <g opacity={0.65}>
+        {[0.2, 0.4, 0.6, 0.8, 1].map((ratio) => {
+          const tickY = h - bulbR - scaleSpan * ratio
+          return (
+            <line
+              key={ratio}
+              x1={tubeLeft}
+              y1={tickY}
+              x2={ratio === 1 || ratio === 0.6 ? tubeLeft + 5 : tubeLeft + 3.5}
+              y2={tickY}
+              stroke={SCENE_COLORS.materials.metalBorder}
+              strokeWidth={0.8}
+            />
+          )
+        })}
+      </g>
 
       {/* 底部感温玻璃泡 */}
       <circle

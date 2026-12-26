@@ -19,6 +19,8 @@ export interface ConstantPressureFunnelApparatusProps {
   isOpen?: boolean
   /** 顶部是否加磨砂玻璃塞 */
   hasStopper?: boolean
+  /** 恒压侧支管朝向：'right'（默认，向后兼容）| 'left'（用于三颈烧瓶左口避让冷凝管） */
+  sideTubeSide?: 'right' | 'left'
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -39,11 +41,13 @@ export function ConstantPressureFunnelApparatus({
   fillColor = withAlpha(SCENE_COLORS.reagent.solution, 0.45),
   isOpen = false,
   hasStopper = true,
+  sideTubeSide = 'right',
 }: ConstantPressureFunnelApparatusProps) {
   const w = width
   const h = height
-  // 主体漏斗居中偏左，右侧留给一体化恒压玻璃支管
-  const bodyCenterX = Math.round(w * 0.4)
+  // 主体漏斗根据支管朝向偏左或偏右，为恒压支管留出空间
+  const isLeftTube = sideTubeSide === 'left'
+  const bodyCenterX = Math.round(w * (isLeftTube ? 0.6 : 0.4))
   const neckW = Math.round(w * 0.2)
   const neckH = 22
   const neckLeft = bodyCenterX - neckW / 2
@@ -58,9 +62,9 @@ export function ConstantPressureFunnelApparatus({
   const stemRight = bodyCenterX + stemW / 2
   const tipCutY = h - 10
 
-  // 恒压侧支管坐标：从上颈右侧焊出，绕过球腹与旋塞，在旋塞下方汇入单颈
+  // 恒压侧支管坐标：从上颈侧焊出，绕过球腹与旋塞，在旋塞下方汇入单颈
   const sideJoinTopY = Math.round(neckH * 0.55)
-  const sideTubeX = w - 12
+  const sideTubeX = isLeftTube ? 12 : w - 12
   const sideJoinBotY = valveY + 20
 
   const funnelPath = `
@@ -74,7 +78,9 @@ export function ConstantPressureFunnelApparatus({
     Z
   `
 
-  const sideTubePath = `M ${neckRight - 1} ${sideJoinTopY} L ${sideTubeX} ${sideJoinTopY} L ${sideTubeX} ${sideJoinBotY} L ${stemRight - 1} ${sideJoinBotY}`
+  const sideTubePath = isLeftTube
+    ? `M ${neckLeft + 1} ${sideJoinTopY} L ${sideTubeX} ${sideJoinTopY} L ${sideTubeX} ${sideJoinBotY} L ${stemLeft + 1} ${sideJoinBotY}`
+    : `M ${neckRight - 1} ${sideJoinTopY} L ${sideTubeX} ${sideJoinTopY} L ${sideTubeX} ${sideJoinBotY} L ${stemRight - 1} ${sideJoinBotY}`
   const clipId = `cp-funnel-clip-${useId().replace(/:/g, '')}`
   const effFill = Math.max(0, Math.min(1, fillLevel))
 
@@ -123,20 +129,24 @@ export function ConstantPressureFunnelApparatus({
         strokeWidth={STROKE.objectLine}
       />
 
-      {/* 4. 内部液体 */}
-      {effFill > 0 && (
-        <g clipPath={`url(#${clipId})`}>
-          <rect
-            x={0}
-            y={bulbTopY + bulbH * (1 - effFill)}
-            width={w}
-            height={bulbH * effFill + (h - bulbBottomY)}
-            fill={fillColor}
-          />
-        </g>
-      )}
+      {/* 4. 内部液体（关塞时止于旋塞处，开塞时充满下管） */}
+      {effFill > 0 && (() => {
+        const liquidTopY = bulbTopY + bulbH * (1 - effFill)
+        const liquidBottomY = isOpen ? h : valveY
+        return (
+          <g clipPath={`url(#${clipId})`}>
+            <rect
+              x={0}
+              y={liquidTopY}
+              width={w}
+              height={Math.max(0, liquidBottomY - liquidTopY)}
+              fill={fillColor}
+            />
+          </g>
+        )
+      })()}
 
-      {/* 5. 玻璃旋塞 */}
+      {/* 5. 玻璃旋塞（开启竖直、关闭水平） */}
       <g transform={`translate(${bodyCenterX}, ${valveY})`}>
         <rect
           x={-neckW * 0.85}
@@ -149,12 +159,13 @@ export function ConstantPressureFunnelApparatus({
           strokeWidth={STROKE.reference}
         />
         <line
-          x1={0}
+          x1={isOpen ? 0 : -8}
           y1={isOpen ? -8 : 0}
-          x2={0}
-          y2={8}
+          x2={isOpen ? 0 : 8}
+          y2={isOpen ? 8 : 0}
           stroke={SCENE_COLORS.container.beakerBorder}
           strokeWidth={STROKE.objectThin}
+          strokeLinecap="round"
         />
       </g>
 

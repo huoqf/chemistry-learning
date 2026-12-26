@@ -10,6 +10,11 @@ export interface ApparatusInvariantIssue {
     | 'CLAMP_PIERCE_OR_REVERSED'
     | 'FUNNEL_WALL_CLIP'
     | 'PORT_DISCONNECTED'
+    | 'THERMOMETER_MISALIGNED'
+    | 'LIQUID_SEAL_BROKEN'
+    | 'WASH_BOTTLE_REVERSED'
+    | 'ANTI_SIPHON_DEPTH'
+    | 'CONDENSER_FLOW_REVERSED'
   message: string
 }
 
@@ -123,6 +128,103 @@ export function checkPortConnection(
     return {
       code: 'PORT_DISCONNECTED',
       message: `${label} port gap is ${dist.toFixed(2)}px (> ${tolerance}px)`,
+    }
+  }
+  return null
+}
+
+/** 校验温度计水银球位置：vapor 模式对准支管口（±6px），liquid 模式浸入液面且不触底 */
+export function checkThermometerBulbAlignment(
+  label: string,
+  bulbY: number,
+  targetY: number,
+  mode: 'vapor' | 'liquid',
+  containerBottomY?: number,
+  tolerance = 6,
+): ApparatusInvariantIssue | null {
+  if (mode === 'vapor') {
+    if (Math.abs(bulbY - targetY) > tolerance) {
+      return {
+        code: 'THERMOMETER_MISALIGNED',
+        message: `${label} vapor thermometer bulbY (${bulbY}) deviates from sideArmY (${targetY}) by more than ${tolerance}px`,
+      }
+    }
+    return null
+  }
+  if (bulbY <= targetY) {
+    return {
+      code: 'THERMOMETER_MISALIGNED',
+      message: `${label} liquid thermometer bulbY (${bulbY}) must be submerged below liquidSurfaceY (${targetY})`,
+    }
+  }
+  if (containerBottomY !== undefined && bulbY >= containerBottomY - 2) {
+    return {
+      code: 'THERMOMETER_MISALIGNED',
+      message: `${label} liquid thermometer bulbY (${bulbY}) touches or exceeds containerBottomY (${containerBottomY})`,
+    }
+  }
+  return null
+}
+
+/** 校验长颈漏斗液封：末端管口须浸入液面以下且不穿瓶底 */
+export function checkLiquidSeal(
+  label: string,
+  tubeBottomY: number,
+  liquidSurfaceY: number,
+  containerBottomY: number,
+): ApparatusInvariantIssue | null {
+  if (tubeBottomY <= liquidSurfaceY || tubeBottomY >= containerBottomY) {
+    return {
+      code: 'LIQUID_SEAL_BROKEN',
+      message: `${label} tubeBottomY (${tubeBottomY}) must satisfy liquidSurfaceY (${liquidSurfaceY}) < tubeBottomY < containerBottomY (${containerBottomY})`,
+    }
+  }
+  return null
+}
+
+/** 校验洗气瓶长进短出：进气管伸入液面以下，出气管悬于液面上方 */
+export function checkWashBottleLongInShortOut(
+  label: string,
+  inletBottomY: number,
+  outletBottomY: number,
+  liquidSurfaceY: number,
+): ApparatusInvariantIssue | null {
+  if (inletBottomY <= liquidSurfaceY || outletBottomY >= liquidSurfaceY) {
+    return {
+      code: 'WASH_BOTTLE_REVERSED',
+      message: `${label} requires inletBottomY (${inletBottomY}) > liquidSurfaceY (${liquidSurfaceY}) > outletBottomY (${outletBottomY})`,
+    }
+  }
+  return null
+}
+
+/** 校验防倒吸倒置漏斗大口相切/微浸入液面（默认 ≤ 6px） */
+export function checkAntiSiphonTangent(
+  label: string,
+  funnelMouthY: number,
+  liquidSurfaceY: number,
+  maxDepth = 6,
+): ApparatusInvariantIssue | null {
+  const depth = funnelMouthY - liquidSurfaceY
+  if (depth < -2 || depth > maxDepth) {
+    return {
+      code: 'ANTI_SIPHON_DEPTH',
+      message: `${label} funnel depth (${depth}px) outside tangent range [-2, ${maxDepth}]px`,
+    }
+  }
+  return null
+}
+
+/** 校验冷凝管冷却水下进上出（SVG Y 向下递增，故 waterInletY > waterOutletY） */
+export function checkCondenserCounterFlow(
+  label: string,
+  waterInletY: number,
+  waterOutletY: number,
+): ApparatusInvariantIssue | null {
+  if (waterInletY <= waterOutletY) {
+    return {
+      code: 'CONDENSER_FLOW_REVERSED',
+      message: `${label} requires waterInletY (${waterInletY}) > waterOutletY (${waterOutletY}) for lower-in upper-out counter flow`,
     }
   }
   return null

@@ -19,6 +19,8 @@ export interface BeakerApparatusProps {
   precipitateLevel?: number
   /** 底部沉淀颜色（默认 SCENE_COLORS.reagent.precipitate） */
   precipitateColor?: string
+  /** 烧杯倾斜角度（度数，非 0 时内部液面自动反向旋转保持水平） */
+  tiltAngle?: number
   /** 字体缩放函数，由 useAnimationViewport 提供 */
   font?: FontScaler
   /** 烧杯标签或容量提示文本（如 "250mL"） */
@@ -53,6 +55,7 @@ export function BeakerApparatus({
   fillColor = SCENE_COLORS.reagent.solution,
   precipitateLevel = 0,
   precipitateColor = SCENE_COLORS.reagent.precipitate,
+  tiltAngle = 0,
   font = (n) => n,
   label,
 }: BeakerApparatusProps) {
@@ -88,7 +91,7 @@ export function BeakerApparatus({
   `
 
   return (
-    <g transform={`translate(${x}, ${y})`}>
+    <g transform={tiltAngle !== 0 ? `translate(${x}, ${y}) rotate(${tiltAngle}, 0, ${spoutH})` : `translate(${x}, ${y})`}>
       {/* 1. 烧杯玻璃主体背景 */}
       <path
         d={bodyPath}
@@ -109,25 +112,49 @@ export function BeakerApparatus({
         strokeLinecap="round"
       />
 
-      {/* 3. 溶液填充与表面张力凹液面 (Meniscus curve) */}
+      {/* 3. 溶液填充与表面张力凹液面（倾斜时反向旋转保持液面水平） */}
       {fillLevel > 0 && (
         <g clipPath={`url(#${clipId})`}>
-          <rect
-            x={wallT}
-            y={liquidY}
-            width={innerW}
-            height={liquidH}
-            fill={fillColor}
-            opacity={0.82}
-          />
-          {/* 凹液面弧线 */}
-          <path
-            d={`M ${wallT} ${liquidY} Q ${w * 0.5} ${liquidY + 2.5} ${w - wallT} ${liquidY}`}
-            fill="none"
-            stroke={fillColor}
-            strokeWidth={STROKE.reference}
-            opacity={0.9}
-          />
+          {tiltAngle !== 0 ? (
+            <g transform={`rotate(${-tiltAngle}, ${w * 0.5}, ${liquidY})`}>
+              <rect
+                x={-h}
+                y={liquidY}
+                width={w + h * 2}
+                height={h * 2}
+                fill={fillColor}
+                opacity={0.82}
+              />
+              <line
+                x1={-h}
+                y1={liquidY}
+                x2={w + h}
+                y2={liquidY}
+                stroke={fillColor}
+                strokeWidth={STROKE.reference}
+                opacity={0.9}
+              />
+            </g>
+          ) : (
+            <>
+              <rect
+                x={wallT}
+                y={liquidY}
+                width={innerW}
+                height={liquidH}
+                fill={fillColor}
+                opacity={0.82}
+              />
+              {/* 凹液面弧线 */}
+              <path
+                d={`M ${wallT} ${liquidY} Q ${w * 0.5} ${liquidY + 2.5} ${w - wallT} ${liquidY}`}
+                fill="none"
+                stroke={fillColor}
+                strokeWidth={STROKE.reference}
+                opacity={0.9}
+              />
+            </>
+          )}
         </g>
       )}
 

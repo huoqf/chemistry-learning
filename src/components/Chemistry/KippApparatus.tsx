@@ -199,25 +199,25 @@ export function KippApparatus({
           stroke={SCENE_COLORS.materials.ceramic}
           strokeWidth={3.5}
         />
-        <circle cx={cx - 9} cy={waistY} r={1.2} fill="#334155" />
-        <circle cx={cx - 3} cy={waistY} r={1.2} fill="#334155" />
-        <circle cx={cx + 3} cy={waistY} r={1.2} fill="#334155" />
-        <circle cx={cx + 9} cy={waistY} r={1.2} fill="#334155" />
+        <circle cx={cx - 9} cy={waistY} r={1.2} fill={SCENE_COLORS.heatingAndSupport.ironRing} />
+        <circle cx={cx - 3} cy={waistY} r={1.2} fill={SCENE_COLORS.heatingAndSupport.ironRing} />
+        <circle cx={cx + 3} cy={waistY} r={1.2} fill={SCENE_COLORS.heatingAndSupport.ironRing} />
+        <circle cx={cx + 9} cy={waistY} r={1.2} fill={SCENE_COLORS.heatingAndSupport.ironRing} />
       </g>
 
       {/* ── 7. 多孔隔板上方 3D 块状固体 (大理石 CaCO₃ / 锌粒 Zn) ── */}
-      <g id="solid-granules" fill="#94A3B8" stroke="#475569" strokeWidth={1}>
+      <g id="solid-granules" fill={SCENE_COLORS.materials.metal} stroke={SCENE_COLORS.materials.iron} strokeWidth={1}>
         <rect x={cx - 22} y={waistY - 10} width={10} height={9} rx={2} />
-        <rect x={cx - 10} y={waistY - 14} width={11} height={10} rx={2} fill="#CBD5E1" />
-        <rect x={cx + 3} y={waistY - 11} width={12} height={9} rx={2} fill="#64748B" />
-        <rect x={cx - 15} y={waistY - 22} width={10} height={9} rx={2} fill="#CBD5E1" />
-        <rect x={cx + 1} y={waistY - 21} width={10} height={9} rx={2} fill="#94A3B8" />
-        <rect x={cx - 6} y={waistY - 30} width={9} height={8} rx={2} fill="#E2E8F0" />
+        <rect x={cx - 10} y={waistY - 14} width={11} height={10} rx={2} fill={SCENE_COLORS.materials.metalSheen} />
+        <rect x={cx + 3} y={waistY - 11} width={12} height={9} rx={2} fill={SCENE_COLORS.materials.metalBorder} />
+        <rect x={cx - 15} y={waistY - 22} width={10} height={9} rx={2} fill={SCENE_COLORS.materials.metalSheen} />
+        <rect x={cx + 1} y={waistY - 21} width={10} height={9} rx={2} fill={SCENE_COLORS.materials.metal} />
+        <rect x={cx - 6} y={waistY - 30} width={9} height={8} rx={2} fill={SCENE_COLORS.materials.asbestos} />
       </g>
 
       {/* ── 8. 反应剧烈冒气泡 (仅开启且非错选时) ── */}
       {isOpen && !isWrongGenerator && (
-        <g id="reaction-bubbles" fill="#FFFFFF" opacity={0.9}>
+        <g id="reaction-bubbles" fill={SCENE_COLORS.materials.glassHighlight} opacity={0.9}>
           <circle cx={cx - 12} cy={waistY - 16} r={2.5} />
           <circle cx={cx - 4} cy={waistY - 24} r={3} />
           <circle cx={cx + 6} cy={waistY - 18} r={2} />
@@ -232,16 +232,16 @@ export function KippApparatus({
         {/* 玻璃侧管主体 (由中球引出至活塞) */}
         <line x1={0} y1={0} x2={22} y2={0} stroke={SCENE_COLORS.tube.glass} strokeWidth={4} />
         {/* 磨砂阀门套扣 */}
-        <rect x={8} y={-6} width={8} height={12} fill="#CBD5E1" stroke="#64748B" strokeWidth={1} rx={1} />
-        {/* 活塞手柄 (开启绿柄水平 / 关闭红柄垂直) */}
+        <rect x={8} y={-6} width={8} height={12} fill={SCENE_COLORS.materials.asbestos} stroke={SCENE_COLORS.materials.metalBorder} strokeWidth={1} rx={1} />
+        {/* 活塞手柄 (默认竖直矩形：开启水平平行于导气管 rotate(90)，关闭垂直截断导气管 rotate(0)) */}
         <rect
           x={10}
           y={-14}
           width={4}
           height={28}
-          fill={isOpen ? '#10B981' : '#EF4444'}
+          fill={isOpen ? SCENE_COLORS.valve.open : SCENE_COLORS.valve.closed}
           rx={2}
-          transform={isOpen ? 'rotate(0 12 0)' : 'rotate(90 12 0)'}
+          transform={isOpen ? 'rotate(90 12 0)' : 'rotate(0 12 0)'}
         />
         {/* 活塞右侧玻璃出气导管：由水平向右 16px，直角圆角向上延伸至 y=-50，端点向上接全链主线 */}
         <path
@@ -269,15 +269,15 @@ export function KippApparatus({
             width={180}
             height={22}
             rx={4}
-            fill="#FEE2E2"
-            stroke="#EF4444"
+            fill={SCENE_COLORS.reagent.acid}
+            stroke={SCENE_COLORS.titrationAndMeasurement.volumetricFlaskMark}
             strokeWidth={1.5}
           />
           <text
             x={0}
             y={2}
             textAnchor="middle"
-            fill="#991B1B"
+            fill={SCENE_COLORS.titrationAndMeasurement.dropperCollarBorder}
             fontSize={font(10)}
             fontWeight="extrabold"
           >
@@ -293,8 +293,8 @@ export function KippApparatus({
               width={48}
               height={16}
               rx={4}
-              fill="#F1F5F9"
-              stroke="#CBD5E1"
+              fill={SCENE_COLORS.materials.asbestos}
+              stroke={SCENE_COLORS.heatingAndSupport.asbestosMesh}
               strokeWidth={1}
             />
             <text

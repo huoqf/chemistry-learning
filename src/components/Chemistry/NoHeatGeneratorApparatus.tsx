@@ -3,23 +3,7 @@ import { SCENE_COLORS, CHEMISTRY_COLORS, withAlpha } from '@/theme'
 import type { FontScaler } from '@/theme'
 import { ErlenmeyerFlaskApparatus } from './ErlenmeyerFlaskApparatus'
 import { SeparatoryFunnelApparatus } from './SeparatoryFunnelApparatus'
-
-// 锥形瓶几何常量（与 ErlenmeyerFlaskApparatus 默认值一致）
-const FLASK_W = 90
-const FLASK_H = 110
-// 双孔橡皮塞：瓶颈宽 = FLASK_W * 0.35 = 31.5，塞体从 -FLASK_H*0.08 = -8.8 到 y=4
-const FLASK_NECK_W = FLASK_W * 0.35          // 31.5
-const FLASK_NECK_LEFT_REL = (FLASK_W - FLASK_NECK_W) / 2  // 29.25（相对锥形瓶左上角）
-// 橡皮塞顶面相对于锥形瓶顶的 y 偏移（ErlenmeyerFlask hasStopper 在 -h*0.08 处）
-const STOPPER_TOP_REL_Y = -Math.round(FLASK_H * 0.08)   // -8
-// 左孔 x（分液漏斗插入）：颈部中心左侧 1/3 处
-const LEFT_HOLE_REL_X = FLASK_NECK_LEFT_REL + FLASK_NECK_W * 0.3   // ~38
-// 右孔 x（出气管穿出）：颈部中心右侧 2/3 处
-const RIGHT_HOLE_REL_X = FLASK_NECK_LEFT_REL + FLASK_NECK_W * 0.7  // ~51
-
-// 分液漏斗几何常量（与 SeparatoryFunnelApparatus 默认值一致）
-const FUNNEL_W = 80
-const FUNNEL_H = 120
+import { computeNoHeatGeneratorGeometry } from './geometry/apparatusGeometry'
 
 export interface NoHeatGeneratorApparatusProps {
   /** 发生装置水平中心 x (Design Space) */
@@ -47,66 +31,78 @@ export const NoHeatGeneratorApparatus: React.FC<NoHeatGeneratorApparatusProps> =
   x,
   y,
 }) => {
-  // ── 派生所有绝对坐标 ────────────────────────────────────────────────────
-  // 锥形瓶左上角（底部 = y，即桌面）
-  const flaskLeft = x - FLASK_W / 2
-  const flaskTopY = y - FLASK_H
-
-  // 橡皮塞顶面（绝对坐标）
-  const stopperTopY = flaskTopY + STOPPER_TOP_REL_Y   // ≈ flaskTopY - 8
-
-  // 左孔 x（分液漏斗茎插入处）
-  const leftHoleX = flaskLeft + LEFT_HOLE_REL_X
-  // 右孔 x（出气管穿出处）
-  const rightHoleX = flaskLeft + RIGHT_HOLE_REL_X
-
-  // 一体化原生分液漏斗几何解算：
-  const funnelLeft = leftHoleX - FUNNEL_W * 0.5
-  // 分液漏斗下颈悬空：露在橡皮塞底面 (stopperTopY + 12) 下方 6px 处 (stopperTopY + 18)
-  const stemInBottleY = stopperTopY + 18
-  const bulbBottomY = stopperTopY - 85
-  const stemTotalLength = stemInBottleY - bulbBottomY   // 约 103px 颈管
-  const funnelTotalH = FUNNEL_H + 58
+  const geo = computeNoHeatGeneratorGeometry(x, y)
 
   return (
     <g id="no-heat-generator-group">
-      {/* 1. 锥形瓶（底部 = baseY，稳立桌面） */}
+      {/* 1. 锥形瓶（底部 = baseY，稳立桌面；关闭自带橡皮塞以便三层穿塞遮挡） */}
       <ErlenmeyerFlaskApparatus
-        x={flaskLeft}
-        y={flaskTopY}
-        width={FLASK_W}
-        height={FLASK_H}
+        x={geo.flaskLeft}
+        y={geo.flaskTopY}
+        width={geo.flaskW}
+        height={geo.flaskH}
         fillLevel={0.4}
         fillColor={withAlpha(CHEMISTRY_COLORS.concentration, 0.3)}
-        hasStopper={true}
+        hasStopper={false}
       />
 
-      {/* 2. 单件一体化分液漏斗（高置球腹 + 管口悬空在锥形瓶颈部空腔） */}
+      {/* 2. 塞内层：分液漏斗 + 塞内出气管段 */}
       <SeparatoryFunnelApparatus
-        x={funnelLeft}
-        y={stemInBottleY - funnelTotalH}
-        width={FUNNEL_W}
-        height={funnelTotalH}
-        stemLength={stemTotalLength}
+        x={geo.funnelLeft}
+        y={geo.funnelTopY}
+        width={geo.funnelW}
+        height={geo.funnelTotalH}
+        stemLength={geo.stemTotalLength}
         bottomFillLevel={0.8}
         bottomFillColor={withAlpha(SCENE_COLORS.reagent.acid, 0.4)}
       />
-
-      {/* 3. 塞内导管短留口 (从塞顶露出 2px) */}
       <line
-        x1={rightHoleX}
-        y1={stopperTopY + 10}
-        x2={rightHoleX}
-        y2={stopperTopY - 2}
+        x1={geo.rightHoleX}
+        y1={geo.stopperBottomY + 10}
+        x2={geo.rightHoleX}
+        y2={geo.stopperTopY}
         stroke={SCENE_COLORS.materials.glassBorder}
         strokeWidth={6}
         strokeLinecap="square"
       />
       <line
-        x1={rightHoleX}
-        y1={stopperTopY + 10}
-        x2={rightHoleX}
-        y2={stopperTopY - 2}
+        x1={geo.rightHoleX}
+        y1={geo.stopperBottomY + 10}
+        x2={geo.rightHoleX}
+        y2={geo.stopperTopY}
+        stroke={withAlpha(SCENE_COLORS.tube.glass, 0.85)}
+        strokeWidth={3}
+        strokeLinecap="square"
+      />
+
+      {/* 3. 中间层：双孔橡皮塞遮挡穿孔对接 */}
+      <polygon
+        points={`
+          ${geo.neckLeft - 1},${geo.stopperTopY}
+          ${geo.neckRight + 1},${geo.stopperTopY}
+          ${geo.neckRight},${geo.stopperBottomY}
+          ${geo.neckLeft},${geo.stopperBottomY}
+        `}
+        fill={SCENE_COLORS.stopper.rubberStopper}
+        stroke={SCENE_COLORS.stopper.rubberStopperBorder}
+        strokeWidth={1}
+      />
+
+      {/* 4. 塞外层：右孔短出气导管露口 */}
+      <line
+        x1={geo.rightHoleX}
+        y1={geo.stopperTopY}
+        x2={geo.rightHoleX}
+        y2={geo.stopperTopY - 2}
+        stroke={SCENE_COLORS.materials.glassBorder}
+        strokeWidth={6}
+        strokeLinecap="square"
+      />
+      <line
+        x1={geo.rightHoleX}
+        y1={geo.stopperTopY}
+        x2={geo.rightHoleX}
+        y2={geo.stopperTopY - 2}
         stroke={withAlpha(SCENE_COLORS.tube.glass, 0.85)}
         strokeWidth={3}
         strokeLinecap="square"

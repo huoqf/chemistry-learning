@@ -18,6 +18,8 @@ export interface IronSupportApparatusProps {
   targetClampPoint?: { x: number; y: number }
   /** 铁夹倾斜角度 (例如试管倾斜 6°) */
   clampAngle?: number
+  /** 夹具类型：'standard' 普通铁夹 | 'butterfly' 滴定管蝴蝶夹（对称双侧夹持） */
+  clampVariant?: 'standard' | 'butterfly'
   /** 是否带有铁圈 */
   hasRing?: boolean
   /** 铁圈高度比例 0~1 */
@@ -48,6 +50,7 @@ export function IronSupportApparatus({
   clampPos = 0.35,
   targetClampPoint,
   clampAngle = 0,
+  clampVariant = 'standard',
   hasRing = false,
   ringPos = 0.65,
   ringRadius = 35,
@@ -95,8 +98,8 @@ export function IronSupportApparatus({
         strokeWidth={STROKE.objectLine}
       />
       {/* 底座防滑垫片脚扣 */}
-      <rect x={baseLeft + 4} y={h - 3} width={10} height={3} fill="#1E293B" rx={0.5} />
-      <rect x={baseLeft + baseW - 14} y={h - 3} width={10} height={3} fill="#1E293B" rx={0.5} />
+      <rect x={baseLeft + 4} y={h - 3} width={10} height={3} fill={SCENE_COLORS.stopper.rubberStopperBorder} rx={0.5} />
+      <rect x={baseLeft + baseW - 14} y={h - 3} width={10} height={3} fill={SCENE_COLORS.stopper.rubberStopperBorder} rx={0.5} />
 
       {/* ── 2. 竖立铁杆 (立在底座左侧 20% 位置) ── */}
       <rect
@@ -120,12 +123,12 @@ export function IronSupportApparatus({
             width={14}
             height={14}
             rx={2}
-            fill="#334155"
-            stroke="#1E293B"
+            fill={SCENE_COLORS.heatingAndSupport.ironRing}
+            stroke={SCENE_COLORS.stopper.rubberStopperBorder}
             strokeWidth={1}
           />
           {/* 紧固旋钮柄 */}
-          <circle cx={-9 * armSign} cy={0} r={3} fill="#475569" stroke="#0F172A" strokeWidth={0.8} />
+          <circle cx={-9 * armSign} cy={0} r={3} fill={SCENE_COLORS.heatingAndSupport.ironSupport} stroke={SCENE_COLORS.stopper.rubberStopperBorder} strokeWidth={0.8} />
 
           {/* 横向延伸金属臂 */}
           <line
@@ -137,45 +140,67 @@ export function IronSupportApparatus({
             strokeWidth={STROKE.objectLine}
           />
 
-          {/* 教材标准两爪夹 (Prong Clamp Jaws: 紧扣瓶颈) */}
-          <g transform={`translate(${armSign * armLength}, 0) rotate(${clampAngle}) scale(${armSign}, 1)`}>
-            {/* 上夹爪主体与防滑胶套 (紧贴瓶颈上半弧) */}
-            <path
-              d="M -6,-2 L 0,-10 L 14,-13"
-              fill="none"
-              stroke="#334155"
-              strokeWidth={3}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M 2,-10 L 14,-13"
-              fill="none"
-              stroke="#7F1D1D" // 暗红褐色防滑胶套
-              strokeWidth={4.5}
-              strokeLinecap="round"
-            />
+          {clampVariant === 'butterfly' ? (
+            /* 高中标准滴定管蝴蝶夹（对称蝶翼弹簧夹） */
+            <g transform={`translate(${armSign * armLength}, 0) rotate(${clampAngle}) scale(${armSign}, 1)`} id="butterfly-clamp">
+              <path
+                d="M -6 -2 L 4 -12 L 10 -8 M -6 2 L 4 12 L 10 8"
+                fill="none"
+                stroke={SCENE_COLORS.heatingAndSupport.ironRing}
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 4 -12 L 10 -8 M 4 12 L 10 8"
+                fill="none"
+                stroke={SCENE_COLORS.heatingAndSupport.clampSleeve}
+                strokeWidth={3.5}
+                strokeLinecap="round"
+              />
+              <circle cx={-4} cy={0} r={3} fill={SCENE_COLORS.materials.metal} stroke={SCENE_COLORS.stopper.rubberStopperBorder} strokeWidth={0.8} />
+            </g>
+          ) : (
+            /* 教材标准两爪夹 (Prong Clamp Jaws: 紧扣瓶颈) */
+            <g transform={`translate(${armSign * armLength}, 0) rotate(${clampAngle}) scale(${armSign}, 1)`}>
+              {/* 上夹爪主体与防滑胶套 (紧贴瓶颈上半弧) */}
+              <path
+                d="M -6,-2 L 0,-10 L 14,-13"
+                fill="none"
+                stroke={SCENE_COLORS.heatingAndSupport.ironRing}
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 2,-10 L 14,-13"
+                fill="none"
+                stroke={SCENE_COLORS.heatingAndSupport.clampSleeve}
+                strokeWidth={4.5}
+                strokeLinecap="round"
+              />
 
-            {/* 下夹爪主体与防滑胶套 (紧贴瓶颈下半弧) */}
-            <path
-              d="M -6,2 L 0,10 L 14,13"
-              fill="none"
-              stroke="#334155"
-              strokeWidth={3}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M 2,10 L 14,13"
-              fill="none"
-              stroke="#7F1D1D"
-              strokeWidth={4.5}
-              strokeLinecap="round"
-            />
+              {/* 下夹爪主体与防滑胶套 (紧贴瓶颈下半弧) */}
+              <path
+                d="M -6,2 L 0,10 L 14,13"
+                fill="none"
+                stroke={SCENE_COLORS.heatingAndSupport.ironRing}
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 2,10 L 14,13"
+                fill="none"
+                stroke={SCENE_COLORS.heatingAndSupport.clampSleeve}
+                strokeWidth={4.5}
+                strokeLinecap="round"
+              />
 
-            {/* 铁夹中轴调节螺母 */}
-            <rect x={-4} y={-5} width={5} height={10} rx={1} fill="#475569" stroke="#1E293B" strokeWidth={0.8} />
-          </g>
+              {/* 铁夹中轴调节螺母 */}
+              <rect x={-4} y={-5} width={5} height={10} rx={1} fill={SCENE_COLORS.heatingAndSupport.clampScrew} stroke={SCENE_COLORS.stopper.rubberStopperBorder} strokeWidth={0.8} />
+            </g>
+          )}
         </g>
       )}
 

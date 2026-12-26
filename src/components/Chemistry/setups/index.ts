@@ -4,3 +4,6 @@ export { EvaporationRoastSetup, type EvaporationRoastSetupProps } from './Evapor
 export { GalvanicCellSetup, type GalvanicCellSetupProps } from './GalvanicCellSetup'
 export { AirtightCheckSetup, type AirtightCheckSetupProps } from './AirtightCheckSetup'
 export { DistillationSetup, type DistillationSetupProps } from './DistillationSetup'
+export { ThreeNeckRefluxSetup, type ThreeNeckRefluxSetupProps } from './ThreeNeckRefluxSetup'
+export { HardGlassTubeReactionSetup, type HardGlassTubeReactionSetupProps } from './HardGlassTubeReactionSetup'
+export { WaterBathHeatingSetup, type WaterBathHeatingSetupProps } from './WaterBathHeatingSetup'

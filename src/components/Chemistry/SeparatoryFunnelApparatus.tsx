@@ -137,19 +137,23 @@ export function SeparatoryFunnelApparatus({
         />
       )}
 
-      {/* 液体填充层 (双层萃取相裁剪) */}
+      {/* 液体填充层 (双层萃取相裁剪：关闭旋塞时液体止于旋塞，细长下管保持无液) */}
       <g clipPath={`url(#${clipId})`}>
         {/* 下层水相 */}
-        {bottomFillLevel > 0 && (
-          <rect
-            x={0}
-            y={neckH + bulbH * (1 - bottomFillLevel)}
-            width={w}
-            height={bulbH * bottomFillLevel + stemH}
-            fill={bottomFillColor}
-            opacity={0.85}
-          />
-        )}
+        {bottomFillLevel > 0 && (() => {
+          const liquidTopY = neckH + bulbH * (1 - bottomFillLevel)
+          const liquidBottomY = isOpen ? h : valveY
+          return (
+            <rect
+              x={0}
+              y={liquidTopY}
+              width={w}
+              height={Math.max(0, liquidBottomY - liquidTopY)}
+              fill={bottomFillColor}
+              opacity={0.85}
+            />
+          )
+        })()}
         {/* 上层萃取相 */}
         {topFillLevel > 0 && (
           <rect
@@ -169,7 +173,7 @@ export function SeparatoryFunnelApparatus({
         </clipPath>
       </defs>
 
-      {/* 旋转活塞阀门 */}
+      {/* 旋转活塞阀门（开启竖直、关闭水平，与滴定管一致） */}
       <g transform={`translate(${w * 0.5}, ${valveY})`}>
         <rect
           x={-neckW * 0.9}
@@ -182,12 +186,13 @@ export function SeparatoryFunnelApparatus({
           strokeWidth={STROKE.reference}
         />
         <line
-          x1={0}
+          x1={isOpen ? 0 : -8}
           y1={isOpen ? -8 : 0}
-          x2={0}
-          y2={isOpen ? 8 : 8}
+          x2={isOpen ? 0 : 8}
+          y2={isOpen ? 8 : 0}
           stroke={SCENE_COLORS.container.beakerBorder}
           strokeWidth={STROKE.objectThin}
+          strokeLinecap="round"
         />
       </g>
 

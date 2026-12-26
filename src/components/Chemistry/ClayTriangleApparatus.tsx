@@ -8,8 +8,10 @@ export interface ClayTriangleApparatusProps {
   y: number
   /** 器材宽度（设计单位，默认 80） */
   width?: number
-  /** 器材高度（设计单位，默认 70） */
+  /** 器材高度（设计单位，默认 70；elevation 模式下仅取顶圈扁平透视） */
   height?: number
+  /** 视角：'elevation' 正视透视横置（默认，稳坐三脚架不垂入火焰区）| 'top' 俯视等边三角形 */
+  view?: 'elevation' | 'top'
   /** 字体缩放函数 */
   font?: FontScaler
 }
@@ -24,7 +26,7 @@ export interface ClayTriangleApparatusProps {
  *
  * @example
  * ```tsx
- * <ClayTriangleApparatus x={100} y={150} width={80} height={70} font={font} />
+ * <ClayTriangleApparatus x={100} y={150} width={80} height={70} view="elevation" font={font} />
  * ```
  */
 export function ClayTriangleApparatus({
@@ -32,9 +34,30 @@ export function ClayTriangleApparatus({
   y,
   width = 80,
   height = 70,
+  view = 'elevation',
 }: ClayTriangleApparatusProps) {
   const w = width
   const h = height
+
+  if (view === 'elevation') {
+    const midY = 12
+    const edgeSpan = Math.min(10, h * 0.25)
+    return (
+      <g transform={`translate(${x}, ${y})`} id="clay-triangle">
+        {/* 透视扁平泥三角支撑铁丝，稳坐三脚架顶圈 */}
+        <line x1={0} y1={midY} x2={w} y2={midY} stroke={SCENE_COLORS.materials.iron} strokeWidth={STROKE.objectLine} strokeLinecap="round" />
+        {/* 两侧透视耐火瓷管 */}
+        <line x1={w * 0.08} y1={midY - 2} x2={w * 0.42} y2={midY + edgeSpan * 0.4} stroke={SCENE_COLORS.separationAndPurification.clayTriangle} strokeWidth={6} strokeLinecap="round" />
+        <line x1={w * 0.92} y1={midY - 2} x2={w * 0.58} y2={midY + edgeSpan * 0.4} stroke={SCENE_COLORS.separationAndPurification.clayTriangle} strokeWidth={6} strokeLinecap="round" />
+        {/* 前缘主耐火瓷管与微高光 */}
+        <line x1={w * 0.14} y1={midY - 1} x2={w * 0.86} y2={midY - 1} stroke={SCENE_COLORS.separationAndPurification.clayTriangle} strokeWidth={6.5} strokeLinecap="round" />
+        <line x1={w * 0.18} y1={midY - 2} x2={w * 0.82} y2={midY - 2} stroke={SCENE_COLORS.materials.glassHighlight} strokeWidth={1.2} opacity={0.6} />
+        {/* 左右铁丝扭结 */}
+        <circle cx={w * 0.1} cy={midY} r={2.2} fill={SCENE_COLORS.materials.iron} />
+        <circle cx={w * 0.9} cy={midY} r={2.2} fill={SCENE_COLORS.materials.iron} />
+      </g>
+    )
+  }
 
   const cx = w * 0.5
   const topY = 10

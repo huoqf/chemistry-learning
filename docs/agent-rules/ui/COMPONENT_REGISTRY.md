@@ -79,7 +79,17 @@
 | `GasWashingBottleApparatus` | 洗气瓶（长进短出气流净化） | `getGasWashingBottlePorts` |
 | `SafetyBottleApparatus` | 安全瓶（防倒吸缓冲） | `getSafetyBottlePorts` |
 | `AntiSiphonFunnelApparatus` | 防倒吸倒置漏斗（NH₃/HCl 吸收） | `getAntiSiphonFunnelPorts` |
-| `WaterDisplacementCollectionApparatus` | 排水集气装置 | `getWaterDisplacementPorts` |
+| `WaterDisplacementCollectionApparatus` | 排水集气装置（敞口倒扣瓶 + “上气下水”双相置换液面） | `getWaterDisplacementPorts` |
+| `ThreeNeckFlaskApparatus` | 三颈烧瓶（有机合成压轴三口容器） | `getThreeNeckFlaskPorts` |
+| `RoundBottomFlaskApparatus` | 普通圆底烧瓶（单颈无支管） | `getRoundBottomFlaskPorts` |
+| `HardGlassTubeApparatus` | 硬质玻璃管（瓷舟+固体+双塞导气管） | `getHardGlassTubePorts` |
+| `SyringeApparatus` | 实验室注射器（水平/竖直、定量推拉） | `getSyringePorts` |
+| `GraduatedCylinderApparatus` | 量筒（平/俯/仰视读数视角虚线） | `getGraduatedCylinderPorts` |
+| `StopcockClampApparatus` | 止水夹 / 弹簧夹 / 玻璃旋塞 | `getStopcockClampPorts` |
+| `CombustionSpoonApparatus` | 燃烧匙（配合敞口集气瓶燃烧实验） | `getCombustionSpoonPorts` |
+| `GlassRodApparatus` | 独立玻璃棒（引流 / 搅拌） | — |
+| `AsbestosMeshApparatus` | 独立陶土网 / 石棉网（均匀受热） | `getAsbestosMeshPorts` |
+| `ReagentBottleApparatus` | 试剂瓶（广口 / 细口 / 棕色避光滴瓶） | `getReagentBottlePorts` |
 
 ### 2.4 电化学公共部件
 
@@ -99,10 +109,11 @@
 | 导出 | 用途 |
 |---|---|
 | `createOrthogonalTubingPath` | 正交微圆角（90° `radius=5`）双壁玻璃导管统一路径生成器 |
+| `getTubingMidpoint` / `createRubberHoseSegment` / `validatePortCompatibility` | 导管中点定位（挂载止水夹）、乳胶软管微弧段与端口方向校验 |
 | `solveAlcoholLampPlacement` | 按受热底面与桌面 `baseY` 自动计算酒精灯 `lampY` 与木垫块高度（外焰误差 `<= 2px`） |
 | `solveIronStandForVessel` | 根据器皿外壁 X 与 `clampSide` 反解铁架台立柱坐标，杜绝夹反或插穿管内 |
 | `solveBeakerForFunnelTip` | 根据漏斗 45° 尖嘴触点反解烧杯坐标，保证紧贴内壁零穿壁 |
-| `collectApparatusInvariantIssues` | 实验装置桌面落位、外焰接触、铁夹外壁、漏斗靠壁、端口连通五大几何不变量单元测试断言 |
+| `collectApparatusInvariantIssues` | 实验装置 5 项几何不变量 + 5 项化学专项不变量校验函数（温度计/液封/长进短出/防倒吸/冷凝水下进上出），供核心实验套组单测调用 |
 
 ### 2.6 L3 高频高考标准实验套组（`@/components/Chemistry`）
 
@@ -116,7 +127,10 @@
 | `EvaporationRoastSetup` | 蒸发结晶（`evaporate`）/ 坩埚灼烧（`roast`） | 三脚架+蒸发皿或泥三角+瓷坩埚+自动垫块酒精灯 |
 | `GalvanicCellSetup` | 双液盐桥原电池 | 双烧杯+`SaltBridgeApparatus`+双电极+电流表+分段电子流 |
 | `AirtightCheckSetup` | 微热法 / 液差法气密性检验 | 锥形瓶+漏斗+三层遮挡橡皮塞+正交导气管 |
-| `DistillationSetup` | 液体蒸馏与分馏 | 固液加热发生器+温度计+倾斜冷凝管+牛角管+锥形瓶 |
+| `DistillationSetup` | 液体蒸馏与分馏 | 固液加热发生器+温度计+双铁架台+倾斜冷凝管+牛角管+锥形瓶 |
+| `ThreeNeckRefluxSetup` | 三颈烧瓶有机合成回流滴加 | 三脚架+陶土网+自动定位酒精灯+三颈烧瓶+恒压漏斗+球形冷凝管+温度计 |
+| `HardGlassTubeReactionSetup` | 硬质玻璃管通气加热反应 | 双铁架台外壁夹持+硬质玻璃管+自动垫块酒精灯 |
+| `WaterBathHeatingSetup` | 透明烧杯水浴控温加热 | 铁架台+三脚架+陶土网+透明烧杯水浴+试管+温度计 |
 
 ### 2.7 高危默认参数与装配避坑速查
 

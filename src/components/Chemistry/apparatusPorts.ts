@@ -8,6 +8,12 @@
  */
 
 import { applyRotate } from '@/utils/svgTransform'
+import {
+  computeDistillationFlaskGeometry,
+  computeNoHeatGeneratorGeometry,
+  computeAntiSiphonFunnelGeometry,
+  computeGasBuretteGeometry,
+} from './geometry/apparatusGeometry'
 
 export {
   getBeakerPorts,
@@ -28,15 +34,30 @@ export {
   type VolumetricFlaskPorts,
 } from './ports/containerAndHeatingPorts'
 
-// ── NoHeatGeneratorApparatus 内部几何常量（与组件文件共享同一推导，保持端口 100% 一致）──
-const FLASK_W = 90
-const FLASK_H = 110
-const FLASK_NECK_W = FLASK_W * 0.35          // 31.5
-const FLASK_NECK_LEFT_REL = (FLASK_W - FLASK_NECK_W) / 2  // 29.25
-const STOPPER_TOP_REL_Y = -Math.round(FLASK_H * 0.08)   // -8
-const RIGHT_HOLE_REL_X = FLASK_NECK_LEFT_REL + FLASK_NECK_W * 0.7  // ~51
-const FUNNEL_W = 80
-const FUNNEL_H = 120
+export {
+  getThreeNeckFlaskPorts,
+  getRoundBottomFlaskPorts,
+  getHardGlassTubePorts,
+  getSyringePorts,
+  getGraduatedCylinderPorts,
+  getStopcockClampPorts,
+  getCombustionSpoonPorts,
+  getAsbestosMeshPorts,
+  getReagentBottlePorts,
+  getWaterBathPorts,
+  getAdapterPorts,
+  type ThreeNeckFlaskPorts,
+  type RoundBottomFlaskPorts,
+  type HardGlassTubePorts,
+  type SyringePorts,
+  type GraduatedCylinderPorts,
+  type StopcockClampPorts,
+  type CombustionSpoonPorts,
+  type AsbestosMeshPorts,
+  type ReagentBottlePorts,
+  type WaterBathPorts,
+  type AdapterPorts,
+} from './ports/organicAndControlPorts'
 
 export interface KippApparatusPorts {
   /** 侧管活塞右端直角向上出气导管出口 (对外导管连接唯一真实锚点，方向向上) */
@@ -290,17 +311,10 @@ export function getNoHeatGeneratorPorts(
   x: number,
   y: number
 ): NoHeatGeneratorPorts {
-  const flaskLeft = x - FLASK_W / 2
-  const flaskTopY = y - FLASK_H
-
-  const rightHoleX = flaskLeft + RIGHT_HOLE_REL_X
-  const stopperTopY = flaskTopY + STOPPER_TOP_REL_Y
-  const funnelLeft = x - FLASK_W / 2 - (FUNNEL_W - FLASK_NECK_W) / 2
-  const funnelTopY = stopperTopY - FUNNEL_H
-
+  const geo = computeNoHeatGeneratorGeometry(x, y)
   return {
-    outletPort: { x: rightHoleX, y: stopperTopY },
-    funnelTopPort: { x: funnelLeft + FUNNEL_W * 0.5, y: funnelTopY },
+    outletPort: geo.outletPort,
+    funnelTopPort: geo.funnelTopPort,
   }
 }
 
@@ -344,17 +358,20 @@ export interface GasBurettePorts {
 }
 
 /**
- * 静态计算量气管组件的关键连接锚点 (Design Space)
+ * 静态计算量气管组件的关键连接锚点 (Design Space，与渲染同源动态跟随液位)
  */
 export function getGasBurettePorts(
   x: number,
   y: number,
   width = 110,
-  _height = 220
+  height = 220,
+  gasVolume = 25,
+  isLevelMatched = true,
 ): GasBurettePorts {
+  const geo = computeGasBuretteGeometry(x, y, width, height, gasVolume, isLevelMatched)
   return {
-    gasInletPort: { x: x + 20, y: y - 10 },
-    levelBottleTopPort: { x: x + width - 20, y: y + 20 },
+    gasInletPort: geo.gasInletPort,
+    levelBottleTopPort: geo.levelBottleTopPort,
   }
 }
 
@@ -398,8 +415,10 @@ export function getCruciblePorts(
 export interface AntiSiphonFunnelPorts {
   /** 倒置漏斗顶部连接导管口 */
   topConnectPort: { x: number; y: number; direction?: 'up' }
-  /** 倒置漏斗大口底部接触面 */
+  /** 倒置漏斗大口底部接触面（液面相切线） */
   bottomPort: { x: number; y: number; direction?: 'down' }
+  /** 外围吸收烧杯真正底边中心（用于桌面落位校验） */
+  beakerBottomPort: { x: number; y: number; direction?: 'down' }
 }
 
 /**
@@ -409,11 +428,14 @@ export function getAntiSiphonFunnelPorts(
   x: number,
   y: number,
   width = 80,
-  height = 100
+  height = 100,
+  beakerHeight = 65
 ): AntiSiphonFunnelPorts {
+  const geo = computeAntiSiphonFunnelGeometry(x, y, width, height, beakerHeight)
   return {
-    topConnectPort: { x: x + width * 0.5, y: y - 20, direction: 'up' },
-    bottomPort: { x: x + width * 0.5, y: y + height, direction: 'down' },
+    topConnectPort: geo.topConnectPort,
+    bottomPort: geo.bottomPort,
+    beakerBottomPort: geo.beakerBottomPort,
   }
 }
 
@@ -425,18 +447,21 @@ export interface DryingTubePorts {
 export function getDryingTubePorts(
   x: number,
   y: number,
-  width: number = 90,
-  height: number = 140,
+  width?: number,
+  height?: number,
   variant: 'spherical' | 'U-shape' = 'spherical'
 ): DryingTubePorts {
   if (variant === 'spherical') {
+    const w = width ?? 110
+    const h = height ?? 60
     return {
-      inletPort: { x, y: y + height * 0.5, direction: 'left' },
-      outletPort: { x: x + width, y: y + height * 0.5, direction: 'right' },
+      inletPort: { x, y: y + h * 0.5, direction: 'left' },
+      outletPort: { x: x + w, y: y + h * 0.5, direction: 'right' },
     }
   } else {
-    const cx1 = Math.round(width * 0.28)
-    const cx2 = Math.round(width * 0.72)
+    const w = width ?? 90
+    const cx1 = Math.round(w * 0.28)
+    const cx2 = Math.round(w * 0.72)
     return {
       inletPort: { x: x + cx1, y: y - 10, direction: 'up' },
       outletPort: { x: x + cx2, y: y - 10, direction: 'up' },
@@ -464,17 +489,12 @@ export function getDistillationFlaskPorts(
   width = 90,
   height = 140
 ): DistillationFlaskPorts {
-  const neckH = height * 0.4
-  const sideTubeY = neckH * 0.35
-  const sideTubeW = width * 0.35
-  const neckLeft = (width - width * 0.28) / 2
-  const neckRight = neckLeft + width * 0.28
-
+  const geo = computeDistillationFlaskGeometry(x, y, width, height)
   return {
-    topNeckPort: { x: x + width * 0.5, y: y, direction: 'up' },
-    sideArmPort: { x: x + neckRight + sideTubeW, y: y + sideTubeY + 9, direction: 'right' },
-    clampPoint: { x: x + width * 0.5, y: y + neckH * 0.5 },
-    bottomPort: { x: x + width * 0.5, y: y + height, direction: 'down' },
+    topNeckPort: geo.topNeckPort,
+    sideArmPort: geo.sideArmPort,
+    clampPoint: geo.clampPoint,
+    bottomPort: geo.bottomPort,
   }
 }
 
@@ -495,13 +515,9 @@ export function getLiquidHeatingGeneratorPorts(
   const GAUZE_Y = y - 86
   const FLASK_W = 90
   const FLASK_H = 140
-  const FLASK_NECK_H = FLASK_H * 0.4
-  const FLASK_BULB_R = FLASK_W * 0.42
-  const FLASK_HALF_NECK = (FLASK_W * 0.28) / 2
-  const FLASK_CENTER_DY = Math.sqrt(FLASK_BULB_R ** 2 - FLASK_HALF_NECK ** 2)
-  const FLASK_VISUAL_H = FLASK_NECK_H + FLASK_CENTER_DY + FLASK_BULB_R
+  const localGeo = computeDistillationFlaskGeometry(0, 0, FLASK_W, FLASK_H)
   const flaskX = x - FLASK_W / 2
-  const flaskY = GAUZE_Y - FLASK_VISUAL_H  // 圆弧最底端 = 石棉网顶面
+  const flaskY = GAUZE_Y - localGeo.visualH  // 圆弧最底端 = 石棉网顶面
   const flaskPorts = getDistillationFlaskPorts(flaskX, flaskY, FLASK_W, FLASK_H)
   return {
     sideArmPort: flaskPorts.sideArmPort,

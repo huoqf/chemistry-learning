@@ -1,4 +1,4 @@
-import { SCENE_COLORS, STROKE, withAlpha } from '@/theme'
+import { SCENE_COLORS, STROKE, FONT, withAlpha } from '@/theme'
 import type { FontScaler } from '@/theme'
 
 export interface SafetyBottleApparatusProps {
@@ -36,7 +36,7 @@ export function SafetyBottleApparatus({
   height = 120,
   fillLevel = 0,
   fillColor = SCENE_COLORS.reagent.solution,
-  font: _font = (n) => n,
+  font = (n) => n,
 }: SafetyBottleApparatusProps) {
   const w = width
   const h = height
@@ -53,7 +53,27 @@ export function SafetyBottleApparatus({
 
   return (
     <g transform={`translate(${x}, ${y})`}>
-      {/* 瓶口唇边 */}
+      {/* 瓶身（广口集气瓶形：圆弧瓶肩 + 平底） */}
+      <path
+        d={`
+          M ${lipLeft} 4
+          L ${lipLeft + lipW} 4
+          L ${lipLeft + lipW} ${bodyTopY}
+          Q ${w} ${bodyTopY + 8}, ${w} ${bodyTopY + 24}
+          L ${w} ${h - 3}
+          Q ${w} ${h}, ${w - 3} ${h}
+          L 3 ${h}
+          Q 0 ${h}, 0 ${h - 3}
+          L 0 ${bodyTopY + 24}
+          Q 0 ${bodyTopY + 8}, ${lipLeft} ${bodyTopY}
+          Z
+        `}
+        fill={withAlpha(SCENE_COLORS.container.gasJar, 0.35)}
+        stroke={SCENE_COLORS.container.gasJarBorder}
+        strokeWidth={STROKE.objectLine}
+        strokeLinejoin="round"
+      />
+      {/* 瓶口磨砂嘴 */}
       <rect
         x={lipLeft}
         y={4}
@@ -63,18 +83,6 @@ export function SafetyBottleApparatus({
         fill={SCENE_COLORS.container.gasJar}
         stroke={SCENE_COLORS.container.gasJarBorder}
         strokeWidth={STROKE.reference}
-      />
-
-      {/* 瓶身（广口集气瓶形，偏矮胖） */}
-      <rect
-        x={0}
-        y={bodyTopY}
-        width={w}
-        height={h - bodyTopY}
-        rx={Math.max(2, w * 0.03)}
-        fill={withAlpha(SCENE_COLORS.container.gasJar, 0.35)}
-        stroke={SCENE_COLORS.container.gasJarBorder}
-        strokeWidth={STROKE.objectLine}
       />
 
       {/* 液体（如有） */}
@@ -137,9 +145,9 @@ export function SafetyBottleApparatus({
         x={w * 0.5}
         y={bodyTopY + (h - bodyTopY) * 0.5}
         textAnchor="middle"
-        fontSize={10}
+        fontSize={font(FONT.annotation)}
         fill={SCENE_COLORS.labels.stateSymbol}
-        opacity={0.55}
+        opacity={0.7}
       >
         安全瓶
       </text>

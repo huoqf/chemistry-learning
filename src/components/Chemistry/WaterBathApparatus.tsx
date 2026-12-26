@@ -1,4 +1,4 @@
-import { SCENE_COLORS, STROKE, FONT } from '@/theme'
+import { SCENE_COLORS, STROKE, FONT, withAlpha } from '@/theme'
 import type { FontScaler } from '@/theme'
 
 export interface WaterBathApparatusProps {
@@ -14,6 +14,8 @@ export interface WaterBathApparatusProps {
   fillLevel?: number
   /** 浴液类型：'water' 水浴 | 'oil' 油浴 */
   bathType?: 'water' | 'oil'
+  /** 外观变体：'metal-bath' 金属水浴锅（默认，兼容存量）| 'beaker-bath' 透明大烧杯水浴 */
+  variant?: 'metal-bath' | 'beaker-bath'
   /** 目标设定温度 (如 "60℃" / "100℃") */
   tempLabel?: string
   /** 字体缩放函数 */
@@ -24,13 +26,13 @@ export interface WaterBathApparatusProps {
  * WaterBathApparatus — 水浴/油浴锅组件
  *
  * 适用高中化学场景：
- * - 硝基苯制备 (55~60℃ 水浴)、酚醛树脂制备 (沸水浴)、乙酸乙酯水解
+ * - 硝基苯制备 (55~60℃ 水浴)、酚醛树脂制备 (沸水浴)、乙酸乙酯水解、银镜反应
  *
- * 颜色：`SCENE_COLORS.heatingAndSupport.waterBath`
+ * 颜色：`SCENE_COLORS.heatingAndSupport.waterBath` / `container.beaker`
  *
  * @example
  * ```tsx
- * <WaterBathApparatus x={100} y={150} bathType="water" tempLabel="60℃" font={font} />
+ * <WaterBathApparatus x={100} y={150} variant="beaker-bath" bathType="water" tempLabel="60℃" font={font} />
  * ```
  */
 export function WaterBathApparatus({
@@ -40,6 +42,7 @@ export function WaterBathApparatus({
   height = 90,
   fillLevel = 0.7,
   bathType = 'water',
+  variant = 'metal-bath',
   tempLabel = '60℃',
   font = (n) => n,
 }: WaterBathApparatusProps) {
@@ -47,10 +50,55 @@ export function WaterBathApparatus({
   const h = height
   const isTiny = w < 40
 
-  const liquidColor = bathType === 'water' ? '#BAE6FD' : '#FDE68A'
+  const liquidColor =
+    bathType === 'water'
+      ? withAlpha(SCENE_COLORS.measurement.gasBuretteWater, 0.35)
+      : withAlpha(SCENE_COLORS.heatingAndSupport.flame, 0.38)
   const wallT = Math.max(2, w * 0.04)
   const innerW = w - wallT * 2
   const innerH = (h - 16) * Math.min(1, Math.max(0, fillLevel))
+
+  if (variant === 'beaker-bath') {
+    const liquidTopY = h - wallT - innerH
+    return (
+      <g transform={`translate(${x}, ${y})`} id="water-bath-beaker">
+        <path
+          d={`M 0 6 L -5 0 L ${w} 0 L ${w} ${h - 6} Q ${w} ${h} ${w - 6} ${h} L 6 ${h} Q 0 ${h} 0 ${h - 6} Z`}
+          fill={withAlpha(SCENE_COLORS.container.beaker, 0.25)}
+          stroke={SCENE_COLORS.container.beakerBorder}
+          strokeWidth={STROKE.objectLine}
+          strokeLinejoin="round"
+        />
+        <rect
+          x={wallT}
+          y={liquidTopY}
+          width={innerW}
+          height={innerH}
+          fill={liquidColor}
+          rx={2}
+        />
+        <path
+          d={`M ${wallT} ${liquidTopY} Q ${w * 0.5} ${liquidTopY + 3} ${w - wallT} ${liquidTopY}`}
+          fill="none"
+          stroke={SCENE_COLORS.container.beakerBorder}
+          strokeWidth={STROKE.reference}
+        />
+        <line x1={w - wallT - 2} y1={10} x2={w - wallT - 2} y2={h - 10} stroke={SCENE_COLORS.materials.glassHighlight} strokeWidth={1.4} opacity={0.65} />
+        {tempLabel && !isTiny && (
+          <text
+            x={w * 0.5}
+            y={h - 10}
+            textAnchor="middle"
+            fontSize={font(FONT.annotation)}
+            fill={SCENE_COLORS.labels.chemicalFormula}
+            fontWeight="bold"
+          >
+            {`${bathType === 'water' ? '水浴' : '油浴'} ${tempLabel}`}
+          </text>
+        )}
+      </g>
+    )
+  }
 
   return (
     <g transform={`translate(${x}, ${y})`}>
@@ -85,7 +133,7 @@ export function WaterBathApparatus({
         width={innerW - wallT}
         height={innerH}
         fill={liquidColor}
-        opacity={0.8}
+        opacity={0.85}
         rx={2}
       />
 
@@ -96,7 +144,7 @@ export function WaterBathApparatus({
           y={h - 12}
           textAnchor="middle"
           fontSize={font(FONT.small)}
-          fill="white"
+          fill={SCENE_COLORS.materials.glassHighlight}
           fontWeight="bold"
         >
           {tempLabel}

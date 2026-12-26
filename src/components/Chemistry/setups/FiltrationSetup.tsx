@@ -1,8 +1,9 @@
-import { SCENE_COLORS, colors, withAlpha } from '@/theme'
+import { SCENE_COLORS, withAlpha } from '@/theme'
 import type { FontScaler } from '@/theme'
 import { IronSupportApparatus } from '../IronSupportApparatus'
 import { FilterFunnelApparatus } from '../FilterFunnelApparatus'
 import { BeakerApparatus } from '../BeakerApparatus'
+import { GlassRodApparatus } from '../GlassRodApparatus'
 import { getIronSupportPorts, getFilterFunnelPorts } from '../apparatusPorts'
 import { solveBeakerForFunnelTip } from '../assembly/placementSolvers'
 
@@ -82,18 +83,25 @@ export function FiltrationSetup({
         font={font}
       />
       {showPouringBeaker && (
-        <g transform={`translate(${funnelPorts.topRimCenter.x - 98}, ${funnelY - 50}) scale(-1, 1) rotate(-35)`}>
-          <BeakerApparatus x={0} y={0} width={72} height={82} fillLevel={0.45} fillColor={liquidColor} font={font} />
+        <g transform={`translate(${funnelPorts.topRimCenter.x - 162}, ${funnelY - 54})`}>
+          <BeakerApparatus
+            x={0}
+            y={0}
+            width={72}
+            height={82}
+            fillLevel={0.45}
+            fillColor={liquidColor}
+            tiltAngle={35}
+            font={font}
+          />
         </g>
       )}
-      <line
+      <GlassRodApparatus
         x1={funnelPorts.topRimCenter.x - 92}
         y1={funnelY - 46}
         x2={funnelPorts.topRimCenter.x - 22}
         y2={funnelY + 44}
-        stroke={colors.primary[500]}
-        strokeWidth={4.5}
-        strokeLinecap="round"
+        thickness={5}
       />
       <BeakerApparatus
         x={beakerPos.beakerX}
