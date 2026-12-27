@@ -17,6 +17,8 @@
   挂载 `AnimationPage.tsx`，顶栏使用系统通用导航/面包屑，由 `data/registries/*.ts` 声明式数据驱动。
 - **体系 B：高考高频解题母题与记忆强化矩阵页面 (`/gaokao-tool/:id`)**：
   挂载 `GaokaoToolPage.tsx`，新页面与重构页面统一使用 `GaokaoModelShell`（内置 `GaokaoToolHeader` 顶栏、三视角切换、`ThreePanel` 及底部 `AnimationControls` 插槽）与 `useGaokaoTimeline`（封装 `t = 0` 起播、切模型归零重播与 `isWorking` 首帧防闪烁），并由 `scripts/check-gaokao-controls.mjs` 机器强制检查过程动画播控完整性与左屏无冗余序号，具体调度见专属 Skill `new-gaokao-model`。
+- **体系 C：高考真题精析与苏格拉底教练页面 (`/gaokao-finale`)**：
+  挂载 `GaokaoFinalePage.tsx`，采用「左侧三维度题库索引（按省份 / 按年份 / 按知识点，湖北最高优先级置顶）+ 右侧单一垂直滚动工作区（模式 A：双向深度拆解 / 模式 B：苏格拉底教练）」的阅读与对话布局。该体系为长文结构化教学页面，**豁免 `AnimationSvgCanvas` 与 `GaokaoModelShell` 约束**；正文统一接入 `FINALE_FONT_SCALE_OPTIONS` 三档字号缩放变量（`.finale-reading-scope`，默认 ≥15–16px，禁用 `text-xs`），并可一键双向直达体系 A（`/animation/:id`）与体系 B（`/gaokao-tool/:id`）。
 
 ---
 

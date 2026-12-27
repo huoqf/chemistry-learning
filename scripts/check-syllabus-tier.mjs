@@ -21,11 +21,20 @@ import { join, relative } from 'node:path'
 const ROOT = process.cwd()
 const TARGET_DIRS = [join(ROOT, 'src')]
 const FILE_EXTENSIONS = new Set(['.ts', '.tsx'])
-/** 跳过测试目录，避免反向断言字面量误报 */
+/** 跳过测试目录与规则校验器自身，避免反向断言/黑名单词表字面量误报 */
 const SKIP_SEGMENTS = ['__tests__']
+const SKIP_FILES = new Set(['src/chemistry/gaokaoFinaleValidator.ts'])
 
 /** 规范允许的层级标签准确写法 */
-const ALLOWED_TAGS = new Set(['教材主线', '信息题素材', '超纲'])
+const ALLOWED_TAGS = new Set([
+  '教材主线',
+  '信息题素材',
+  '超纲',
+])
+
+/** 仅允许在 ExtensionBlock.tsx 中使用的固定隔离标题，防止其他文件滥用「拓展」标签 */
+const EXTENSION_BLOCK_FILE = 'src/features/gaokaoFinale/shared/ExtensionBlock.tsx'
+const EXTENSION_BLOCK_ONLY_TAG = '拓展/验证思路（不可直接写入大题步骤）'
 
 /** 命中即判违规的层级用词（历史同义写法 / 笼统写法 / 自造写法） */
 const FORBIDDEN_TIER_WORDS = [/拓展/, /给予/, /工业流程/]
@@ -101,6 +110,7 @@ function scanLines(relPath, rawText) {
     while ((m = TAG_REGEX.exec(rawLine)) !== null) {
       const tag = m[1]
       if (ALLOWED_TAGS.has(tag)) continue
+      if (relPath === EXTENSION_BLOCK_FILE && tag === EXTENSION_BLOCK_ONLY_TAG) continue
       if (!FORBIDDEN_TIER_WORDS.some((re) => re.test(tag))) continue
       tierViolations.push({ file: relPath, line: i + 1, tag, text: rawLine.trim() })
     }
@@ -164,6 +174,18 @@ function runSelfTests() {
       `自检失败：不应误伤合规样本 ${sample}`
     )
   }
+
+  // 验证 ExtensionBlock 固定隔离标签仅在指定文件放行，其他文件照常拦截
+  assert.equal(
+    scanLines(EXTENSION_BLOCK_FILE, `<div>【${EXTENSION_BLOCK_ONLY_TAG}】</div>`).tierViolations.length,
+    0,
+    '自检失败：ExtensionBlock.tsx 中的固定隔离标签应放行'
+  )
+  assert.equal(
+    scanLines('src/other-file.ts', `const x = '【${EXTENSION_BLOCK_ONLY_TAG}】'`).tierViolations.length,
+    1,
+    '自检失败：非 ExtensionBlock.tsx 文件使用拓展隔离标签应被拦截'
+  )
 }
 
 function walk(dir) {
@@ -187,6 +209,7 @@ for (const dir of TARGET_DIRS) {
   if (!statSync(dir).isDirectory()) continue
   for (const file of walk(dir)) {
     const relPath = relative(ROOT, file).replaceAll('\\', '/')
+    if (SKIP_FILES.has(relPath)) continue
     const res = scanLines(relPath, readFileSync(file, 'utf8'))
     tierViolations.push(...res.tierViolations)
     blacklistViolations.push(...res.blacklistViolations)

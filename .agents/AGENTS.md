@@ -19,6 +19,8 @@
 
 **主屏文字约束**：SVG 内只允许出现化学量数值标注（如 `c = 0.5 mol/L`）和坐标轴标签，禁止教学解释段落。`AnimationPage` 当前不消费 `CenterExtra`，多图表页面请在 `<Topic>Animation.tsx` 中用 HTML DOM `flex` 分区与 `AnimationSvgCanvas` 平级组合。
 
+> **体系 C 例外说明**：`/gaokao-finale`（高考真题精析与苏格拉底教练页）为长文拆解与对话式教练专题，采用左侧三维度索引 + 右侧单一滚动 DOM 工作区，支持 `FINALE_FONT_SCALE_OPTIONS` 三档字号缩放（禁用 `text-xs`），豁免 `AnimationSvgCanvas` 与 `GaokaoModelShell` 约束，详见 `docs/agent-rules/ui/08_THREE_PANEL_RULES.md` §1.1 与 `GAOKAO_CHEMISTRY_RULES.md` §七。
+
 ## 布局 preset 选择铁律（分屏是主流，按动画方向选）
 
 > 动画配合图表更能帮助学生理解化学过程，**splitV/splitH 是大多数页面的首选**。

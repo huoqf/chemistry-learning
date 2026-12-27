@@ -218,3 +218,28 @@
   stroke-dasharray: 6 6;
   animation: valenceFlowDash 1.1s linear infinite;
 }
+
+/* ─── 高考真题教练阅读区三档字号变量（标准 / 大字 / 特大） ─────────── */
+.finale-reading-scope {
+  --finale-body-size: 16px;
+  --finale-sub-size: 15px;
+  --finale-meta-size: 14px;
+}
+.finale-reading-scope[data-finale-font="standard"] {
+  --finale-body-size: 16px;
+  --finale-sub-size: 15px;
+  --finale-meta-size: 14px;
+}
+.finale-reading-scope[data-finale-font="large"] {
+  --finale-body-size: 18px;
+  --finale-sub-size: 17px;
+  --finale-meta-size: 15px;
+}
+.finale-reading-scope[data-finale-font="xlarge"] {
+  --finale-body-size: 20px;
+  --finale-sub-size: 18.5px;
+  --finale-meta-size: 16px;
+}
+.finale-reading-scope .katex {
+  font-size: 1.08em;
+}

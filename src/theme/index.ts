@@ -153,3 +153,7 @@ export type {
 // ─── 箭头几何 ─────────────────────────────────────────────────────────
 export { getArrowGeometry }                     from './chemistry/arrowStyle'
 export type { ArrowGeometry }                   from './chemistry/arrowStyle'
+
+// ─── 长文阅读排版令牌（高考真题教练） ───────────────────────────────────
+export { FINALE_FONT_SCALE_OPTIONS }            from './typography'
+export type { FinaleFontScale }                 from './typography'

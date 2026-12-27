@@ -5,6 +5,7 @@ import Layout from './app/Layout';
 const HomePage = lazy(() => import('./pages/HomePage'));
 const AnimationPage = lazy(() => import('./pages/AnimationPage'));
 const GaokaoToolPage = lazy(() => import('./pages/GaokaoToolPage'));
+const GaokaoFinalePage = lazy(() => import('./features/gaokaoFinale/GaokaoFinalePage'));
 
 function RouteFallback() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/animation/:id" element={<AnimationPage />} />
             <Route path="/gaokao-tool/:id" element={<GaokaoToolPage />} />
+            <Route path="/gaokao-finale" element={<GaokaoFinalePage />} />
           </Route>
         </Route>
       </Routes>

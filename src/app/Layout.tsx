@@ -20,6 +20,7 @@ export default function Layout() {
   const isHome = location.pathname === '/';
   const isGaokaoHome = isHome && location.search.includes('view=gaokao');
   const isTreeHome = isHome && !location.search.includes('view=gaokao');
+  const isFinalePage = location.pathname === '/gaokao-finale';
 
   // 从 URL 解析动画 ID（/animation/:id）
   const animMatch = location.pathname.match(/^\/animation\/(.+)$/);
@@ -62,6 +63,13 @@ export default function Layout() {
               <span className="text-neutral-700 font-semibold">{gaokaoModel.title}</span>
             </div>
           )}
+
+          {isFinalePage && (
+            <div className="flex items-center gap-2 text-sm text-neutral-400 font-medium">
+              <span className="text-neutral-300">/</span>
+              <span className="text-neutral-700 font-semibold">高考真题教练</span>
+            </div>
+          )}
         </div>
 
         <nav className="flex items-center gap-6">
@@ -84,6 +92,16 @@ export default function Layout() {
             }`}
           >
             高考提分母题
+          </Link>
+          <Link
+            to="/gaokao-finale"
+            className={`text-sm font-semibold py-4 px-1 border-b-2 transition-colors ${
+              isFinalePage
+                ? 'text-indigo-600 border-indigo-500'
+                : 'text-neutral-400 border-transparent hover:text-neutral-600 hover:border-neutral-300'
+            }`}
+          >
+            高考真题教练
           </Link>
         </nav>
       </header>

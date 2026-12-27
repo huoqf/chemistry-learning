@@ -63,3 +63,6 @@ scratch/
 .chk_*.mjs
 .chk_*.js
 .probe_report.txt
+
+# 本地原始高考真题原卷档案（体积较大，仅作离线提取溯源，不随 Git 提交）
+高考真题/
