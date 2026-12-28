@@ -57,12 +57,12 @@ export function DeconstructionView({
   const anchorBadge =
     problem.answerAnchorStatus === 'docx_verified'
       ? {
-          label: '原卷解析答案已核对',
+          label: '解析卷答案已核对',
           cls: 'border-emerald-300 bg-emerald-50 text-emerald-800',
         }
       : problem.answerAnchorStatus === 'docx_typo_fixed'
         ? {
-            label: '原卷答案已核对（已修正排版笔误）',
+            label: '解析卷答案已核对（含勘误）',
             cls: 'border-sky-300 bg-sky-50 text-sky-800',
           }
         : {
