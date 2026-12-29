@@ -35,7 +35,7 @@ export const problem2026GuangdongChem19: FinaleProblem = {
     '① 下列说法正确的有 _______。',
     'A. $0 \\sim t$ 内反应速率：Ⅰ $>$ Ⅱ $>$ Ⅲ    B. Z 的平衡转化率：Ⅰ $<$ Ⅱ $<$ Ⅲ',
     'C. 实验温度：Ⅱ $>$ Ⅳ    D. 平衡时 Z 的浓度：Ⅱ 和 Ⅳ 相等',
-    '② Ⅰ、Ⅱ 和 Ⅲ 的数据点分布在一条直线上，且 $(c_\\text{Ⅲ} - c_\\text{Ⅱ})/(c_\\text{Ⅱ} - c_\\text{Ⅰ}) = 1.2$，则 $y =$ _______。',
+    '② Ⅰ、Ⅱ 和 Ⅲ 的数据点分布在一条直线上，且 $(c_\\mathrm{III} - c_\\mathrm{II})/(c_\\mathrm{II} - c_\\mathrm{I}) = 1.2$，则 $y =$ _______。',
     '（4）$\\text{S}_2\\text{Cl}_2(\\text{l})$ 可用于橡胶的硫化。其在潮湿空气中水解生成 $\\text{SO}_2(\\text{g})$、$\\text{S}(\\text{s})$ 和 $\\text{HCl}(\\text{g})$，该水解反应的熵变 _______ $0$（填“$>$”“$=$”或“$<$”）。',
     '（5）某低共熔溶剂（D）可用于吸收 $\\text{HCl}(\\text{g})$，其吸收过程可表示为：',
     '$\\text{HCl}(\\text{g}) \\rightleftharpoons \\text{HCl}(\\text{sol})$',
@@ -115,10 +115,10 @@ export const problem2026GuangdongChem19: FinaleProblem = {
         firstAction: '只看 $\\text{H}_2\\text{S}$ 定反应 1 系数为 $\\frac{3}{2}$，只看 $\\text{SO}_4^{2-}$ 定反应 2 系数为 $-\\frac{1}{2}$',
       },
       {
-        signal: 'Ⅰ、Ⅱ、Ⅲ 在一条直线上，$(c_\\text{Ⅲ}-c_\\text{Ⅱ})/(c_\\text{Ⅱ}-c_\\text{Ⅰ})=1.2$',
+        signal: 'Ⅰ、Ⅱ、Ⅲ 在一条直线上，$(c_\\mathrm{III}-c_\\mathrm{II})/(c_\\mathrm{II}-c_\\mathrm{I})=1.2$',
         triggeredModel: '两点式直线斜率相等',
         hiddenTrap: '把 $y$ 直接算成 $1.2 \\times 2.0$，忘记加上纵坐标起点 $2.0$',
-        firstAction: '列 $\\frac{y - 2.0}{2.0 - 1.0} = \\frac{c_\\text{Ⅲ}-c_\\text{Ⅱ}}{c_\\text{Ⅱ}-c_\\text{Ⅰ}} = 1.2$ 解得 $y = 3.2$',
+        firstAction: '列 $\\frac{y - 2.0}{2.0 - 1.0} = \\frac{c_\\mathrm{III}-c_\\mathrm{II}}{c_\\mathrm{II}-c_\\mathrm{I}} = 1.2$ 解得 $y = 3.2$',
       },
       {
         signal: '$303\\,\\text{K}, 100\\,\\text{kPa} \\to 350\\,\\text{K}, 40\\,\\text{kPa}$',
@@ -146,7 +146,7 @@ export const problem2026GuangdongChem19: FinaleProblem = {
         title: '图 1 催化速率分析与直线斜率求 $y$',
         scorePoint: '速率与平衡图像',
         derivation:
-          '① 随 $c_0(\\text{HS}^-)$ 增大，速率 Ⅰ $<$ Ⅱ $<$ Ⅲ（A 错），Z 平衡转化率 Ⅰ $<$ Ⅱ $<$ Ⅲ（B 对）；Ⅱ 与 Ⅳ 初始浓度相同而 Ⅱ 速率更高，故温度 Ⅱ $>$ Ⅳ（C 对）。关于 D 项：原卷参考答案给出 **BCD**（将其归为催化剂 Z 的总反应口径），但需特别注意 Ⅱ 与 Ⅳ 的变量是**温度**而非催化剂，若严格仅针对题给单步可逆配位平衡，温度变化会改变平衡常数 $K$，平衡时 $c(\\text{Z})$ 并不必然相等，切忌把“催化剂不影响平衡”错误套用于变温对比。\n② 由斜率相等：$\\frac{y - 2.0}{2.0 - 1.0} = \\frac{c_\\text{Ⅲ} - c_\\text{Ⅱ}}{c_\\text{Ⅱ} - c_\\text{Ⅰ}} = 1.2$，解得 $y = \\mathbf{3.2}$。',
+          '① 随 $c_0(\\text{HS}^-)$ 增大，速率 Ⅰ $<$ Ⅱ $<$ Ⅲ（A 错），Z 平衡转化率 Ⅰ $<$ Ⅱ $<$ Ⅲ（B 对）；Ⅱ 与 Ⅳ 初始浓度相同而 Ⅱ 速率更高，故温度 Ⅱ $>$ Ⅳ（C 对）。关于 D 项：原卷参考答案给出 **BCD**（将其归为催化剂 Z 的总反应口径），但需特别注意 Ⅱ 与 Ⅳ 的变量是**温度**而非催化剂，若严格仅针对题给单步可逆配位平衡，温度变化会改变平衡常数 $K$，平衡时 $c(\\text{Z})$ 并不必然相等，切忌把“催化剂不影响平衡”错误套用于变温对比。\n② 由斜率相等：$\\frac{y - 2.0}{2.0 - 1.0} = \\frac{c_\\mathrm{III} - c_\\mathrm{II}}{c_\\mathrm{II} - c_\\mathrm{I}} = 1.2$，解得 $y = \\mathbf{3.2}$。',
       },
       {
         id: 's3',
@@ -204,7 +204,7 @@ export const problem2026GuangdongChem19: FinaleProblem = {
         diagnostics: {
           missed_condition: '反应 3 里 $\\text{SO}_4^{2-}$ 在左边，而反应 2 里 $\\text{SO}_4^{2-}$ 在右边，所以反应 2 必须取负号。',
           wrong_model: 'Ⅰ、Ⅱ、Ⅲ 三点共线意味着两段纵坐标增幅与横坐标增幅之比相等。',
-          tool_conversion_stuck: '先写 $(y-2.0)/(2.0-1.0) = (c_\\text{Ⅲ}-c_\\text{Ⅱ})/(c_\\text{Ⅱ}-c_\\text{Ⅰ}) = 1.2$。',
+          tool_conversion_stuck: '先写 $(y-2.0)/(2.0-1.0) = (c_\\mathrm{III}-c_\\mathrm{II})/(c_\\mathrm{II}-c_\\mathrm{I}) = 1.2$。',
           calculation_slip: '别漏掉把 2.0 加回去：$1.2 + 2.0$ 等于多少？',
         },
       },

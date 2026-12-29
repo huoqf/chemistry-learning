@@ -22,7 +22,7 @@ export const problem2026HubeiChem17: FinaleProblem = {
   difficulty: 5,
   textbookVersion: '2019 人教版（选择性必修三）',
   sourceDoc: '高考真题/2026/2026_化学_湖北_解析版.pdf',
-  sourcePages: '原卷第 10–11 页',
+  sourcePages: '原卷第 7 页 / 解析第 14–16 页',
   stem: [
     '化合物 E 是某类激酶抑制剂的合成中间体，其制备工艺路线 a 如下（见图 1）：',
     '回答下列问题：',
@@ -80,7 +80,7 @@ export const problem2026HubeiChem17: FinaleProblem = {
   ],
   answerAnchorStatus: 'docx_typo_fixed',
   answerAnchorNote:
-    '原 PDF 为第三方整理重排版（以省考试院官方评分细则为准），经独立结构验算修正三处排版笔误：①（2）B 分子式为 $\\text{C}_{10}\\text{H}_{13}\\text{NO}_3$，仅连有 $-\\text{COOCH}_3$ 的桥头季碳连接 4 个不同基团，故手性碳数为 **1**（原网络解析误写 2）；②（3）C 为环外**酮**而非“醛基”；③（6）原网络版答案图错画成不稳定烯醇，已按 $\\text{G} \\xrightleftharpoons[\\text{HCl}]{\\text{碱}} \\text{H} \\xrightarrow{\\text{强碱}} \\text{I}$ 氯醇—环氧化物可逆转化与分子式 $\\text{C}_9\\text{H}_{15}\\text{NO}_3$ 重绘正确结构图。',
+    '已切换至新版 17 页 2026 湖北卷解析版 PDF（高考直通车高清版，仍以省考试院官方评分细则为准）：新版已修正（2）手性碳数为 **1**、（3）C 为环外**酮**羰基以及（6）题干 I 的桥头 **$-\\text{COOH}$** 结构（已同步重绘更新 `q17-struct-i.png`）。但新版解析在（6）答案图中仍将 H 误画为双环甲酯（分子式不符且双环 C–C 键无法与 $\\text{HCl}$ 可逆开环回到氯醇 G），经独立结构验算仍以环氧化物 H（$\\text{C}_9\\text{H}_{15}\\text{NO}_3$）及勘误重绘图 `q17-ans-h-fixed.png` 为准。',
   deconstruction: {
     onion: {
       baseModels: [

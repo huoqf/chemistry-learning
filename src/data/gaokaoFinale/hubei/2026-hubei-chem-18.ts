@@ -22,7 +22,7 @@ export const problem2026HubeiChem18: FinaleProblem = {
   difficulty: 4,
   textbookVersion: '2019 人教版（必修一/选择性必修三）',
   sourceDoc: '高考真题/2026/2026_化学_湖北_解析版.pdf',
-  sourcePages: '原卷第 12–13 页',
+  sourcePages: '原卷第 8 页 / 解析第 16 页',
   stem: [
     '金属氯化物与三氟甲磺酸（$\\text{CF}_3\\text{SO}_3\\text{H}$，$M_\\text{r} = 150$）的反应常用于制备无水金属三氟甲磺酸盐。某同学在实验室中按照如下流程制备无水 $\\text{Mg(CF}_3\\text{SO}_3)_2$，$M_\\text{r} = 322$。已知 $\\text{CF}_3\\text{SO}_3\\text{H}$ 是一种超强酸，沸点 $162\\,^\\circ\\text{C}$，易溶于水、乙醚（沸点 $35\\,^\\circ\\text{C}$）和氯仿（沸点 $62\\,^\\circ\\text{C}$）。',
     '回答下列问题：',
@@ -46,15 +46,15 @@ export const problem2026HubeiChem18: FinaleProblem = {
   ],
   officialAnswer: [
     '（1）恒压滴液漏斗',
-    '（2）导管口有气泡匀速冒出；$\\text{AgCl}$',
+    '（2）气泡增多（或气泡逸出速率加快）；$\\text{AgCl}$',
     '（3）$\\text{MgCl}_2 + 2\\text{CF}_3\\text{SO}_3\\text{H} \\xlongequal{60\\,^\\circ\\text{C}} \\text{Mg(CF}_3\\text{SO}_3)_2 + 2\\text{HCl}\\uparrow$',
     '（4）缓慢分批加入乙醚（或冰水浴冷却三颈烧瓶、边搅拌边缓慢滴加乙醚，任写一条）',
-    '（5）升高温度，增大杂质 $(\\text{CH}_3\\text{CH}_2)_2\\overset{+}{\\text{O}}\\text{H}\\cdot\\text{CF}_3\\text{SO}_3^-$ 在氯仿中的溶解度，使其充分溶解除去',
+    '（5）使杂质 $(\\text{CH}_3\\text{CH}_2)_2\\overset{+}{\\text{O}}\\text{H}\\cdot\\text{CF}_3\\text{SO}_3^-$ 分解，挥发除去乙醚（沸点 $35\\,^\\circ\\text{C}$），并使 $\\text{CF}_3\\text{SO}_3\\text{H}$ 溶解在氯仿（沸点 $62\\,^\\circ\\text{C}$）中',
     '（6）$90.1$',
   ].join('\n'),
   answerAnchorStatus: 'docx_verified',
   answerAnchorNote:
-    '已对照 2026 湖北卷解析版 PDF（第三方整理重排版，以省考试院官方评分细则为准）逐字核对参考答案。（2）原卷答案写“导管口有气泡匀速冒出”（教学辨析：反应生成 $\\text{HCl}$ 气体期间总气流增大，实际观察气泡逸出速率会加快）；（6）$\\text{MgCl}_2$ 为 $0.02\\,\\text{mol}$ 限量反应物，理论质量 $0.02\\times 322=6.44\\,\\text{g}$，$5.8/6.44\\times 100\\%\\approx 90.1\\%$。',
+    '已切换至新版 17 页 2026 湖北卷解析版 PDF（高考直通车高清版，仍以省考试院官方评分细则为准），并修正原旧版排版中的两处答案偏差：①（2）由“匀速冒出”改为“气泡增多（或有气泡产生/逸出速率加快）”，与反应生成 $\\text{HCl}$ 气体总量增大一致；②（5）煮沸（氯仿沸点 $62\\,^\\circ\\text{C}$）目的为使离子型杂质 $(\\text{CH}_3\\text{CH}_2)_2\\overset{+}{\\text{O}}\\text{H}\\cdot\\text{CF}_3\\text{SO}_3^-$ 分解为乙醚与 $\\text{CF}_3\\text{SO}_3\\text{H}$，挥发除去乙醚（沸点 $35\\,^\\circ\\text{C}$），并使 $\\text{CF}_3\\text{SO}_3\\text{H}$ 溶解在氯仿中。（6）$\\text{MgCl}_2$ 为 $0.02\\,\\text{mol}$ 限量反应物，理论质量 $0.02\\times 322=6.44\\,\\text{g}$，$5.8/6.44\\times 100\\%\\approx 90.1\\%$。',
   deconstruction: {
     onion: {
       baseModels: [
@@ -81,7 +81,7 @@ export const problem2026HubeiChem18: FinaleProblem = {
         },
       ],
       stitchingPoints: [
-        '将“乙醚与 $\\text{CF}_3\\text{SO}_3\\text{H}$ 混合剧烈放热”与“离子型杂质需在热氯仿中充分溶解过滤”串联到第（4）（5）问的控温与重结晶/洗涤除杂操作中。',
+        '将“乙醚与 $\\text{CF}_3\\text{SO}_3\\text{H}$ 混合剧烈放热”与“利用乙醚（$35\\,^\\circ\\text{C}$）、氯仿（$62\\,^\\circ\\text{C}$）、$\\text{CF}_3\\text{SO}_3\\text{H}$（$162\\,^\\circ\\text{C}$）沸点与溶解性差异煮沸分解除杂”串联到第（4）（5）问的控温与提纯操作中。',
         '用反应前设定的“每秒 2 个气泡”做基线参照，考查学生对装置 B 中气泡现象与装置 C 中 $\\text{Cl}^-$ 检验的判断。',
       ],
       disguises: [
@@ -109,6 +109,12 @@ export const problem2026HubeiChem18: FinaleProblem = {
         firstAction: '写出具体可执行动作：冰水浴冷却、边搅拌边缓慢滴加（或分批少量加入）',
       },
       {
+        signal: '乙醚沸点 $35\\,^\\circ\\text{C}$、氯仿沸点 $62\\,^\\circ\\text{C}$、$\\text{CF}_3\\text{SO}_3\\text{H}$ 沸点 $162\\,^\\circ\\text{C}$ 且易溶于氯仿，加氯仿煮沸除去 $(\\text{CH}_3\\text{CH}_2)_2\\overset{+}{\\text{O}}\\text{H}\\cdot\\text{CF}_3\\text{SO}_3^-$',
+        triggeredModel: '利用沸点与溶解度差异分解挥发除杂',
+        hiddenTrap: '仅泛答“增大杂质溶解度”，忽略煮沸（$62\\,^\\circ\\text{C}$）促使杂质分解并蒸出乙醚（$35\\,^\\circ\\text{C}$）',
+        firstAction: '按“升温分解杂质 → 挥发除去乙醚 → $\\text{CF}_3\\text{SO}_3\\text{H}$ 溶于氯仿过滤除去”三步作答',
+      },
+      {
         signal: '$\text{MgCl}_2$ $0.02\\,\\text{mol}$，$\text{CF}_3\\text{SO}_3\\text{H}$ $0.113\\,\\text{mol}$',
         triggeredModel: '过量判断与理论产率计算',
         hiddenTrap: '误把 $0.113\\,\\text{mol}$ 酸除以 2 作为理论产物物质的量',
@@ -121,17 +127,17 @@ export const problem2026HubeiChem18: FinaleProblem = {
         title: '仪器识别与实验现象、方程式',
         scorePoint: '实验基础与反应原理',
         derivation:
-          '仪器 a 带平衡压强支管，名称为**恒压滴液漏斗**。\n反应前通 $\\text{N}_2$ 流速稳定在每秒 2 个气泡；参考答案写装置 B 中“**导管口有气泡匀速冒出**”（教学辨析：反应同时生成 $\\text{HCl}$ 气体，总气流量增加，实际气泡逸出速率也会相应加快）。$\\text{HCl}$ 被装置 C 蒸馏水吸收电离出 $\\text{Cl}^-$，遇 $\\text{HNO}_3$ 酸化的 $\\text{AgNO}_3$ 溶液产生白色 **$\\text{AgCl}$** 沉淀。\n装置 A 发生复分解反应：\n$$\\text{MgCl}_2 + 2\\text{CF}_3\\text{SO}_3\\text{H} \\xlongequal{60\\,^\\circ\\text{C}} \\text{Mg(CF}_3\\text{SO}_3)_2 + 2\\text{HCl}\\uparrow$$',
+          '仪器 a 带平衡压强支管，名称为**恒压滴液漏斗**。\n反应前通 $\\text{N}_2$ 流速稳定在每秒 2 个气泡；反应开始后生成 $\\text{HCl}$ 气体，总气流量增加，因此装置 B 中**气泡增多（或气泡逸出速率加快）**。$\\text{HCl}$ 被装置 C 蒸馏水吸收电离出 $\\text{Cl}^-$，遇 $\\text{HNO}_3$ 酸化的 $\\text{AgNO}_3$ 溶液产生白色 **$\\text{AgCl}$** 沉淀。\n装置 A 发生复分解反应：\n$$\\text{MgCl}_2 + 2\\text{CF}_3\\text{SO}_3\\text{H} \\xlongequal{60\\,^\\circ\\text{C}} \\text{Mg(CF}_3\\text{SO}_3)_2 + 2\\text{HCl}\\uparrow$$',
       },
       {
         id: 's2',
-        title: '防局部过热与氯仿煮沸除杂机理',
+        title: '防局部过热与氯仿煮沸分解除杂机理',
         scorePoint: '实验条件控制与提纯',
         isDecisiveMove: true,
         motivation:
-          '提纯粗产物时采用“加氯仿 → 煮沸 → 过滤”除去杂质，核心思路是利用温度差异：提高温度增大杂质在氯仿中的溶解度，使其进入滤液并随过滤除去，而难溶的无水目标盐留在滤渣中。',
+          '题干特意给出了乙醚（$35\\,^\\circ\\text{C}$）、氯仿（$62\\,^\\circ\\text{C}$）和 $\\text{CF}_3\\text{SO}_3\\text{H}$（$162\\,^\\circ\\text{C}$）三个沸点及溶解性。煮沸氯仿时温度达 $62\\,^\\circ\\text{C}$，恰好能使杂质分解为乙醚与 $\\text{CF}_3\\text{SO}_3\\text{H}$：低沸点乙醚直接挥发逸出，而高沸点且易溶于氯仿的 $\\text{CF}_3\\text{SO}_3\\text{H}$ 留在滤液中被过滤除去。',
         derivation:
-          '防局部过热措施：冰水浴冷却三颈烧瓶、边搅拌边缓慢滴加乙醚或分批少量加入（任答一条）。\n氯仿煮沸目的：**升高温度，增大杂质 $(\\text{CH}_3\\text{CH}_2)_2\\overset{+}{\\text{O}}\\text{H}\\cdot\\text{CF}_3\\text{SO}_3^-$ 在氯仿中的溶解度，使其充分溶解除去**。',
+          '防局部过热措施：冰水浴冷却三颈烧瓶、边搅拌边缓慢滴加乙醚或分批少量加入（任答一条）。\n氯仿煮沸目的：**使杂质 $(\\text{CH}_3\\text{CH}_2)_2\\overset{+}{\\text{O}}\\text{H}\\cdot\\text{CF}_3\\text{SO}_3^-$ 分解，挥发除去乙醚（沸点 $35\\,^\\circ\\text{C}$），并使 $\\text{CF}_3\\text{SO}_3\\text{H}$ 溶解在氯仿（沸点 $62\\,^\\circ\\text{C}$）中**。',
       },
       {
         id: 's3',
@@ -155,7 +161,7 @@ export const problem2026HubeiChem18: FinaleProblem = {
       {
         level: 3,
         stage: '临界与细节防坑',
-        prompt: '做第（5）问“氯仿煮沸除杂”时，紧扣“过滤”的前提：目标产品不溶、杂质须溶解，升高温度对杂质溶解度有何作用？',
+        prompt: '做第（5）问“氯仿煮沸除杂”时，对比乙醚（$35\\,^\\circ\\text{C}$）、氯仿（$62\\,^\\circ\\text{C}$）和 $\\text{CF}_3\\text{SO}_3\\text{H}$（$162\\,^\\circ\\text{C}$）三个沸点：杂质分解后谁挥发了、谁留在氯仿里？',
       },
       {
         level: 4,
@@ -194,13 +200,13 @@ export const problem2026HubeiChem18: FinaleProblem = {
         id: 'c2',
         title: '防局部过热与煮沸除杂',
         prompt: '乙醚与超强酸混合剧烈放热，加乙醚时可采取什么措施防过热？用氯仿煮沸除去粗产物中杂质的主要目的是什么？',
-        expectedKeywords: ['冰水浴', '缓慢', '溶解度', '充分溶解'],
-        successFeedback: '思路清晰！物理控温和升温增溶提纯都抓到了核心。',
+        expectedKeywords: ['冰水浴', '缓慢', '分解', '乙醚', '氯仿'],
+        successFeedback: '思路清晰！物理控温以及煮沸分解、挥发除乙醚、氯仿溶酸都被你抓住了。',
         diagnostics: {
-          missed_condition: '别忘了题干里给的沸点数据：乙醚只有 $35\\,^\\circ\\text{C}$，氯仿是 $62\\,^\\circ\\text{C}$。',
-          wrong_model: '过滤除杂的前提是目标产品难溶、杂质能进入滤液。',
-          tool_conversion_stuck: '从“降温散热 + 减少单位时间放热”答防过热，从“升高温度对溶解度的影响”答煮沸。',
-          calculation_slip: '答出一条具体可执行的降温或慢加措施就得分。',
+          missed_condition: '回看题干沸点数据：乙醚只有 $35\\,^\\circ\\text{C}$，氯仿是 $62\\,^\\circ\\text{C}$，$\\text{CF}_3\\text{SO}_3\\text{H}$ 易溶于氯仿。',
+          wrong_model: '加热煮沸不只是增加溶解，更重要的是让离子型杂质分解成乙醚与 $\\text{CF}_3\\text{SO}_3\\text{H}$。',
+          tool_conversion_stuck: '从“降温散热 + 减少单位时间放热”答防过热，从“分解杂质 + 挥发乙醚 + 氯仿溶解酸”答煮沸。',
+          calculation_slip: '答出一条具体可执行的降温或慢加措施即可，煮沸则要说全乙醚和氯仿两个去向。',
         },
       },
       {
@@ -218,8 +224,8 @@ export const problem2026HubeiChem18: FinaleProblem = {
       },
     ],
     closingSummary: [
-      '带基线流速（每秒 2 个气泡）的实验题，观察新反应现象一定要答出“速率加快”的对比变化。',
-      '遇剧烈放热混合步骤，标准答案永远落在“冰水浴冷却、边搅拌边缓慢滴加、分批加入”这三招里。',
+      '带基线流速（每秒 2 个气泡）的实验题，观察新反应现象一定要答出“气泡增多（逸出速率加快）”的对比变化。',
+      '遇剧烈放热混合步骤，标准答案落在“冰水浴冷却、边搅拌边缓慢滴加、分批加入”；煮沸除杂则要紧扣沸点数据看清“分解、挥发除乙醚、氯仿溶酸”。',
       '产率计算第一步永远先判谁过量，第二步核对题目要求的小数位数。',
     ],
     variantQuestion:

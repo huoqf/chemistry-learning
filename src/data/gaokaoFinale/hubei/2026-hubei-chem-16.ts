@@ -22,7 +22,7 @@ export const problem2026HubeiChem16: FinaleProblem = {
   difficulty: 4,
   textbookVersion: '2019 人教版（必修一/选择性必修一/二）',
   sourceDoc: '高考真题/2026/2026_化学_湖北_解析版.pdf',
-  sourcePages: '原卷第 9–10 页',
+  sourcePages: '原卷第 6 页 / 解析第 13–14 页',
   stem: [
     '赤铁矿主要成分为 $\\text{Fe}_2\\text{O}_3$（含少量 $\\text{Si}$、$\\text{Al}$、$\\text{Mg}$ 等元素的氧化物），结构致密，在酸液中溶解缓慢。某研究小组以赤铁矿为原料制备电池级磷酸铁（$\\text{FePO}_4$）的低碳新工艺流程如下：',
     '已知：$25\\,^\\circ\\text{C}$ 时，$\\text{H}_3\\text{PO}_4$ 的电离常数 $K_{\\text{a1}} = 6.92 \\times 10^{-3}$；$K_{\\text{sp}}[\\text{Fe(OH)}_3] = 2.80 \\times 10^{-39}$。',
@@ -46,12 +46,12 @@ export const problem2026HubeiChem16: FinaleProblem = {
     '（2）$\\text{Fe}^{2+}$ 半径大于 $\\text{Fe}^{3+}$，引起晶格畸变，产生微裂纹，增大反应接触面积，加快酸浸速率',
     '（3）提供 $\\text{H}^+$ 溶解矿石；$\\text{Cl}^-$ 与 $\\text{Fe}^{3+}$ 配位生成 $[\\text{FeCl}_4]^-$，防止 $\\text{Fe}^{3+}$ 水解（或抑制 $\\text{H}_3\\text{PO}_4$ 电离）',
     '（4）$2\\text{Fe}^{2+} + \\text{H}_2\\text{O}_2 + 2\\text{H}^+ + 8\\text{Cl}^- = 2[\\text{FeCl}_4]^- + 2\\text{H}_2\\text{O}$',
-    '（5）$2.80 \\times 10^{-3}$；$\\text{NH}_4\\text{Cl}$、$\\text{H}_3\\text{PO}_4$（或 $\\text{NH}_4\\text{H}_2\\text{PO}_4$）',
+    '（5）$2.80 \\times 10^{-3}$；$\\text{NH}_4\\text{Cl}$、$\\text{MgCl}_2$、$\\text{AlCl}_3$',
     '（6）$\\text{Fe}_2\\text{O}_3$',
   ].join('\n'),
   answerAnchorStatus: 'docx_verified',
   answerAnchorNote:
-    '已对照 2026 湖北卷解析版 PDF（第三方整理重排版，以省考试院官方评分细则为准）核验全部小问答案：（4）左右原子（2 Fe、2 O、10 H、8 Cl）与电荷（+4+2-8 = -2）守恒；（5）pH=2.00 时 $c(\\text{OH}^-) = 10^{-12}\\,\\text{mol}\\cdot\\text{L}^{-1}$，$c(\\text{Fe}^{3+}) \\le 2.80\\times 10^{-39}/(10^{-12})^3 = 2.80\\times 10^{-3}\\,\\text{mol}\\cdot\\text{L}^{-1}$。',
+    '已对照新版 17 页 2026 湖北卷解析版 PDF（高考直通车高清原卷与解析版，仍以省考试院官方评分细则为准）核验全部小问答案：（4）左右原子（2 Fe、2 O、10 H、8 Cl）与电荷（+4+2-8 = -2）守恒；（5）pH=2.00 时 $c(\\text{OH}^-) = 10^{-12}\\,\\text{mol}\\cdot\\text{L}^{-1}$，$c(\\text{Fe}^{3+}) \\le 2.80\\times 10^{-39}/(10^{-12})^3 = 2.80\\times 10^{-3}\\,\\text{mol}\\cdot\\text{L}^{-1}$，且赤铁矿含少量 Al、Mg 氧化物酸浸溶出，pH=2.00 时不沉淀而留在滤液中（官方答案列 $\\text{NH}_4\\text{Cl}$、$\\text{MgCl}_2$、$\\text{AlCl}_3$；因投料 $n(\\text{H}_3\\text{PO}_4):n(\\text{Fe})=1.05:1$ 且 $K_{\\text{a1}}=6.92\\times 10^{-3}$，微量过量磷酸在 $\\text{pH}=2.00$ 下主要以 $\\text{H}_3\\text{PO}_4$ 与 $\\text{NH}_4\\text{H}_2\\text{PO}_4$ 混合形态存在）。',
   deconstruction: {
     onion: {
       baseModels: [
@@ -142,9 +142,9 @@ export const problem2026HubeiChem16: FinaleProblem = {
         scorePoint: '溶度积计算 + 过量试剂分析',
         isDecisiveMove: true,
         motivation:
-          '算完 $c(\\text{Fe}^{3+})$ 后很容易直接结束，但滤液成分必须回到流程原料里“清点残兵”：加入的 $\\text{HCl}$ 与氨水生成 $\\text{NH}_4\\text{Cl}$，而“酸浸”时特意标注了 $n(\\text{H}_3\\text{PO}_4):n(\\text{Fe})=1.05:1$（磷略过量），所以滤液里必然还留有过量的 $\\text{H}_3\\text{PO}_4$（或 $\\text{NH}_4\\text{H}_2\\text{PO}_4$）。',
+          '算完 $c(\\text{Fe}^{3+})$ 后很容易直接结束，但滤液成分必须回到流程原料里“清点残兵”：矿石中少量 $\\text{Al}$、$\\text{Mg}$ 氧化物酸浸溶出且在 $\\text{pH}=2.00$ 时不沉淀，加入的 $\\text{HCl}$ 与氨水生成 $\\text{NH}_4\\text{Cl}$，故滤液主要成分为 $\\text{NH}_4\\text{Cl}$、$\\text{MgCl}_2$、$\\text{AlCl}_3$（微量过量磷酸在 $\\text{pH}=2.00$、$K_{\\text{a1}}=6.92\\times 10^{-3}$ 下主要呈 $\\text{H}_3\\text{PO}_4$ 与 $\\text{NH}_4\\text{H}_2\\text{PO}_4$ 混合形态）。',
         derivation:
-          '$\\text{pH} = 2.00$ 时，$c(\\text{OH}^-) = 10^{-12}\\,\\text{mol}\\cdot\\text{L}^{-1}$，故：\n$$c(\\text{Fe}^{3+}) \\le \\frac{K_{\\text{sp}}[\\text{Fe(OH)}_3]}{c^3(\\text{OH}^-)} = \\frac{2.80 \\times 10^{-39}}{(10^{-12})^3} = 2.80 \\times 10^{-3}\\,\\text{mol}\\cdot\\text{L}^{-1}$$\n沉淀后滤液中主要含 $\\text{NH}_4\\text{Cl}$ 与过量的 $\\text{H}_3\\text{PO}_4$（或 $\\text{NH}_4\\text{H}_2\\text{PO}_4$）。',
+          '$\\text{pH} = 2.00$ 时，$c(\\text{OH}^-) = 10^{-12}\\,\\text{mol}\\cdot\\text{L}^{-1}$，故：\n$$c(\\text{Fe}^{3+}) \\le \\frac{K_{\\text{sp}}[\\text{Fe(OH)}_3]}{c^3(\\text{OH}^-)} = \\frac{2.80 \\times 10^{-39}}{(10^{-12})^3} = 2.80 \\times 10^{-3}\\,\\text{mol}\\cdot\\text{L}^{-1}$$\n沉淀后滤液中的主要成分为 $\\text{NH}_4\\text{Cl}$、$\\text{MgCl}_2$、$\\text{AlCl}_3$（因投料 $n(\\text{H}_3\\text{PO}_4):n(\\text{Fe})=1.05:1$，微量过量磷酸在 $\\text{pH}=2.00$ 下主要以 $\\text{H}_3\\text{PO}_4$ 和 $\\text{NH}_4\\text{H}_2\\text{PO}_4$ 混合形态存在）。',
       },
       {
         id: 's4',
@@ -168,7 +168,7 @@ export const problem2026HubeiChem16: FinaleProblem = {
       {
         level: 3,
         stage: '临界与细节防坑',
-        prompt: '分析（5）滤液成分时，回头看看第（3）问的投料比 $n(\\text{H}_3\\text{PO}_4):n(\\text{Fe}) = 1.05:1$——谁过量了？氨水与盐酸又生成了什么盐？',
+        prompt: '分析（5）滤液主要成分时，回头排查原料：赤铁矿里的少量 $\\text{Al}$、$\\text{Mg}$ 氧化物酸浸后在 $\\text{pH}=2.00$ 时会沉淀吗？氨水与盐酸又生成什么盐？',
       },
       {
         level: 4,
@@ -218,21 +218,21 @@ export const problem2026HubeiChem16: FinaleProblem = {
       },
       {
         id: 'c3',
-        title: '算 $c(\\text{Fe}^{3+})$ 上限与锁定煅烧杂质',
-        prompt: '$\\text{pH}=2.00$ 时，最大 $c(\\text{Fe}^{3+})$ 是多少？$\text{Fe(OH)}_3$ 与 $\\text{FeO(OH)}$ 煅烧后变成什么杂质？',
-        expectedKeywords: ['2.80', '10-3', 'Fe2O3'],
-        successFeedback: '全部通关！计算和产物推断都稳准狠。',
+        title: '算 $c(\\text{Fe}^{3+})$ 上限、滤液成分与煅烧杂质',
+        prompt: '$\\text{pH}=2.00$ 时最大 $c(\\text{Fe}^{3+})$ 是多少？此时滤液主要含哪三种氯化物？$\\text{Fe(OH)}_3$ 与 $\\text{FeO(OH)}$ 煅烧后变成什么杂质？',
+        expectedKeywords: ['2.80', '10-3', 'NH4Cl', 'MgCl2', 'AlCl3', 'Fe2O3'],
+        successFeedback: '全部通关！计算、滤液清点和产物推断都稳准狠。',
         diagnostics: {
-          missed_condition: '先确认 $\\text{pH}=2.00$ 对应的是 $c(\\text{H}^+)=10^{-2}$，不是 $c(\\text{OH}^-)$。',
+          missed_condition: '回看题干：矿石含少量 Al、Mg 氧化物且 $\\text{pH}=2.00$ 时不沉淀，与 $\\text{NH}_4\\text{Cl}$ 一并留在滤液中。',
           wrong_model: '650 ℃ 煅烧时铁的氢氧化物会完全脱水分解为 +3 价氧化物，而不是保留羟基。',
-          tool_conversion_stuck: '把 $c(\\text{OH}^-)=10^{-12}$ 代入 $K_{\\text{sp}}=c(\\text{Fe}^{3+})\\cdot c^3(\\text{OH}^-)$ 反解即可。',
+          tool_conversion_stuck: '把 $c(\\text{OH}^-)=10^{-12}$ 代入 $K_{\\text{sp}}=c(\\text{Fe}^{3+})\\cdot c^3(\\text{OH}^-)$ 反解，滤液写齐三种氯化物。',
           calculation_slip: '检查指数运算：$-39 - 3\\times(-12) = -3$，所以数量级是 $10^{-3}$。',
         },
       },
     ],
     closingSummary: [
       '从后续产物 $[\\text{FeCl}_4]^-$ 倒推，能迅速抓全盐酸“供 $\\text{H}^+$ 溶矿 + 供 $\\text{Cl}^-$ 配位防沉”的双重角色。',
-      '沉淀后清点滤液成分一定要回看投料比，略微过量的 $\\text{H}_3\\text{PO}_4$ 绝不能漏写。',
+      '沉淀后清点滤液成分一定要回看原料与杂质：$\\text{Al}$、$\\text{Mg}$ 离子在 $\\text{pH}=2.00$ 时未沉淀，主要溶质为 $\\text{NH}_4\\text{Cl}$、$\\text{MgCl}_2$、$\\text{AlCl}_3$。',
       '判断煅烧杂质时先看元素比偏差，再把 +3 价铁的氢氧化物统一脱水转化为 $\\text{Fe}_2\\text{O}_3$。',
     ],
     variantQuestion:

@@ -22,7 +22,7 @@ export const problem2026HubeiChem19: FinaleProblem = {
   difficulty: 4,
   textbookVersion: '2019 人教版（选择性必修一）',
   sourceDoc: '高考真题/2026/2026_化学_湖北_解析版.pdf',
-  sourcePages: '原卷第 13–14 页',
+  sourcePages: '原卷第 8–9 页 / 解析第 16–17 页',
   stem: [
     '将 $\\text{NH}_3$ 与废弃的太阳能面板 $\\text{Si}$ 材料进行球磨反应，制备高纯度 $\\text{H}_2$，反应如下：',
     '反应Ⅰ：$4\\text{NH}_3(\\text{g}) + 3\\text{Si}(\\text{s}) = 6\\text{H}_2(\\text{g}) + \\text{Si}_3\\text{N}_4(\\text{s}) \\quad \\Delta H_1$',
@@ -52,14 +52,14 @@ export const problem2026HubeiChem19: FinaleProblem = {
   ],
   officialAnswer: [
     '（1）$-559.6$；熵增',
-    '（2）① 转速更快，硅粉研磨更细、接触面积更大，反应速率更快，相同总转数下 $\\text{H}_2$ 产量更高',
+    '（2）① 缩短反应时间，且能提高 $\\text{H}_2$ 的产量（转速更快，硅粉研磨更细、接触面积更大）',
     '② $\\frac{2}{V}$；$\\frac{(24/V)^6}{(4/V)^4}$',
     '（3）降低；球磨的机械作用力使硅单质内部部分 $\\text{Si}-\\text{Si}$ 共价键断裂（提高反应物能量、形成活性表面），减少反应断键所需能量，活化能降低',
     '（4）反应Ⅰ的气体产物只有 $\\text{H}_2$ 一种，无需气体分离即可直接得到高纯 $\\text{H}_2$（且可副产 $\\text{Si}_3\\text{N}_4$）',
   ].join('\n'),
   answerAnchorStatus: 'docx_verified',
   answerAnchorNote:
-    '已对照 2026 湖北卷解析版 PDF（第三方整理重排版，以省考试院官方评分细则为准）逐字核对参考答案：（1）$\\Delta H_1 = 2\\times(+92.0) + (-743.6) = -559.6\\,\\text{kJ}\\cdot\\text{mol}^{-1}$；（2）② 反应 $\\text{NH}_3$ 为 $16\\,\\text{mmol}$，生成 $\\text{H}_2$ 为 $24\\,\\text{mmol}$、剩余 $\\text{NH}_3$ 为 $4\\,\\text{mmol}$，速率 $24/(12V)=2/V$，浓度商排除固体 $\\text{Si}$ 与 $\\text{Si}_3\\text{N}_4$。',
+    '已对照新版 17 页 2026 湖北卷解析版 PDF（高考直通车高清原卷与解析版，仍以省考试院官方评分细则为准）逐字核对参考答案：（1）$\\Delta H_1 = 2\\times(+92.0) + (-743.6) = -559.6\\,\\text{kJ}\\cdot\\text{mol}^{-1}$；（2）① 对齐新版精炼采分点“缩短反应时间，且能提高 $\\text{H}_2$ 的产量”；② 反应 $\\text{NH}_3$ 为 $16\\,\\text{mmol}$，生成 $\\text{H}_2$ 为 $24\\,\\text{mmol}$、剩余 $\\text{NH}_3$ 为 $4\\,\\text{mmol}$，速率 $24/(12V)=2/V$，浓度商排除固体 $\\text{Si}$ 与 $\\text{Si}_3\\text{N}_4$。',
   deconstruction: {
     onion: {
       baseModels: [
@@ -194,7 +194,7 @@ export const problem2026HubeiChem19: FinaleProblem = {
         diagnostics: {
           missed_condition: '先标出物质聚集状态：$\\text{Si}$ 和 $\\text{Si}_3\\text{N}_4$ 都是固体，判断熵变只看气体分子数。',
           wrong_model: '气体分子总数从 4 变成 6，混乱度增大，属于熵增。',
-          tool_conversion_stuck: '反应Ⅱ有 $1\\,\\text{N}_2$ 在右边，反应Ⅲ有 $2\\,\\text{N}_2$ 在左边，所以要 $2\\times\\text{Ⅱ}+\\text{Ⅲ}$。',
+          tool_conversion_stuck: '反应Ⅱ有 $1\\,\\text{N}_2$ 在右边，反应Ⅲ有 $2\\,\\text{N}_2$ 在左边，所以要 $2\\times\\mathrm{II}+\\mathrm{III}$。',
           calculation_slip: '再核对一下算术：$2 \\times 92.0 = 184.0$，加上 $-743.6$ 等于多少？',
         },
       },

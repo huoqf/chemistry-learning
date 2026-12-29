@@ -73,14 +73,17 @@ beforeAll(async () => {
 })
 
 describe('gaokaoFinale 化学红线校验器与题库契约', () => {
-  it('已录入的 2026/2025 湖北卷、2026 广东卷与 2026 湖南卷压轴大题全部通过 2019 新课标红线校验（0 errors）', () => {
-    expect(FINALE_PROBLEMS.length).toBeGreaterThanOrEqual(16)
+  it('已录入的 2026/2025/2024/2023 湖北卷、2026/2025 广东卷与 2026 湖南卷压轴大题全部通过 2019 新课标红线校验（0 errors）', () => {
+    expect(FINALE_PROBLEMS.length).toBeGreaterThanOrEqual(28)
     expect(DOC_ARCHIVE_CATALOG.length).toBe(16)
     expect(DOC_ARCHIVE_CATALOG[0].province).toBe('hubei')
     expect(DOC_ARCHIVE_CATALOG[0].year).toBe(2026)
 
     const hubei2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2026).map((p) => p.id)
+    const hubei2024Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2024).map((p) => p.id)
+    const hubei2023Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2023).map((p) => p.id)
     const gd2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'guangdong' && p.year === 2026).map((p) => p.id)
+    const gd2025Ids = FINALE_PROBLEMS.filter((p) => p.province === 'guangdong' && p.year === 2025).map((p) => p.id)
     const hunan2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hunan' && p.year === 2026).map((p) => p.id)
     expect(hubei2026Ids).toEqual([
       '2026-hubei-chem-16',
@@ -88,11 +91,29 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
       '2026-hubei-chem-18',
       '2026-hubei-chem-19',
     ])
+    expect(hubei2024Ids).toEqual([
+      '2024-hubei-chem-16',
+      '2024-hubei-chem-17',
+      '2024-hubei-chem-18',
+      '2024-hubei-chem-19',
+    ])
+    expect(hubei2023Ids).toEqual([
+      '2023-hubei-chem-16',
+      '2023-hubei-chem-17',
+      '2023-hubei-chem-18',
+      '2023-hubei-chem-19',
+    ])
     expect(gd2026Ids).toEqual([
       '2026-guangdong-chem-17',
       '2026-guangdong-chem-18',
       '2026-guangdong-chem-19',
       '2026-guangdong-chem-20',
+    ])
+    expect(gd2025Ids).toEqual([
+      '2025-guangdong-chem-17',
+      '2025-guangdong-chem-18',
+      '2025-guangdong-chem-19',
+      '2025-guangdong-chem-20',
     ])
     expect(hunan2026Ids).toEqual([
       '2026-hunan-chem-15',
@@ -247,7 +268,7 @@ describe('gaokaoFinale 三维度索引与湖北最高优先级排序', () => {
     expect(onlyHubei2025.every((p) => p.province === 'hubei' && p.year === 2025)).toBe(true)
 
     expect(getProvinceSummaries(mixed)[0].id).toBe('hubei')
-    expect(getAvailableYears(mixed)).toEqual([2026, 2025, 2024])
+    expect(getAvailableYears(mixed)).toEqual([2026, 2025, 2024, 2023])
     expect(getTopicSummaries(mixed).some((t) => t.id === 'industrial-flow' && t.count > 0)).toBe(true)
   })
 })
