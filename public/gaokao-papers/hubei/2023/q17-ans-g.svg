@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="150" viewBox="0 0 180 150">
+  <rect width="180" height="150" fill="#ffffff"/>
+  <g stroke="#111827" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Isoprene: CH2=C(CH3)-CH=CH2 -->
+    <line x1="100" y1="42" x2="100" y2="88"/>
+    <line x1="100" y1="42" x2="144" y2="18"/>
+    <line x1="104" y1="49" x2="148" y2="25"/>
+    <line x1="100" y1="88" x2="144" y2="112"/>
+    <line x1="96" y1="95" x2="140" y2="119"/>
+    <line x1="100" y1="88" x2="64" y2="108"/>
+  </g>
+  <text x="60" y="122" font-family="Times New Roman, Georgia, serif" font-size="23" text-anchor="end" fill="#111827">H<tspan dy="5" font-size="16">3</tspan><tspan dy="-5">C</tspan></text>
+</svg>

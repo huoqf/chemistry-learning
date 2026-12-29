@@ -3,14 +3,13 @@
  * @description 模式 A：化学压轴题双向深度拆解视图（5 模块 + 站内 19 大母题与动画联动 + 红线自检）。
  */
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   Bookmark,
   CheckCircle2,
   ExternalLink,
-  ShieldCheck,
 } from 'lucide-react'
 import { ConditionTable } from '@/features/gaokaoFinale/shared/ConditionTable'
 import { ExamFigureGallery } from '@/features/gaokaoFinale/shared/ExamFigureGallery'
@@ -21,7 +20,6 @@ import {
   getProvinceMeta,
   getQuestionFormatMeta,
 } from '@/chemistry/gaokaoFinaleIndex'
-import { validateProblemRedlines } from '@/chemistry/gaokaoFinaleValidator'
 import type { FinaleProblem } from '@/types/gaokaoFinale'
 
 interface DeconstructionViewProps {
@@ -50,25 +48,8 @@ export function DeconstructionView({
   const [showOfficialAnswer, setShowOfficialAnswer] = useState(false)
   const [showVariantRef, setShowVariantRef] = useState(false)
 
-  const report = useMemo(() => validateProblemRedlines(problem), [problem])
   const formatMeta = getQuestionFormatMeta(problem.questionFormat)
   const provinceMeta = getProvinceMeta(problem.province)
-
-  const anchorBadge =
-    problem.answerAnchorStatus === 'docx_verified'
-      ? {
-          label: '解析卷答案已核对',
-          cls: 'border-emerald-300 bg-emerald-50 text-emerald-800',
-        }
-      : problem.answerAnchorStatus === 'docx_typo_fixed'
-        ? {
-            label: '解析卷答案已核对（含勘误）',
-            cls: 'border-sky-300 bg-sky-50 text-sky-800',
-          }
-        : {
-            label: '未提供参考答案，关键数值与临界条件请二次核对',
-            cls: 'border-amber-300 bg-amber-50 text-amber-800',
-          }
 
   const { onion, conditionTable, logicSteps, hintCards, microVariant } =
     problem.deconstruction
@@ -141,41 +122,10 @@ export function DeconstructionView({
           </div>
         </div>
 
-        {/* 锚定与红线状态 */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-[length:var(--finale-meta-size)]">
-          <span
-            className={`rounded-full border px-3 py-1 font-medium ${anchorBadge.cls}`}
-          >
-            {anchorBadge.label}
-          </span>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium ${
-              report.passed
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                : 'border-rose-300 bg-rose-50 text-rose-800'
-            }`}
-          >
-            <ShieldCheck className="h-4 w-4" />
-            课标红线自检：
-            {report.passed ? '通过（0 违规）' : `${report.errors.length} 项待修`}
-          </span>
-          <span className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-neutral-600">
-            胜负手 {report.decisiveMoveCount} 处 · 拓展隔离{' '}
-            {report.isolatedExtensionCount} 处
-          </span>
-        </div>
-
-        {problem.answerAnchorNote && (
-          <div className="mt-3.5 rounded-lg border border-sky-200 bg-sky-50/70 px-4 py-3 text-[length:var(--finale-sub-size)] leading-relaxed text-sky-900">
-            <span className="font-semibold text-sky-800">校对与锚定说明：</span>
-            <FinaleChemText text={problem.answerAnchorNote} inline />
-          </div>
-        )}
-
         {/* 原题题干 */}
         <div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50/80 p-5">
           <div className="mb-2.5 text-sm font-semibold text-neutral-600">
-            原题题干（原卷归档：{problem.sourceDoc} · {problem.sourcePages}）
+            原题题干
           </div>
           <FinaleChemText
             text={problem.stem}

@@ -4,8 +4,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, ChevronUp, FileText } from 'lucide-react'
-import { DOC_ARCHIVE_CATALOG } from '@/data/gaokaoFinale'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import {
   filterFinaleProblems,
   getAvailableYears,
@@ -63,7 +62,6 @@ export function ProblemSidebar({
   const [collapsedGroups, setCollapsedGroups] = useState<
     Record<string, boolean>
   >({})
-  const [archiveExpanded, setArchiveExpanded] = useState(false)
 
   const provinceSummaries = useMemo(
     () => getProvinceSummaries(problems),
@@ -476,54 +474,6 @@ export function ProblemSidebar({
               </div>
             )
           })
-        )}
-      </div>
-
-      {/* 底部原卷档案进度 */}
-      <div className="mt-auto rounded-xl border border-neutral-200 bg-neutral-50/70">
-        <button
-          type="button"
-          onClick={() => setArchiveExpanded((prev) => !prev)}
-          className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-sm font-semibold text-neutral-700 hover:bg-neutral-100/80"
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <FileText className="h-4 w-4 text-neutral-500" />
-            原卷档案目录（{DOC_ARCHIVE_CATALOG.length} 套）
-          </span>
-          {archiveExpanded ? (
-            <ChevronUp className="h-4 w-4 text-neutral-500" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-neutral-500" />
-          )}
-        </button>
-        {archiveExpanded && (
-          <div className="max-h-64 divide-y divide-neutral-200 overflow-y-auto border-t border-neutral-200 bg-white">
-            {DOC_ARCHIVE_CATALOG.map((doc) => (
-              <div key={doc.filename} className="px-3.5 py-2.5 text-[length:var(--finale-meta-size)]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-neutral-800">
-                    {doc.year} {doc.provinceLabel}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 font-medium ${
-                      doc.status === 'complete'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : doc.status === 'partial'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-neutral-100 text-neutral-600'
-                    }`}
-                  >
-                    {doc.status === 'complete'
-                      ? '已完成'
-                      : doc.status === 'partial'
-                        ? `已录 ${doc.ingestedProblemIds.length} 题`
-                        : '待入库'}
-                  </span>
-                </div>
-                <div className="mt-0.5 text-neutral-500">{doc.note}</div>
-              </div>
-            ))}
-          </div>
         )}
       </div>
     </aside>

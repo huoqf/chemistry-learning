@@ -12,6 +12,8 @@ description: >
 ## 前置校验
 1. 参考 [GAOKAO_CHEMISTRY_RULES.md](file:///d:/code/chemistry-learning/docs/agent-rules/core/GAOKAO_CHEMISTRY_RULES.md) 第七节化学真题红线。
 2. 明确省份（`hubei` / `guangdong` / `hunan`）、年份、知识点（`ChemistryTopic` 8 大主题之一）与 `sourceDoc`。
+3. **配图矢量与公式优先（严禁直接截图）**：纯化学式/方程式/表格一律用 KaTeX 或文本表达；有机结构式、合成路线、工艺流程图、轨道图与 2D 曲线优先采用经视觉验收的原生 `.svg` 矢量图，严禁直接贴入带水印、残字、绿底答案框或模糊原卷截图（细则见 `gaokao-docx-extractor` 与 `GAOKAO_CHEMISTRY_RULES.md` §七.6）。
+4. **学生界面纯净性**：`sourceDoc`、`answerAnchorStatus`、`answerAnchorNote` 与原卷归档目录仅作数据层溯源和 CI 检验使用，不得在学生端练习/拆解视图展示。
 
 ## 模块 1：出题人视角——剥洋葱（正向包装还原）
 - **底层母题 (`baseModels`)**：2–3 个教材基础概念/定理/模型，标明对应 2019 新教材册名（`必修一`/`必修二`/`选择性必修一`/`选择性必修二`/`选择性必修三`），并尽量绑定站内真实路由（优先 `/gaokao-tool/model-xxx` 或 `/animation/xxx`）。
@@ -35,4 +37,4 @@ description: >
 保持底层组合逻辑不变，更换情境外壳或微调边界条件，要求学生只口述“第一步怎么切入、核心方程式/守恒式怎么变”。显式标注为「微变式口述训练 · 非原题」。
 
 ## 发布前自检
-运行 `npm run lint`、`npm run lint:ox`、`npx vitest run src/chemistry/__tests__/gaokaoFinale.test.ts`，确保红线校验 0 errors、配图存在、KaTeX 零报错且站内路由无死链。
+运行 `npx tsc --noEmit`、`npm run lint`、`npm run lint:ox`、`npx vitest run src/chemistry/__tests__/gaokaoFinale.test.ts`，确保红线校验 0 errors、配图存在且均为洁净矢量/无水印高清格式（新增 `.svg`/`.png` 均已完成视觉验收）、KaTeX 零报错、站内路由无死链且工作区无临时文件残留。

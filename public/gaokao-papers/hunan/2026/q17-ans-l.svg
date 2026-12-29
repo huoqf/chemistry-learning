@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="120" viewBox="0 0 210 120">
+  <rect width="210" height="120" fill="#ffffff"/>
+  <g stroke="#111827" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <polyline points="20,96 62,72 105,96 148,72 190,96"/>
+    <!-- Left C=O -->
+    <line x1="58" y1="73" x2="58" y2="38"/>
+    <line x1="66" y1="73" x2="66" y2="38"/>
+    <!-- Right C=O -->
+    <line x1="144" y1="73" x2="144" y2="38"/>
+    <line x1="152" y1="73" x2="152" y2="38"/>
+  </g>
+  <g font-family="Times New Roman, Georgia, serif" font-size="24" text-anchor="middle" fill="#111827">
+    <text x="62" y="30">O</text>
+    <text x="148" y="30">O</text>
+  </g>
+</svg>

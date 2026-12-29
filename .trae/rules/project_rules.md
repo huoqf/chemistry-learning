@@ -72,7 +72,7 @@
 | 6 | 左屏控制台声明式优先：左屏必须使用 LeftPanel 体系；数值参数优先 paramMeta -> ParamControl，模式/开关/预设/提示优先 controlMeta -> ControlPanel | 新页面手写散乱左屏容器、简单模式切换/开关绕过 controlMeta 手写自定义左屏、直接手写 input[type=range] |
 | 7 | 颜色语义层级隔离与主题统一入口（同 AGENTS.md 铁律 4B/4C） | UI色/器材色/图表色/化学量色混用；业务代码使用 `@/theme/*` 子路径导入 |
 | 8 | 时序图全量预计算与状态生命周期闭环（同 AGENTS.md 铁律 8） | 随 time 动态采样拉斜 X 轴；reset 路径漏清 `equilibriumReached` |
-| 9 | 高考命题合规、双视角关联与领域内聚拆分（同 GAOKAO_CHEMISTRY_RULES 与 AGENTS.md 铁律 9/10） | 超纲试剂替代基础检验；纯按行数机械拆文件 |
+| 9 | 高考命题合规、双视角关联与领域内聚拆分（同 GAOKAO_CHEMISTRY_RULES 与 AGENTS.md 铁律 9/10） | 超纲试剂替代基础检验；直接贴带水印/低质真题截图或将校对锚定说明暴露在学生界面；纯按行数机械拆文件 |
 
 ### 铁律 1 展开：统一来源十一条子约束
 

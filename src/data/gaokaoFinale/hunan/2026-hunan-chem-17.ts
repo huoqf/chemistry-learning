@@ -46,17 +46,17 @@ export const problem2026HunanChem17: FinaleProblem = {
       caption: '图 1：化合物 G 的合成路线（A → B → C → E → F → G）',
     },
     {
-      src: 'gaokao-papers/hunan/2026/q17-known1.png',
+      src: 'gaokao-papers/hunan/2026/q17-known1.svg',
       alt: '第（8）问已知反应①',
       caption: '图 2：已知反应①（α,β-不饱和醛与 β-二酮加成）',
     },
     {
-      src: 'gaokao-papers/hunan/2026/q17-known2.png',
+      src: 'gaokao-papers/hunan/2026/q17-known2.svg',
       alt: '第（8）问已知反应②',
       caption: '图 3：已知反应②（羟醛缩合）',
     },
     {
-      src: 'gaokao-papers/hunan/2026/q17-route-q.png',
+      src: 'gaokao-papers/hunan/2026/q17-route-q.svg',
       alt: '第（8）问 J 与 L 合成 Q 的路线',
       caption: '图 4：以 J 和 L 为原料合成 Q 的路线',
     },
@@ -73,17 +73,17 @@ export const problem2026HunanChem17: FinaleProblem = {
   ].join('\n'),
   answerImages: [
     {
-      src: 'gaokao-papers/hunan/2026/q17-ans-m.png',
+      src: 'gaokao-papers/hunan/2026/q17-ans-m.svg',
       alt: '副产物 M 结构简式',
       caption: '解析图 1：第（7）问副产物 M 的结构简式',
     },
     {
-      src: 'gaokao-papers/hunan/2026/q17-ans-j.png',
+      src: 'gaokao-papers/hunan/2026/q17-ans-j.svg',
       alt: '化合物 J 环己烯结构简式',
       caption: '解析图 2：第（8）① 化合物 J（环己烯）结构简式',
     },
     {
-      src: 'gaokao-papers/hunan/2026/q17-ans-l.png',
+      src: 'gaokao-papers/hunan/2026/q17-ans-l.svg',
       alt: '化合物 L 戊烷-2,4-二酮结构简式',
       caption: '解析图 3：第（8）② 化合物 L（戊烷-2,4-二酮）结构简式',
     },

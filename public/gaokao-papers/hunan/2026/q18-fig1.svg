@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="440" viewBox="0 0 560 440">
+  <rect width="560" height="440" fill="#ffffff"/>
+  <!-- Axes -->
+  <line x1="78" y1="24" x2="78" y2="288" stroke="#111827" stroke-width="1.8"/>
+  <line x1="78" y1="288" x2="500" y2="288" stroke="#111827" stroke-width="1.8"/>
+  <!-- Y ticks: 3 to -3 (step 44px, 0 at y=156) -->
+  <g stroke="#111827" stroke-width="1.4">
+    <line x1="78" y1="24" x2="86" y2="24"/>
+    <line x1="78" y1="68" x2="86" y2="68"/>
+    <line x1="78" y1="112" x2="86" y2="112"/>
+    <line x1="78" y1="156" x2="86" y2="156"/>
+    <line x1="78" y1="200" x2="86" y2="200"/>
+    <line x1="78" y1="244" x2="86" y2="244"/>
+    <line x1="78" y1="288" x2="86" y2="288"/>
+  </g>
+  <g font-family="Times New Roman, Georgia, serif" font-size="16" text-anchor="end" fill="#111827">
+    <text x="68" y="30">3</text>
+    <text x="68" y="74">2</text>
+    <text x="68" y="118">1</text>
+    <text x="68" y="162">0</text>
+    <text x="68" y="206">&#x2212;1</text>
+    <text x="68" y="250">&#x2212;2</text>
+    <text x="68" y="294">&#x2212;3</text>
+  </g>
+  <!-- Legend / notes -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="14.5" fill="#111827">
+    <text x="92" y="36">*表示催化剂表面的吸附位点</text>
+    <text x="92" y="58">TS表示过渡态</text>
+  </g>
+  <!-- M1 (long dashed) -->
+  <polyline fill="none" stroke="#111827" stroke-width="2" stroke-dasharray="10 5"
+    points="84,156 102,156 122,134 140,134 160,187 178,187 198,134 216,134 236,166 254,166 274,146 292,146 312,162 330,162 350,130 368,130 388,150 406,150 426,112 444,112 464,122 482,122"/>
+  <!-- M2 (dotted) -->
+  <polyline fill="none" stroke="#111827" stroke-width="2.1" stroke-dasharray="3 3.5"
+    points="84,156 102,156 122,196 140,196 160,268 178,268 198,215 216,215 236,248 254,248 274,187 292,187 312,198 330,198 350,138 368,138 388,172 406,172 426,68 444,68 464,228 482,228"/>
+  <!-- Solid flat bars for clarity on M1 & M2 states -->
+  <text x="490" y="128" font-family="Times New Roman, Georgia, serif" font-size="18" fill="#111827">M<tspan dy="4" font-size="12">1</tspan></text>
+  <text x="490" y="234" font-family="Times New Roman, Georgia, serif" font-size="18" fill="#111827">M<tspan dy="4" font-size="12">2</tspan></text>
+  <!-- Tilted X labels -->
+  <g font-family="Times New Roman, Georgia, serif" font-size="15.5" text-anchor="end" fill="#111827">
+    <text transform="translate(96,304) rotate(-52)">*</text>
+    <text transform="translate(134,304) rotate(-52)">*CO</text>
+    <text transform="translate(172,304) rotate(-52)">*CO+H<tspan dy="3" font-size="11">2</tspan></text>
+    <text transform="translate(210,304) rotate(-52)">TS1</text>
+    <text transform="translate(248,304) rotate(-52)">*H+*CO+*H</text>
+    <text transform="translate(286,304) rotate(-52)">TS2</text>
+    <text transform="translate(324,304) rotate(-52)">*HCO+*H</text>
+    <text transform="translate(362,304) rotate(-52)">TS3</text>
+    <text transform="translate(400,304) rotate(-52)">*HCOH</text>
+    <text transform="translate(438,304) rotate(-52)">TS4</text>
+    <text transform="translate(476,304) rotate(-52)">*CH+*OH</text>
+  </g>
+  <text x="506" y="274" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15" fill="#111827">反应</text>
+  <text x="506" y="294" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15" fill="#111827">历程</text>
+  <text x="30" y="156" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="17" text-anchor="middle" fill="#111827" transform="rotate(-90 30 156)">相对能量 / eV</text>
+  <text x="290" y="424" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18" text-anchor="middle" fill="#111827">图Ⅰ</text>
+</svg>

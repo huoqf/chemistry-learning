@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="420" viewBox="0 0 840 420">
+  <rect width="840" height="420" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+  </defs>
+  <g stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Row 1: A + 3-chloro-2-(chloromethyl)propene -> B -> C -->
+    <!-- A: 5-oxopyrrolidine-2-carboxylic acid methyl ester -->
+    <polyline points="84,136 48,116 54,74 96,68 106,96"/>
+    <line x1="84" y1="136" x2="96" y2="122"/>
+    <line x1="96" y1="68" x2="108" y2="42"/>
+    <line x1="84" y1="136" x2="84" y2="162"/>
+    <line x1="78" y1="136" x2="78" y2="162"/>
+    <!-- + -->
+    <line x1="140" y1="104" x2="158" y2="104"/>
+    <line x1="149" y1="95" x2="149" y2="113"/>
+    <!-- Cl-CH2-C(=CH2)-CH2-Cl -->
+    <polyline points="188,104 214,122 243,102 272,122 298,104"/>
+    <line x1="239" y1="102" x2="239" y2="72"/>
+    <line x1="247" y1="102" x2="247" y2="72"/>
+    <!-- Arrow 1 -->
+    <line x1="332" y1="104" x2="418" y2="104" marker-end="url(#arr)"/>
+    <!-- B: bicyclic lactam with exocyclic =CH2 -->
+    <polyline points="484,96 446,112 446,154 484,170 502,146"/>
+    <line x1="484" y1="96" x2="498" y2="128"/>
+    <line x1="481" y1="169" x2="481" y2="195"/>
+    <line x1="488" y1="169" x2="488" y2="195"/>
+    <polyline points="484,96 520,76 550,104 536,138 510,140"/>
+    <!-- =CH2 at (550,104) -->
+    <line x1="548" y1="101" x2="574" y2="82"/>
+    <line x1="554" y1="108" x2="580" y2="89"/>
+    <!-- ester at bridgehead (484,96) -->
+    <line x1="484" y1="96" x2="466" y2="62"/>
+    <line x1="466" y1="58" x2="438" y2="58"/>
+    <line x1="466" y1="66" x2="438" y2="66"/>
+    <line x1="466" y1="62" x2="482" y2="38"/>
+    <!-- Arrow 2 -->
+    <line x1="606" y1="104" x2="728" y2="104" marker-end="url(#arr)"/>
+
+    <!-- Row 2: -> D -> -> E -->
+    <line x1="36" y1="312" x2="132" y2="312" marker-end="url(#arr)"/>
+    <!-- D: bicyclic lactam with -OH -->
+    <polyline points="220,298 182,314 182,356 220,372 238,348"/>
+    <line x1="220" y1="298" x2="234" y2="330"/>
+    <line x1="217" y1="371" x2="217" y2="397"/>
+    <line x1="224" y1="371" x2="224" y2="397"/>
+    <polyline points="220,298 256,278 286,306 272,340 246,342"/>
+    <line x1="286" y1="306" x2="314" y2="288"/>
+    <line x1="220" y1="298" x2="202" y2="264"/>
+    <line x1="202" y1="260" x2="174" y2="260"/>
+    <line x1="202" y1="268" x2="174" y2="268"/>
+    <line x1="202" y1="264" x2="218" y2="240"/>
+    <!-- Arrow 3 (fluorination) -->
+    <line x1="358" y1="312" x2="466" y2="312" marker-end="url(#arr)"/>
+    <!-- Arrow 4 (LiAlH4) -->
+    <line x1="482" y1="312" x2="584" y2="312" marker-end="url(#arr)"/>
+    <!-- E: bicyclic alcohol fluoride -->
+    <polyline points="676,304 638,320 638,362 676,378 696,350"/>
+    <line x1="676" y1="304" x2="690" y2="336"/>
+    <polyline points="676,304 712,284 742,312 728,346 702,348"/>
+    <line x1="742" y1="312" x2="768" y2="294"/>
+    <!-- -CH2OH at bridgehead (676,304) -->
+    <polyline points="676,304 654,274 624,284"/>
+  </g>
+  <g font-family="Times New Roman, Georgia, serif" fill="#111827">
+    <!-- Row 1 labels -->
+    <text x="108" y="117" font-size="18" text-anchor="middle">NH</text>
+    <text x="108" y="36" font-size="17" text-anchor="start">COOCH<tspan dy="4" font-size="12">3</tspan></text>
+    <text x="81" y="180" font-size="18" text-anchor="middle">O</text>
+    <text x="81" y="205" font-size="19" font-weight="bold" text-anchor="middle">A</text>
+    <text x="184" y="110" font-size="18" text-anchor="end">Cl</text>
+    <text x="302" y="110" font-size="18" text-anchor="start">Cl</text>
+    <text x="243" y="64" font-size="17" text-anchor="middle">CH<tspan dy="4" font-size="12">2</tspan></text>
+    <text x="502" y="146" font-size="18" text-anchor="middle">N</text>
+    <text x="484" y="213" font-size="18" text-anchor="middle">O</text>
+    <text x="582" y="88" font-size="17" text-anchor="start">CH<tspan dy="4" font-size="12">2</tspan></text>
+    <text x="434" y="68" font-size="18" text-anchor="end">O</text>
+    <text x="482" y="34" font-size="17" text-anchor="start">OCH<tspan dy="4" font-size="12">3</tspan></text>
+    <text x="500" y="232" font-size="19" font-weight="bold" text-anchor="middle">B</text>
+    <text x="667" y="94" font-size="16" text-anchor="middle">O<tspan dy="3" font-size="11.5">3</tspan><tspan dy="-3">, (CH</tspan><tspan dy="3" font-size="11.5">3</tspan><tspan dy="-3">)</tspan><tspan dy="3" font-size="11.5">2</tspan><tspan dy="-3">S</tspan></text>
+    <text x="750" y="110" font-size="20" font-weight="bold" text-anchor="start">C</text>
+    <!-- Row 2 labels -->
+    <text x="84" y="302" font-size="16.5" text-anchor="middle">NaBH<tspan dy="3" font-size="11.5">4</tspan></text>
+    <text x="238" y="348" font-size="18" text-anchor="middle">N</text>
+    <text x="220" y="413" font-size="18" text-anchor="middle">O</text>
+    <text x="318" y="294" font-size="18" text-anchor="start">OH</text>
+    <text x="170" y="270" font-size="18" text-anchor="end">O</text>
+    <text x="218" y="236" font-size="17" text-anchor="start">OCH<tspan dy="4" font-size="12">3</tspan></text>
+    <text x="256" y="406" font-size="19" font-weight="bold" text-anchor="middle">D</text>
+    <text x="533" y="302" font-size="16.5" text-anchor="middle">LiAlH<tspan dy="3" font-size="11.5">4</tspan></text>
+    <text x="694" y="352" font-size="18" text-anchor="middle">N</text>
+    <text x="772" y="300" font-size="18" text-anchor="start">F</text>
+    <text x="620" y="290" font-size="18" text-anchor="end">HO</text>
+    <text x="698" y="406" font-size="19" font-weight="bold" text-anchor="middle">E</text>
+  </g>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="16" fill="#111827" text-anchor="middle">
+    <text x="375" y="94">强碱</text>
+    <text x="375" y="128">四氢呋喃</text>
+    <text x="667" y="128">二氯甲烷</text>
+    <text x="84" y="336">乙醇</text>
+    <text x="412" y="302">氟化试剂</text>
+  </g>
+</svg>

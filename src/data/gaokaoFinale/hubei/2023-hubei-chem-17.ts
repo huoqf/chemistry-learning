@@ -59,12 +59,12 @@ export const problem2023HubeiChem17: FinaleProblem = {
   ].join('\n'),
   answerImages: [
     {
-      src: 'gaokao-papers/hubei/2023/q17-ans-g.png',
+      src: 'gaokao-papers/hubei/2023/q17-ans-g.svg',
       alt: '化合物 G（2-甲基-1,3-丁二烯）键线式',
       caption: '解析图 1：第（4）问二烯烃 G 的结构简式',
     },
     {
-      src: 'gaokao-papers/hubei/2023/q17-ans-j.png',
+      src: 'gaokao-papers/hubei/2023/q17-ans-j.svg',
       alt: '副产物 J 的结构简式',
       caption: '解析图 2：第（5）问另一种 α,β-不饱和酮 J 的结构简式',
     },

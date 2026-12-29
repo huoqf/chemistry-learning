@@ -41,6 +41,7 @@
 - [ ] 核心物理化学不变量已入单测（$K_p(T)$ 压强无关性、$\sum \delta_i = 1$、配位数=配体数=SVG 渲染数）
 - [ ] 多曲线图配备图例；通用示意模型已标明“教学示意模型/示意量级”；游标越界不伪造截断坐标
 - [ ] 新增数据源/母题已接入 `equationsBalanceScan.coverage.test.ts`、`chemistryClaimGuard.test.ts` 与 `gaokaoModelAuditCoverage.test.ts`
+- [ ] `/gaokao-finale` 真题纯化学表达式用 KaTeX、配图优先原生 `.svg` 矢量图（无水印/残字/低质截图且经视觉验收），内部校对锚定元数据未渲染至学生界面
 
 ## 化学计算检查
 

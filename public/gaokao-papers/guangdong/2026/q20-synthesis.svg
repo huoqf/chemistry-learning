@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="580" viewBox="0 0 600 580">
+  <rect width="600" height="580" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+  </defs>
+  <g stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- I: 1-phenyl-1-propyne -->
+    <polygon points="36,56 68,38 100,56 100,92 68,110 36,92"/>
+    <line x1="44" y1="61" x2="68" y2="47"/>
+    <line x1="92" y1="61" x2="92" y2="87"/>
+    <line x1="44" y1="87" x2="68" y2="101"/>
+    <line x1="100" y1="74" x2="124" y2="74"/>
+    <line x1="124" y1="68" x2="154" y2="68"/>
+    <line x1="124" y1="74" x2="154" y2="74"/>
+    <line x1="124" y1="80" x2="154" y2="80"/>
+    <line x1="154" y1="74" x2="176" y2="74"/>
+    <!-- I -> II -->
+    <line x1="224" y1="74" x2="274" y2="74" marker-end="url(#arr)"/>
+    <!-- II -> III -->
+    <line x1="308" y1="74" x2="360" y2="74" marker-end="url(#arr)"/>
+    <!-- III: 1-phenyl-1-propanol -->
+    <polygon points="374,56 406,38 438,56 438,92 406,110 374,92"/>
+    <line x1="382" y1="61" x2="406" y2="47"/>
+    <line x1="430" y1="61" x2="430" y2="87"/>
+    <line x1="382" y1="87" x2="406" y2="101"/>
+    <polyline points="438,74 470,92 470,116 502,116"/>
+    <line x1="470" y1="92" x2="496" y2="74"/>
+
+    <!-- III -> V vertical arrow -->
+    <line x1="472" y1="138" x2="472" y2="232" marker-end="url(#arr)"/>
+
+    <!-- Py definition on left (shifted down cleanly away from I) -->
+    <polygon points="94,230 124,213 154,230 154,264 124,281 94,264"/>
+    <line x1="101" y1="234" x2="124" y2="221"/>
+    <line x1="147" y1="234" x2="147" y2="260"/>
+    <line x1="101" y1="260" x2="115" y2="268"/>
+    <line x1="124" y1="213" x2="124" y2="186"/>
+    <!-- Attachment wavy/slash bond at (154,264) -->
+    <line x1="154" y1="264" x2="178" y2="276"/>
+    <line x1="173" y1="284" x2="183" y2="268"/>
+
+    <!-- V: ester -->
+    <polygon points="374,256 406,238 438,256 438,292 406,310 374,292"/>
+    <line x1="382" y1="261" x2="406" y2="247"/>
+    <line x1="430" y1="261" x2="430" y2="287"/>
+    <line x1="382" y1="287" x2="406" y2="301"/>
+    <polyline points="438,274 470,292 470,316 502,316"/>
+    <line x1="470" y1="292" x2="488" y2="278"/>
+    <line x1="506" y1="274" x2="528" y2="284"/>
+    <line x1="528" y1="284" x2="528" y2="310"/>
+    <line x1="524" y1="283" x2="524" y2="310"/>
+    <line x1="528" y1="284" x2="554" y2="268"/>
+
+    <!-- V -> VI elbow arrow -->
+    <polyline points="474,352 474,504 398,504" marker-end="url(#arr)"/>
+
+    <!-- VII: 1-phenyl-2-propanol -->
+    <polygon points="154,368 186,350 218,368 218,404 186,422 154,404"/>
+    <line x1="162" y1="373" x2="186" y2="359"/>
+    <line x1="210" y1="373" x2="210" y2="399"/>
+    <line x1="162" y1="399" x2="186" y2="413"/>
+    <polyline points="218,386 248,370 274,388 274,416"/>
+    <line x1="274" y1="388" x2="298" y2="388"/>
+
+    <!-- VI -> VII up arrow -->
+    <line x1="212" y1="474" x2="212" y2="438" marker-end="url(#arr)"/>
+
+    <!-- VI: rearranged ester Ph-CH2-CH(CH3)-O-C(=O)-Py -->
+    <polygon points="154,492 186,474 218,492 218,528 186,546 154,528"/>
+    <line x1="162" y1="497" x2="186" y2="483"/>
+    <line x1="210" y1="497" x2="210" y2="523"/>
+    <line x1="162" y1="523" x2="186" y2="537"/>
+    <polyline points="218,510 248,492 276,512 276,538"/>
+    <line x1="276" y1="512" x2="297" y2="512"/>
+    <line x1="316" y1="504" x2="334" y2="484"/>
+    <line x1="331" y1="486" x2="316" y2="467"/>
+    <line x1="337" y1="482" x2="322" y2="463"/>
+    <line x1="334" y1="484" x2="360" y2="484"/>
+  </g>
+  <g font-family="Times New Roman, Georgia, serif" fill="#111827">
+    <text x="180" y="81" font-size="19" text-anchor="start">CH<tspan dy="4" font-size="13">3</tspan></text>
+    <text x="112" y="136" font-size="20" font-weight="bold" text-anchor="middle">I</text>
+    <text x="249" y="64" font-size="18" text-anchor="middle">X</text>
+    <text x="291" y="81" font-size="20" font-weight="bold" text-anchor="middle">II</text>
+    <text x="334" y="64" font-size="18" text-anchor="middle">H<tspan dy="3" font-size="12.5">2</tspan></text>
+    <text x="500" y="76" font-size="19" text-anchor="start">OH</text>
+    <text x="444" y="136" font-size="20" font-weight="bold" text-anchor="middle">III</text>
+    <text x="462" y="182" font-size="18" text-anchor="end">Py&#x2212;COOH</text>
+    <text x="436" y="206" font-size="19" font-weight="bold" text-anchor="middle">IV</text>
+    <!-- Py def labels -->
+    <text x="72" y="256" font-size="20" text-anchor="end">Py:</text>
+    <text x="124" y="178" font-size="19" text-anchor="middle">OCH<tspan dy="4" font-size="13">3</tspan></text>
+    <rect x="114" y="266" width="20" height="22" fill="#ffffff"/>
+    <text x="124" y="284" font-size="19" text-anchor="middle">N</text>
+    <!-- V labels -->
+    <text x="498" y="280" font-size="19" text-anchor="middle">O</text>
+    <text x="528" y="330" font-size="19" text-anchor="middle">O</text>
+    <text x="556" y="269" font-size="19" text-anchor="start">Py</text>
+    <text x="466" y="346" font-size="20" font-weight="bold" text-anchor="middle">V</text>
+    <!-- VII labels -->
+    <text x="303" y="394" font-size="19" text-anchor="start">OH</text>
+    <text x="234" y="438" font-size="20" font-weight="bold" text-anchor="middle">VII</text>
+    <!-- VI labels -->
+    <text x="308" y="518" font-size="19" text-anchor="middle">O</text>
+    <text x="311" y="463" font-size="19" text-anchor="middle">O</text>
+    <text x="364" y="490" font-size="19" text-anchor="start">Py</text>
+    <text x="212" y="570" font-size="20" font-weight="bold" text-anchor="middle">VI</text>
+  </g>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="17" fill="#111827">
+    <text x="460" y="424" text-anchor="middle">光</text>
+    <text x="484" y="430" writing-mode="tb" glyph-orientation-vertical="0">催化剂</text>
+  </g>
+</svg>

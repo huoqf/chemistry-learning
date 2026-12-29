@@ -38,12 +38,12 @@ export const problem2026HunanChem18: FinaleProblem = {
   ].join('\n'),
   stemImages: [
     {
-      src: 'gaokao-papers/hunan/2026/q18-fig1.png',
+      src: 'gaokao-papers/hunan/2026/q18-fig1.svg',
       alt: '2026 湖南卷第 18 题图Ⅰ 双催化剂活化 CO 能量历程图',
       caption: '图Ⅰ：M₁、M₂ 两种催化剂活化 CO 的相对能量历程图',
     },
     {
-      src: 'gaokao-papers/hunan/2026/q18-fig2.png',
+      src: 'gaokao-papers/hunan/2026/q18-fig2.svg',
       alt: '2026 湖南卷第 18 题图Ⅱ CO 转化率与 CO₂ 选择性曲线',
       caption: '图Ⅱ：CO 转化率与 CO₂ 选择性随 H₂/CO 投料比的变化曲线',
     },

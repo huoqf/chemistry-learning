@@ -50,7 +50,7 @@ export const problem2026HunanChem15: FinaleProblem = {
       caption: '图 1：氨硼烷制备装置（图Ⅰ）与酸性水解测氢量气装置（图Ⅱ）',
     },
     {
-      src: 'gaokao-papers/hunan/2026/q15-b2h6-2nh3.png',
+      src: 'gaokao-papers/hunan/2026/q15-b2h6-2nh3.svg',
       alt: 'B2H6·2NH3 的阴阳离子结构式',
       caption: '图 2：副产物 B₂H₆·2NH₃ 的离子结构式',
     },

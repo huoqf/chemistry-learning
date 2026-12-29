@@ -51,7 +51,7 @@ export const problem2026GuangdongChem18: FinaleProblem = {
       caption: '图 2：回收沉锑试剂的阴离子交换膜电解池',
     },
     {
-      src: 'gaokao-papers/guangdong/2026/q18-fig2.png',
+      src: 'gaokao-papers/guangdong/2026/q18-fig2.svg',
       alt: '图 2 Ag 和 Au 浸取率随过氧化氢浓度变化曲线',
       caption: '图 3：Ag、Au 浸取率随 c(H₂O₂) 的变化曲线',
     },

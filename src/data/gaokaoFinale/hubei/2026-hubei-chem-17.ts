@@ -37,12 +37,12 @@ export const problem2026HubeiChem17: FinaleProblem = {
   ].join('\n'),
   stemImages: [
     {
-      src: 'gaokao-papers/hubei/2026/q17-route-a.png',
+      src: 'gaokao-papers/hubei/2026/q17-route-a.svg',
       alt: '2026 湖北卷第 17 题路线 a 合成流程图',
       caption: '图 1：工艺路线 a（A → B → C → D → E）',
     },
     {
-      src: 'gaokao-papers/hubei/2026/q17-route-b.png',
+      src: 'gaokao-papers/hubei/2026/q17-route-b.svg',
       alt: '2026 湖北卷第 17 题路线 b 合成流程图',
       caption: '图 2：优化工艺路线 b（F → G ⇌ H → I → E）',
     },

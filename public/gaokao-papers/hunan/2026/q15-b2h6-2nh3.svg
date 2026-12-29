@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="140" viewBox="0 0 380 140">
+  <rect width="380" height="140" fill="#ffffff"/>
+  <style>
+    .chem { font-family: "Times New Roman", Georgia, serif; fill: #111827; }
+    .line { stroke: #111827; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  </style>
+  <!-- Left bracket [H2B(NH3)2]+ -->
+  <path class="line" d="M 32,26 L 20,26 L 20,122 L 32,122"/>
+  <path class="line" d="M 164,26 L 176,26 L 176,122 L 164,122"/>
+  <text x="186" y="34" font-size="22" class="chem">+</text>
+  <!-- Bonds inside left bracket -->
+  <line class="line" x1="60" y1="54" x2="80" y2="66"/>
+  <line class="line" x1="60" y1="94" x2="80" y2="82"/>
+  <line class="line" x1="104" y1="66" x2="124" y2="54"/>
+  <line class="line" x1="104" y1="82" x2="124" y2="94"/>
+  <!-- Atoms inside left bracket -->
+  <text x="47" y="57" font-size="23" text-anchor="middle" class="chem">H</text>
+  <text x="47" y="106" font-size="23" text-anchor="middle" class="chem">H</text>
+  <text x="92" y="82" font-size="24" text-anchor="middle" class="chem">B</text>
+  <text x="126" y="57" font-size="22" text-anchor="start" class="chem">NH<tspan dy="5" font-size="15">3</tspan></text>
+  <text x="126" y="106" font-size="22" text-anchor="start" class="chem">NH<tspan dy="5" font-size="15">3</tspan></text>
+
+  <!-- Right bracket [BH4]- -->
+  <path class="line" d="M 226,26 L 214,26 L 214,122 L 226,122"/>
+  <path class="line" d="M 332,26 L 344,26 L 344,122 L 332,122"/>
+  <text x="354" y="35" font-size="24" class="chem">&#x2212;</text>
+  <!-- Bonds inside right bracket -->
+  <line class="line" x1="252" y1="54" x2="268" y2="66"/>
+  <line class="line" x1="252" y1="94" x2="268" y2="82"/>
+  <line class="line" x1="292" y1="66" x2="308" y2="54"/>
+  <line class="line" x1="292" y1="82" x2="308" y2="94"/>
+  <!-- Atoms inside right bracket -->
+  <text x="239" y="57" font-size="23" text-anchor="middle" class="chem">H</text>
+  <text x="239" y="106" font-size="23" text-anchor="middle" class="chem">H</text>
+  <text x="280" y="82" font-size="24" text-anchor="middle" class="chem">B</text>
+  <text x="319" y="57" font-size="23" text-anchor="middle" class="chem">H</text>
+  <text x="319" y="106" font-size="23" text-anchor="middle" class="chem">H</text>
+</svg>

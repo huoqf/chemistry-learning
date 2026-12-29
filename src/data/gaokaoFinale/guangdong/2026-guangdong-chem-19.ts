@@ -46,12 +46,12 @@ export const problem2026GuangdongChem19: FinaleProblem = {
   ].join('\n'),
   stemImages: [
     {
-      src: 'gaokao-papers/guangdong/2026/q19-fig1.png',
+      src: 'gaokao-papers/guangdong/2026/q19-fig1.svg',
       alt: '2026 广东卷第 19 题图 1 卟啉铁催化速率图',
       caption: '图 1：不同初始 c₀(HS⁻) 与温度下 Z 的平均消耗速率',
     },
     {
-      src: 'gaokao-papers/guangdong/2026/q19-fig23.png',
+      src: 'gaokao-papers/guangdong/2026/q19-fig23.svg',
       alt: '2026 广东卷第 19 题图 2 信息卡片与图 3 吸收曲线',
       caption: '图 2：α、β 定义信息卡片；图 3：不同温度与压强下 α 或 β 曲线',
     },

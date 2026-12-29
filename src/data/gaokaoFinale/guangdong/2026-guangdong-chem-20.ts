@@ -44,7 +44,7 @@ export const problem2026GuangdongChem20: FinaleProblem = {
   ].join('\n'),
   stemImages: [
     {
-      src: 'gaokao-papers/guangdong/2026/q20-synthesis.png',
+      src: 'gaokao-papers/guangdong/2026/q20-synthesis.svg',
       alt: '2026 广东卷第 20 题光催化羟基迁移合成路线图',
       caption: '图 1：由化合物 I 经光催化羟基迁移合成 VII 的路线',
     },

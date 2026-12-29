@@ -30,6 +30,16 @@ const PUBLIC_PAPER_FILES = new Set(
   ),
 )
 
+const PUBLIC_PAPER_SVGS = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>('/public/gaokao-papers/**/*.svg', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }),
+  ).map(([p, content]) => [p.replace(/^\/public\//, ''), content]),
+)
+
 const FINALE_COMPONENT_SOURCES = import.meta.glob<string>(
   '/src/features/gaokaoFinale/**/*.tsx',
   { query: '?raw', import: 'default', eager: true },
@@ -170,6 +180,26 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
           PUBLIC_PAPER_FILES.has(fig.src),
           `${problem.id} 缺少配图文件: public/${fig.src}`,
         ).toBe(true)
+      }
+    }
+  })
+
+  it('public/gaokao-papers/ 仅允许浏览器可渲染洁净格式，且所有原生 SVG 必须具备完整矢量根属性', () => {
+    const allowedExts = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp'])
+    for (const relPath of PUBLIC_PAPER_FILES) {
+      const dotIdx = relPath.lastIndexOf('.')
+      const ext = dotIdx >= 0 ? relPath.slice(dotIdx).toLowerCase() : ''
+      expect(
+        allowedExts.has(ext),
+        `public/${relPath} 使用了不支持或待清理的格式 (${ext || '无扩展名'})`,
+      ).toBe(true)
+      if (ext === '.svg') {
+        const svgContent = PUBLIC_PAPER_SVGS[relPath] ?? ''
+        expect(svgContent, `public/${relPath} 内容为空或未能读取`).not.toBe('')
+        expect(svgContent, `public/${relPath} 缺少 xmlns`).toContain('xmlns="http://www.w3.org/2000/svg"')
+        expect(svgContent, `public/${relPath} 缺少 viewBox`).toMatch(/\bviewBox="/)
+        expect(svgContent, `public/${relPath} 缺少 width`).toMatch(/\bwidth="/)
+        expect(svgContent, `public/${relPath} 缺少 height`).toMatch(/\bheight="/)
       }
     }
   })
@@ -333,6 +363,25 @@ describe('gaokaoFinale 样式与渲染防回归守卫', () => {
         src,
         `${path} 不得硬编码 text-[13px]/text-[14.5px]/text-[15px]，请改用 --finale-*-size`,
       ).not.toMatch(/text-\[(?:13|14\.5|15)px\]/)
+    }
+  })
+
+  it('学生端真题拆解与侧栏组件严禁渲染内部校对锚定说明或原卷档案目录', () => {
+    const forbiddenTokens = [
+      'answerAnchorNote',
+      'answerAnchorStatus',
+      'sourceDoc',
+      'DOC_ARCHIVE_CATALOG',
+      '校对与锚定',
+      '原卷档案',
+    ]
+    for (const [path, src] of Object.entries(FINALE_COMPONENT_SOURCES)) {
+      for (const token of forbiddenTokens) {
+        expect(
+          src,
+          `${path} 不得向学生界面暴露内部校对/归档字段或文案: ${token}`,
+        ).not.toContain(token)
+      }
     }
   })
 })
