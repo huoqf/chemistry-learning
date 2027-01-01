@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="410" viewBox="0 0 560 410">
+  <rect width="560" height="410" fill="#FFFFFF"/>
+  <g stroke="#111827" stroke-width="1.8" fill="none">
+    <rect x="24" y="20" width="512" height="370"/>
+    <line x1="24" y1="68" x2="536" y2="68"/>
+    <line x1="150" y1="20" x2="150" y2="390"/>
+    <line x1="24" y1="132" x2="536" y2="132"/>
+    <line x1="24" y1="196" x2="536" y2="196"/>
+    <line x1="24" y1="260" x2="536" y2="260"/>
+    <line x1="24" y1="320" x2="536" y2="320"/>
+  </g>
+  <g font-family="Times New Roman, SimSun, serif" font-size="21" fill="#111827" text-anchor="middle">
+    <text x="87" y="51">实验编号</text>
+    <text x="343" y="51">反应物组成</text>
+
+    <text x="87" y="106">a</text>
+    <text x="200" y="92" text-anchor="start">0.20g CaO 粉末</text>
+    <text x="200" y="120" text-anchor="start">5.0mL H<tspan dy="5" font-size="14">2</tspan><tspan dy="-5">O</tspan></text>
+
+    <text x="87" y="170">b</text>
+    <text x="200" y="156" text-anchor="start">0.15g Al 粉</text>
+    <text x="200" y="184" text-anchor="start">5.0mL H<tspan dy="5" font-size="14">2</tspan><tspan dy="-5">O</tspan></text>
+
+    <text x="87" y="234">c</text>
+    <text x="200" y="220" text-anchor="start">0.15g Al 粉</text>
+    <text x="200" y="248" text-anchor="start">5.0mL 饱和石灰水</text>
+
+    <text x="87" y="296">d</text>
+    <text x="200" y="282" text-anchor="start">0.15g Al 粉</text>
+    <text x="200" y="310" text-anchor="start">5.0mL 石灰乳</text>
+
+    <text x="87" y="363">e</text>
+    <text x="200" y="336" text-anchor="start" font-size="19">0.15g Al 粉</text>
+    <text x="200" y="358" text-anchor="start" font-size="19">0.20g CaO 粉末</text>
+    <text x="200" y="380" text-anchor="start" font-size="19">5.0mL H<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">O</tspan></text>
+  </g>
+</svg>

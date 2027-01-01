@@ -5,7 +5,21 @@
 
 export type Subject = 'chemistry'
 
-export type ChemistryProvince = 'hubei' | 'guangdong' | 'hunan'
+/** 按湖北考生选卷策略纳入的省份（第一梯队：湖北/湖南/河北；第二梯队专题切片：山东/江苏/浙江/北京/广东/安徽/黑吉辽蒙） */
+export type ChemistryProvince =
+  | 'hubei'
+  | 'hunan'
+  | 'hebei'
+  | 'shandong'
+  | 'jiangsu'
+  | 'zhejiang'
+  | 'beijing'
+  | 'guangdong'
+  | 'anhui'
+  | 'heijiliao'
+
+/** 省份 × 专题 的题目分级：focus=该省列入五大模块推荐专题组合的强项专题题目（重点题目）；normal=其余专题题目（非重点题目） */
+export type ProblemPriority = 'focus' | 'normal'
 
 export type ChemistryTopic =
   | 'industrial-flow'

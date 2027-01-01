@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="480" viewBox="0 0 1060 480">
+  <rect width="1060" height="480" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <!-- Boxes -->
+  <g fill="#FFFFFF" stroke="#111827" stroke-width="1.8">
+    <rect x="40" y="263" width="160" height="60"/>
+    <rect x="60" y="392" width="130" height="54"/>
+    <rect x="290" y="195" width="120" height="50"/>
+    <rect x="290" y="345" width="120" height="55"/>
+    <rect x="490" y="110" width="120" height="50"/>
+    <rect x="490" y="38" width="120" height="44"/>
+    <rect x="490" y="295" width="120" height="55"/>
+    <rect x="770" y="100" width="130" height="45"/>
+    <rect x="770" y="275" width="130" height="55"/>
+    <rect x="960" y="98" width="80" height="49"/>
+  </g>
+  <!-- Connectors -->
+  <g fill="none" stroke="#111827" stroke-width="1.8" stroke-linejoin="round">
+    <!-- lime slurry -> brine -->
+    <line x1="125" y1="392" x2="125" y2="326" marker-end="url(#arr)"/>
+    <!-- brine -> filtrate1 / precipitate1 -->
+    <polyline points="200,293 262,293 262,220 286,220" marker-end="url(#arr)"/>
+    <polyline points="262,293 262,372 286,372" marker-end="url(#arr)"/>
+    <!-- filtrate1 -> filtrate2 / precipitate2 -->
+    <polyline points="410,220 468,220 468,135 486,135" marker-end="url(#arr)"/>
+    <polyline points="468,220 468,322 486,322" marker-end="url(#arr)"/>
+    <!-- Na2CO3 -> filtrate2 -->
+    <line x1="550" y1="82" x2="550" y2="107" marker-end="url(#arr)"/>
+    <!-- precipitate2 -> lime slurry (hydrolysis / hydration recycle) -->
+    <polyline points="550,350 550,460 125,460 125,449" marker-end="url(#arr)"/>
+    <!-- filtrate2 -> operation A -> Li2CO3 / filtrate3 -->
+    <polyline points="610,135 735,135 735,122 766,122" marker-end="url(#arr)"/>
+    <polyline points="735,135 735,302 766,302" marker-end="url(#arr)"/>
+    <!-- Li2CO3 -> product (dashed) -->
+    <line x1="900" y1="122" x2="954" y2="122" marker-end="url(#arr)" stroke-dasharray="7 5"/>
+    <!-- Li2CO3 recycle -> filtrate1 -->
+    <polyline points="835,100 835,22 350,22 350,191" marker-end="url(#arr)"/>
+    <!-- filtrate3 -> comprehensive utilization (dashed) -->
+    <polyline points="835,330 835,402" marker-end="url(#arr)" stroke-dasharray="7 5"/>
+  </g>
+  <!-- Texts -->
+  <g font-family="Times New Roman, SimSun, serif" font-size="22" fill="#111827" text-anchor="middle">
+    <text x="120" y="301">浓缩卤水</text>
+    <text x="125" y="425">石灰乳</text>
+    <text x="350" y="228">滤液1</text>
+    <text x="350" y="378">沉淀1</text>
+    <text x="550" y="143">滤液2</text>
+    <text x="550" y="67">Na<tspan dy="5" font-size="15">2</tspan><tspan dy="-5">CO</tspan><tspan dy="5" font-size="15">3</tspan></text>
+    <text x="550" y="328">沉淀2</text>
+    <text x="835" y="128">Li<tspan dy="5" font-size="15">2</tspan><tspan dy="-5">CO</tspan><tspan dy="5" font-size="15">3</tspan></text>
+    <text x="835" y="308">滤液3</text>
+    <text x="1000" y="128">产品</text>
+  </g>
+  <g font-family="Times New Roman, SimSun, serif" font-size="19" fill="#111827">
+    <text x="231" y="266" text-anchor="middle">过滤</text>
+    <text x="231" y="316" text-anchor="middle">洗涤</text>
+    <text x="437" y="198" text-anchor="middle">过滤</text>
+    <text x="437" y="244" text-anchor="middle">洗涤</text>
+    <text x="672" y="118" text-anchor="middle">操作A</text>
+    <text x="310" y="450" text-anchor="middle" font-family="Times New Roman, SimSun, serif">1) 热解  2) 水合</text>
+    <text x="880" y="378" text-anchor="start">综合利用</text>
+  </g>
+</svg>

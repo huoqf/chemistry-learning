@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="232" viewBox="0 0 840 232">
+  <rect width="840" height="232" fill="#FFFFFF"/>
+  <g stroke="#111827" stroke-width="1.8" fill="none">
+    <rect x="20" y="14" width="800" height="204"/>
+    <line x1="20" y1="68" x2="820" y2="68"/>
+    <line x1="20" y1="126" x2="820" y2="126"/>
+    <line x1="182" y1="14" x2="182" y2="218"/>
+    <line x1="346" y1="14" x2="346" y2="218"/>
+    <line x1="600" y1="14" x2="600" y2="218"/>
+  </g>
+  <g font-family="Times New Roman, SimSun, serif" font-size="22" fill="#111827" text-anchor="middle">
+    <text x="101" y="50">物质</text>
+    <text x="264" y="50">熔点</text>
+    <text x="473" y="50">沸点</text>
+    <text x="710" y="50">性质</text>
+    <text x="101" y="104">SbCl<tspan dy="5" font-size="15">3</tspan></text>
+    <text x="264" y="104">73.4℃</text>
+    <text x="473" y="104">220.3℃</text>
+    <text x="710" y="104">极易水解</text>
+    <text x="101" y="180">SbCl<tspan dy="5" font-size="15">5</tspan></text>
+    <text x="264" y="180">3.5℃</text>
+    <text x="473" y="156">140℃分解</text>
+    <text x="473" y="200">79℃/2.9kPa</text>
+    <text x="710" y="180">极易水解</text>
+  </g>
+</svg>

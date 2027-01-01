@@ -5,14 +5,21 @@ import { getGaokaoModel } from '@/data/gaokaoModels'
 import { getAnimationConfig, loadExtendedRegistry } from '@/data/animationRegistry'
 import { findClaimViolations } from '@/data/__tests__/helpers/chemistryClaimGuard'
 import {
+  ALL_CHEMISTRY_TOPICS,
+  CHEMISTRY_TOPIC_CATALOG,
+  PROVINCE_CATALOG,
   PROVINCE_PRIORITY,
+  describeProvinceFocus,
   filterFinaleProblems,
   getAvailableYears,
+  getProblemPriority,
   getProvinceSummaries,
+  getProvinceTopicGroups,
   getTopicSummaries,
   groupProblemsByProvince,
   groupProblemsByTopic,
   groupProblemsByYear,
+  isFocusTopic,
 } from '@/chemistry/gaokaoFinaleIndex'
 import { validateProblemRedlines } from '@/chemistry/gaokaoFinaleValidator'
 import {
@@ -83,15 +90,23 @@ beforeAll(async () => {
 })
 
 describe('gaokaoFinale 化学红线校验器与题库契约', () => {
-  it('已录入的 2026/2025/2024/2023 湖北卷、2026/2025 广东卷与 2026 湖南卷压轴大题全部通过 2019 新课标红线校验（0 errors）', () => {
-    expect(FINALE_PROBLEMS.length).toBeGreaterThanOrEqual(28)
-    expect(DOC_ARCHIVE_CATALOG.length).toBe(16)
+  it('已录入的 2026/2025/2024/2023/2022/2021 湖北卷、2026/2025 广东卷与 2026 湖南卷压轴大题全部通过 2019 新课标红线校验（0 errors）', () => {
+    expect(FINALE_PROBLEMS.length).toBeGreaterThanOrEqual(32)
+    expect(DOC_ARCHIVE_CATALOG.length).toBe(30)
     expect(DOC_ARCHIVE_CATALOG[0].province).toBe('hubei')
     expect(DOC_ARCHIVE_CATALOG[0].year).toBe(2026)
+    expect(new Set(DOC_ARCHIVE_CATALOG.map((item) => item.province))).toEqual(
+      new Set([
+        'hubei', 'hunan', 'hebei', 'shandong', 'jiangsu',
+        'zhejiang', 'beijing', 'guangdong', 'heijiliao',
+      ]),
+    )
 
     const hubei2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2026).map((p) => p.id)
     const hubei2024Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2024).map((p) => p.id)
     const hubei2023Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2023).map((p) => p.id)
+    const hubei2022Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2022).map((p) => p.id)
+    const hubei2021Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2021).map((p) => p.id)
     const gd2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'guangdong' && p.year === 2026).map((p) => p.id)
     const gd2025Ids = FINALE_PROBLEMS.filter((p) => p.province === 'guangdong' && p.year === 2025).map((p) => p.id)
     const hunan2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hunan' && p.year === 2026).map((p) => p.id)
@@ -112,6 +127,18 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
       '2023-hubei-chem-17',
       '2023-hubei-chem-18',
       '2023-hubei-chem-19',
+    ])
+    expect(hubei2022Ids).toEqual([
+      '2022-hubei-chem-16',
+      '2022-hubei-chem-17',
+      '2022-hubei-chem-18',
+      '2022-hubei-chem-19',
+    ])
+    expect(hubei2021Ids).toEqual([
+      '2021-hubei-chem-16',
+      '2021-hubei-chem-17',
+      '2021-hubei-chem-18',
+      '2021-hubei-chem-19',
     ])
     expect(gd2026Ids).toEqual([
       '2026-guangdong-chem-17',
@@ -252,9 +279,12 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
 })
 
 describe('gaokaoFinale 三维度索引与湖北最高优先级排序', () => {
-  it('省份优先级恒为 湖北(0) < 广东(1) < 湖南(2) 且支持按省份/年份/知识点分组筛选', () => {
-    expect(PROVINCE_PRIORITY.hubei).toBeLessThan(PROVINCE_PRIORITY.guangdong)
-    expect(PROVINCE_PRIORITY.guangdong).toBeLessThan(PROVINCE_PRIORITY.hunan)
+  it('省份优先级恒为 第一梯队(湖北 < 湖南 < 河北) < 第二梯队专题切片，且支持按省份/年份/知识点分组筛选', () => {
+    expect(PROVINCE_PRIORITY.hubei).toBeLessThan(PROVINCE_PRIORITY.hunan)
+    expect(PROVINCE_PRIORITY.hunan).toBeLessThan(PROVINCE_PRIORITY.hebei)
+    expect(PROVINCE_PRIORITY.hebei).toBeLessThan(PROVINCE_PRIORITY.shandong)
+    expect(PROVINCE_PRIORITY.shandong).toBeLessThan(PROVINCE_PRIORITY.jiangsu)
+    expect(PROVINCE_PRIORITY.guangdong).toBeLessThan(PROVINCE_PRIORITY.heijiliao)
 
     const mockHunan: FinaleProblem = {
       ...cloneProblem(FINALE_PROBLEMS[0]),
@@ -277,7 +307,7 @@ describe('gaokaoFinale 三维度索引与湖北最高优先级排序', () => {
     const mixed = [mockHunan, mockGuangdong, ...FINALE_PROBLEMS]
 
     const provinceGroups = groupProblemsByProvince(mixed)
-    expect(provinceGroups.map((g) => g.title)).toEqual(['湖北卷', '广东卷', '湖南卷'])
+    expect(provinceGroups.map((g) => g.title)).toEqual(['湖北卷', '湖南卷', '广东卷'])
 
     const yearGroups = groupProblemsByYear(mixed)
     expect(yearGroups[0].key).toBe('year-2026')
@@ -298,8 +328,88 @@ describe('gaokaoFinale 三维度索引与湖北最高优先级排序', () => {
     expect(onlyHubei2025.every((p) => p.province === 'hubei' && p.year === 2025)).toBe(true)
 
     expect(getProvinceSummaries(mixed)[0].id).toBe('hubei')
-    expect(getAvailableYears(mixed)).toEqual([2026, 2025, 2024, 2023])
+    expect(getAvailableYears(mixed)).toEqual([2026, 2025, 2024, 2023, 2022, 2021])
     expect(getTopicSummaries(mixed).some((t) => t.id === 'industrial-flow' && t.count > 0)).toBe(true)
+  })
+})
+
+describe('gaokaoFinale 各省重点题目 / 非重点题目标注', () => {
+  it('省份目录覆盖选卷策略全部 10 省，focusTopics 均为合法专题且重点与非重点之和为专题全集', () => {
+    expect(PROVINCE_CATALOG.map((p) => p.id)).toEqual([
+      'hubei',
+      'hunan',
+      'hebei',
+      'shandong',
+      'jiangsu',
+      'zhejiang',
+      'beijing',
+      'guangdong',
+      'anhui',
+      'heijiliao',
+    ])
+    for (const item of PROVINCE_CATALOG) {
+      for (const topic of item.focusTopics) {
+        expect(ALL_CHEMISTRY_TOPICS).toContain(topic)
+      }
+      const { focus, normal } = getProvinceTopicGroups(item.id)
+      expect(focus.length + normal.length).toBe(CHEMISTRY_TOPIC_CATALOG.length)
+    }
+  })
+
+  it('按「省份 × 专题」正确判定重点题目与非重点题目', () => {
+    const hubei = PROVINCE_CATALOG.find((p) => p.id === 'hubei')
+    expect(hubei?.focusTopics.length).toBe(CHEMISTRY_TOPIC_CATALOG.length)
+    expect(getProblemPriority('hubei', 'experiment-comprehensive')).toBe('focus')
+    expect(getProblemPriority('hunan', 'reaction-principle')).toBe('focus')
+    expect(getProblemPriority('hunan', 'experiment-comprehensive')).toBe('normal')
+    expect(getProblemPriority('hebei', 'industrial-flow')).toBe('focus')
+    expect(getProblemPriority('hebei', 'organic-synthesis')).toBe('normal')
+    expect(getProblemPriority('shandong', 'experiment-comprehensive')).toBe('focus')
+    expect(getProblemPriority('shandong', 'industrial-flow')).toBe('normal')
+    expect(getProblemPriority('jiangsu', 'industrial-flow')).toBe('focus')
+    expect(getProblemPriority('jiangsu', 'organic-synthesis')).toBe('normal')
+    expect(getProblemPriority('zhejiang', 'structure-crystal')).toBe('focus')
+    expect(getProblemPriority('beijing', 'experiment-comprehensive')).toBe('focus')
+    expect(getProblemPriority('guangdong', 'organic-synthesis')).toBe('focus')
+    expect(getProblemPriority('guangdong', 'industrial-flow')).toBe('normal')
+    expect(isFocusTopic('anhui', 'industrial-flow')).toBe(false)
+    expect(getProblemPriority('heijiliao', 'organic-synthesis')).toBe('normal')
+  })
+
+  it('侧栏 priorityFilter 能分别筛出重点与非重点题目，省份分组副标题同步标注', () => {
+    const baseOptions = {
+      statusFilter: 'all' as const,
+      categoryFilter: 'all' as const,
+      provinceFilter: 'all' as const,
+      yearFilter: 'all' as const,
+      topicFilter: 'all' as const,
+      bookmarkedIds: [],
+      masteredIds: [],
+    }
+    const focusProblems = filterFinaleProblems(FINALE_PROBLEMS, {
+      ...baseOptions,
+      priorityFilter: 'focus',
+    })
+    const normalProblems = filterFinaleProblems(FINALE_PROBLEMS, {
+      ...baseOptions,
+      priorityFilter: 'normal',
+    })
+    expect(focusProblems.length).toBeGreaterThan(0)
+    expect(normalProblems.length).toBeGreaterThan(0)
+    expect(focusProblems.length + normalProblems.length).toBe(FINALE_PROBLEMS.length)
+    expect(focusProblems.every((p) => getProblemPriority(p.province, p.topic) === 'focus')).toBe(true)
+    expect(normalProblems.every((p) => getProblemPriority(p.province, p.topic) === 'normal')).toBe(true)
+    expect(
+      normalProblems.some((p) => p.province === 'guangdong' && p.topic === 'industrial-flow'),
+    ).toBe(true)
+
+    const gdGroup = groupProblemsByProvince(FINALE_PROBLEMS).find(
+      (g) => g.key === 'province-guangdong',
+    )
+    expect(gdGroup?.subtitle).toContain('重点题目：有机推断与合成')
+    expect(gdGroup?.subtitle).toContain('非重点题目：其余 7 个专题')
+    expect(describeProvinceFocus('hubei').summary).toBe('重点题目：全部 8 个专题；非重点题目：无')
+    expect(describeProvinceFocus('heijiliao').summary).toContain('重点题目：无')
   })
 })
 

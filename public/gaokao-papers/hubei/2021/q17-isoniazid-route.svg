@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="270" viewBox="0 0 1100 270">
+  <rect width="1100" height="270" fill="#FFFFFF"/>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+  </marker>
+  <pattern id="granule" width="11" height="11" patternUnits="userSpaceOnUse">
+    <circle cx="3" cy="3" r="1.7" fill="#374151"/>
+    <circle cx="8.5" cy="8.5" r="1.7" fill="#374151"/>
+  </pattern>
+</defs>
+  <g stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="110.00,126.00 132.52,139.00 132.52,165.00 110.00,178.00 87.48,165.00 87.48,139.00"/>
+    <line x1="111.20" y1="132.24" x2="126.51" y2="141.08"/>
+    <line x1="126.51" y1="162.92" x2="111.20" y2="171.76"/>
+    <line x1="92.28" y1="160.84" x2="92.28" y2="143.16"/>
+    <line x1="110" y1="126" x2="110" y2="102"/>
+    <line x1="106" y1="102" x2="106" y2="82"/>
+    <line x1="114" y1="102" x2="114" y2="82"/>
+    <line x1="110" y1="102" x2="132" y2="102"/>
+    <polygon points="670.00,126.00 692.52,139.00 692.52,165.00 670.00,178.00 647.48,165.00 647.48,139.00"/>
+    <line x1="671.20" y1="132.24" x2="686.51" y2="141.08"/>
+    <line x1="686.51" y1="162.92" x2="671.20" y2="171.76"/>
+    <line x1="652.28" y1="160.84" x2="652.28" y2="143.16"/>
+    <line x1="670" y1="126" x2="670" y2="102"/>
+    <line x1="666" y1="102" x2="666" y2="82"/>
+    <line x1="674" y1="102" x2="674" y2="82"/>
+    <line x1="670" y1="102" x2="692" y2="102"/>
+    <line x1="180" y1="152" x2="340" y2="152" marker-end="url(#arr)"/>
+    <line x1="400" y1="152" x2="600" y2="152" marker-end="url(#arr)"/>
+    <line x1="764" y1="152" x2="880" y2="152" marker-end="url(#arr)"/>
+  </g>
+  <circle cx="110" cy="178" r="11" fill="#FFFFFF"/>
+  <circle cx="670" cy="178" r="11" fill="#FFFFFF"/>
+  <g font-family="Times New Roman, SimSun, serif" font-size="20" fill="#111827">
+    <text x="110" y="185" text-anchor="middle" font-size="19">N</text>
+    <text x="670" y="185" text-anchor="middle" font-size="19">N</text>
+    <text x="110" y="78" text-anchor="middle">O</text>
+    <text x="140" y="108" text-anchor="start">H</text>
+    <text x="670" y="78" text-anchor="middle">O</text>
+    <text x="700" y="108" text-anchor="start">OC<tspan dy="4" font-size="14">2</tspan><tspan dy="-4">H</tspan><tspan dy="4" font-size="14">5</tspan></text>
+    <text x="900" y="159" text-anchor="start" font-size="22">异烟肼</text>
+    <text x="110" y="238" text-anchor="middle">异烟醛</text>
+    <text x="370" y="159" text-anchor="middle" font-size="22">Y</text>
+    <text x="670" y="238" text-anchor="middle">异烟酸乙酯</text>
+  </g>
+  <g font-family="Times New Roman, SimSun, serif" font-size="18" fill="#111827" text-anchor="middle">
+    <text x="260" y="126">O<tspan dy="4" font-size="13">2</tspan></text>
+    <text x="260" y="190">催化剂</text>
+    <text x="500" y="122">CH<tspan dy="3" font-size="13">3</tspan><tspan dy="-3">CH</tspan><tspan dy="3" font-size="13">2</tspan><tspan dy="-3">OH</tspan></text>
+    <text x="500" y="190">浓H<tspan dy="3" font-size="13">2</tspan><tspan dy="-3">SO</tspan><tspan dy="3" font-size="13">4</tspan><tspan dy="-3">、Δ</tspan></text>
+    <text x="822" y="122" font-size="16">H<tspan dy="3" font-size="12">2</tspan><tspan dy="-3">N—NH</tspan><tspan dy="3" font-size="12">2</tspan><tspan dy="-3">·H</tspan><tspan dy="3" font-size="12">2</tspan><tspan dy="-3">O</tspan></text>
+  </g>
+</svg>

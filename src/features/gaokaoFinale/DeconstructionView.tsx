@@ -17,6 +17,8 @@ import { ExtensionBlock } from '@/features/gaokaoFinale/shared/ExtensionBlock'
 import { FinaleChemText } from '@/features/gaokaoFinale/shared/FinaleChemText'
 import { ProgressiveHintDeck } from '@/features/gaokaoFinale/shared/ProgressiveHintDeck'
 import {
+  getProblemPriority,
+  getProblemPriorityMeta,
   getProvinceMeta,
   getQuestionFormatMeta,
 } from '@/chemistry/gaokaoFinaleIndex'
@@ -50,6 +52,9 @@ export function DeconstructionView({
 
   const formatMeta = getQuestionFormatMeta(problem.questionFormat)
   const provinceMeta = getProvinceMeta(problem.province)
+  const priorityMeta = getProblemPriorityMeta(
+    getProblemPriority(problem.province, problem.topic),
+  )
 
   const { onion, conditionTable, logicSteps, hintCards, microVariant } =
     problem.deconstruction
@@ -76,6 +81,12 @@ export function DeconstructionView({
               </span>
               <span className="rounded-full bg-neutral-100 px-3 py-0.5 text-neutral-700">
                 {problem.topicLabel}
+              </span>
+              <span
+                title={priorityMeta.description}
+                className={`rounded-full border px-3 py-0.5 font-semibold ${priorityMeta.badgeClass}`}
+              >
+                {priorityMeta.label}
               </span>
               <span className="rounded-full bg-neutral-100 px-3 py-0.5 text-neutral-700">
                 {problem.totalScore} 分

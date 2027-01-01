@@ -6,9 +6,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import {
+  describeProvinceFocus,
   filterFinaleProblems,
   getAvailableYears,
   getCategoryCounts,
+  getProblemPriority,
+  getProblemPriorityMeta,
   getProvinceMeta,
   getProvinceSummaries,
   getQuestionFormatMeta,
@@ -18,6 +21,7 @@ import {
   groupProblemsByYear,
   type SidebarCategoryFilter,
   type SidebarIndexMode,
+  type SidebarPriorityFilter,
   type SidebarStatusFilter,
 } from '@/chemistry/gaokaoFinaleIndex'
 import type {
@@ -53,6 +57,8 @@ export function ProblemSidebar({
   const [indexMode, setIndexMode] = useState<SidebarIndexMode>('province')
   const [categoryFilter, setCategoryFilter] =
     useState<SidebarCategoryFilter>('all')
+  const [priorityFilter, setPriorityFilter] =
+    useState<SidebarPriorityFilter>('all')
   const [provinceFilter, setProvinceFilter] = useState<
     ChemistryProvince | 'all'
   >('all')
@@ -70,6 +76,15 @@ export function ProblemSidebar({
   const availableYears = useMemo(() => getAvailableYears(problems), [problems])
   const topicSummaries = useMemo(() => getTopicSummaries(problems), [problems])
   const categoryCounts = useMemo(() => getCategoryCounts(problems), [problems])
+  const priorityCounts = useMemo(() => {
+    let focus = 0
+    let normal = 0
+    for (const p of problems) {
+      if (getProblemPriority(p.province, p.topic) === 'focus') focus += 1
+      else normal += 1
+    }
+    return { focus, normal }
+  }, [problems])
 
   const yearCountMap = useMemo(() => {
     const map = new Map<number, number>()
@@ -87,6 +102,7 @@ export function ProblemSidebar({
         provinceFilter,
         yearFilter,
         topicFilter,
+        priorityFilter,
         bookmarkedIds,
         masteredIds,
       }),
@@ -94,6 +110,7 @@ export function ProblemSidebar({
       problems,
       statusFilter,
       categoryFilter,
+      priorityFilter,
       provinceFilter,
       yearFilter,
       topicFilter,
@@ -129,6 +146,7 @@ export function ProblemSidebar({
 
   function resetAllFilters() {
     setCategoryFilter('all')
+    setPriorityFilter('all')
     setProvinceFilter('all')
     setYearFilter('all')
     setTopicFilter('all')
@@ -137,6 +155,7 @@ export function ProblemSidebar({
 
   const hasActiveFilter =
     categoryFilter !== 'all' ||
+    priorityFilter !== 'all' ||
     provinceFilter !== 'all' ||
     yearFilter !== 'all' ||
     topicFilter !== 'all' ||
@@ -205,12 +224,15 @@ export function ProblemSidebar({
             >
               全部省份 ({problems.length})
             </button>
-            {provinceSummaries.map((item) => {
+            {provinceSummaries
+              .filter((item) => item.count > 0)
+              .map((item) => {
               const active = provinceFilter === item.id
               return (
                 <button
                   key={item.id}
                   type="button"
+                  title={`${item.strategyLabel} · ${describeProvinceFocus(item.id).detail}`}
                   onClick={() => setProvinceFilter(item.id)}
                   className={`rounded-full px-3 py-1 text-[length:var(--finale-meta-size)] font-medium transition ${
                     active
@@ -337,6 +359,45 @@ export function ProblemSidebar({
           </div>
         </div>
 
+        {/* 重点题目 / 非重点题目（按「省份 × 专题」选卷策略分级） */}
+        <div className="flex flex-wrap gap-1.5" aria-label="重点题目分级筛选">
+          <button
+            type="button"
+            onClick={() => setPriorityFilter('all')}
+            className={`rounded-lg px-2.5 py-1 text-[length:var(--finale-meta-size)] font-medium transition ${
+              priorityFilter === 'all'
+                ? 'bg-neutral-800 text-white'
+                : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+            }`}
+          >
+            全部题目 ({problems.length})
+          </button>
+          <button
+            type="button"
+            title={getProblemPriorityMeta('focus').description}
+            onClick={() => setPriorityFilter('focus')}
+            className={`rounded-lg px-2.5 py-1 text-[length:var(--finale-meta-size)] font-medium transition ${
+              priorityFilter === 'focus'
+                ? 'bg-rose-600 text-white'
+                : 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+            }`}
+          >
+            重点题目 ({priorityCounts.focus})
+          </button>
+          <button
+            type="button"
+            title={getProblemPriorityMeta('normal').description}
+            onClick={() => setPriorityFilter('normal')}
+            className={`rounded-lg px-2.5 py-1 text-[length:var(--finale-meta-size)] font-medium transition ${
+              priorityFilter === 'normal'
+                ? 'bg-neutral-600 text-white'
+                : 'border border-neutral-200 bg-neutral-50 text-neutral-600 hover:bg-neutral-100'
+            }`}
+          >
+            非重点题目 ({priorityCounts.normal})
+          </button>
+        </div>
+
         <div className="flex items-center justify-between gap-2">
           <div className="flex gap-1.5">
             {STATUS_FILTERS.map((sf) => (
@@ -419,6 +480,9 @@ export function ProblemSidebar({
                       const isBookmarked = bookmarkedIds.includes(p.id)
                       const formatMeta = getQuestionFormatMeta(p.questionFormat)
                       const provinceMeta = getProvinceMeta(p.province)
+                      const priorityMeta = getProblemPriorityMeta(
+                        getProblemPriority(p.province, p.topic),
+                      )
 
                       return (
                         <button
@@ -444,6 +508,12 @@ export function ProblemSidebar({
                               className={`rounded-full border px-2 py-0.5 font-medium ${formatMeta.badgeClass}`}
                             >
                               {formatMeta.shortLabel}
+                            </span>
+                            <span
+                              title={priorityMeta.description}
+                              className={`rounded-full border px-2 py-0.5 font-semibold ${priorityMeta.badgeClass}`}
+                            >
+                              {priorityMeta.label}
                             </span>
                             {isMastered && (
                               <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-800">

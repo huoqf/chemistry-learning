@@ -1,6 +1,6 @@
 /**
  * @file src/data/gaokaoFinale/index.ts
- * @description 高考化学真题精析库统一聚合入口（湖北最高优先级置顶）与 16 套原卷档案目录。
+ * @description 高考化学真题精析库统一聚合入口（湖北最高优先级置顶）与 30 套原卷档案目录（按选卷策略省份归档）。
  */
 
 import { compareFinaleProblems } from '@/chemistry/gaokaoFinaleIndex'
@@ -12,6 +12,14 @@ import { problem2026GuangdongChem17 } from '@/data/gaokaoFinale/guangdong/2026-g
 import { problem2026GuangdongChem18 } from '@/data/gaokaoFinale/guangdong/2026-guangdong-chem-18'
 import { problem2026GuangdongChem19 } from '@/data/gaokaoFinale/guangdong/2026-guangdong-chem-19'
 import { problem2026GuangdongChem20 } from '@/data/gaokaoFinale/guangdong/2026-guangdong-chem-20'
+import { problem2021HubeiChem16 } from '@/data/gaokaoFinale/hubei/2021-hubei-chem-16'
+import { problem2021HubeiChem17 } from '@/data/gaokaoFinale/hubei/2021-hubei-chem-17'
+import { problem2021HubeiChem18 } from '@/data/gaokaoFinale/hubei/2021-hubei-chem-18'
+import { problem2021HubeiChem19 } from '@/data/gaokaoFinale/hubei/2021-hubei-chem-19'
+import { problem2022HubeiChem16 } from '@/data/gaokaoFinale/hubei/2022-hubei-chem-16'
+import { problem2022HubeiChem17 } from '@/data/gaokaoFinale/hubei/2022-hubei-chem-17'
+import { problem2022HubeiChem18 } from '@/data/gaokaoFinale/hubei/2022-hubei-chem-18'
+import { problem2022HubeiChem19 } from '@/data/gaokaoFinale/hubei/2022-hubei-chem-19'
 import { problem2023HubeiChem16 } from '@/data/gaokaoFinale/hubei/2023-hubei-chem-16'
 import { problem2023HubeiChem17 } from '@/data/gaokaoFinale/hubei/2023-hubei-chem-17'
 import { problem2023HubeiChem18 } from '@/data/gaokaoFinale/hubei/2023-hubei-chem-18'
@@ -51,6 +59,14 @@ export const FINALE_PROBLEMS: readonly FinaleProblem[] = [
   problem2023HubeiChem17,
   problem2023HubeiChem18,
   problem2023HubeiChem19,
+  problem2022HubeiChem16,
+  problem2022HubeiChem17,
+  problem2022HubeiChem18,
+  problem2022HubeiChem19,
+  problem2021HubeiChem16,
+  problem2021HubeiChem17,
+  problem2021HubeiChem18,
+  problem2021HubeiChem19,
   problem2026GuangdongChem17,
   problem2026GuangdongChem18,
   problem2026GuangdongChem19,
@@ -74,10 +90,12 @@ export function getFinaleProblemById(id: string): FinaleProblem | undefined {
 }
 
 /**
- * 本地 `高考真题/` 目录全部 16 套试卷入库档案（按湖北优先 → 广东 → 湖南、年份倒序排列）。
+ * 本地 `高考真题/` 目录 30 套试卷入库档案（按选卷策略梯队：湖北 → 湖南 → 河北 → 山东 → 江苏 → 浙江 → 北京 → 广东 → 黑吉辽蒙，各省内年份倒序排列）。
+ * 安徽暂无归档原卷，待官方公布后按同一结构补入。
+ * 各省「重点题目 / 非重点题目」专题标注见 `src/chemistry/gaokaoFinaleIndex.ts` 的 PROVINCE_CATALOG.focusTopics。
  */
 export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
-  // ── 湖北自主命题（最高优先级，2026–2021）──
+  // ── 湖北自主命题（第一梯队核心母本，2026–2021）──
   {
     filename: '2026/2026_化学_湖北_解析版.pdf',
     province: 'hubei',
@@ -144,21 +162,222 @@ export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
     provinceLabel: '湖北卷',
     year: 2022,
     paper: '湖北卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '含空白卷与解析卷，待按优先级入库',
+    status: 'partial',
+    ingestedProblemIds: [
+      '2022-hubei-chem-16',
+      '2022-hubei-chem-17',
+      '2022-hubei-chem-18',
+      '2022-hubei-chem-19',
+    ],
+    note: '已录 4 道压轴大题（T16–T19），配齐 8 张原生 SVG 矢量图（装置、合成路线、S-1、流程图、Ksp 表、溶解度曲线、实验表、ΔT–t 曲线）；T17 路线图已补全原卷漏排的 E 中 Br 标注',
   },
   {
-    filename: '湖北自主命题·化学/2021年高考化学试卷（湖北）（解析卷）.doc',
+    filename: '湖北自主命题·化学/2021年高考化学试卷（湖北）（解析卷）.docx',
     province: 'hubei',
     provinceLabel: '湖北卷',
     year: 2021,
     paper: '湖北卷',
+    status: 'partial',
+    ingestedProblemIds: [
+      '2021-hubei-chem-16',
+      '2021-hubei-chem-17',
+      '2021-hubei-chem-18',
+      '2021-hubei-chem-19',
+    ],
+    note: '已录 4 道压轴大题（T16–T19），配齐 9 张原生 SVG 矢量图（流程图、合成路线、异烟肼路线、答案结构图、装置图、性质表、图 a、图 b）；T18(6) 原解析卷漏排校为 SbF₆⁻',
+  },
+  // ── 湖南卷（第一梯队平替套卷，2026–2021）──
+  {
+    filename: '2026/2026年高考化学试卷（湖南卷）（解析卷）.docx',
+    province: 'hunan',
+    provinceLabel: '湖南卷',
+    year: 2026,
+    paper: '湖南卷',
+    status: 'partial',
+    ingestedProblemIds: [
+      '2026-hunan-chem-15',
+      '2026-hunan-chem-16',
+      '2026-hunan-chem-17',
+      '2026-hunan-chem-18',
+    ],
+    note: '已替换为核验通过的学科网第三方解析卷（.docx，以官方评分细则为准）；已录 4 道压轴大题（T15–T18）并配齐 13 张原生 PNG 原图',
+  },
+  {
+    filename: '湖南/2025年高考化学试卷（湖南卷）（解析卷）.docx',
+    province: 'hunan',
+    provinceLabel: '湖南卷',
+    year: 2025,
+    paper: '湖南卷',
     status: 'pending',
     ingestedProblemIds: [],
-    note: '旧格式 .doc（含空白卷与解析卷），入库前需先转为 .docx',
+    note: '第一梯队平替套卷（重点题目专题：除综合实验外的 7 个专题；综合实验为非重点题目），待入库',
   },
-  // ── 广东卷（2026–2022）──
+  {
+    filename: '湖南/2024年高考化学试卷（湖南）（解析卷）.docx',
+    province: 'hunan',
+    provinceLabel: '湖南卷',
+    year: 2024,
+    paper: '湖南卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第一梯队平替套卷（重点题目专题：除综合实验外的 7 个专题；综合实验为非重点题目），待入库',
+  },
+  {
+    filename: '湖南/2023年高考化学试卷（湖南）（解析卷）.docx',
+    province: 'hunan',
+    provinceLabel: '湖南卷',
+    year: 2023,
+    paper: '湖南卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第一梯队平替套卷（重点题目专题：除综合实验外的 7 个专题；综合实验为非重点题目），待入库',
+  },
+  {
+    filename: '湖南/2022年高考化学试卷（湖南）（解析卷）.docx',
+    province: 'hunan',
+    provinceLabel: '湖南卷',
+    year: 2022,
+    paper: '湖南卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第一梯队平替套卷（重点题目专题：除综合实验外的 7 个专题；综合实验为非重点题目），待入库',
+  },
+  {
+    filename: '湖南/2021年高考化学试卷（湖南）（解析卷）.doc',
+    province: 'hunan',
+    provinceLabel: '湖南卷',
+    year: 2021,
+    paper: '湖南卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '旧格式 .doc；第一梯队平替套卷（重点题目专题：除综合实验外的 7 个专题；综合实验为非重点题目），入库前需先转为 .docx',
+  },
+  // ── 河北卷（第一梯队抗压套卷，2026）──
+  {
+    filename: '2026/2026_化学_河北_解析版.pdf',
+    province: 'hebei',
+    provinceLabel: '河北卷',
+    year: 2026,
+    paper: '河北卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第一梯队高难度抗压套卷（17 页高清试题+逐题解析，高考直通车），待按专题切入库',
+  },
+  // ── 山东卷（第二梯队专题切片 · 命题风向标，2026–2023）──
+  {
+    filename: '2026/2026_化学_山东_解析版.pdf',
+    province: 'shandong',
+    provinceLabel: '山东卷',
+    year: 2026,
+    paper: '山东卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队专题切片卷（重点题目专题：选择/原理/实验/有机；化工流程为非重点题目），待按专题切入库',
+  },
+  {
+    filename: '山东/2025年高考化学试卷（山东卷）（解析卷）.docx',
+    province: 'shandong',
+    provinceLabel: '山东卷',
+    year: 2025,
+    paper: '山东卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队专题切片卷（重点题目专题：选择/原理/实验/有机；化工流程为非重点题目），待按专题切入库',
+  },
+  {
+    filename: '山东/2024年高考化学试卷（山东）（解析卷）.docx',
+    province: 'shandong',
+    provinceLabel: '山东卷',
+    year: 2024,
+    paper: '山东卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队专题切片卷（重点题目专题：选择/原理/实验/有机；化工流程为非重点题目），待按专题切入库',
+  },
+  {
+    filename: '山东/2023年高考化学试卷（山东）（解析卷）.docx',
+    province: 'shandong',
+    provinceLabel: '山东卷',
+    year: 2023,
+    paper: '山东卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队专题切片卷（重点题目专题：选择/原理/实验/有机；化工流程为非重点题目），待按专题切入库',
+  },
+  // ── 江苏卷（第二梯队专题切片 · 化工流程天花板，2026–2023）──
+  {
+    filename: '2026/2026_化学_江苏_含参考答案.pdf',
+    province: 'jiangsu',
+    provinceLabel: '江苏卷',
+    year: 2026,
+    paper: '江苏卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队专题切片卷（重点题目专题：化工流程/综合实验；其余为非重点题目），待按专题切入库',
+  },
+  {
+    filename: '江苏/2025年高考化学试卷（江苏卷）（解析卷）.docx',
+    province: 'jiangsu',
+    provinceLabel: '江苏卷',
+    year: 2025,
+    paper: '江苏卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队专题切片卷（重点题目专题：化工流程/综合实验；其余为非重点题目），待按专题切入库',
+  },
+  {
+    filename: '江苏/2024年高考化学试卷（江苏）（解析卷）.docx',
+    province: 'jiangsu',
+    provinceLabel: '江苏卷',
+    year: 2024,
+    paper: '江苏卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队专题切片卷（重点题目专题：化工流程/综合实验；其余为非重点题目），待按专题切入库',
+  },
+  {
+    filename: '江苏/2023年高考化学试卷（江苏）（解析卷）.docx',
+    province: 'jiangsu',
+    provinceLabel: '江苏卷',
+    year: 2023,
+    paper: '江苏卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队专题切片卷（重点题目专题：化工流程/综合实验；其余为非重点题目），待按专题切入库',
+  },
+  // ── 浙江卷（第二梯队专题切片 · 新情境图谱题库，2026 年 1 月/6 月）──
+  {
+    filename: '2026/2026_化学_浙江1月_含参考答案.pdf',
+    province: 'zhejiang',
+    provinceLabel: '浙江1月卷',
+    year: 2026,
+    paper: '浙江1月卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队新情境切片卷（8 页试题+完整答案页，高考直通车；重点题目专题：选择/原理），待按专题切入库',
+  },
+  {
+    filename: '2026/2026_化学_浙江6月_含参考答案.pdf',
+    province: 'zhejiang',
+    provinceLabel: '浙江6月卷',
+    year: 2026,
+    paper: '浙江6月卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队新情境切片卷（10 页：8 页试题+17—20 题答案+已交叉核对的 1—16 题答案表），待按专题切入库',
+  },
+  // ── 北京卷（第二梯队专题切片 · 实验探究标杆，2026）──
+  {
+    filename: '2026/2026_化学_北京_解析版.pdf',
+    province: 'beijing',
+    provinceLabel: '北京卷',
+    year: 2026,
+    paper: '北京卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队实验探究标杆卷（20 页高清试题+逐题解析，高考直通车），待按专题切入库',
+  },
+  // ── 广东卷（第二梯队专题切片 · 新教材口径，2026–2023）──
   {
     filename: '2026/2026_化学_广东_扫描版含参考答案(网络收集版).pdf',
     province: 'guangdong',
@@ -197,7 +416,7 @@ export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
     paper: '广东卷',
     status: 'pending',
     ingestedProblemIds: [],
-    note: '横向对比参考卷，待入库',
+    note: '第二梯队专题切片卷（重点题目专题：有机推断与合成；其余为非重点题目），待入库',
   },
   {
     filename: '广东/2023年高考化学试卷（广东）（解析卷）.docx',
@@ -207,72 +426,27 @@ export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
     paper: '广东卷',
     status: 'pending',
     ingestedProblemIds: [],
-    note: '横向对比参考卷，待入库',
+    note: '第二梯队专题切片卷（重点题目专题：有机推断与合成；其余为非重点题目），待入库',
   },
+  // ── 黑吉辽蒙卷（第二梯队专题切片 · 新教材口径，2026–2025）──
   {
-    filename: '广东/2022年高考化学试卷（广东）（解析卷）.docx',
-    province: 'guangdong',
-    provinceLabel: '广东卷',
-    year: 2022,
-    paper: '广东卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '横向对比参考卷，待入库',
-  },
-  // ── 湖南卷（2026–2022）──
-  {
-    filename: '2026/2026年高考化学试卷（湖南卷）（解析卷）.docx',
-    province: 'hunan',
-    provinceLabel: '湖南卷',
+    filename: '2026/2026_化学_黑吉辽蒙_解析版.pdf',
+    province: 'heijiliao',
+    provinceLabel: '黑吉辽蒙卷',
     year: 2026,
-    paper: '湖南卷',
-    status: 'partial',
-    ingestedProblemIds: [
-      '2026-hunan-chem-15',
-      '2026-hunan-chem-16',
-      '2026-hunan-chem-17',
-      '2026-hunan-chem-18',
-    ],
-    note: '已替换为核验通过的学科网第三方解析卷（.docx，以官方评分细则为准）；已录 4 道压轴大题（T15–T18）并配齐 13 张原生 PNG 原图',
+    paper: '黑吉辽蒙卷',
+    status: 'pending',
+    ingestedProblemIds: [],
+    note: '第二梯队中档题提速卷（全部为非重点题目），待入库',
   },
   {
-    filename: '湖南/2025年高考化学试卷（湖南卷）（解析卷）.docx',
-    province: 'hunan',
-    provinceLabel: '湖南卷',
+    filename: '黑吉辽蒙/2025年高考化学试卷（黑吉辽蒙卷）（解析卷）.docx',
+    province: 'heijiliao',
+    provinceLabel: '黑吉辽蒙卷',
     year: 2025,
-    paper: '湖南卷',
+    paper: '黑吉辽蒙卷',
     status: 'pending',
     ingestedProblemIds: [],
-    note: '横向对比参考卷，待入库',
-  },
-  {
-    filename: '湖南/2024年高考化学试卷（湖南）（解析卷）.docx',
-    province: 'hunan',
-    provinceLabel: '湖南卷',
-    year: 2024,
-    paper: '湖南卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '横向对比参考卷，待入库',
-  },
-  {
-    filename: '湖南/2023年高考化学试卷（湖南）（解析卷）.docx',
-    province: 'hunan',
-    provinceLabel: '湖南卷',
-    year: 2023,
-    paper: '湖南卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '横向对比参考卷，待入库',
-  },
-  {
-    filename: '湖南/2022年高考化学试卷（湖南）（解析卷）.docx',
-    province: 'hunan',
-    provinceLabel: '湖南卷',
-    year: 2022,
-    paper: '湖南卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '横向对比参考卷，待入库',
+    note: '第二梯队中档题提速卷（全部为非重点题目），待入库',
   },
 ]

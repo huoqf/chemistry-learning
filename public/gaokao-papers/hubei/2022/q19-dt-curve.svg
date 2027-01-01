@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="520" viewBox="0 0 620 520">
+  <rect width="620" height="520" fill="#FFFFFF"/>
+  <!-- Plot frame -->
+  <g stroke="#111827" stroke-width="1.8" fill="none" stroke-linecap="round">
+    <line x1="110" y1="420" x2="560" y2="420"/>
+    <line x1="110" y1="30" x2="110" y2="420"/>
+    <line x1="110" y1="30" x2="560" y2="30"/>
+    <line x1="560" y1="30" x2="560" y2="420"/>
+  </g>
+  <!-- X ticks: 0..10 min, minor each 1, labels each 2 -->
+  <g stroke="#111827" stroke-width="1.5">
+    <line x1="155" y1="420" x2="155" y2="410"/>
+    <line x1="200" y1="420" x2="200" y2="410"/>
+    <line x1="245" y1="420" x2="245" y2="410"/>
+    <line x1="290" y1="420" x2="290" y2="410"/>
+    <line x1="335" y1="420" x2="335" y2="410"/>
+    <line x1="380" y1="420" x2="380" y2="410"/>
+    <line x1="425" y1="420" x2="425" y2="410"/>
+    <line x1="470" y1="420" x2="470" y2="410"/>
+    <line x1="515" y1="420" x2="515" y2="410"/>
+  </g>
+  <g font-family="Times New Roman, Georgia, serif" font-size="26" fill="#111827" text-anchor="middle">
+    <text x="110" y="452">0</text>
+    <text x="200" y="452">2</text>
+    <text x="290" y="452">4</text>
+    <text x="380" y="452">6</text>
+    <text x="470" y="452">8</text>
+    <text x="560" y="452">10</text>
+  </g>
+  <!-- Y ticks: 0,5,10,15,20 -->
+  <g stroke="#111827" stroke-width="1.5">
+    <line x1="110" y1="331.4" x2="120" y2="331.4"/>
+    <line x1="110" y1="242.7" x2="120" y2="242.7"/>
+    <line x1="110" y1="154.1" x2="120" y2="154.1"/>
+    <line x1="110" y1="65.5" x2="120" y2="65.5"/>
+  </g>
+  <g font-family="Times New Roman, Georgia, serif" font-size="26" fill="#111827" text-anchor="end">
+    <text x="100" y="429">0</text>
+    <text x="100" y="340">5</text>
+    <text x="100" y="251">10</text>
+    <text x="100" y="163">15</text>
+    <text x="100" y="74">20</text>
+  </g>
+  <!-- Axis titles -->
+  <text x="330" y="490" font-family="Times New Roman, Georgia, serif" font-size="26" font-style="italic" fill="#111827" text-anchor="middle">t/min</text>
+  <text x="48" y="226" font-family="Times New Roman, Georgia, serif" font-size="26" fill="#111827" text-anchor="middle" transform="rotate(-90 48 226)"><tspan font-style="italic">ΔT</tspan>/K</text>
+  <!-- Curves -->
+  <g fill="none" stroke="#111827" stroke-linecap="round" stroke-linejoin="round">
+    <!-- e: solid -->
+    <path d="M 134.8 420 Q 155 404 166.3 383.6 Q 177.5 363.3 188.8 342.0 Q 200 320.7 211.3 301.2 Q 222.5 281.7 233.8 265.8 Q 245 249.8 256.3 235.7 Q 267.5 221.5 278.8 209.1 Q 290 196.6 312.5 176.3 Q 335 155.9 357.5 139.1 Q 380 122.2 402.5 108.9 Q 425 95.6 447.5 84.9 Q 470 74.3 492.5 65.5 Q 515 56.6 537.5 50.4 L 560 44.2" stroke-width="2.4"/>
+    <!-- d: dash-dot -->
+    <path d="M 146 420 Q 164 412.9 182.0 395.2 Q 200 377.5 222.5 362.4 Q 245 347.3 267.5 335.8 Q 290 324.3 312.5 315.4 Q 335 306.5 357.5 298.6 Q 380 290.6 402.5 282.6 Q 425 274.6 447.5 265.8 Q 470 256.9 492.5 249.8 Q 515 242.7 537.5 233.8 L 560 225" stroke-width="2.4" stroke-dasharray="14 5 2 5"/>
+    <!-- a: fine dotted -->
+    <path d="M 155 420 Q 177.5 405.8 188.8 397.0 Q 200 388.1 222.5 375.7 Q 245 363.3 267.5 354.4 Q 290 345.5 312.5 339.3 Q 335 333.1 357.5 330.0 Q 380 326.9 402.5 326.0 Q 425 325.2 447.5 325.2 Q 470 325.2 492.5 325.4 Q 515 325.5 537.5 325.8 L 560 326" stroke-width="2.4" stroke-dasharray="2 4.2"/>
+    <!-- c: heavy dots -->
+    <path d="M 200 420 Q 222.5 411.1 233.8 408.0 Q 245 404.9 267.5 401.8 Q 290 398.7 312.5 396.5 Q 335 394.3 357.5 393.1 Q 380 392 402.5 391.6 Q 425 391.1 447.5 391.0 Q 470 390.8 515.0 390.8 L 560 390.8" stroke-width="5.2" stroke-dasharray="0.1 8.4"/>
+    <!-- b: dashed baseline -->
+    <path d="M 168.5 420 L 560 420" stroke-width="2.4" stroke-dasharray="10 7"/>
+  </g>
+  <!-- Curve labels -->
+  <g font-family="Times New Roman, Georgia, serif" font-size="24" fill="#111827" text-anchor="middle">
+    <text x="512" y="98">e</text>
+    <text x="512" y="238">d</text>
+    <text x="512" y="312">a</text>
+    <text x="512" y="378">c</text>
+    <text x="512" y="408">b</text>
+  </g>
+</svg>

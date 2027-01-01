@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="480" viewBox="0 0 1260 480">
+  <rect width="1260" height="480" fill="#FFFFFF"/>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+  </marker>
+  <pattern id="granule" width="11" height="11" patternUnits="userSpaceOnUse">
+    <circle cx="3" cy="3" r="1.7" fill="#374151"/>
+    <circle cx="8.5" cy="8.5" r="1.7" fill="#374151"/>
+  </pattern>
+</defs>
+  <path d="M132 240 L132 352 Q132 380 164 380 L216 380 Q248 380 248 352 L248 240 L230 240 L230 346 Q230 360 214 360 L166 360 Q150 360 150 346 L150 240 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M150 314 L150 346 Q150 360 166 360 L214 360 Q230 360 230 346 L230 314 Z" fill="url(#granule)" stroke="none"/>
+  <path d="M150 240 L150 346 Q150 360 166 360 L214 360 Q230 360 230 346 L230 240" fill="none" stroke="#111827" stroke-width="1.6"/>
+  <rect x="411" y="286" width="18" height="40" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <rect x="444" y="264" width="28" height="56" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <rect x="487" y="286" width="18" height="40" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <circle cx="458" cy="352" r="50" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <path d="M411.7 362 A47 47 0 0 0 504.3 362 Z" fill="#dbe4ee" stroke="none"/>
+  <line x1="412" y1="362" x2="504" y2="362" stroke="#111827" stroke-width="1.4" opacity="0.55"/>
+  <circle cx="458" cy="352" r="50" fill="none" stroke="#111827" stroke-width="2"/>
+  <rect x="436" y="150" width="44" height="120" rx="18" fill="#eef3f8" stroke="#111827" stroke-width="2"/>
+  <circle cx="458" cy="250" r="9.5" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="458" cy="226" r="9.5" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="458" cy="202" r="9.5" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="458" cy="178" r="9.5" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <line x1="458" y1="259" x2="458" y2="263" stroke="#111827" stroke-width="1.8"/>
+  <line x1="458" y1="166" x2="458" y2="170" stroke="#111827" stroke-width="1.8"/>
+  <line x1="480" y1="166" x2="494" y2="166" stroke="#111827" stroke-width="1.8"/>
+  <line x1="436" y1="254" x2="422" y2="254" stroke="#111827" stroke-width="1.8"/>
+  <rect x="447" y="88" width="22" height="66" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <circle cx="458" cy="116" r="13" fill="url(#granule)" stroke="#111827" stroke-width="2"/>
+  <rect x="443" y="82" width="30" height="8" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <polygon points="676.40,351.20 652.40,319.20 639.60,328.80 663.60,360.80" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <rect x="694" y="298" width="24" height="58" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <circle cx="688" cy="388" r="40" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <polyline points="718,336 734,332 738,338" fill="none" stroke="#111827" stroke-width="2"/>
+  <polygon points="736.23,340.31 886.23,372.31 889.77,355.69 739.77,323.69" fill="#e1eaf3" stroke="#111827" stroke-width="2"/>
+  <line x1="734" y1="332" x2="894" y2="365" stroke="#111827" stroke-width="1.8"/>
+  <line x1="742" y1="330" x2="724" y2="318" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="902" y1="380" x2="884" y2="370" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="934" y="362" width="24" height="42" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <circle cx="946" cy="414" r="32" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <polyline points="888,364 914,360 936,362 946,362" fill="none" stroke="#111827" stroke-width="2"/>
+  <line x1="958" y1="374" x2="988" y2="374" stroke="#111827" stroke-width="2"/>
+  <rect x="988" y="365" width="42" height="18" rx="6" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <rect x="992" y="368" width="34" height="12" fill="url(#granule)" stroke="none"/>
+  <line x1="1030" y1="374" x2="1066" y2="374" stroke="#111827" stroke-width="2" marker-end="url(#arr)"/>
+  <g fill="none" stroke="#111827" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <line x1="150" y1="196" x2="150" y2="234" marker-end="url(#arr)"/>
+    <polyline points="236,240 236,214 368,214 368,292 411,292"/>
+    <polyline points="496,286 496,274 646,274 646,318"/>
+  </g>
+  <g>
+    <circle cx="304" cy="214" r="7.5" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+    <line x1="304" y1="206.5" x2="304" y2="197" stroke="#111827" stroke-width="2"/>
+    <line x1="297" y1="197" x2="311" y2="197" stroke="#111827" stroke-width="2.4"/>
+    <circle cx="590" cy="274" r="7.5" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+    <line x1="590" y1="266.5" x2="590" y2="257" stroke="#111827" stroke-width="2"/>
+    <line x1="583" y1="257" x2="597" y2="257" stroke="#111827" stroke-width="2.4"/>
+  </g>
+  <polyline points="694,314 672,314" fill="none" stroke="#111827" stroke-width="2"/>
+  <circle cx="666" cy="314" r="5" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <line x1="666" y1="309" x2="666" y2="300" stroke="#111827" stroke-width="1.8"/>
+  <line x1="660" y1="300" x2="672" y2="300" stroke="#111827" stroke-width="2"/>
+  <polyline points="662,318 662,356 676,392 688,424" fill="none" stroke="#111827" stroke-width="1.2"/>
+  <line x1="706" y1="118" x2="706" y2="330" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="706" cy="334" r="4.2" fill="#111827"/>
+  <g font-family="Times New Roman, SimSun, serif" font-size="20" fill="#111827">
+    <text x="24" y="236" text-anchor="start">干燥Cl<tspan dy="4" font-size="14">2</tspan></text>
+    <text x="190" y="416" text-anchor="middle">无水CaCl<tspan dy="4" font-size="14">2</tspan></text>
+    <text x="304" y="190" text-anchor="middle">活塞 <tspan font-style="italic">a</tspan></text>
+    <text x="590" y="248" text-anchor="middle">活塞 <tspan font-style="italic">b</tspan></text>
+    <text x="428" y="118" text-anchor="end">试剂 X</text>
+    <text x="524" y="420" text-anchor="start">SbCl<tspan dy="4" font-size="14">3</tspan></text>
+    <text x="722" y="152" text-anchor="start">温度计</text>
+    <text x="744" y="466" text-anchor="start">毛细管</text>
+    <text x="1012" y="346" text-anchor="middle">无水CaCl<tspan dy="4" font-size="14">2</tspan></text>
+    <text x="1076" y="368" text-anchor="start">接尾气处理</text>
+    <text x="1076" y="394" text-anchor="start">系统、真空泵</text>
+  </g>
+  <g fill="none" stroke="#111827" stroke-width="1.2">
+    <line x1="432" y1="114" x2="445" y2="112"/>
+    <line x1="512" y1="414" x2="488" y2="384"/>
+    <line x1="720" y1="146" x2="707" y2="140"/>
+    <line x1="738" y1="460" x2="690" y2="424"/>
+    <line x1="1012" y1="352" x2="1012" y2="364"/>
+    <line x1="1012" y1="376" x2="1012" y2="390"/>
+  </g>
+</svg>
