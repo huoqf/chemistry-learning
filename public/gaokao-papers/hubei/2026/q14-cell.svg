@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="410" viewBox="0 0 960 410">
+  <rect width="960" height="410" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arrDark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+    <pattern id="membraneHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+
+  <!-- ==================== Left panel: Pulsed bias waveform ==================== -->
+  <g font-family="Times New Roman, SimSun, Microsoft YaHei, sans-serif" fill="#111827">
+    <text x="236" y="48" text-anchor="middle" font-size="18" font-weight="600">光电极上的脉冲偏压</text>
+
+    <!-- Axes -->
+    <g stroke="#111827" stroke-width="1.8" fill="none">
+      <line x1="88" y1="304" x2="412" y2="304" marker-end="url(#arrDark)"/>
+      <line x1="88" y1="304" x2="88" y2="74" marker-end="url(#arrDark)"/>
+    </g>
+
+    <!-- Horizontal dashed reference lines -->
+    <g stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="5 4" fill="none">
+      <line x1="88" y1="126" x2="394" y2="126"/>
+      <line x1="88" y1="240" x2="394" y2="240"/>
+      <line x1="88" y1="264" x2="394" y2="264"/>
+    </g>
+
+    <!-- Pulse square wave: -0.2V at y=264, +1.0V at y=126 -->
+    <path d="M 88 264 L 136 264 L 136 126 L 154 126 L 154 264 L 222 264 L 222 126 L 240 126 L 240 264 L 308 264 L 308 126 L 326 126 L 326 264 L 386 264"
+          fill="none" stroke="#111827" stroke-width="2.1" stroke-linejoin="miter"/>
+
+    <!-- Axis tick labels -->
+    <g font-size="16" text-anchor="end">
+      <text x="80" y="132">1.0</text>
+      <text x="80" y="246">0</text>
+      <text x="80" y="272">&#8722;0.2</text>
+    </g>
+
+    <!-- Axis titles -->
+    <text x="242" y="336" text-anchor="middle" font-size="17">时间/s</text>
+    <text x="34" y="192" text-anchor="middle" font-size="17" transform="rotate(-90 34 192)">偏压/V</text>
+  </g>
+
+  <!-- ==================== Right panel: Dual-chamber PEC cell ==================== -->
+  <g font-family="Times New Roman, SimSun, Microsoft YaHei, sans-serif" fill="#111827">
+    <!-- External wires & power supply box -->
+    <polyline points="552,110 552,58 672,58" fill="none" stroke="#111827" stroke-width="2"/>
+    <polyline points="758,58 878,58 878,110" fill="none" stroke="#111827" stroke-width="2"/>
+    <rect x="672" y="42" width="86" height="32" rx="3" fill="#f8fafc" stroke="#111827" stroke-width="2"/>
+    <text x="715" y="64" text-anchor="middle" font-size="17" font-weight="600">电源</text>
+
+    <!-- Outer cell vessel -->
+    <rect x="536" y="110" width="358" height="224" fill="#f8fafc" stroke="#111827" stroke-width="2.2"/>
+
+    <!-- Left & Right solid electrodes (photoelectrode & counter electrode) -->
+    <rect x="536" y="110" width="22" height="224" fill="#1e293b" stroke="#111827" stroke-width="1.6"/>
+    <rect x="872" y="110" width="22" height="224" fill="#1e293b" stroke="#111827" stroke-width="1.6"/>
+
+    <!-- Central proton exchange membrane -->
+    <rect x="703" y="110" width="26" height="224" fill="url(#membraneHatch)" stroke="#111827" stroke-width="1.8"/>
+    <rect x="707" y="142" width="18" height="162" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="716" y="176" text-anchor="middle" font-size="16">质</text>
+    <text x="716" y="200" text-anchor="middle" font-size="16">子</text>
+    <text x="716" y="224" text-anchor="middle" font-size="16">交</text>
+    <text x="716" y="248" text-anchor="middle" font-size="16">换</text>
+    <text x="716" y="272" text-anchor="middle" font-size="16">膜</text>
+
+    <!-- Light wavy arrow hitting photoelectrode -->
+    <text x="484" y="136" font-size="17">光</text>
+    <path d="M 501 134 C 507 128, 511 140, 517 134 C 521 130, 524 139, 528 142 L 533 148"
+          fill="none" stroke="#111827" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+    <!-- Electrode vertical labels -->
+    <text x="514" y="210" text-anchor="middle" font-size="17">光</text>
+    <text x="514" y="232" text-anchor="middle" font-size="17">电</text>
+    <text x="514" y="254" text-anchor="middle" font-size="17">极</text>
+
+    <text x="916" y="210" text-anchor="middle" font-size="17">对</text>
+    <text x="916" y="232" text-anchor="middle" font-size="17">电</text>
+    <text x="916" y="254" text-anchor="middle" font-size="17">极</text>
+
+    <!-- Left chamber reaction curved arrow: NO3- -> NH4+ -->
+    <path d="M 608 264 C 566 244, 566 200, 608 180" fill="none" stroke="#111827" stroke-width="1.9" marker-end="url(#arrDark)"/>
+    <text x="616" y="274" font-size="18">NO<tspan dy="4" font-size="13">3</tspan><tspan dy="-9" font-size="13">&#8722;</tspan></text>
+    <text x="616" y="182" font-size="18">NH<tspan dy="4" font-size="13">4</tspan><tspan dy="-9" font-size="13">+</tspan></text>
+
+    <!-- Right chamber reaction curved arrow: H2O -> O2 -->
+    <path d="M 822 264 C 864 244, 864 200, 822 180" fill="none" stroke="#111827" stroke-width="1.9" marker-end="url(#arrDark)"/>
+    <text x="814" y="274" text-anchor="end" font-size="18">H<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">O</tspan></text>
+    <text x="814" y="182" text-anchor="end" font-size="18">O<tspan dy="4" font-size="13">2</tspan></text>
+
+    <!-- Chamber bottom labels -->
+    <text x="626" y="362" text-anchor="middle" font-size="18">左室</text>
+    <text x="804" y="362" text-anchor="middle" font-size="18">右室</text>
+  </g>
+</svg>

@@ -115,7 +115,7 @@ export const problem2026GuangdongChem20: FinaleProblem = {
     },
     conditionTable: [
       {
-        signal: '$\text{I} + \\text{X} \\to \\text{II}$ 与 $\\text{II} + \\text{H}_2 \\to \\text{III}$ 原子利用率均 100%',
+        signal: '$\\text{I} + \\text{X} \\to \\text{II}$ 与 $\\text{II} + \\text{H}_2 \\to \\text{III}$ 原子利用率均 100%',
         triggeredModel: '元素差量核算 + 烯醇互变',
         hiddenTrap: '只想到烯醇结构，忘记核对核磁共振氢谱是否只有 5 组峰',
         firstAction: '算 $\\text{III} - \\text{I} - \\text{H}_2 = \\text{H}_2\\text{O}$，锁定 $\\text{X}=\\text{H}_2\\text{O}$ 与 II 为苯丙酮',

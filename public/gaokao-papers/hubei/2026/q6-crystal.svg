@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="390" viewBox="0 0 600 390">
+  <rect width="600" height="390" fill="#FFFFFF"/>
+  <defs>
+    <radialGradient id="pf6Grad" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#6b7280"/>
+      <stop offset="55%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </radialGradient>
+    <radialGradient id="kGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#f3f4f6"/>
+      <stop offset="100%" stop-color="#d1d5db"/>
+    </radialGradient>
+    <marker id="dimArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <!-- Cube geometry: front face (130,115)-(330,115)-(330,315)-(130,315), shift (+68,-58) -->
+  <!-- Back face: (198,57)-(398,57)-(398,257)-(198,257) -->
+
+  <!-- Back / hidden dashed edges -->
+  <g stroke="#374151" stroke-width="1.6" stroke-dasharray="6 4" fill="none">
+    <line x1="198" y1="57" x2="198" y2="257"/>
+    <line x1="198" y1="257" x2="398" y2="257"/>
+    <line x1="130" y1="315" x2="198" y2="257"/>
+  </g>
+
+  <!-- Internal subtle axes connecting body center (264,186) to face centers -->
+  <g stroke="#9ca3af" stroke-width="1.1" stroke-dasharray="4 4" fill="none">
+    <line x1="164" y1="186" x2="364" y2="186"/>
+    <line x1="264" y1="86" x2="264" y2="286"/>
+    <line x1="230" y1="215" x2="298" y2="157"/>
+  </g>
+
+  <!-- Visible cube edges -->
+  <g stroke="#111827" stroke-width="2" fill="none" stroke-linejoin="round">
+    <line x1="130" y1="115" x2="330" y2="115"/>
+    <line x1="330" y1="115" x2="330" y2="315"/>
+    <line x1="330" y1="315" x2="130" y2="315"/>
+    <line x1="130" y1="315" x2="130" y2="115"/>
+    <line x1="130" y1="115" x2="198" y2="57"/>
+    <line x1="330" y1="115" x2="398" y2="57"/>
+    <line x1="330" y1="315" x2="398" y2="257"/>
+    <line x1="198" y1="57" x2="398" y2="57"/>
+    <line x1="398" y1="57" x2="398" y2="257"/>
+  </g>
+
+  <!-- Back-to-front sorted ions -->
+  <!-- Layer 1: back face corners + back face center + back edge midpoints -->
+  <!-- PF6- back face corners (r=13) -->
+  <circle cx="198" cy="57" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="398" cy="57" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="198" cy="257" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="398" cy="257" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <!-- K+ back edge midpoints (r=8.5) -->
+  <circle cx="298" cy="57" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="198" cy="157" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="398" cy="157" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="298" cy="257" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <!-- PF6- back face center -->
+  <circle cx="298" cy="157" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+
+  <!-- Layer 2: mid-depth (side edge midpoints, side/top/bottom face centers, body center) -->
+  <!-- K+ connecting edge midpoints -->
+  <circle cx="164" cy="86" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="364" cy="86" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="164" cy="286" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="364" cy="286" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <!-- PF6- left, right, top, bottom face centers -->
+  <circle cx="164" cy="186" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="364" cy="186" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="264" cy="86" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="264" cy="286" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <!-- K+ body center -->
+  <circle cx="264" cy="186" r="8.5" fill="url(#kGrad)" stroke="#111827" stroke-width="1.9"/>
+
+  <!-- Layer 3: front face -->
+  <!-- PF6- front face center -->
+  <circle cx="230" cy="215" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <!-- K+ front edge midpoints -->
+  <circle cx="230" cy="115" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="130" cy="215" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="330" cy="215" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <circle cx="230" cy="315" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+  <!-- PF6- front face corners -->
+  <circle cx="130" cy="115" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="330" cy="115" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="130" cy="315" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+  <circle cx="330" cy="315" r="12.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+
+  <!-- Dimension line: a pm on left -->
+  <g stroke="#111827" stroke-width="1.4">
+    <line x1="68" y1="115" x2="112" y2="115"/>
+    <line x1="68" y1="315" x2="112" y2="315"/>
+    <line x1="80" y1="120" x2="80" y2="188" marker-start="url(#dimArr)"/>
+    <line x1="80" y1="242" x2="80" y2="310" marker-end="url(#dimArr)"/>
+  </g>
+  <text x="80" y="221" text-anchor="middle" font-family="Times New Roman, SimSun, Microsoft YaHei, sans-serif" font-size="20" fill="#111827">
+    <tspan font-style="italic">a</tspan> pm
+  </text>
+
+  <!-- Legend -->
+  <g font-family="Times New Roman, SimSun, Microsoft YaHei, sans-serif" font-size="18" fill="#111827">
+    <circle cx="446" cy="166" r="11.5" fill="url(#pf6Grad)" stroke="#111827" stroke-width="1.2"/>
+    <text x="468" y="172">PF<tspan dy="4" font-size="13">6</tspan><tspan dy="-9" font-size="13">&#8722;</tspan><tspan dy="5" font-size="17">(正八面体)</tspan></text>
+
+    <circle cx="446" cy="212" r="8.2" fill="url(#kGrad)" stroke="#111827" stroke-width="1.8"/>
+    <text x="468" y="218">K<tspan dy="-6" font-size="13">+</tspan></text>
+  </g>
+</svg>

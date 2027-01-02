@@ -115,7 +115,7 @@ export const problem2026HubeiChem18: FinaleProblem = {
         firstAction: '按“升温分解杂质 → 挥发除去乙醚 → $\\text{CF}_3\\text{SO}_3\\text{H}$ 溶于氯仿过滤除去”三步作答',
       },
       {
-        signal: '$\text{MgCl}_2$ $0.02\\,\\text{mol}$，$\text{CF}_3\\text{SO}_3\\text{H}$ $0.113\\,\\text{mol}$',
+        signal: '$\\text{MgCl}_2$ $0.02\\,\\text{mol}$，$\\text{CF}_3\\text{SO}_3\\text{H}$ $0.113\\,\\text{mol}$',
         triggeredModel: '过量判断与理论产率计算',
         hiddenTrap: '误把 $0.113\\,\\text{mol}$ 酸除以 2 作为理论产物物质的量',
         firstAction: '比计量数 $0.02 \\times 2 = 0.04 < 0.113$，锁定 $\\text{MgCl}_2$ 为限量反应物',

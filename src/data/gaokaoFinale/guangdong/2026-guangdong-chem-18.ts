@@ -124,7 +124,7 @@ export const problem2026GuangdongChem18: FinaleProblem = {
         signal: '$2[\\text{AuCl}_4]^- + \\text{HSO}_3^- + \\cdots \\to 2\\text{Au}\\downarrow + \\cdots + 8\\text{Cl}^- + \\cdots$',
         triggeredModel: '酸性介质氧化还原配平',
         hiddenTrap: '忘记在弱酸性条件下 $\\text{HSO}_3^-$ 被氧化产物写为 $\\text{SO}_4^{2-}$',
-        firstAction: '$\text{Au}$ 降 $2\\times 3 = 6$ 价，$\\text{S}$ 升 $2$ 价，定 $\\text{HSO}_3^-$ 系数为 3，再补 $\\text{H}_2\\text{O}$ 与 $\\text{H}^+$',
+        firstAction: '$\\text{Au}$ 降 $2\\times 3 = 6$ 价，$\\text{S}$ 升 $2$ 价，定 $\\text{HSO}_3^-$ 系数为 3，再补 $\\text{H}_2\\text{O}$ 与 $\\text{H}^+$',
       },
       {
         signal: '晶胞 A（顶点 8）、B（面心 6）、C（体内 4），化学式 $\\text{AlSb}$',

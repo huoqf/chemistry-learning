@@ -114,7 +114,7 @@ export const problem2026GuangdongChem17: FinaleProblem = {
       },
       {
         signal: '用稀盐酸完全溶解洗净沉淀，验证 $\\text{SO}_4^{2-}$',
-        triggeredModel: '$\text{SO}_4^{2-}$ 特征检验（酸排干扰 + 钡盐沉淀）',
+        triggeredModel: '$\\text{SO}_4^{2-}$ 特征检验（酸排干扰 + 钡盐沉淀）',
         hiddenTrap: '直接加 $\\text{BaCl}_2$ 漏掉酸化条件（题干已用盐酸溶解），或错加 $\\text{Ba(NO}_3)_2$',
         firstAction: '紧接“加入少量 $\\text{BaCl}_2$ 溶液，出现白色沉淀”',
       },

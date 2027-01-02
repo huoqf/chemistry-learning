@@ -107,7 +107,7 @@ export const problem2024HubeiChem16: FinaleProblem = {
         firstAction: '铝盐滴入过量 $\\text{NaOH}$ 中，每滴立即生成 $[\\text{Al(OH)}_4]^-$，故**无明显现象**',
       },
       {
-        signal: '$\text{BeA}_2(\\text{HA})_2$ 与过量 $\\text{NaOH}$ 生成 $\\text{Na}_2[\\text{Be(OH)}_4]$',
+        signal: '$\\text{BeA}_2(\\text{HA})_2$ 与过量 $\\text{NaOH}$ 生成 $\\text{Na}_2[\\text{Be(OH)}_4]$',
         triggeredModel: '原子团守恒 + 电荷守恒配平',
         hiddenTrap: '忘记把 4 个 A 配成 $4\\text{NaA}$，或漏掉 $2\\text{H}_2\\text{O}$',
         firstAction: '先定 $4\\text{NaA} + \\text{Na}_2[\\text{Be(OH)}_4]$，再用 Na 守恒定 $6\\text{NaOH}$、H/O 守恒定 $2\\text{H}_2\\text{O}$',

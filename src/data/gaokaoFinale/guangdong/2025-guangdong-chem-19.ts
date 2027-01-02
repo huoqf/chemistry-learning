@@ -98,7 +98,7 @@ export const problem2025GuangdongChem19: FinaleProblem = {
     },
     conditionTable: [
       {
-        signal: '$\text{Ti}(\\text{s})$ 与 $\\text{TiCl}_4(\\text{g})$ 生成 $\\text{TiCl}_2(\\text{s})$，已知 (b) 和 (c)',
+        signal: '$\\text{Ti}(\\text{s})$ 与 $\\text{TiCl}_4(\\text{g})$ 生成 $\\text{TiCl}_2(\\text{s})$，已知 (b) 和 (c)',
         triggeredModel: '盖斯定律消元',
         hiddenTrap: '把反应 (b) 乘以 2 的方向写反',
         firstAction: '目标式右侧无 $\\text{TiCl}_3(\\text{g})$，故写 **(a) = (c) − 2×(b)**，算 $132.4 - 2\\times 200.1 = -267.8$',
@@ -184,7 +184,7 @@ export const problem2025GuangdongChem19: FinaleProblem = {
       {
         id: 'c1',
         title: '盖斯定律与曲线Ⅰ归属',
-        prompt: '请算出反应 (a) 的 $\\Delta H_1$（$\text{kJ/mol}$），并说明图 1 中随温度升高而下降的曲线Ⅰ对应什么物质？',
+        prompt: '请算出反应 (a) 的 $\\Delta H_1$（$\\text{kJ/mol}$），并说明图 1 中随温度升高而下降的曲线Ⅰ对应什么物质？',
         expectedKeywords: ['-267.8', 'TiCl2'],
         successFeedback: '非常敏锐！反应 (a) 放热，升温逆移，曲线Ⅰ秒锁 $\\text{TiCl}_2(\\text{s})$。',
         diagnostics: {

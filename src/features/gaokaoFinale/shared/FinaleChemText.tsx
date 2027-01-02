@@ -23,6 +23,8 @@ type Token =
 const TOKEN_PATTERN =
   /(\$\$[\s\S]+?\$\$|\$(?!\$)[^$\n]+?\$|\*\*[^*\n]+?\*\*|`[^`\n]+?`)/g
 
+const INLINE_TOKEN_PATTERN = /(\$(?!\$)[^$\n]+?\$|`[^`\n]+?`)/g
+
 function tokenize(raw: string): Token[] {
   const tokens: Token[] = []
   let lastIndex = 0
@@ -65,6 +67,58 @@ function renderKatex(expr: string, displayMode: boolean): string {
   }
 }
 
+function renderInlineContent(raw: string) {
+  const parts: Array<
+    { kind: 'inline'; value: string } | { kind: 'code'; value: string } | { kind: 'text'; value: string }
+  > = []
+  let lastIndex = 0
+
+  for (const match of raw.matchAll(INLINE_TOKEN_PATTERN)) {
+    const start = match.index ?? 0
+    if (start > lastIndex) {
+      parts.push({ kind: 'text', value: raw.slice(lastIndex, start) })
+    }
+    const segment = match[0]
+    if (segment.startsWith('$') && segment.endsWith('$')) {
+      parts.push({ kind: 'inline', value: segment.slice(1, -1) })
+    } else if (segment.startsWith('`') && segment.endsWith('`')) {
+      parts.push({ kind: 'code', value: segment.slice(1, -1) })
+    } else {
+      parts.push({ kind: 'text', value: segment })
+    }
+    lastIndex = start + segment.length
+  }
+
+  if (lastIndex < raw.length) {
+    parts.push({ kind: 'text', value: raw.slice(lastIndex) })
+  }
+
+  return parts.map((part, idx) => {
+    if (part.kind === 'inline') {
+      return (
+        <span
+          key={idx}
+          className="inline-block align-baseline mx-[2px]"
+          dangerouslySetInnerHTML={{
+            __html: renderKatex(part.value, false),
+          }}
+        />
+      )
+    }
+    if (part.kind === 'code') {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-neutral-100 px-1.5 py-0.5 text-[0.9em] text-indigo-700 border border-neutral-200"
+        >
+          {part.value}
+        </code>
+      )
+    }
+    return <Fragment key={idx}>{part.value}</Fragment>
+  })
+}
+
 function renderTokens(tokens: readonly Token[]) {
   return tokens.map((tok, tokIdx) => {
     if (tok.kind === 'display') {
@@ -92,7 +146,7 @@ function renderTokens(tokens: readonly Token[]) {
     if (tok.kind === 'bold') {
       return (
         <strong key={tokIdx} className="font-semibold text-neutral-900">
-          {tok.value}
+          {renderInlineContent(tok.value)}
         </strong>
       )
     }

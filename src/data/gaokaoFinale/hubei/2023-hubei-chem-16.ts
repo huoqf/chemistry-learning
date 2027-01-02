@@ -204,7 +204,7 @@ export const problem2023HubeiChem16: FinaleProblem = {
       {
         id: 'c2',
         title: 'Ksp 计算与 Co₃O₄ 煅烧配平',
-        prompt: '$\\text{pH}=10.0$ 时，$c(\\text{Co}^{2+})$ 是多少（$K_{\\text{sp}}=5.9\\times 10^{-15}$）？$\text{Co(OH)}_2$ 通空气煅烧成 $\\text{Co}_3\\text{O}_4$ 的方程式怎么配？',
+        prompt: '$\\text{pH}=10.0$ 时，$c(\\text{Co}^{2+})$ 是多少（$K_{\\text{sp}}=5.9\\times 10^{-15}$）？$\\text{Co(OH)}_2$ 通空气煅烧成 $\\text{Co}_3\\text{O}_4$ 的方程式怎么配？',
         expectedKeywords: ['5.9', '10-7', '6Co(OH)2', 'O2', '2Co3O4'],
         successFeedback: '漂亮！数值量级和混合价态氧化配平都一次拿下。',
         diagnostics: {

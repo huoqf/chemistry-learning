@@ -98,7 +98,7 @@ export const problem2023HubeiChem19: FinaleProblem = {
     },
     conditionTable: [
       {
-        signal: '$\text{C}_{40}\\text{H}_{20}(\\text{g}) \\rightleftharpoons \\text{C}_{40}\\text{H}_{18}(\\text{g}) + \\text{H}_2(\\text{g})$，给出 C–H、C–C、H–H 键能',
+        signal: '$\\text{C}_{40}\\text{H}_{20}(\\text{g}) \\rightleftharpoons \\text{C}_{40}\\text{H}_{18}(\\text{g}) + \\text{H}_2(\\text{g})$，给出 C–H、C–C、H–H 键能',
         triggeredModel: '局部净断/成键法算 $\\Delta H$',
         hiddenTrap: '忘记把断掉的 2 根 C–H 键乘以 2，或把“断-成”写反得负值',
         firstAction: '写 $\\Delta H = 2\\times 431.0 - (298.0 + 436.0) = +128.0\\,\\text{kJ}\\cdot\\text{mol}^{-1}$',

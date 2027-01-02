@@ -117,7 +117,7 @@ export const problem2025GuangdongChem20: FinaleProblem = {
         firstAction: '限定羟基必须连在饱和碳上：单取代（2 种：1-/2-苯乙醇）+ 二取代（邻/间/对甲基苯甲醇 3 种）= 5 种',
       },
       {
-        signal: '4a 含 3 个苯环（$\text{Ph}$ 算 1 个）、2 个酮羰基，问 $\\text{sp}^2$ 碳原子数',
+        signal: '4a 含 3 个苯环（$\\text{Ph}$ 算 1 个）、2 个酮羰基，问 $\\text{sp}^2$ 碳原子数',
         triggeredModel: '碳原子杂化类型计数',
         hiddenTrap: '漏算隐藏在缩写 `Ph-` 里的 6 个苯环碳',
         firstAction: '把所有 `Ph-` 展开：3 个苯环 $3\\times 6=18$ 个 + 2 个酮羰基 $2$ 个 = $20$ 个',

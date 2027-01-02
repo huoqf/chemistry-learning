@@ -168,7 +168,7 @@ export const problem2026HubeiChem19: FinaleProblem = {
       {
         level: 4,
         stage: '收尾自检',
-        prompt: '对照反应Ⅱ产物（$\text{N}_2 + 3\\text{H}_2$）和反应Ⅰ气体产物（只有 $\\text{H}_2$），制高纯氢最大优点呼之欲出了。',
+        prompt: '对照反应Ⅱ产物（$\\text{N}_2 + 3\\text{H}_2$）和反应Ⅰ气体产物（只有 $\\text{H}_2$），制高纯氢最大优点呼之欲出了。',
       },
     ],
     microVariant: {

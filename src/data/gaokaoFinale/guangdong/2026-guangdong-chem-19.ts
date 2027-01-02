@@ -99,7 +99,7 @@ export const problem2026GuangdongChem19: FinaleProblem = {
         },
       ],
       stitchingPoints: [
-        '把“$\text{HCl}$ 物理溶解 $\\alpha$”与“化学络合 $\\beta$”拆成两条曲线叠加读图，再用“$K$ 仅随温度改变”把 $100\\,\\text{kPa}$ 已知点与 $64\\,\\text{kPa}$ 待求点锁在一起。',
+        '把“$\\text{HCl}$ 物理溶解 $\\alpha$”与“化学络合 $\\beta$”拆成两条曲线叠加读图，再用“$K$ 仅随温度改变”把 $100\\,\\text{kPa}$ 已知点与 $64\\,\\text{kPa}$ 待求点锁在一起。',
         '用“$\\text{D}\\cdot x\\text{HCl}$ 的未知系数 $x$”制造代数障碍，实则只要利用 $(p/100\\,\\text{kPa})^x = 1^x = 1$ 瞬间就能消去指数。',
       ],
       disguises: [

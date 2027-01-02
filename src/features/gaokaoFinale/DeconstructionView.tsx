@@ -290,7 +290,7 @@ export function DeconstructionView({
                 </div>
                 {step.scorePoint && (
                   <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[length:var(--finale-meta-size)] font-medium text-neutral-600">
-                    {step.scorePoint}
+                    <FinaleChemText text={step.scorePoint} inline />
                   </span>
                 )}
               </div>
@@ -349,7 +349,7 @@ export function DeconstructionView({
 
         <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 md:p-5">
           <div className="text-base font-bold text-neutral-900">
-            {microVariant.title}
+            <FinaleChemText text={microVariant.title} inline />
           </div>
           <FinaleChemText
             text={microVariant.statement}

@@ -82,6 +82,12 @@ function collectTextFields(problem: FinaleProblem): string[] {
   })
   hintCards.forEach((h) => fields.push(h.stage, h.prompt))
   fields.push(microVariant.statement, microVariant.oralRequirement, microVariant.referenceApproach)
+  const { coachScript } = problem
+  fields.push(coachScript.openingMessage, coachScript.variantQuestion, ...coachScript.closingSummary)
+  coachScript.checkpoints.forEach((cp) => {
+    fields.push(cp.title, cp.prompt, cp.successFeedback)
+    ALL_ERROR_CATEGORIES.forEach((cat) => fields.push(cp.diagnostics[cat]))
+  })
   return fields
 }
 
@@ -91,8 +97,8 @@ beforeAll(async () => {
 
 describe('gaokaoFinale 化学红线校验器与题库契约', () => {
   it('已录入的 2026/2025/2024/2023/2022/2021 湖北卷、2026/2025 广东卷与 2026 湖南卷压轴大题全部通过 2019 新课标红线校验（0 errors）', () => {
-    expect(FINALE_PROBLEMS.length).toBeGreaterThanOrEqual(32)
-    expect(DOC_ARCHIVE_CATALOG.length).toBe(30)
+    expect(FINALE_PROBLEMS.length).toBeGreaterThanOrEqual(44)
+    expect(DOC_ARCHIVE_CATALOG.length).toBe(42)
     expect(DOC_ARCHIVE_CATALOG[0].province).toBe('hubei')
     expect(DOC_ARCHIVE_CATALOG[0].year).toBe(2026)
     expect(new Set(DOC_ARCHIVE_CATALOG.map((item) => item.province))).toEqual(
@@ -103,6 +109,7 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
     )
 
     const hubei2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2026).map((p) => p.id)
+    const hubei2025Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2025).map((p) => p.id)
     const hubei2024Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2024).map((p) => p.id)
     const hubei2023Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2023).map((p) => p.id)
     const hubei2022Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hubei' && p.year === 2022).map((p) => p.id)
@@ -111,10 +118,24 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
     const gd2025Ids = FINALE_PROBLEMS.filter((p) => p.province === 'guangdong' && p.year === 2025).map((p) => p.id)
     const hunan2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hunan' && p.year === 2026).map((p) => p.id)
     expect(hubei2026Ids).toEqual([
+      '2026-hubei-chem-6',
+      '2026-hubei-chem-10',
+      '2026-hubei-chem-14',
+      '2026-hubei-chem-15',
       '2026-hubei-chem-16',
       '2026-hubei-chem-17',
       '2026-hubei-chem-18',
       '2026-hubei-chem-19',
+    ])
+    expect(hubei2025Ids).toEqual([
+      '2025-hubei-chem-8',
+      '2025-hubei-chem-9',
+      '2025-hubei-chem-14',
+      '2025-hubei-chem-15',
+      '2025-hubei-chem-16',
+      '2025-hubei-chem-17',
+      '2025-hubei-chem-18',
+      '2025-hubei-chem-19',
     ])
     expect(hubei2024Ids).toEqual([
       '2024-hubei-chem-16',
@@ -158,7 +179,7 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
       '2026-hunan-chem-17',
       '2026-hunan-chem-18',
     ])
-    expect(FINALE_PROBLEMS[0].id).toBe('2026-hubei-chem-16')
+    expect(FINALE_PROBLEMS[0].id).toBe('2026-hubei-chem-6')
 
     for (const problem of FINALE_PROBLEMS) {
       const report = validateProblemRedlines(problem)
@@ -276,6 +297,30 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
       }
     }
   })
+
+  it('全库 44 题（含 coachScript）不含漏转义控制字符，且 problem.title 不含原始 $', () => {
+    for (const problem of FINALE_PROBLEMS) {
+      for (const text of collectTextFields(problem)) {
+        expect(
+          /[\t\b\f\r]/.test(text),
+          `${problem.id} 检测到意外控制字符（可能漏写双反斜杠，如 \\text/\\frac）: ${text.slice(0, 80)}`,
+        ).toBe(false)
+      }
+      expect(problem.title, `${problem.id}.title 不得包含原始 $`).not.toContain('$')
+    }
+  })
+
+  it('FinaleChemText 支持在粗体 **...** 内解析行内公式与代码，且 DeconstructionView 用 FinaleChemText 渲染 scorePoint 与 microVariant.title', () => {
+    const chemTextSrc =
+      FINALE_COMPONENT_SOURCES['/src/features/gaokaoFinale/shared/FinaleChemText.tsx'] ?? ''
+    expect(chemTextSrc).toContain('INLINE_TOKEN_PATTERN')
+    expect(chemTextSrc).toContain('renderInlineContent(tok.value)')
+
+    const deconstructSrc =
+      FINALE_COMPONENT_SOURCES['/src/features/gaokaoFinale/DeconstructionView.tsx'] ?? ''
+    expect(deconstructSrc).toContain('<FinaleChemText text={step.scorePoint} inline />')
+    expect(deconstructSrc).toContain('<FinaleChemText text={microVariant.title} inline />')
+  })
 })
 
 describe('gaokaoFinale 三维度索引与湖北最高优先级排序', () => {
@@ -330,6 +375,21 @@ describe('gaokaoFinale 三维度索引与湖北最高优先级排序', () => {
     expect(getProvinceSummaries(mixed)[0].id).toBe('hubei')
     expect(getAvailableYears(mixed)).toEqual([2026, 2025, 2024, 2023, 2022, 2021])
     expect(getTopicSummaries(mixed).some((t) => t.id === 'industrial-flow' && t.count > 0)).toBe(true)
+  })
+
+  it('8 大化学专题均至少覆盖 2 题且已录入不少于 8 道选择压轴真题', () => {
+    const topicSummaries = getTopicSummaries(FINALE_PROBLEMS)
+    expect(topicSummaries.length).toBe(8)
+    for (const summary of topicSummaries) {
+      expect(
+        summary.count,
+        `专题 ${summary.id} (${summary.label}) 覆盖不足 2 题`,
+      ).toBeGreaterThanOrEqual(2)
+    }
+    const objectiveCount = FINALE_PROBLEMS.filter(
+      (p) => p.category === 'objective-finale',
+    ).length
+    expect(objectiveCount).toBeGreaterThanOrEqual(8)
   })
 })
 

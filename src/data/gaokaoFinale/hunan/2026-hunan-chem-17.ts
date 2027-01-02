@@ -259,7 +259,7 @@ export const problem2026HunanChem17: FinaleProblem = {
           missed_condition: '对照已知①：反应物除了不饱和醛，还需要一个 $\\beta$-二酮。',
           wrong_model: '臭氧化断环不丢碳，环戊烯甲醛含 6 个碳，说明原料 J 是六元环烯烃。',
           tool_conversion_stuck: '算碳数差：$Q(11\\text{C}) - \\text{环戊烯甲醛}(6\\text{C}) = 5\\text{C}$，且 Q 带乙酰基分支。',
-          calculation_slip: '把 5 个碳的对称 $\\beta$-二酮写出来：$\text{CH}_3\\text{COCH}_2\\text{COCH}_3$。',
+          calculation_slip: '把 5 个碳的对称 $\\beta$-二酮写出来：$\\text{CH}_3\\text{COCH}_2\\text{COCH}_3$。',
         },
       },
     ],

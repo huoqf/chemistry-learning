@@ -195,7 +195,7 @@ export const problem2025GuangdongChem17: FinaleProblem = {
       {
         id: 'c1',
         title: '重结晶操作序列与终点浓度计算',
-        prompt: '请写出加热溶解后的操作顺序（图 1 编号），并算出 $50.00\\,\\text{mL}$ 饱和苯甲酸溶液的浓度 $c_0$（$\text{mol/L}$）。',
+        prompt: '请写出加热溶解后的操作顺序（图 1 编号），并算出 $50.00\\,\\text{mL}$ 饱和苯甲酸溶液的浓度 $c_0$（$\\text{mol/L}$）。',
         expectedKeywords: ['dab', '0.028'],
         successFeedback: '非常扎实！没有漏掉最后的常温过滤 b，终点浓度也算得很准。',
         diagnostics: {

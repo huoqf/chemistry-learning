@@ -85,7 +85,7 @@ export const problem2026HunanChem16: FinaleProblem = {
       ],
       stitchingPoints: [
         '用“$Q_c > K_{\\text{sp}}$（已开始沉淀）”与“剩余浓度 $> 10^{-5}$（未沉淀完全）”双重不等式夹逼，避免只算一半误选 a 或 c。',
-        '把“$\text{CH}_4$ 气体还原”与“炭固体还原”并置对比，考察高纯金属冶炼中“过量气体产物易逸出分离 vs 过量固体杂质残留”的工程思维。',
+        '把“$\\text{CH}_4$ 气体还原”与“炭固体还原”并置对比，考察高纯金属冶炼中“过量气体产物易逸出分离 vs 过量固体杂质残留”的工程思维。',
       ],
       disguises: [
         '采用非传统的“烯烃和乙二胺水溶液”湿法胺浸体系，实际只考查配位原子（N）和闭环物质循环。',
@@ -106,7 +106,7 @@ export const problem2026HunanChem16: FinaleProblem = {
         firstAction: '算出 $c^2(\\text{OH}^-) = 3.0\\times 10^{-12}$，再求此时剩余 $c(\\text{Cd}^{2+}) = 2.4\\times 10^{-3} > 1.0\\times 10^{-5}$',
       },
       {
-        signal: '$\text{CH}_4$ 高温还原碱式碳酸铅 $\\text{Pb}_2(\\text{OH})_2\\text{CO}_3$',
+        signal: '$\\text{CH}_4$ 高温还原碱式碳酸铅 $\\text{Pb}_2(\\text{OH})_2\\text{CO}_3$',
         triggeredModel: '气体还原剂配平与纯度比较',
         hiddenTrap: '忘记把原分子中的 $\\text{CO}_3^{2-}$ 碳原子和 $\\text{CH}_4$ 的碳原子合并计算 $\\text{CO}_2$ 系数',
         firstAction: 'Pb 从 +2 降到 0（4 个 Pb 共得 $8\\text{e}^-$），$\\text{CH}_4$ 中 C 从 -4 升至 +4（失 $8\\text{e}^-$），定系数 $2:1$',

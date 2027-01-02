@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="270" viewBox="0 0 840 270">
+  <rect width="840" height="270" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <g font-family="Times New Roman, SimSun, Microsoft YaHei, sans-serif" fill="#111827" font-size="21">
+    <!-- Left reactants A & B -->
+    <text x="58" y="114" text-anchor="middle">A</text>
+    <text x="58" y="218" text-anchor="middle">B</text>
+
+    <!-- Bracket joining A and B -->
+    <polyline points="78,106 112,106 112,210 78,210" fill="none" stroke="#111827" stroke-width="1.8"/>
+
+    <!-- Branch junction to C, H2O, D -->
+    <line x1="112" y1="158" x2="188" y2="158" stroke="#111827" stroke-width="1.8"/>
+    <text x="150" y="148" text-anchor="middle" font-size="18">搅拌</text>
+
+    <!-- Vertical manifold line -->
+    <line x1="188" y1="106" x2="188" y2="210" stroke="#111827" stroke-width="1.8"/>
+
+    <!-- Arrow to C -->
+    <line x1="188" y1="106" x2="278" y2="106" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="298" y="114" text-anchor="middle">C</text>
+
+    <!-- Arrow to H2O -->
+    <line x1="188" y1="158" x2="274" y2="158" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="312" y="166" text-anchor="middle">H<tspan dy="5" font-size="14">2</tspan><tspan dy="-5">O</tspan></text>
+
+    <!-- Arrow to D -->
+    <line x1="188" y1="210" x2="278" y2="210" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="298" y="218" text-anchor="middle">D</text>
+
+    <!-- Recycle loop: C -> A labeled HCl -->
+    <polyline points="298,86 298,46 58,46 58,84" fill="none" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="178" y="38" text-anchor="middle" font-size="19">HCl</text>
+
+    <!-- Upper chain: C -> E -> F -> G -->
+    <line x1="322" y1="106" x2="462" y2="106" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="392" y="96" text-anchor="middle" font-size="18">O<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">，催化剂</tspan></text>
+    <text x="484" y="114" text-anchor="middle">E</text>
+
+    <line x1="508" y1="106" x2="606" y2="106" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="557" y="96" text-anchor="middle" font-size="18">O<tspan dy="4" font-size="13">2</tspan></text>
+    <text x="628" y="114" text-anchor="middle">F</text>
+
+    <line x1="652" y1="106" x2="752" y2="106" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="702" y="96" text-anchor="middle" font-size="18">H<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">O</tspan></text>
+    <text x="774" y="114" text-anchor="middle">G</text>
+
+    <!-- Lower chain: D -> H -->
+    <line x1="322" y1="210" x2="462" y2="210" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="392" y="198" text-anchor="middle" font-size="18">Na<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">SO</tspan><tspan dy="4" font-size="13">4</tspan><tspan dy="-4">溶液</tspan></text>
+    <text x="484" y="218" text-anchor="middle">H</text>
+  </g>
+</svg>

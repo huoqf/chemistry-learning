@@ -114,7 +114,7 @@ export const problem2026HunanChem15: FinaleProblem = {
         firstAction: '固定顺序：组装仪器 → 检查装置的气密性 → 加药品/通 $\\text{N}_2$',
       },
       {
-        signal: '$\text{B}_2\\text{H}_6$ 有毒、遇水剧烈反应、在空气中可自燃；$\\text{NH}_3$ 过量',
+        signal: '$\\text{B}_2\\text{H}_6$ 有毒、遇水剧烈反应、在空气中可自燃；$\\text{NH}_3$ 过量',
         triggeredModel: '过量试剂的双重目的（转化率 + 环保安全）',
         hiddenTrap: '只答“提高 $\\text{B}_2\\text{H}_6$ 转化率”，漏答防止有毒气体逸出污染环境',
         firstAction: '从“促进反应完全（提转化率）”和“吸收消耗毒气（防污染）”两方面作答',

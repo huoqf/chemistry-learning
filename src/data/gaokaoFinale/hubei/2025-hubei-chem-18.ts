@@ -106,7 +106,7 @@ export const problem2025HubeiChem18: FinaleProblem = {
       },
       {
         signal: '实验 2：足量稀 $\\text{HNO}_3$ 得蓝色溶液',
-        triggeredModel: '$\text{Cu}$ 与氧化性酸反应',
+        triggeredModel: '$\\text{Cu}$ 与氧化性酸反应',
         hiddenTrap: '只看颜色以为只有 $\\text{CuO}$ 能生成蓝色溶液',
         firstAction: '结合实验 1 已排除 $\\text{CuO}$，确认是单质 $\\text{Cu}$ 被稀 $\\text{HNO}_3$ 氧化为 $\\text{Cu}^{2+}$',
       },

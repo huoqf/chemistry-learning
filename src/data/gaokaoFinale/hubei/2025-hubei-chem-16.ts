@@ -106,7 +106,7 @@ export const problem2025HubeiChem16: FinaleProblem = {
       },
       {
         signal: '$\\text{CaF}_2$ 饱和溶液浓度为 $c\\,\\text{mol}\\cdot\\text{L}^{-1}$',
-        triggeredModel: '$\text{AB}_2$ 型难溶物 $K_{\\text{sp}}$ 计算',
+        triggeredModel: '$\\text{AB}_2$ 型难溶物 $K_{\\text{sp}}$ 计算',
         hiddenTrap: '漏掉 $\\text{F}^-$ 浓度是 $2c$ 及平方，误写成 $c^3$ 或 $2c^3$',
         firstAction: '先写出电离平衡 $\\text{CaF}_2(\\text{s}) \\rightleftharpoons \\text{Ca}^{2+} + 2\\text{F}^-$，标出 $c$ 与 $2c$ 再代公式',
       },
