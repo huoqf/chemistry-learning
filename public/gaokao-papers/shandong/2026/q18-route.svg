@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="620" viewBox="0 0 1020 620">
+  <rect width="1020" height="620" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <!-- ══ 第一行：氰乙酸 + A -> B -> C ══ -->
+  <g stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="72" y1="48" x2="50" y2="70"/>
+    <line x1="50" y1="70" x2="72" y2="92"/>
+    <line x1="168" y1="70" x2="286" y2="70" marker-end="url(#arr)"/>
+    <line x1="432" y1="70" x2="592" y2="70" marker-end="url(#arr)"/>
+  </g>
+  <g font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="16" fill="#111827">
+    <text x="78" y="52">COOH</text>
+    <text x="78" y="98">CN</text>
+    <text x="148" y="76" text-anchor="middle" font-weight="bold">+ A</text>
+    <text x="227" y="54" text-anchor="middle" font-size="15">H<tspan dy="3" font-size="11">2</tspan><tspan dy="-3">SO</tspan><tspan dy="3" font-size="11">4</tspan></text>
+    <text x="227" y="92" text-anchor="middle" font-size="15">△</text>
+    <text x="358" y="76" text-anchor="middle" font-weight="bold">B (C<tspan dy="3" font-size="12">5</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="12">7</tspan><tspan dy="-3">NO</tspan><tspan dy="3" font-size="12">2</tspan><tspan dy="-3">)</tspan></text>
+
+    <text x="512" y="38" text-anchor="middle" font-size="14">Br—CH<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">CH</tspan><tspan dy="3" font-size="10">2</tspan><tspan dy="-3">—Br</tspan></text>
+    <text x="512" y="60" text-anchor="middle" font-size="14">C<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="10">5</tspan><tspan dy="-3">ONa</tspan></text>
+    <text x="512" y="92" text-anchor="middle" font-size="14">C<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="10">5</tspan><tspan dy="-3">OH</tspan></text>
+
+    <text x="668" y="76" text-anchor="middle" font-weight="bold">C (C<tspan dy="3" font-size="12">7</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="12">9</tspan><tspan dy="-3">NO</tspan><tspan dy="3" font-size="12">2</tspan><tspan dy="-3">)</tspan></text>
+  </g>
+
+  <!-- ══ 第二行：C -> D -> E -> F ══ -->
+  <g stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- C -> D -->
+    <line x1="68" y1="204" x2="188" y2="204" marker-end="url(#arr)"/>
+    <!-- D -> E -->
+    <line x1="316" y1="204" x2="450" y2="204" marker-end="url(#arr)"/>
+    <!-- 丙烯酸甲酯 -->
+    <polyline points="342,174 364,174 380,162 398,174"/>
+    <line x1="342" y1="169" x2="364" y2="169"/>
+    <line x1="378" y1="162" x2="378" y2="144"/>
+    <line x1="382" y1="162" x2="382" y2="144"/>
+
+    <!-- E: 环丙烷 C1(504,204) 上连 COOC2H5，下连 —CH2—(528,224)—NH—(556,204)—CH2—(584,224)—CH2—(612,204)—COOCH3 (严格 11 碳!) -->
+    <polygon points="468,184 468,224 504,204"/>
+    <line x1="504" y1="204" x2="532" y2="178"/>
+    <polyline points="504,204 528,228 556,208 584,228 612,208 640,224"/>
+
+    <!-- E -> F 箭头（右移留足空隙，零重叠） -->
+    <line x1="718" y1="204" x2="854" y2="204" marker-end="url(#arr)"/>
+  </g>
+
+  <g font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827">
+    <text x="50" y="210" text-anchor="middle" font-weight="bold">C</text>
+    <text x="128" y="190" text-anchor="middle">H<tspan dy="3" font-size="11">2</tspan><tspan dy="-3">, Pd/C</tspan></text>
+    <text x="128" y="226" text-anchor="middle">C<tspan dy="3" font-size="11">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="11">5</tspan><tspan dy="-3">OH</tspan></text>
+    <text x="252" y="210" text-anchor="middle" font-weight="bold">D (C<tspan dy="3" font-size="12">7</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="12">13</tspan><tspan dy="-3">NO</tspan><tspan dy="3" font-size="12">2</tspan><tspan dy="-3">)</tspan></text>
+
+    <text x="380" y="139" text-anchor="middle" font-size="13">O</text>
+    <text x="401" y="180" font-size="13">OCH<tspan dy="3" font-size="10">3</tspan></text>
+    <text x="383" y="226" text-anchor="middle" font-size="14">THF</text>
+
+    <!-- E 标签 -->
+    <text x="462" y="252" text-anchor="middle" font-weight="bold" font-size="16">E</text>
+    <text x="536" y="174" font-size="14">COOC<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="10">5</tspan></text>
+    <rect x="547" y="199" width="18" height="18" fill="#FFFFFF"/>
+    <text x="556" y="213" text-anchor="middle" font-size="14">N</text>
+    <text x="556" y="195" text-anchor="middle" font-size="13">H</text>
+    <text x="644" y="230" font-size="14">COOCH<tspan dy="3" font-size="10">3</tspan></text>
+
+    <!-- E -> F 试剂 -->
+    <text x="786" y="186" text-anchor="middle" font-size="14">ClCOOCH<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">Ph</tspan></text>
+    <text x="786" y="226" text-anchor="middle" font-size="13">Et<tspan dy="3" font-size="10">3</tspan><tspan dy="-3">N, CH</tspan><tspan dy="3" font-size="10">2</tspan><tspan dy="-3">Cl</tspan><tspan dy="3" font-size="10">2</tspan></text>
+
+    <!-- F -->
+    <text x="928" y="210" text-anchor="middle" font-weight="bold" font-size="16">F (C<tspan dy="3" font-size="12">19</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="12">25</tspan><tspan dy="-3">NO</tspan><tspan dy="3" font-size="12">6</tspan><tspan dy="-3">)</tspan></text>
+  </g>
+
+  <!-- ══ 第三行：F -> G -> H（大幅下移，彻底避开 E->F 条件文字） ══ -->
+  <g stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="256" y1="354" x2="366" y2="354" marker-end="url(#arr)"/>
+    <line x1="422" y1="354" x2="552" y2="354" marker-end="url(#arr)"/>
+
+    <!-- H: 螺环哌啶酮 (顶 C=O, 底 N-COOCH2Ph, 左上螺接三元环) -->
+    <polygon points="656,308 690,328 690,368 656,388 622,368 622,328"/>
+    <line x1="653" y1="308" x2="653" y2="286"/>
+    <line x1="659" y1="308" x2="659" y2="286"/>
+    <polygon points="622,328 592,312 592,344"/>
+    <line x1="656" y1="398" x2="656" y2="414"/>
+  </g>
+  <g font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827">
+    <text x="236" y="360" text-anchor="middle" font-weight="bold" font-size="16">F</text>
+    <text x="311" y="340" text-anchor="middle">NaH</text>
+    <text x="311" y="376" text-anchor="middle">DMF</text>
+    <text x="394" y="360" text-anchor="middle" font-weight="bold" font-size="16">G</text>
+    <text x="486" y="340" text-anchor="middle" font-size="14">NaCl, H<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">O</tspan></text>
+    <text x="486" y="376" text-anchor="middle" font-size="14">DMSO</text>
+
+    <text x="656" y="280" text-anchor="middle" font-size="15">O</text>
+    <rect x="646" y="378" width="20" height="20" fill="#FFFFFF"/>
+    <text x="656" y="394" text-anchor="middle" font-size="15">N</text>
+    <text x="656" y="430" text-anchor="middle" font-size="14">COOCH<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">Ph</tspan></text>
+    <text x="728" y="360" text-anchor="middle" font-weight="bold" font-size="16">H</text>
+  </g>
+
+  <!-- ══ 分割线与已知反应 I、II ══ -->
+  <line x1="24" y1="454" x2="996" y2="454" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <g font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827">
+    <text x="34" y="486" font-weight="bold">已知：</text>
+
+    <!-- 已知 I -->
+    <text x="86" y="486" font-weight="bold">I.</text>
+    <polyline points="124,468 106,482 124,496" fill="none" stroke="#111827" stroke-width="1.7"/>
+    <text x="128" y="472" font-size="14">Z</text>
+    <text x="128" y="502" font-size="14">Z′</text>
+    <text x="166" y="486" text-anchor="middle">+ RBr</text>
+    <line x1="196" y1="482" x2="294" y2="482" stroke="#111827" stroke-width="1.7" marker-end="url(#arr)"/>
+    <text x="245" y="472" text-anchor="middle" font-size="13">C<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="9.5">5</tspan><tspan dy="-3">ONa</tspan></text>
+    <text x="245" y="502" text-anchor="middle" font-size="13">C<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="9.5">5</tspan><tspan dy="-3">OH</tspan></text>
+    <line x1="322" y1="482" x2="342" y2="482" stroke="#111827" stroke-width="1.7"/>
+    <polyline points="360,468 342,482 360,496" fill="none" stroke="#111827" stroke-width="1.7"/>
+    <text x="314" y="487" text-anchor="end" font-size="14">R</text>
+    <text x="364" y="472" font-size="14">Z</text>
+    <text x="364" y="499" font-size="14">Z′</text>
+    <text x="394" y="486" font-size="13" fill="#475569">（Z、Z′ 为强吸电子基团）</text>
+
+    <!-- 已知 II：严格六元环 (开口 5 顶点含底/左 X → 关环标准六元环) -->
+    <text x="86" y="556" font-weight="bold">II.</text>
+    <!-- 原料开口六边形: V1(148,526)右上, V2(124,526), V3(110,550)[X], V4(124,574), V5(148,574)右下 -->
+    <polyline points="154,528 126,528 112,552 126,576 154,576" fill="none" stroke="#111827" stroke-width="1.7" stroke-linejoin="round"/>
+    <rect x="103" y="544" width="18" height="16" fill="#FFFFFF"/>
+    <text x="112" y="557" text-anchor="middle" font-size="14">X</text>
+    <text x="158" y="533" font-size="14">COOR</text>
+    <text x="158" y="581" font-size="14">COOR′</text>
+    <!-- 箭头 -->
+    <line x1="226" y1="552" x2="316" y2="552" stroke="#111827" stroke-width="1.7" marker-end="url(#arr)"/>
+    <text x="271" y="542" text-anchor="middle" font-size="14">NaH</text>
+    <text x="271" y="572" text-anchor="middle" font-size="14">DMF</text>
+    <!-- 标准六元环产物: 顶(370,524)=O, 右上(394,538)COOR', 右下(394,566), 底(370,580), 左下(346,566), 左上(346,538)[X] -->
+    <polygon points="370,536 394,550 394,578 370,592 346,578 346,550" fill="none" stroke="#111827" stroke-width="1.7" stroke-linejoin="round"/>
+    <line x1="367" y1="536" x2="367" y2="520" stroke="#111827" stroke-width="1.6"/>
+    <line x1="373" y1="536" x2="373" y2="520" stroke="#111827" stroke-width="1.6"/>
+    <text x="370" y="516" text-anchor="middle" font-size="13">O</text>
+    <rect x="338" y="556" width="16" height="16" fill="#FFFFFF"/>
+    <text x="346" y="569" text-anchor="middle" font-size="14">X</text>
+    <line x1="394" y1="550" x2="414" y2="550" stroke="#111827" stroke-width="1.6"/>
+    <text x="418" y="555" font-size="14">COOR′</text>
+    <text x="494" y="556" font-size="13" fill="#475569">（X = C 或 NR″）</text>
+  </g>
+</svg>

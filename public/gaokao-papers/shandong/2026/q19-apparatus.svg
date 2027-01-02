@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="370" viewBox="0 0 960 370">
+  <rect width="960" height="370" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284C7"/>
+    </marker>
+  </defs>
+
+  <!-- ══ 左侧：三颈烧瓶 + 沸水浴 ══ -->
+  <!-- 沸水浴槽 -->
+  <path d="M 86 218 L 86 300 Q 86 308 94 308 L 246 308 Q 254 308 254 300 L 254 218" fill="#E0F2FE" stroke="#111827" stroke-width="1.8"/>
+  <line x1="86" y1="232" x2="254" y2="232" stroke="#0284C7" stroke-width="1.4" stroke-dasharray="6,3"/>
+  <line x1="120" y1="322" x2="220" y2="322" stroke="#DC2626" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="170" y="346" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="14" fill="#0369A1" text-anchor="middle">沸水浴</text>
+
+  <!-- 三颈烧瓶 -->
+  <circle cx="170" cy="252" r="46" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <path d="M 127 268 Q 170 272 213 268 A 46 46 0 0 1 127 268 Z" fill="#FEF3C7" stroke="none"/>
+  <line x1="127" y1="268" x2="213" y2="268" stroke="#D97706" stroke-width="1.4"/>
+  <!-- 三个颈口 -->
+  <rect x="132" y="192" width="16" height="22" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <rect x="162" y="176" width="16" height="34" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <rect x="192" y="192" width="16" height="22" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+
+  <!-- 左颈：N2 → K1 导管伸入液面下 -->
+  <polyline points="56,176 140,176 140,278" fill="none" stroke="#111827" stroke-width="1.8"/>
+  <line x1="22" y1="176" x2="52" y2="176" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+  <polygon points="82,170 96,176 82,182" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="110,170 96,176 110,182" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
+  <text x="96" y="162" font-family="Times New Roman, sans-serif" font-size="14" font-style="italic" fill="#111827" text-anchor="middle">K<tspan dy="3" font-size="10" font-style="normal">1</tspan></text>
+  <text x="16" y="182" font-family="Times New Roman, sans-serif" font-size="15" fill="#111827" text-anchor="end">N<tspan dy="3" font-size="11">2</tspan></text>
+
+  <!-- 中颈：普通滴液漏斗 a（无恒压侧管，严格对齐原卷） -->
+  <path d="M 152 68 Q 152 54 170 54 Q 188 54 188 68 L 188 122 L 174 148 L 174 176 L 166 176 L 166 148 L 152 122 Z" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <line x1="158" y1="158" x2="182" y2="158" stroke="#111827" stroke-width="2.6"/>
+  <path d="M 154 98 L 186 98 L 186 121 L 173 145 L 167 145 L 154 121 Z" fill="#DCFCE7" stroke="none"/>
+  <line x1="154" y1="98" x2="186" y2="98" stroke="#15803D" stroke-width="1.3"/>
+  <text x="142" y="82" font-family="Times New Roman, sans-serif" font-size="16" font-weight="bold" fill="#111827" text-anchor="end">a</text>
+  <text x="196" y="102" font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="14" fill="#111827">NaCN溶液</text>
+  <text x="170" y="290" font-family="Times New Roman, sans-serif" font-size="14" fill="#92400E" text-anchor="middle">H<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">SO</tspan><tspan dy="3" font-size="10">4</tspan></text>
+
+  <!-- ══ 右颈 → 向右下方倾斜的直形冷凝管（含下进水上出水口） ══ -->
+  <polyline points="200,192 200,152 246,152 262,162" fill="none" stroke="#111827" stroke-width="1.8"/>
+  <!-- 冷凝管外夹套 -->
+  <g transform="translate(324,198) rotate(30)">
+    <rect x="-66" y="-14" width="132" height="28" rx="6" fill="#E0F2FE" fill-opacity="0.55" stroke="#111827" stroke-width="1.8"/>
+    <!-- 内芯直管 -->
+    <line x1="-76" y1="0" x2="76" y2="0" stroke="#111827" stroke-width="3.2"/>
+    <line x1="-76" y1="0" x2="76" y2="0" stroke="#FFFFFF" stroke-width="1.2"/>
+    <!-- 上出水口（左端上方） -->
+    <line x1="-44" y1="-14" x2="-44" y2="-32" stroke="#0284C7" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+    <!-- 下进水口（右端下方） -->
+    <line x1="44" y1="32" x2="44" y2="16" stroke="#0284C7" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  </g>
+  <!-- 冷凝管右端弯管接至干燥管 b 左端 -->
+  <polyline points="388,236 426,236 426,184 468,184 468,214" fill="none" stroke="#111827" stroke-width="1.8"/>
+
+  <!-- ══ 中部：水浴槽甲 + 双 U 形（M 形）CaCl2 干燥管 b 浸于甲中 ══ -->
+  <!-- 甲水浴槽 -->
+  <path d="M 442 208 L 442 300 Q 442 308 450 308 L 622 308 Q 630 308 630 300 L 630 208" fill="#FEF9C3" stroke="#111827" stroke-width="1.8"/>
+  <line x1="442" y1="224" x2="630" y2="224" stroke="#CA8A04" stroke-width="1.3" stroke-dasharray="6,3"/>
+
+  <!-- 双 U 形（M 形）干燥管 b 本体 -->
+  <path d="M 468 214 L 468 268 Q 468 292 496 292 Q 524 292 524 268 L 524 236 Q 524 222 536 222 Q 548 222 548 236 L 548 268 Q 548 292 576 292 Q 604 292 604 268 L 604 176"
+        fill="none" stroke="#111827" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 468 214 L 468 268 Q 468 292 496 292 Q 524 292 524 268 L 524 236 Q 524 222 536 222 Q 548 222 548 236 L 548 268 Q 548 292 576 292 Q 604 292 604 268 L 604 176"
+        fill="none" stroke="#FFFFFF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- CaCl2 干燥剂颗粒 -->
+  <g fill="#64748B">
+    <circle cx="468" cy="248" r="2.1"/><circle cx="469" cy="264" r="2.1"/><circle cx="480" cy="285" r="2.1"/>
+    <circle cx="496" cy="292" r="2.1"/><circle cx="512" cy="285" r="2.1"/><circle cx="523" cy="264" r="2.1"/>
+    <circle cx="524" cy="246" r="2.1"/><circle cx="548" cy="248" r="2.1"/><circle cx="550" cy="268" r="2.1"/>
+    <circle cx="562" cy="286" r="2.1"/><circle cx="576" cy="292" r="2.1"/><circle cx="592" cy="285" r="2.1"/>
+    <circle cx="603" cy="266" r="2.1"/><circle cx="604" cy="246" r="2.1"/>
+  </g>
+  <!-- b 与 CaCl2 标注 -->
+  <text x="536" y="160" font-family="Times New Roman, sans-serif" font-size="16" font-weight="bold" fill="#111827" text-anchor="middle">b</text>
+  <text x="536" y="182" font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="14" fill="#374151" text-anchor="middle">CaCl<tspan dy="3" font-size="10">2</tspan></text>
+  <text x="536" y="336" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="16" font-weight="bold" fill="#111827" text-anchor="middle">甲</text>
+
+  <!-- ══ 右端：三通阀 K2 → 尾气处理 / 阀门 K3 → 装置乙 ══ -->
+  <polyline points="604,176 604,164 716,164" fill="none" stroke="#111827" stroke-width="1.8"/>
+  <!-- 三通阀 K2 -->
+  <circle cx="730" cy="164" r="14" fill="#FFFFFF" stroke="#111827" stroke-width="1.9"/>
+  <path d="M 720 164 L 740 164 M 730 164 L 730 178" stroke="#111827" stroke-width="1.6"/>
+  <text x="730" y="142" font-family="Times New Roman, sans-serif" font-size="15" font-style="italic" fill="#111827" text-anchor="middle">K<tspan dy="3" font-size="10" font-style="normal">2</tspan></text>
+
+  <!-- 去尾气处理 -->
+  <line x1="744" y1="164" x2="834" y2="164" stroke="#111827" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="842" y="170" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827" text-anchor="start">尾气处理</text>
+
+  <!-- 向下经 K3 进装置乙 -->
+  <line x1="730" y1="178" x2="730" y2="236" stroke="#111827" stroke-width="1.8"/>
+  <polygon points="723,196 730,210 737,196" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="723,224 730,210 737,224" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
+  <text x="752" y="216" font-family="Times New Roman, sans-serif" font-size="14" font-style="italic" fill="#111827">K<tspan dy="3" font-size="10" font-style="normal">3</tspan></text>
+
+  <!-- 装置乙（收集管 + 低温控温浴） -->
+  <path d="M 676 244 L 676 300 Q 676 308 684 308 L 776 308 Q 784 308 784 300 L 784 244" fill="#DBEAFE" stroke="#111827" stroke-width="1.8"/>
+  <path d="M 712 236 L 712 288 Q 712 300 730 300 Q 748 300 748 288 L 748 236 Z" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <line x1="730" y1="236" x2="730" y2="280" stroke="#111827" stroke-width="1.5"/>
+  <text x="730" y="336" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="16" font-weight="bold" fill="#111827" text-anchor="middle">乙</text>
+</svg>

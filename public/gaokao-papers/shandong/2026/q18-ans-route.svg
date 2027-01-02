@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220">
+  <rect width="900" height="220" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <g stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- 中间体 1: 2-氧代环己烷甲酸甲酯 -->
+    <polygon points="72,72 98,87 98,117 72,132 46,117 46,87"/>
+    <line x1="69" y1="72" x2="69" y2="52"/>
+    <line x1="75" y1="72" x2="75" y2="52"/>
+    <line x1="98" y1="87" x2="118" y2="87"/>
+
+    <!-- 箭头 1 -->
+    <line x1="204" y1="102" x2="314" y2="102" marker-end="url(#arr)"/>
+
+    <!-- 双环乙撑桥联双酯中间体（严格中心对称 α,α'-桥联!） -->
+    <!-- 左环中心(360,102), r=30; 顶(360,72)=O; 右上(386,87)为 α-桥头碳连 COOCH3 -->
+    <polygon points="360,72 386,87 386,117 360,132 334,117 334,87"/>
+    <line x1="357" y1="72" x2="357" y2="52"/>
+    <line x1="363" y1="72" x2="363" y2="52"/>
+    <line x1="386" y1="87" x2="404" y2="75"/>
+    <!-- 乙撑桥 -CH2-CH2-: (386,87)->(412,102)->(438,87)->(464,102) -->
+    <polyline points="386,87 412,102 438,87 464,102"/>
+    <!-- 右环中心(490,87), r=30; 左下(464,102)为 α-桥头碳连 COOCH3; 正底(490,117)为 α-位 =O 向下 -->
+    <polygon points="490,57 516,72 516,102 490,117 464,102 464,72"/>
+    <line x1="487" y1="117" x2="487" y2="137"/>
+    <line x1="493" y1="117" x2="493" y2="137"/>
+    <line x1="464" y1="102" x2="446" y2="116"/>
+
+    <!-- 箭头 2 -->
+    <line x1="538" y1="102" x2="634" y2="102" marker-end="url(#arr)"/>
+
+    <!-- 目标产物（严格中心对称 α,α'-桥联!） -->
+    <polygon points="684,72 710,87 710,117 684,132 658,117 658,87"/>
+    <line x1="681" y1="72" x2="681" y2="52"/>
+    <line x1="687" y1="72" x2="687" y2="52"/>
+    <polyline points="710,87 736,102 762,87 788,102"/>
+    <polygon points="814,57 840,72 840,102 814,117 788,102 788,72"/>
+    <line x1="811" y1="117" x2="811" y2="137"/>
+    <line x1="817" y1="117" x2="817" y2="137"/>
+  </g>
+
+  <g font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="14" fill="#111827">
+    <text x="72" y="46" text-anchor="middle">O</text>
+    <text x="122" y="92">COOCH<tspan dy="3" font-size="10">3</tspan></text>
+
+    <text x="259" y="74" text-anchor="middle" font-size="13">BrCH<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">CH</tspan><tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">Br</tspan></text>
+    <text x="259" y="94" text-anchor="middle" font-size="13">C<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="9.5">5</tspan><tspan dy="-3">ONa</tspan></text>
+    <text x="259" y="124" text-anchor="middle" font-size="13">C<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="9.5">5</tspan><tspan dy="-3">OH</tspan></text>
+
+    <text x="360" y="46" text-anchor="middle">O</text>
+    <text x="407" y="71" font-size="12">COOCH<tspan dy="3" font-size="9">3</tspan></text>
+    <text x="442" y="129" text-anchor="end" font-size="12">CH<tspan dy="3" font-size="9">3</tspan><tspan dy="-3">OOC</tspan></text>
+    <text x="490" y="153" text-anchor="middle">O</text>
+
+    <text x="586" y="88" text-anchor="middle" font-size="13">NaCl, H<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">O</tspan></text>
+    <text x="586" y="122" text-anchor="middle" font-size="13">DMSO</text>
+
+    <text x="684" y="46" text-anchor="middle">O</text>
+    <text x="814" y="153" text-anchor="middle">O</text>
+  </g>
+</svg>

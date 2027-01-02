@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="450" viewBox="0 0 900 450">
+  <rect width="900" height="450" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <!-- (1) B 的结构简式: NC-CH2-COOC2H5 -->
+  <text x="34" y="54" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="16" font-weight="bold" fill="#111827">(1) B：</text>
+  <g stroke="#111827" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="146,34 122,50 146,66"/>
+  </g>
+  <g font-family="Times New Roman, serif" font-size="16" fill="#111827">
+    <text x="152" y="39">COOC<tspan dy="3" font-size="11">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="11">5</tspan></text>
+    <text x="152" y="72">CN</text>
+  </g>
+
+  <!-- (3) E -> F 化学方程式（E 和 F 均补全 C1 与 N 之间的 —CH2— 亚甲基，严格 11 碳 / 19 碳!） -->
+  <line x1="26" y1="98" x2="874" y2="98" stroke="#E5E7EB" stroke-width="1.2"/>
+  <text x="34" y="130" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="16" font-weight="bold" fill="#111827">(3) E → F 化学方程式：</text>
+
+  <g stroke="#111827" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- E -->
+    <polygon points="46,176 46,212 76,194"/>
+    <line x1="76" y1="194" x2="100" y2="174"/>
+    <polyline points="76,194 98,216 124,198 150,216 176,198 202,214"/>
+    <!-- 箭头 -->
+    <line x1="382" y1="194" x2="492" y2="194" marker-end="url(#arr)"/>
+    <!-- F -->
+    <polygon points="512,176 512,212 542,194"/>
+    <line x1="542" y1="194" x2="566" y2="174"/>
+    <polyline points="542,194 564,216 590,198 616,216 642,198 668,214"/>
+    <line x1="590" y1="208" x2="590" y2="236"/>
+  </g>
+  <g font-family="Times New Roman, serif" font-size="14" fill="#111827">
+    <!-- E 标签 -->
+    <text x="103" y="170">COOC<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="10">5</tspan></text>
+    <rect x="116" y="190" width="16" height="16" fill="#FFFFFF"/>
+    <text x="124" y="203" text-anchor="middle">N</text>
+    <text x="124" y="186" text-anchor="middle" font-size="13">H</text>
+    <text x="206" y="220">COOCH<tspan dy="3" font-size="10">3</tspan></text>
+
+    <text x="280" y="199" font-size="15">+ ClCOOCH<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">Ph</tspan></text>
+    <text x="437" y="182" text-anchor="middle" font-size="13">Et<tspan dy="3" font-size="9.5">3</tspan><tspan dy="-3">N, CH</tspan><tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">Cl</tspan><tspan dy="3" font-size="9.5">2</tspan></text>
+
+    <!-- F 标签 -->
+    <text x="569" y="170">COOC<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">H</tspan><tspan dy="3" font-size="10">5</tspan></text>
+    <rect x="582" y="190" width="16" height="16" fill="#FFFFFF"/>
+    <text x="590" y="203" text-anchor="middle">N</text>
+    <text x="590" y="252" text-anchor="middle">COOCH<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">Ph</tspan></text>
+    <text x="672" y="220">COOCH<tspan dy="3" font-size="10">3</tspan></text>
+    <text x="760" y="199" font-size="15">+ HCl</text>
+  </g>
+
+  <!-- (4) C 的两种对称四取代同分异构体 -->
+  <line x1="26" y1="274" x2="874" y2="274" stroke="#E5E7EB" stroke-width="1.2"/>
+  <text x="34" y="304" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="16" font-weight="bold" fill="#111827">(4) C 的符合条件同分异构体（任写一种）：</text>
+
+  <!-- 异构体 1: 2-氨基-5-甲基苯-1,3-二醇 -->
+  <g stroke="#111827" stroke-width="1.8" fill="none" stroke-linejoin="round">
+    <polygon points="230,348 256,363 256,393 230,408 204,393 204,363"/>
+    <circle cx="230" cy="378" r="15"/>
+    <line x1="230" y1="348" x2="230" y2="332"/>
+    <line x1="204" y1="363" x2="188" y2="354"/>
+    <line x1="256" y1="363" x2="272" y2="354"/>
+    <line x1="230" y1="408" x2="230" y2="422"/>
+  </g>
+  <g font-family="Times New Roman, serif" font-size="14" fill="#111827">
+    <text x="230" y="328" text-anchor="middle">NH<tspan dy="3" font-size="10">2</tspan></text>
+    <text x="184" y="356" text-anchor="end">HO</text>
+    <text x="276" y="356" text-anchor="start">OH</text>
+    <text x="230" y="436" text-anchor="middle">CH<tspan dy="3" font-size="10">3</tspan></text>
+  </g>
+
+  <text x="370" y="384" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="16" fill="#475569" text-anchor="middle">或</text>
+
+  <!-- 异构体 2: 5-氨基-2-甲基苯-1,3-二醇 -->
+  <g stroke="#111827" stroke-width="1.8" fill="none" stroke-linejoin="round">
+    <polygon points="510,348 536,363 536,393 510,408 484,393 484,363"/>
+    <circle cx="510" cy="378" r="15"/>
+    <line x1="510" y1="348" x2="510" y2="332"/>
+    <line x1="484" y1="363" x2="468" y2="354"/>
+    <line x1="536" y1="363" x2="552" y2="354"/>
+    <line x1="510" y1="408" x2="510" y2="422"/>
+  </g>
+  <g font-family="Times New Roman, serif" font-size="14" fill="#111827">
+    <text x="510" y="328" text-anchor="middle">CH<tspan dy="3" font-size="10">3</tspan></text>
+    <text x="464" y="356" text-anchor="end">HO</text>
+    <text x="556" y="356" text-anchor="start">OH</text>
+    <text x="510" y="436" text-anchor="middle">NH<tspan dy="3" font-size="10">2</tspan></text>
+  </g>
+</svg>

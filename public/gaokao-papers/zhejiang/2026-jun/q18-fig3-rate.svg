@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="290" viewBox="0 0 460 290">
+  <rect width="460" height="290" fill="#FFFFFF"/>
+  <defs>
+    <marker id="axis-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <!-- 坐标轴 -->
+  <g stroke="#111827" stroke-width="1.8" fill="none">
+    <line x1="72" y1="230" x2="72" y2="30" marker-end="url(#axis-arr)"/>
+    <line x1="72" y1="230" x2="416" y2="230" marker-end="url(#axis-arr)"/>
+  </g>
+
+  <!-- 刻度短线 -->
+  <g stroke="#111827" stroke-width="1.4">
+    <line x1="112" y1="230" x2="112" y2="224"/>
+    <line x1="196" y1="230" x2="196" y2="224"/>
+    <line x1="280" y1="230" x2="280" y2="224"/>
+    <line x1="364" y1="230" x2="364" y2="224"/>
+  </g>
+
+  <!-- X轴刻度 -->
+  <g font-family="Times New Roman, sans-serif" font-size="14" fill="#111827" text-anchor="middle">
+    <text x="112" y="250">900</text>
+    <text x="196" y="250">950</text>
+    <text x="280" y="250">1000</text>
+    <text x="364" y="250">1050</text>
+  </g>
+
+  <!-- 轴标题 -->
+  <text x="242" y="276" font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827" text-anchor="middle">膜生长温度/℃</text>
+  <text x="34" y="130" font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827" text-anchor="middle" transform="rotate(-90 34 130)">膜生长速率/(nm/s)</text>
+
+  <!-- 单调下降曲线（忠实原卷图 3） -->
+  <path d="M 112,70 Q 238,76 364,132" fill="none" stroke="#111827" stroke-width="2.2"/>
+  <g fill="#111827">
+    <circle cx="112" cy="70" r="3.6"/>
+    <circle cx="196" cy="80" r="3.6"/>
+    <circle cx="280" cy="99" r="3.6"/>
+    <circle cx="364" cy="132" r="3.6"/>
+  </g>
+</svg>

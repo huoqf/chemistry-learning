@@ -4,6 +4,7 @@
  */
 
 import { compareFinaleProblems } from '@/chemistry/gaokaoFinaleIndex'
+import { problem2026BeijingChem19 } from '@/data/gaokaoFinale/beijing/2026-beijing-chem-19'
 import { problem2025GuangdongChem17 } from '@/data/gaokaoFinale/guangdong/2025-guangdong-chem-17'
 import { problem2025GuangdongChem18 } from '@/data/gaokaoFinale/guangdong/2025-guangdong-chem-18'
 import { problem2025GuangdongChem19 } from '@/data/gaokaoFinale/guangdong/2025-guangdong-chem-19'
@@ -12,6 +13,7 @@ import { problem2026GuangdongChem17 } from '@/data/gaokaoFinale/guangdong/2026-g
 import { problem2026GuangdongChem18 } from '@/data/gaokaoFinale/guangdong/2026-guangdong-chem-18'
 import { problem2026GuangdongChem19 } from '@/data/gaokaoFinale/guangdong/2026-guangdong-chem-19'
 import { problem2026GuangdongChem20 } from '@/data/gaokaoFinale/guangdong/2026-guangdong-chem-20'
+import { problem2026HebeiChem16 } from '@/data/gaokaoFinale/hebei/2026-hebei-chem-16'
 import { problem2021HubeiChem16 } from '@/data/gaokaoFinale/hubei/2021-hubei-chem-16'
 import { problem2021HubeiChem17 } from '@/data/gaokaoFinale/hubei/2021-hubei-chem-17'
 import { problem2021HubeiChem18 } from '@/data/gaokaoFinale/hubei/2021-hubei-chem-18'
@@ -48,6 +50,17 @@ import { problem2026HunanChem15 } from '@/data/gaokaoFinale/hunan/2026-hunan-che
 import { problem2026HunanChem16 } from '@/data/gaokaoFinale/hunan/2026-hunan-chem-16'
 import { problem2026HunanChem17 } from '@/data/gaokaoFinale/hunan/2026-hunan-chem-17'
 import { problem2026HunanChem18 } from '@/data/gaokaoFinale/hunan/2026-hunan-chem-18'
+import { problem2026JiangsuChem14 } from '@/data/gaokaoFinale/jiangsu/2026-jiangsu-chem-14'
+import { problem2026JiangsuChem16 } from '@/data/gaokaoFinale/jiangsu/2026-jiangsu-chem-16'
+import { problem2026ShandongChem12 } from '@/data/gaokaoFinale/shandong/2026-shandong-chem-12'
+import { problem2026ShandongChem15 } from '@/data/gaokaoFinale/shandong/2026-shandong-chem-15'
+import { problem2026ShandongChem18 } from '@/data/gaokaoFinale/shandong/2026-shandong-chem-18'
+import { problem2026ShandongChem19 } from '@/data/gaokaoFinale/shandong/2026-shandong-chem-19'
+import { problem2026ShandongChem20 } from '@/data/gaokaoFinale/shandong/2026-shandong-chem-20'
+import { problem2026ZhejiangJanChem12 } from '@/data/gaokaoFinale/zhejiang/2026-zhejiang-jan-chem-12'
+import { problem2026ZhejiangJanChem18 } from '@/data/gaokaoFinale/zhejiang/2026-zhejiang-jan-chem-18'
+import { problem2026ZhejiangJunChem15 } from '@/data/gaokaoFinale/zhejiang/2026-zhejiang-jun-chem-15'
+import { problem2026ZhejiangJunChem18 } from '@/data/gaokaoFinale/zhejiang/2026-zhejiang-jun-chem-18'
 import type { DocArchiveItem, FinaleProblem } from '@/types/gaokaoFinale'
 
 export const FINALE_PROBLEMS: readonly FinaleProblem[] = [
@@ -95,6 +108,19 @@ export const FINALE_PROBLEMS: readonly FinaleProblem[] = [
   problem2026HunanChem16,
   problem2026HunanChem17,
   problem2026HunanChem18,
+  problem2026HebeiChem16,
+  problem2026ShandongChem12,
+  problem2026ShandongChem15,
+  problem2026ShandongChem18,
+  problem2026ShandongChem19,
+  problem2026ShandongChem20,
+  problem2026JiangsuChem14,
+  problem2026JiangsuChem16,
+  problem2026ZhejiangJanChem12,
+  problem2026ZhejiangJanChem18,
+  problem2026ZhejiangJunChem15,
+  problem2026ZhejiangJunChem18,
+  problem2026BeijingChem19,
 ].sort(compareFinaleProblems)
 
 const PROBLEM_MAP: ReadonlyMap<string, FinaleProblem> = new Map(
@@ -283,9 +309,9 @@ export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
     provinceLabel: '河北卷',
     year: 2026,
     paper: '河北卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '第一梯队高难度抗压套卷（17 页高清试题+逐题解析，高考直通车），待按专题切入库',
+    status: 'partial',
+    ingestedProblemIds: ['2026-hebei-chem-16'],
+    note: '已录第 16 题（化工工艺流程 · 钒渣亚熔盐法提取钒和铬），配齐 2 张原生 SVG（流程图、双温度溶解度对比曲线）；重点题目专题',
   },
   {
     filename: '河北/2025年高考化学试卷（河北卷）（解析卷）.docx',
@@ -334,9 +360,15 @@ export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
     provinceLabel: '山东卷',
     year: 2026,
     paper: '山东卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '第二梯队专题切片卷（重点题目专题：选择/原理/实验/有机；化工流程为非重点题目），待按专题切入库',
+    status: 'partial',
+    ingestedProblemIds: [
+      '2026-shandong-chem-12',
+      '2026-shandong-chem-15',
+      '2026-shandong-chem-18',
+      '2026-shandong-chem-19',
+      '2026-shandong-chem-20',
+    ],
+    note: '已录 2 道不定项压轴（T12 双极膜、T15 lg c–pH 曲线）及 3 道招牌压轴大题（T18 有机、T19 实验、T20 原理），配齐 9 张原生 SVG；T15 已修正第三方解析两处推导错误',
   },
   {
     filename: '山东/2025年高考化学试卷（山东卷）（解析卷）.docx',
@@ -375,9 +407,12 @@ export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
     provinceLabel: '江苏卷',
     year: 2026,
     paper: '江苏卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '第二梯队专题切片卷（重点题目专题：化工流程/综合实验；其余为非重点题目），待按专题切入库',
+    status: 'partial',
+    ingestedProblemIds: [
+      '2026-jiangsu-chem-14',
+      '2026-jiangsu-chem-16',
+    ],
+    note: '已录 2 道招牌大题（T14 化工流程、T16 综合实验），配齐 5 张原生 SVG 矢量图；已独立验算修正原 PDF 第三方参考答案 T14 三处化学错误与 T16 两处 OCR 笔误',
   },
   {
     filename: '江苏/2025年高考化学试卷（江苏卷）（解析卷）.docx',
@@ -416,9 +451,12 @@ export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
     provinceLabel: '浙江1月卷',
     year: 2026,
     paper: '浙江1月卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '第二梯队新情境切片卷（8 页试题+完整答案页，高考直通车；重点题目专题：选择/原理），待按专题切入库',
+    status: 'partial',
+    ingestedProblemIds: [
+      '2026-zhejiang-jan-chem-12',
+      '2026-zhejiang-jan-chem-18',
+    ],
+    note: '已录 T12 电化学单选压轴与 T18 反应原理大题（含能垒图及 9 行活化能表），配齐 3 张原生 SVG；修正原卷第 5 页 K₂→K₁ 并补核(3)①答案',
   },
   {
     filename: '2026/2026_化学_浙江6月_含参考答案.pdf',
@@ -426,9 +464,12 @@ export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
     provinceLabel: '浙江6月卷',
     year: 2026,
     paper: '浙江6月卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '第二梯队新情境切片卷（10 页：8 页试题+17—20 题答案+已交叉核对的 1—16 题答案表），待按专题切入库',
+    status: 'partial',
+    ingestedProblemIds: [
+      '2026-zhejiang-jun-chem-15',
+      '2026-zhejiang-jun-chem-18',
+    ],
+    note: '已录 T15 双弱酸曲线单选压轴与 T18 反应原理大题（GaN 制备），配齐 4 张原生 SVG；均为重点题目专题',
   },
   {
     filename: '浙江/2025年高考化学试卷（浙江1月卷）（解析卷）.docx',
@@ -487,9 +528,9 @@ export const DOC_ARCHIVE_CATALOG: readonly DocArchiveItem[] = [
     provinceLabel: '北京卷',
     year: 2026,
     paper: '北京卷',
-    status: 'pending',
-    ingestedProblemIds: [],
-    note: '第二梯队实验探究标杆卷（20 页高清试题+逐题解析，高考直通车），待按专题切入库',
+    status: 'partial',
+    ingestedProblemIds: ['2026-beijing-chem-19'],
+    note: '已录第 19 题（综合实验探究 · KMnO₄ 制备与 MnO₂ 成因对照探究），实验步骤表格全 KaTeX 化零截图；重点题目专题',
   },
   {
     filename: '北京/2025年高考化学试卷（北京卷）（解析卷）.docx',

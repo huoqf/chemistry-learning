@@ -164,6 +164,60 @@ function renderTokens(tokens: readonly Token[]) {
   })
 }
 
+const TABLE_SEP_PATTERN = /^\|\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|$/
+
+type Block =
+  | { kind: 'spacer' }
+  | { kind: 'paragraph'; line: string }
+  | { kind: 'table'; headers: readonly string[]; rows: readonly (readonly string[])[] }
+
+function splitTableCells(line: string): string[] {
+  return line
+    .trim()
+    .slice(1, -1)
+    .split('|')
+    .map((cell) => cell.trim())
+}
+
+function parseBlocks(text: string): Block[] {
+  const lines = text.split('\n')
+  const blocks: Block[] = []
+  let i = 0
+
+  while (i < lines.length) {
+    const line = lines[i]
+    const trimmed = line.trim()
+
+    if (
+      i + 1 < lines.length &&
+      trimmed.startsWith('|') &&
+      trimmed.endsWith('|') &&
+      TABLE_SEP_PATTERN.test(lines[i + 1].trim())
+    ) {
+      const headers = splitTableCells(trimmed)
+      i += 2
+      const rows: string[][] = []
+      while (i < lines.length) {
+        const rowTrimmed = lines[i].trim()
+        if (!rowTrimmed.startsWith('|') || !rowTrimmed.endsWith('|')) break
+        rows.push(splitTableCells(rowTrimmed))
+        i += 1
+      }
+      blocks.push({ kind: 'table', headers, rows })
+      continue
+    }
+
+    if (trimmed === '') {
+      blocks.push({ kind: 'spacer' })
+    } else {
+      blocks.push({ kind: 'paragraph', line })
+    }
+    i += 1
+  }
+
+  return blocks
+}
+
 export function FinaleChemText({
   text,
   className,
@@ -173,17 +227,51 @@ export function FinaleChemText({
     return <span className={className}>{renderTokens(tokenize(text))}</span>
   }
 
-  const lines = text.split('\n')
+  const blocks = parseBlocks(text)
 
   return (
     <div className={className}>
-      {lines.map((line, lineIdx) => {
-        if (line.trim() === '') {
-          return <div key={lineIdx} className="h-2" />
+      {blocks.map((block, blockIdx) => {
+        if (block.kind === 'spacer') {
+          return <div key={blockIdx} className="h-2" />
+        }
+        if (block.kind === 'table') {
+          return (
+            <div key={blockIdx} className="my-3 overflow-x-auto">
+              <table className="w-full border-collapse rounded-lg border border-neutral-300 text-left text-[length:var(--finale-body-size)]">
+                <thead className="bg-neutral-100/90 font-semibold text-neutral-800">
+                  <tr>
+                    {block.headers.map((header, hIdx) => (
+                      <th
+                        key={hIdx}
+                        className="border border-neutral-300 px-3 py-2 align-middle whitespace-nowrap"
+                      >
+                        {renderTokens(tokenize(header))}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-200 bg-white">
+                  {block.rows.map((row, rIdx) => (
+                    <tr key={rIdx}>
+                      {row.map((cell, cIdx) => (
+                        <td
+                          key={cIdx}
+                          className="border border-neutral-200 px-3 py-2 align-top leading-relaxed"
+                        >
+                          {renderTokens(tokenize(cell))}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
         }
         return (
-          <p key={lineIdx} className="leading-relaxed">
-            {renderTokens(tokenize(line))}
+          <p key={blockIdx} className="leading-relaxed">
+            {renderTokens(tokenize(block.line))}
           </p>
         )
       })}

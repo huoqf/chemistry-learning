@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+  <rect width="1280" height="320" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+    <marker id="arr-dash" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#374151"/>
+    </marker>
+  </defs>
+
+  <!-- 工序方框 -->
+  <g fill="#FFFFFF" stroke="#111827" stroke-width="1.8">
+    <rect x="128" y="114" width="110" height="62" rx="4"/>
+    <rect x="308" y="114" width="110" height="62" rx="4"/>
+    <rect x="488" y="114" width="120" height="62" rx="4"/>
+    <rect x="678" y="114" width="120" height="62" rx="4"/>
+    <rect x="868" y="114" width="110" height="62" rx="4"/>
+    <rect x="1048" y="114" width="120" height="62" rx="4"/>
+  </g>
+
+  <!-- 工序名称 -->
+  <g font-family="Microsoft YaHei, SimSun, sans-serif" font-size="20" fill="#111827" text-anchor="middle">
+    <text x="183" y="152">氧化</text>
+    <text x="363" y="152">沉淀</text>
+    <text x="548" y="152">冷却结晶</text>
+    <text x="738" y="152">蒸发结晶</text>
+    <text x="923" y="152">还原</text>
+    <text x="1108" y="152">水解沉淀</text>
+  </g>
+
+  <!-- 工艺条件（框下方小字） -->
+  <g font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="16" fill="#374151" text-anchor="middle">
+    <text x="183" y="200">140~180 ℃</text>
+    <text x="394" y="198" text-anchor="start">80 ℃</text>
+    <text x="580" y="198" text-anchor="start">40 ℃</text>
+  </g>
+
+  <!-- 主流程与进料/出料箭头 -->
+  <g fill="none" stroke="#111827" stroke-width="1.8" stroke-linejoin="round">
+    <!-- 主线 -->
+    <line x1="76" y1="145" x2="124" y2="145" marker-end="url(#arr)"/>
+    <line x1="238" y1="145" x2="304" y2="145" marker-end="url(#arr)"/>
+    <line x1="418" y1="145" x2="484" y2="145" marker-end="url(#arr)"/>
+    <line x1="608" y1="145" x2="674" y2="145" marker-end="url(#arr)"/>
+    <line x1="798" y1="145" x2="864" y2="145" marker-end="url(#arr)"/>
+    <line x1="978" y1="145" x2="1044" y2="145" marker-end="url(#arr)"/>
+
+    <!-- 上方进料 -->
+    <line x1="183" y1="74" x2="183" y2="110" marker-end="url(#arr)"/>
+    <line x1="363" y1="74" x2="363" y2="110" marker-end="url(#arr)"/>
+    <line x1="923" y1="74" x2="923" y2="110" marker-end="url(#arr)"/>
+    <line x1="1108" y1="74" x2="1108" y2="110" marker-end="url(#arr)"/>
+
+    <!-- 下方出料 -->
+    <line x1="363" y1="176" x2="363" y2="232" marker-end="url(#arr)"/>
+    <line x1="738" y1="176" x2="738" y2="232" marker-end="url(#arr)"/>
+    <line x1="1108" y1="176" x2="1108" y2="232" marker-end="url(#arr)"/>
+  </g>
+
+  <!-- 虚线产品输出箭头 -->
+  <g fill="none" stroke="#374151" stroke-width="1.8" stroke-dasharray="6,4">
+    <line x1="548" y1="176" x2="548" y2="232" marker-end="url(#arr-dash)"/>
+    <line x1="1168" y1="145" x2="1208" y2="145" marker-end="url(#arr-dash)"/>
+  </g>
+
+  <!-- 文字标注 -->
+  <g font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="18" fill="#111827">
+    <text x="68" y="152" text-anchor="end">钒渣</text>
+
+    <!-- 上进料 -->
+    <text x="183" y="42" text-anchor="middle">50% NaOH溶液</text>
+    <text x="183" y="66" text-anchor="middle">O<tspan dy="4" font-size="13">2</tspan></text>
+
+    <text x="363" y="42" text-anchor="middle">① H<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">O</tspan></text>
+    <text x="363" y="66" text-anchor="middle">② CaO</text>
+
+    <text x="923" y="42" text-anchor="middle">稀H<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">SO</tspan><tspan dy="4" font-size="13">4</tspan></text>
+    <text x="923" y="66" text-anchor="middle">Na<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">SO</tspan><tspan dy="4" font-size="13">3</tspan></text>
+
+    <text x="1108" y="62" text-anchor="middle">调pH</text>
+
+    <!-- 下出料 -->
+    <text x="363" y="258" text-anchor="middle">滤渣</text>
+    <text x="548" y="258" text-anchor="middle">V<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">O</tspan><tspan dy="4" font-size="13">5</tspan></text>
+    <text x="738" y="258" text-anchor="middle">母液</text>
+    <text x="1108" y="258" text-anchor="middle">滤液</text>
+
+    <!-- 最终产品 -->
+    <text x="1216" y="152" text-anchor="start">Cr<tspan dy="4" font-size="13">2</tspan><tspan dy="-4">O</tspan><tspan dy="4" font-size="13">3</tspan></text>
+  </g>
+</svg>

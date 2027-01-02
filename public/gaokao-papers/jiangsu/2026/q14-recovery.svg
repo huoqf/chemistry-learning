@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="330" viewBox="0 0 520 330">
+  <rect width="520" height="330" fill="#FFFFFF"/>
+
+  <!-- 坐标范围: x=[76,472] 对应 pH 1.5~9.0 (52.8 px/unit); y=[36,264] 对应 回收率 46~84% (6 px/%) -->
+  <g stroke="#E5E7EB" stroke-width="1">
+    <line x1="76" y1="240" x2="472" y2="240"/>
+    <line x1="76" y1="180" x2="472" y2="180"/>
+    <line x1="76" y1="120" x2="472" y2="120"/>
+    <line x1="76" y1="60" x2="472" y2="60"/>
+    <line x1="102.4" y1="36" x2="102.4" y2="264"/>
+    <line x1="208" y1="36" x2="208" y2="264"/>
+    <line x1="313.6" y1="36" x2="313.6" y2="264"/>
+    <line x1="419.2" y1="36" x2="419.2" y2="264"/>
+  </g>
+
+  <!-- 四周闭合边框（与原卷一致） -->
+  <rect x="76" y="36" width="396" height="228" fill="none" stroke="#111827" stroke-width="1.8"/>
+
+  <!-- 刻度短线 -->
+  <g stroke="#111827" stroke-width="1.4">
+    <!-- Y -->
+    <line x1="76" y1="240" x2="82" y2="240"/>
+    <line x1="76" y1="180" x2="82" y2="180"/>
+    <line x1="76" y1="120" x2="82" y2="120"/>
+    <line x1="76" y1="60" x2="82" y2="60"/>
+    <!-- X -->
+    <line x1="102.4" y1="264" x2="102.4" y2="258"/>
+    <line x1="208" y1="264" x2="208" y2="258"/>
+    <line x1="313.6" y1="264" x2="313.6" y2="258"/>
+    <line x1="419.2" y1="264" x2="419.2" y2="258"/>
+  </g>
+
+  <!-- Y轴刻度文字 -->
+  <g font-family="Times New Roman, sans-serif" font-size="14" fill="#111827" text-anchor="end">
+    <text x="68" y="245">50</text>
+    <text x="68" y="185">60</text>
+    <text x="68" y="125">70</text>
+    <text x="68" y="65">80</text>
+  </g>
+
+  <!-- X轴刻度文字 -->
+  <g font-family="Times New Roman, sans-serif" font-size="14" fill="#111827" text-anchor="middle">
+    <text x="102.4" y="284">2</text>
+    <text x="208" y="284">4</text>
+    <text x="313.6" y="284">6</text>
+    <text x="419.2" y="284">8</text>
+  </g>
+
+  <!-- 轴标题 -->
+  <text x="274" y="314" font-family="Times New Roman, sans-serif" font-size="16" fill="#111827" text-anchor="middle">pH</text>
+  <text x="28" y="150" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827" text-anchor="middle" transform="rotate(-90 28 150)">回收率/%</text>
+
+  <!-- 数据点: x=76+(pH-1.5)*52.8, y=264-(R-46)*6 -->
+  <!-- (2.6,83),(3.0,79.5),(3.6,74),(4.0,70),(4.6,65.5),(5.5,58.5),(6.0,55.2),(6.8,50.8),(7.4,50.0),(8.1,51.0),(8.7,54.5) -->
+  <polyline fill="none" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"
+    points="134.1,42 155.2,63 186.9,96 208.0,120 239.7,147 287.2,189 313.6,208.8 355.8,235.2 387.5,240 424.5,234 456.2,213"/>
+  <g fill="#111827">
+    <circle cx="134.1" cy="42" r="3.4"/>
+    <circle cx="155.2" cy="63" r="3.4"/>
+    <circle cx="186.9" cy="96" r="3.4"/>
+    <circle cx="208.0" cy="120" r="3.4"/>
+    <circle cx="239.7" cy="147" r="3.4"/>
+    <circle cx="287.2" cy="189" r="3.4"/>
+    <circle cx="313.6" cy="208.8" r="3.4"/>
+    <circle cx="355.8" cy="235.2" r="3.4"/>
+    <circle cx="387.5" cy="240" r="3.4"/>
+    <circle cx="424.5" cy="234" r="3.4"/>
+    <circle cx="456.2" cy="213" r="3.4"/>
+  </g>
+</svg>

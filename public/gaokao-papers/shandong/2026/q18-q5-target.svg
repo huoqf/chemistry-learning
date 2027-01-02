@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="240" viewBox="0 0 560 240">
+  <rect width="560" height="240" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#111827"/>
+    </marker>
+  </defs>
+
+  <!-- 目标产物: 2-[2-(2-氧代环己基)乙基]环己酮（严格 α,α'-桥联中心对称!） -->
+  <text x="26" y="88" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827" font-weight="bold">目标产物：</text>
+  <g stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- 左环己酮: 中心(148,86), r=30; 顶(148,56)=O, 右上(174,71)为桥头 α-碳 -->
+    <polygon points="148,56 174,71 174,101 148,116 122,101 122,71"/>
+    <line x1="145" y1="56" x2="145" y2="36"/>
+    <line x1="151" y1="56" x2="151" y2="36"/>
+    <!-- 乙撑桥 -CH2-CH2-: (174,71) -> (200,86) -> (226,71) -> (252,86) -->
+    <polyline points="174,71 200,86 226,71 252,86"/>
+    <!-- 右环己酮: 中心(278,71), r=30; 左下(252,86)为桥头 α-碳, 正底(278,101)紧邻 α 位 =O 向下 -->
+    <polygon points="278,41 304,56 304,86 278,101 252,86 252,56"/>
+    <line x1="275" y1="101" x2="275" y2="121"/>
+    <line x1="281" y1="101" x2="281" y2="121"/>
+  </g>
+  <g font-family="Times New Roman, serif" font-size="15" fill="#111827" text-anchor="middle">
+    <text x="148" y="30">O</text>
+    <text x="278" y="137">O</text>
+  </g>
+
+  <!-- 起始反应：庚二酸二甲酯（严格 5 个 CH2 顶点 + 2 个 COOCH3 = 7 碳主链） -->
+  <g stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- V1(158,162) - V2(134,176) - V3(134,204) - V4(158,218) - V5(182,204) -->
+    <polyline points="158,162 134,176 134,204 158,218 182,204"/>
+    <line x1="158" y1="162" x2="178" y2="162"/>
+    <line x1="182" y1="204" x2="202" y2="204"/>
+    <line x1="284" y1="190" x2="384" y2="190" marker-end="url(#arr)"/>
+  </g>
+  <g font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827">
+    <text x="182" y="167">COOCH<tspan dy="3" font-size="11">3</tspan></text>
+    <text x="206" y="209">COOCH<tspan dy="3" font-size="11">3</tspan></text>
+    <text x="334" y="180" text-anchor="middle" font-size="14">NaH</text>
+    <text x="334" y="210" text-anchor="middle" font-size="14">DMF</text>
+    <text x="416" y="196" text-anchor="middle" font-size="18" fill="#6B7280">……</text>
+  </g>
+</svg>

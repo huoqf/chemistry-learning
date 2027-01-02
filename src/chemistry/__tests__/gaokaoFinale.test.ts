@@ -97,7 +97,7 @@ beforeAll(async () => {
 
 describe('gaokaoFinale 化学红线校验器与题库契约', () => {
   it('已录入的 2026/2025/2024/2023/2022/2021 湖北卷、2026/2025 广东卷与 2026 湖南卷压轴大题全部通过 2019 新课标红线校验（0 errors）', () => {
-    expect(FINALE_PROBLEMS.length).toBeGreaterThanOrEqual(44)
+    expect(FINALE_PROBLEMS.length).toBeGreaterThanOrEqual(57)
     expect(DOC_ARCHIVE_CATALOG.length).toBe(42)
     expect(DOC_ARCHIVE_CATALOG[0].province).toBe('hubei')
     expect(DOC_ARCHIVE_CATALOG[0].year).toBe(2026)
@@ -117,6 +117,11 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
     const gd2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'guangdong' && p.year === 2026).map((p) => p.id)
     const gd2025Ids = FINALE_PROBLEMS.filter((p) => p.province === 'guangdong' && p.year === 2025).map((p) => p.id)
     const hunan2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hunan' && p.year === 2026).map((p) => p.id)
+    const hebei2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'hebei' && p.year === 2026).map((p) => p.id)
+    const shandong2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'shandong' && p.year === 2026).map((p) => p.id)
+    const jiangsu2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'jiangsu' && p.year === 2026).map((p) => p.id)
+    const zhejiang2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'zhejiang' && p.year === 2026).map((p) => p.id)
+    const beijing2026Ids = FINALE_PROBLEMS.filter((p) => p.province === 'beijing' && p.year === 2026).map((p) => p.id)
     expect(hubei2026Ids).toEqual([
       '2026-hubei-chem-6',
       '2026-hubei-chem-10',
@@ -179,6 +184,39 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
       '2026-hunan-chem-17',
       '2026-hunan-chem-18',
     ])
+    expect(hebei2026Ids).toEqual(['2026-hebei-chem-16'])
+    expect(shandong2026Ids).toEqual([
+      '2026-shandong-chem-12',
+      '2026-shandong-chem-15',
+      '2026-shandong-chem-18',
+      '2026-shandong-chem-19',
+      '2026-shandong-chem-20',
+    ])
+    expect(jiangsu2026Ids).toEqual([
+      '2026-jiangsu-chem-14',
+      '2026-jiangsu-chem-16',
+    ])
+    expect(zhejiang2026Ids).toEqual([
+      '2026-zhejiang-jan-chem-12',
+      '2026-zhejiang-jun-chem-15',
+      '2026-zhejiang-jan-chem-18',
+      '2026-zhejiang-jun-chem-18',
+    ])
+    expect(beijing2026Ids).toEqual(['2026-beijing-chem-19'])
+    const sliceIds = new Set([
+      ...hebei2026Ids,
+      ...shandong2026Ids,
+      ...jiangsu2026Ids,
+      ...zhejiang2026Ids,
+      ...beijing2026Ids,
+    ])
+    for (const p of FINALE_PROBLEMS.filter((item) => sliceIds.has(item.id))) {
+      expect(getProblemPriority(p.province, p.topic), `${p.id} 应为重点题目`).toBe('focus')
+    }
+    const multiChoiceCount = FINALE_PROBLEMS.filter(
+      (p) => p.questionFormat === 'multi-choice',
+    ).length
+    expect(multiChoiceCount).toBeGreaterThanOrEqual(2)
     expect(FINALE_PROBLEMS[0].id).toBe('2026-hubei-chem-6')
 
     for (const problem of FINALE_PROBLEMS) {
@@ -315,6 +353,7 @@ describe('gaokaoFinale 化学红线校验器与题库契约', () => {
       FINALE_COMPONENT_SOURCES['/src/features/gaokaoFinale/shared/FinaleChemText.tsx'] ?? ''
     expect(chemTextSrc).toContain('INLINE_TOKEN_PATTERN')
     expect(chemTextSrc).toContain('renderInlineContent(tok.value)')
+    expect(chemTextSrc).toContain('<table')
 
     const deconstructSrc =
       FINALE_COMPONENT_SOURCES['/src/features/gaokaoFinale/DeconstructionView.tsx'] ?? ''
@@ -352,7 +391,16 @@ describe('gaokaoFinale 三维度索引与湖北最高优先级排序', () => {
     const mixed = [mockHunan, mockGuangdong, ...FINALE_PROBLEMS]
 
     const provinceGroups = groupProblemsByProvince(mixed)
-    expect(provinceGroups.map((g) => g.title)).toEqual(['湖北卷', '湖南卷', '广东卷'])
+    expect(provinceGroups.map((g) => g.title)).toEqual([
+      '湖北卷',
+      '湖南卷',
+      '河北卷',
+      '山东卷',
+      '江苏卷',
+      '浙江卷',
+      '北京卷',
+      '广东卷',
+    ])
 
     const yearGroups = groupProblemsByYear(mixed)
     expect(yearGroups[0].key).toBe('year-2026')

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360">
+  <rect width="560" height="360" fill="#FFFFFF"/>
+
+  <!-- 坐标范围: x=[132,512] 对应 c(HX) 0.2~0.8 (633.33 px/(mol/L)); y=[38,278] 对应 pH 2.43~2.89 (521.74 px/pH) -->
+  <g stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3">
+    <line x1="132" y1="241.5" x2="512" y2="241.5"/>
+    <line x1="132" y1="189.3" x2="512" y2="189.3"/>
+    <line x1="132" y1="137.1" x2="512" y2="137.1"/>
+    <line x1="132" y1="85.0" x2="512" y2="85.0"/>
+    <line x1="258.7" y1="38" x2="258.7" y2="278"/>
+    <line x1="385.3" y1="38" x2="385.3" y2="278"/>
+  </g>
+  <g stroke="#E2E8F0" stroke-width="0.8" stroke-dasharray="3,4">
+    <line x1="195.3" y1="38" x2="195.3" y2="278"/>
+    <line x1="322.0" y1="38" x2="322.0" y2="278"/>
+    <line x1="448.7" y1="38" x2="448.7" y2="278"/>
+    <line x1="132" y1="215.4" x2="512" y2="215.4"/>
+    <line x1="132" y1="163.2" x2="512" y2="163.2"/>
+    <line x1="132" y1="111.0" x2="512" y2="111.0"/>
+    <line x1="132" y1="58.9" x2="512" y2="58.9"/>
+  </g>
+
+  <!-- 四周闭合边框 -->
+  <rect x="132" y="38" width="380" height="240" fill="none" stroke="#111827" stroke-width="1.8"/>
+
+  <!-- Y轴刻度 -->
+  <g font-family="Times New Roman, sans-serif" font-size="14" fill="#111827" text-anchor="end">
+    <text x="124" y="246.5">2.5</text>
+    <text x="124" y="194.3">2.6</text>
+    <text x="124" y="142.1">2.7</text>
+    <text x="124" y="90.0">2.8</text>
+  </g>
+  <text x="74" y="158" font-family="Times New Roman, sans-serif" font-size="15" fill="#111827" text-anchor="middle" transform="rotate(-90 74 158)">pH</text>
+
+  <!-- 双行 X 轴刻度标注（左侧留足 114px，零裁切!） -->
+  <g font-family="Times New Roman, sans-serif" font-size="13.5" fill="#111827">
+    <text x="114" y="302" text-anchor="end"><tspan font-style="italic">c</tspan>(HX)/(mol/L)</text>
+    <text x="132" y="302" text-anchor="middle">0.2</text>
+    <text x="258.7" y="302" text-anchor="middle">0.4</text>
+    <text x="385.3" y="302" text-anchor="middle">0.6</text>
+    <text x="512" y="302" text-anchor="middle">0.8</text>
+
+    <text x="114" y="324" text-anchor="end"><tspan font-style="italic">c</tspan>(HY)/(mol/L)</text>
+    <text x="132" y="324" text-anchor="middle">0.8</text>
+    <text x="258.7" y="324" text-anchor="middle">0.6</text>
+    <text x="385.3" y="324" text-anchor="middle">0.4</text>
+    <text x="512" y="324" text-anchor="middle">0.2</text>
+  </g>
+
+  <!-- 曲线 I -->
+  <path d="M 132,267.6 C 224,263 334,255 385.3,236.3 C 442,216 480,194 512,168.4" fill="none" stroke="#111827" stroke-width="2"/>
+  <rect x="374" y="218" width="22" height="16" fill="#FFFFFF"/>
+  <text x="385" y="232" font-family="Times New Roman, serif" font-size="14" fill="#111827" text-anchor="middle">I</text>
+
+  <!-- 曲线 II（精确理论解） -->
+  <polyline fill="none" stroke="#111827" stroke-width="2.1"
+    points="132.0,270.2 195.3,255.0 258.7,237.8 322.0,216.4 385.3,191.4 448.7,159.0 512.0,115.2"/>
+  <rect x="374" y="177" width="24" height="16" fill="#FFFFFF"/>
+  <text x="386" y="191" font-family="Times New Roman, serif" font-size="14" fill="#111827" text-anchor="middle">II</text>
+
+  <!-- 曲线 III -->
+  <path d="M 132,205.0 C 212,162 292,118 385.3,90.2 C 440,74 480,61 512,53.7" fill="none" stroke="#111827" stroke-width="2"/>
+  <rect x="372" y="88" width="28" height="16" fill="#FFFFFF"/>
+  <text x="386" y="102" font-family="Times New Roman, serif" font-size="14" fill="#111827" text-anchor="middle">III</text>
+
+  <!-- 曲线 IV -->
+  <path d="M 132,152.8 C 206,110 292,74 385.3,58.9 C 440,50 480,47 512,45.8" fill="none" stroke="#111827" stroke-width="2"/>
+  <rect x="372" y="54" width="28" height="16" fill="#FFFFFF"/>
+  <text x="386" y="68" font-family="Times New Roman, serif" font-size="14" fill="#111827" text-anchor="middle">IV</text>
+</svg>

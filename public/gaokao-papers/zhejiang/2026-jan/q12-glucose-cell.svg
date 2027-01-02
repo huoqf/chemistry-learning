@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="310" viewBox="0 0 560 310">
+  <rect width="560" height="310" fill="#FFFFFF"/>
+
+  <!-- 电源与导线（忠实原卷第 3 页，无极性/迁移剧透） -->
+  <g fill="none" stroke="#111827" stroke-width="1.9" stroke-linejoin="round">
+    <polyline points="178,128 178,44 242,44"/>
+    <polyline points="318,44 382,44 382,128"/>
+  </g>
+  <rect x="242" y="28" width="76" height="32" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <text x="280" y="50" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="16" fill="#111827" text-anchor="middle">电源</text>
+
+  <!-- 电解槽本体 -->
+  <rect x="116" y="88" width="328" height="162" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <!-- 液面与水平短虚线 -->
+  <line x1="116" y1="122" x2="444" y2="122" stroke="#111827" stroke-width="1.4"/>
+  <g stroke="#64748B" stroke-width="1" stroke-dasharray="6,4">
+    <line x1="122" y1="142" x2="266" y2="142"/>
+    <line x1="122" y1="162" x2="266" y2="162"/>
+    <line x1="122" y1="182" x2="266" y2="182"/>
+    <line x1="122" y1="202" x2="266" y2="202"/>
+    <line x1="122" y1="222" x2="266" y2="222"/>
+    <line x1="294" y1="142" x2="438" y2="142"/>
+    <line x1="294" y1="162" x2="438" y2="162"/>
+    <line x1="294" y1="182" x2="438" y2="182"/>
+    <line x1="294" y1="202" x2="438" y2="202"/>
+    <line x1="294" y1="222" x2="438" y2="222"/>
+  </g>
+
+  <!-- 离子交换膜 P（中间多孔带状） -->
+  <rect x="272" y="88" width="16" height="162" fill="#CBD5E1" stroke="#111827" stroke-width="1.6"/>
+  <g fill="#475569">
+    <circle cx="277" cy="108" r="1.4"/><circle cx="283" cy="122" r="1.4"/>
+    <circle cx="277" cy="138" r="1.4"/><circle cx="283" cy="154" r="1.4"/>
+    <circle cx="277" cy="172" r="1.4"/><circle cx="283" cy="188" r="1.4"/>
+    <circle cx="277" cy="204" r="1.4"/><circle cx="283" cy="220" r="1.4"/>
+    <circle cx="277" cy="236" r="1.4"/>
+  </g>
+  <line x1="280" y1="250" x2="280" y2="270" stroke="#111827" stroke-width="1.2"/>
+  <text x="280" y="290" font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827" text-anchor="middle">离子交换膜 P</text>
+
+  <!-- 左右电极 -->
+  <rect x="168" y="128" width="20" height="106" fill="#334155" stroke="#111827" stroke-width="1.6"/>
+  <rect x="372" y="128" width="20" height="106" fill="#334155" stroke="#111827" stroke-width="1.6"/>
+
+  <!-- 电极标注 -->
+  <text x="148" y="76" font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827" text-anchor="middle">电极 M</text>
+  <text x="412" y="76" font-family="Times New Roman, Microsoft YaHei, SimSun, sans-serif" font-size="15" fill="#111827" text-anchor="middle">电极 N</text>
+
+  <!-- 电解液标签（避开电极主体） -->
+  <rect x="192" y="192" width="76" height="44" fill="#FFFFFF"/>
+  <text x="230" y="209" font-family="Times New Roman, sans-serif" font-size="12.5" fill="#111827" text-anchor="middle">1.0mol/L</text>
+  <text x="230" y="227" font-family="Times New Roman, sans-serif" font-size="12.5" fill="#111827" text-anchor="middle">KOH</text>
+
+  <rect x="292" y="162" width="76" height="74" fill="#FFFFFF"/>
+  <text x="330" y="177" font-family="Times New Roman, sans-serif" font-size="12" fill="#111827" text-anchor="middle">0.5mol/L</text>
+  <text x="330" y="194" font-family="Microsoft YaHei, SimSun, sans-serif" font-size="12" fill="#111827" text-anchor="middle">葡萄糖</text>
+  <text x="330" y="213" font-family="Times New Roman, sans-serif" font-size="12" fill="#111827" text-anchor="middle">1.0mol/L</text>
+  <text x="330" y="230" font-family="Times New Roman, sans-serif" font-size="12" fill="#111827" text-anchor="middle">KOH</text>
+</svg>
